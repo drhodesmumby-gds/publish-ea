@@ -11,6 +11,56 @@
 
   <style>
 
+  /* Diagram wrapper with controls */
+  .dm-diagram-wrapper {
+    position: relative;
+    border: 1px solid #b1b4b6;
+    background: #fff;
+    overflow: hidden;
+    min-height: 300px;
+  }
+  .dm-diagram-wrapper .mermaid {
+    overflow: auto;
+    max-height: 600px;
+    padding: 20px;
+  }
+  .dm-diagram-wrapper.is-fullscreen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1000;
+    border: none;
+    min-height: auto;
+  }
+  .dm-diagram-wrapper.is-fullscreen .mermaid {
+    max-height: none;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dm-diagram-controls {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+  }
+  .dm-diagram-controls button {
+    background: #fff;
+    border: 1px solid #b1b4b6;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-family: "GDS Transport", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #1d70b8;
+  }
+  .dm-diagram-controls button:hover {
+    background: #f3f2f1;
+    color: #003078;
+  }
+
   /* Component cards */
   .dm-component-card {
     border: 1px solid #b1b4b6;
@@ -339,50 +389,81 @@
     <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
   </div>
 
-  <!-- Architecture zone diagram -->
-  <div class="arch-diagram-container" aria-label="Architecture zone diagram showing the seven development management technology components and their relationships across four zones: Public/Presentation, Integration, Core Back-Office, and Data/Spatial">
+  <!-- C4 Container diagram -->
+  <h3 class="govuk-heading-m">System container view</h3>
+  <div class="dm-diagram-wrapper" aria-label="C4-style container diagram for development management">
+    <div class="dm-diagram-controls">
+      <button type="button" onclick="this.closest('.dm-diagram-wrapper').classList.toggle('is-fullscreen')" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
+    </div>
     <pre class="mermaid">
-flowchart LR
-  subgraph PUBLIC["PUBLIC / PRESENTATION"]
-    portal["Planning portal /<br/>submission engine"]
-    consultation["Public consultation<br/>platform"]
-    register["Planning register /<br/>public access"]
+flowchart TD
+  %% Actors
+  citizen(["Citizen / Planning Agent"])
+  consultees(["Statutory Consultees<br/>(EA, HE, NE, Highways)"])
+
+  subgraph SYSTEM["Planning &amp; Development System [System Boundary]"]
+    portal["Submission Portal<br/>[Web Application]<br/>Citizen-facing intake via<br/>PlanX or Planning Portal"]
+    rules["Validation &amp; Rules Engine<br/>[Service]<br/>Automated completeness<br/>checking against local list"]
+    cms["Case Management Backend<br/>[Application]<br/>Core application lifecycle<br/>processing and determination"]
+    consult["Consultation Platform<br/>[Web Application]<br/>Public access, comment collection,<br/>consultee notification"]
+    gis["GIS / Spatial Services<br/>[Data Service]<br/>Constraint mapping, UPRN lookup,<br/>boundary validation"]
+    docmgmt["Document Management<br/>[Storage Service]<br/>Plans, statements, responses,<br/>decision notices"]
+    register["Planning Register<br/>[Web Application]<br/>Statutory public register of<br/>applications and decisions"]
   end
 
-  subgraph INTEGRATION["INTEGRATION"]
-    validation["Validation &amp;<br/>rules engine"]
-  end
+  %% External Systems
+  pp["Planning Portal DLUHC<br/>[External System]"]
+  govpay["GOV.UK Pay<br/>[Generic Capability]<br/>Payment processing"]
+  govnotify["GOV.UK Notify<br/>[Generic Capability]<br/>Notifications"]
+  os["Ordnance Survey<br/>[External Data]<br/>Base mapping"]
+  pdp["Planning Data Platform<br/>[MHCLG]<br/>Data publication"]
+  lr["Land Registry<br/>[External Data]<br/>Title data"]
 
-  subgraph BACKOFFICE["CORE BACK-OFFICE"]
-    cms["Back-office case<br/>management system"]
-  end
+  %% Primary data flow
+  citizen -->|"Submits structured data"| portal
+  pp -->|"Routes applications"| portal
+  portal -->|"Submits for validation"| rules
+  rules -->|"Routes validated application"| cms
+  cms -->|"Triggers consultations"| consult
+  consultees <-->|"Requests &amp; responses"| consult
+  cms <-->|"Spatial constraint query"| gis
+  portal -->|"Constraint lookup"| gis
+  cms -->|"Stores documents"| docmgmt
+  cms -->|"Publishes decisions"| register
 
-  subgraph DATA["DATA / SPATIAL"]
-    gis["GIS / spatial<br/>data platform"]
-    docs["Document<br/>management"]
-  end
+  %% External connections
+  register -.->|"Publishes structured data"| pdp
+  cms -.->|"Calculates &amp; collects fees"| govpay
+  cms -.->|"Sends notifications"| govnotify
+  gis <-.->|"Base mapping data"| os
+  cms -.->|"Title data lookup"| lr
 
-  portal -->|"Structured data"| validation
-  validation -->|"Validated data"| cms
-  cms -.->|"Consultation"| consultation
-  cms -.->|"Publish decisions"| register
-  cms <-.->|"Spatial queries"| gis
-  cms -.->|"Store / retrieve"| docs
-  portal -.->|"Constraint lookup"| gis
+  classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c
+  classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef shared fill:#e8f0fa,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+  classDef govext fill:#fff5e6,stroke:#f47738,stroke-width:2px,color:#0b0c0c
 
-  classDef public fill:#fff,stroke:#00703c,stroke-width:2px,color:#0b0c0c
-  classDef integration fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
-  classDef core fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
-  classDef data fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
-
-  class portal,consultation,register public
-  class validation integration
-  class cms core
-  class gis,docs data
+  class citizen,consultees person
+  class portal,rules,cms,consult,register domain
+  class gis,docmgmt shared
+  class pp,os,lr external
+  class govpay,govnotify govext
     </pre>
   </div>
 
-  <p class="govuk-body">The diagram above shows the four architectural zones of development management. The <strong>public/presentation</strong> zone handles citizen-facing interactions, the <strong>integration</strong> zone (including the validation and rules engine) mediates data flows, the <strong>core back-office</strong> manages the statutory workflow, and the <strong>data/spatial</strong> zone provides shared spatial and document services. See also the <a class="govuk-link" href="../hub-lite/development-management.html">hub-lite development management profile</a> for a complementary view.</p>
+  <div class="govuk-grid-row govuk-!-margin-top-4 govuk-!-margin-bottom-6">
+    <div class="govuk-grid-column-full">
+      <p class="govuk-body govuk-!-font-size-14">
+        <span style="display:inline-block;width:16px;height:16px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Domain-specific
+        <span style="display:inline-block;width:16px;height:16px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Generic LGAM capability
+        <span style="display:inline-block;width:16px;height:16px;background:#e8f0fa;border:2px solid #1d70b8;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Shared service
+        <span style="display:inline-block;width:16px;height:16px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> External system
+      </p>
+    </div>
+  </div>
+
+  <p class="govuk-body">The container diagram above shows the C4-level system architecture for development management. Seven containers sit within the system boundary: the <strong>Submission Portal</strong> handles citizen-facing intake, the <strong>Validation &amp; Rules Engine</strong> mediates data flows (decoupled from both the portal and the back-office per architectural principles), the <strong>Case Management Backend</strong> manages the statutory workflow, and supporting containers provide consultation, spatial, document, and register services. <strong>Shared services</strong> (GIS, document management) are used across business areas. <strong>Generic capabilities</strong> (GOV.UK Pay, GOV.UK Notify) are LGAM-level services consumed by many domains. See also the <a class="govuk-link" href="../hub-lite/development-management.html">hub-lite development management profile</a> for a complementary view.</p>
 
   <!-- Component card grid -->
   <h3 class="govuk-heading-m">Component overview</h3>
@@ -399,9 +480,9 @@ flowchart LR
     <div class="govuk-grid-column-one-half">
       <div class="dm-component-card">
         <h4 class="govuk-heading-s">Back-office case management system</h4>
-        <p class="govuk-body-s">Core processing engine for the application lifecycle from registration through determination.</p>
+        <p class="govuk-body-s">Core processing engine for the application lifecycle from registration through determination. Contains 9 decomposed components including application registration, policy assessment, determination, enforcement, and reporting.</p>
         <p class="govuk-body-s"><span class="govuk-tag govuk-tag--yellow">Service-specific</span></p>
-        <a class="govuk-link govuk-body-s" href="#detail-backoffice">View detail</a>
+        <a class="govuk-link govuk-body-s" href="#detail-backoffice">View detail</a> &nbsp; <a class="govuk-link govuk-body-s" href="#component-detail">See component detail</a>
       </div>
     </div>
   </div>
@@ -454,6 +535,79 @@ flowchart LR
       </div>
     </div>
   </div>
+
+  <!-- C4 Component diagram: Case Management Backend -->
+  <details class="govuk-details govuk-!-margin-top-6" id="component-detail">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Case management system &mdash; component decomposition diagram</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">This diagram zooms into the <strong>Case Management Backend</strong> container to show its internal components mapped to business process steps. Components are classified as domain-specific (unique to planning), generic capability wrappers (wrapping GOV.UK platform services), or references to shared services.</p>
+
+      <div class="dm-diagram-wrapper" aria-label="C4-style component diagram showing the internal components of the Case Management Backend">
+        <div class="dm-diagram-controls">
+          <button type="button" onclick="this.closest('.dm-diagram-wrapper').classList.toggle('is-fullscreen')" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
+        </div>
+        <pre class="mermaid">
+flowchart TD
+  rulesExt["Validation &amp; Rules Engine<br/>[Service]"]
+  gisExt["GIS / Spatial Services<br/>[Shared Service]"]
+  docExt["Document Management<br/>[Shared Service]"]
+  govpayExt["GOV.UK Pay<br/>[Generic Capability]"]
+  govnotifyExt["GOV.UK Notify<br/>[Generic Capability]"]
+  pdpExt["Planning Data Platform<br/>[MHCLG]"]
+
+  subgraph CMS["Case Management Backend [Container Boundary]"]
+    reg["Application Registration<br/>[Component]<br/>Creates case record,<br/>assigns reference number"]
+    fee["Fee Calculator<br/>[Component]<br/>Calculates statutory fees<br/>based on type and floor area"]
+    alloc["Officer Allocation<br/>[Component]<br/>Assigns to case officer<br/>by type, area, caseload"]
+    consmgr["Consultation Manager<br/>[Component]<br/>Triggers statutory notifications,<br/>tracks responses"]
+    policy["Policy Assessment Engine<br/>[Component]<br/>Contextual local/national<br/>policy guidance"]
+    determ["Determination Recorder<br/>[Component]<br/>Records committee or delegated<br/>decision, generates notice"]
+    condmgr["Condition Manager<br/>[Component]<br/>Tracks pre-commencement<br/>and ongoing conditions"]
+    enforce["Enforcement Module<br/>[Component]<br/>Breach investigation,<br/>enforcement notices, appeals"]
+    stats["Reporting &amp; Statistics<br/>[Component]<br/>PS1/PS2 statutory returns,<br/>performance monitoring"]
+  end
+
+  rulesExt -->|"1. Validated application"| reg
+  reg -->|"2. Case created"| fee
+  fee -->|"3. Fee collected"| alloc
+  alloc -->|"4. Officer assigned"| consmgr
+  consmgr -->|"5. Consultations complete"| policy
+  policy -->|"6. Assessment complete"| determ
+  determ -->|"7. Decision recorded"| condmgr
+  condmgr -.->|"Ongoing"| enforce
+  determ -.->|"Statistics"| stats
+
+  fee -.->|"Payment collection"| govpayExt
+  consmgr -.->|"Sends notifications"| govnotifyExt
+  policy -.->|"Spatial queries"| gisExt
+  determ -.->|"Stores decision notice"| docExt
+  reg -.->|"Stores documents"| docExt
+  stats -.->|"Publishes data"| pdpExt
+
+  classDef specific fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef genericWrap fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+  classDef sharedRef fill:#e8f0fa,stroke:#1d70b8,stroke-width:2px,stroke-dasharray:5,color:#0b0c0c
+  classDef externalRef fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,stroke-dasharray:5,color:#0b0c0c
+
+  class reg,alloc,policy,determ,condmgr,enforce,stats specific
+  class fee,consmgr genericWrap
+  class gisExt,docExt sharedRef
+  class rulesExt,govpayExt,govnotifyExt,pdpExt externalRef
+        </pre>
+      </div>
+
+      <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-4">
+        <span style="display:inline-block;width:16px;height:16px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Domain-specific
+        <span style="display:inline-block;width:16px;height:16px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Generic capability wrapper
+        <span style="display:inline-block;width:16px;height:16px;background:#e8f0fa;border:2px solid #1d70b8;vertical-align:middle;margin-right:4px;margin-left:16px;border-style:dashed;"></span> Shared service
+        <span style="display:inline-block;width:16px;height:16px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;border-style:dashed;"></span> External system
+      </p>
+
+      <p class="govuk-body">The numbered edges show the primary business process flow. The <strong>Fee Calculator</strong> and <strong>Consultation Manager</strong> are generic capability wrappers &mdash; they wrap GOV.UK Pay and GOV.UK Notify respectively. The <strong>Enforcement Module</strong> operates as a parallel process triggered by breach reports.</p>
+    </div>
+  </details>
 
   <!-- Detailed component definitions -->
   <h3 class="govuk-heading-m">Component detail</h3>
@@ -568,88 +722,7 @@ flowchart LR
     <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
   </div>
 
-  <!-- LGAM layer stack SVG -->
-  <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with development management components labelled within each relevant layer">
-    <pre class="mermaid">
-flowchart TD
-  subgraph PC["Public Channels"]
-    pc1["Planning Portal"]
-    pc2["PlanX"]
-    pc3["Public access website"]
-  end
-
-  subgraph CI["Council Interfaces"]
-    ci1["API Gateway<br/>(Planning Portal ingestion, ODP APIs)"]
-  end
-
-  subgraph CAP["Capabilities"]
-    cap1["Forms"]
-    cap2["Payments"]
-    cap3["Notifications"]
-    cap4["Workflow"]
-    cap5["Document Mgmt"]
-  end
-
-  subgraph BA["Business Areas"]
-    ba1["Development Management"]
-    ba2["Planning Policy"]
-    ba3["Building Control"]
-  end
-
-  subgraph CA["Corporate Areas"]
-    ca1["Finance<br/>(planning fees)"]
-    ca2["Legal<br/>(enforcement, S106)"]
-  end
-
-  subgraph FT["Foundational Technology"]
-    ft1["GIS platform"]
-    ft2["AI/ML (emerging:<br/>Extract tool)"]
-  end
-
-  subgraph INT["Integration"]
-    int1["API gateway"]
-    int2["Event broker"]
-    int3["Statutory consultee APIs"]
-    int4["Planning Data Platform"]
-  end
-
-  subgraph SEC["Security"]
-    sec1["Access control<br/>(public vs officer)"]
-    sec2["PII redaction"]
-    sec3["DPIA for cloud"]
-  end
-
-  subgraph DI["Data and Information"]
-    di1["Planning register"]
-    di2["LLPG/UPRN"]
-    di3["Constraint datasets"]
-  end
-
-  PC --- CI --- CAP --- BA --- CA --- FT --- INT --- SEC --- DI
-
-  classDef channels fill:#CC00CC15,stroke:#CC00CC,color:#0b0c0c
-  classDef interfaces fill:#80008015,stroke:#800080,color:#0b0c0c
-  classDef capabilities fill:#00008015,stroke:#000080,color:#0b0c0c
-  classDef business fill:#0000FF15,stroke:#0000FF,color:#0b0c0c
-  classDef corporate fill:#69696915,stroke:#696969,color:#0b0c0c
-  classDef foundational fill:#00808015,stroke:#008080,color:#0b0c0c
-  classDef integration fill:#6B6B0015,stroke:#6B6B00,color:#0b0c0c
-  classDef security fill:#CC000015,stroke:#CC0000,color:#0b0c0c
-  classDef data fill:#80000015,stroke:#800000,color:#0b0c0c
-
-  class pc1,pc2,pc3 channels
-  class ci1 interfaces
-  class cap1,cap2,cap3,cap4,cap5 capabilities
-  class ba1,ba2,ba3 business
-  class ca1,ca2 corporate
-  class ft1,ft2 foundational
-  class int1,int2,int3,int4 integration
-  class sec1,sec2,sec3 security
-  class di1,di2,di3 data
-    </pre>
-  </div>
-
-  <h3 class="govuk-heading-m">Detailed layer mapping</h3>
+  <h3 class="govuk-heading-m">Layer mapping</h3>
 
   <table class="govuk-table">
     <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Development management components mapped to LGAM layers</caption>
@@ -984,6 +1057,7 @@ flowchart TD
     startOnLoad: true,
     theme: 'base',
     look: 'classic',
+    layout: 'elk',
     themeVariables: {
       primaryColor: '#f8f8f8',
       primaryBorderColor: '#b1b4b6',
@@ -1002,6 +1076,14 @@ flowchart TD
       rankSpacing: 50,
       htmlLabels: true,
       curve: 'basis'
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.dm-diagram-wrapper.is-fullscreen').forEach(function(el) {
+        el.classList.remove('is-fullscreen');
+      });
     }
   });
 </script>
