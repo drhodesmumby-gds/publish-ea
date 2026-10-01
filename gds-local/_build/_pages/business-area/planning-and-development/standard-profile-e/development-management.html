@@ -18,8 +18,11 @@ parent_title: Planning and development
   }
   .dm-diagram-wrapper .mermaid {
     overflow: auto;
-    max-height: 600px;
     padding: 20px;
+  }
+  .dm-diagram-wrapper .mermaid svg {
+    max-width: 100%;
+    height: auto;
   }
   .dm-diagram-wrapper.is-fullscreen {
     position: fixed;
@@ -29,11 +32,18 @@ parent_title: Planning and development
     min-height: auto;
   }
   .dm-diagram-wrapper.is-fullscreen .mermaid {
-    max-height: none;
     height: 100%;
+    overflow: auto;
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: center;
+    padding: 40px;
+  }
+  .dm-diagram-wrapper.is-fullscreen .mermaid svg {
+    max-width: none;
+    width: auto;
+    height: auto;
+    transform-origin: top center;
   }
   .dm-diagram-controls {
     position: absolute;
@@ -320,52 +330,75 @@ parent_title: Planning and development
 
   <!-- C4 Container diagram -->
   <h3 class="govuk-heading-m">System container view</h3>
+  <p class="govuk-body govuk-!-font-size-16">Click a subgraph heading to expand or collapse it. Click a component to jump to its detail.</p>
   <div class="dm-diagram-wrapper" aria-label="C4-style container diagram for development management">
     <div class="dm-diagram-controls">
       <button type="button" onclick="this.closest('.dm-diagram-wrapper').classList.toggle('is-fullscreen')" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
     </div>
     <pre class="mermaid">
-flowchart TD
+---
+config:
+  flowchart:
+    curve: stepBefore
+---
+flowchart LR
   %% Actors
-  citizen(["Citizen / Planning Agent"])
-  consultees(["Statutory Consultees<br/>(EA, HE, NE, Highways)"])
+  citizen(["Citizen / Agent"])
+  consultees(["Statutory Consultees"])
 
-  subgraph SYSTEM["Planning &amp; Development System [System Boundary]"]
-    portal["Submission Portal<br/>[Web Application]<br/>Citizen-facing intake via<br/>PlanX or Planning Portal"]
-    rules["Validation &amp; Rules Engine<br/>[Service]<br/>Automated completeness<br/>checking against local list"]
-    cms["Case Management Backend<br/>[Application]<br/>Core application lifecycle<br/>processing and determination"]
-    consult["Consultation Platform<br/>[Web Application]<br/>Public access, comment collection,<br/>consultee notification"]
-    gis["GIS / Spatial Services<br/>[Data Service]<br/>Constraint mapping, UPRN lookup,<br/>boundary validation"]
-    docmgmt["Document Management<br/>[Storage Service]<br/>Plans, statements, responses,<br/>decision notices"]
-    register["Planning Register<br/>[Web Application]<br/>Statutory public register of<br/>applications and decisions"]
+  subgraph INTAKE["Submission &amp; Validation"]
+    portal["Submission Portal"]
+    rules["Validation &amp; Rules Engine"]
   end
 
-  %% External Systems
-  pp["Planning Portal DLUHC<br/>[External System]"]
-  govpay["GOV.UK Pay<br/>[Generic Capability]<br/>Payment processing"]
-  govnotify["GOV.UK Notify<br/>[Generic Capability]<br/>Notifications"]
-  os["Ordnance Survey<br/>[External Data]<br/>Base mapping"]
-  pdp["Planning Data Platform<br/>[MHCLG]<br/>Data publication"]
-  lr["Land Registry<br/>[External Data]<br/>Title data"]
+  subgraph CORE["Core Processing"]
+    cms["Case Management Backend"]
+    consult["Consultation Platform"]
+  end
 
-  %% Primary data flow
-  citizen -->|"Submits structured data"| portal
-  pp -->|"Routes applications"| portal
-  portal -->|"Submits for validation"| rules
-  rules -->|"Routes validated application"| cms
-  cms -->|"Triggers consultations"| consult
-  consultees <-->|"Requests &amp; responses"| consult
-  cms <-->|"Spatial constraint query"| gis
-  portal -->|"Constraint lookup"| gis
-  cms -->|"Stores documents"| docmgmt
-  cms -->|"Publishes decisions"| register
+  subgraph DATAVIZ["Data &amp; Spatial Services"]
+    gis["GIS / Spatial"]
+    docmgmt["Document Management"]
+    register["Planning Register"]
+  end
 
-  %% External connections
-  register -.->|"Publishes structured data"| pdp
-  cms -.->|"Calculates &amp; collects fees"| govpay
-  cms -.->|"Sends notifications"| govnotify
-  gis <-.->|"Base mapping data"| os
-  cms -.->|"Title data lookup"| lr
+  subgraph EXT["External Systems"]
+    pp["Planning Portal DLUHC"]
+    govpay["GOV.UK Pay"]
+    govnotify["GOV.UK Notify"]
+    os["Ordnance Survey"]
+    pdp["Planning Data Platform"]
+    lr["Land Registry"]
+  end
+
+  %% Data flow
+  citizen --> portal
+  pp --> portal
+  portal --> rules
+  rules -->|"Validated"| cms
+  cms --> consult
+  consultees <--> consult
+  cms <-->|"Spatial queries"| gis
+  portal -.->|"Constraints"| gis
+  cms --> docmgmt
+  cms -->|"Decisions"| register
+  register -.-> pdp
+  cms -.-> govpay
+  cms -.-> govnotify
+  gis <-.-> os
+  cms -.-> lr
+
+  %% Collapsed by default for density
+  EXT@{ view: collapsed }
+
+  %% Click interaction
+  click portal "#detail-portal"
+  click rules "#detail-validation"
+  click cms "#detail-backoffice"
+  click consult "#detail-consultation"
+  click gis "#detail-gis"
+  click docmgmt "#detail-docmgmt"
+  click register "#detail-register"
 
   classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c
   classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
@@ -374,9 +407,10 @@ flowchart TD
   classDef govext fill:#fff5e6,stroke:#f47738,stroke-width:2px,color:#0b0c0c
 
   class citizen,consultees person
-  class portal,rules,cms,consult,register domain
-  class gis,docmgmt shared
-  class pp,os,lr external
+  class portal,rules domain
+  class cms,consult domain
+  class gis,docmgmt,register shared
+  class pp,os,lr,pdp external
   class govpay,govnotify govext
     </pre>
   </div>
@@ -929,12 +963,11 @@ flowchart TD
 <page-script>
 </script>
 <script type="module">
-  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12/+esm';
   mermaid.initialize({
     startOnLoad: true,
+    securityLevel: 'loose',
     theme: 'base',
-    look: 'classic',
-    layout: 'elk',
     themeVariables: {
       primaryColor: '#f8f8f8',
       primaryBorderColor: '#b1b4b6',
