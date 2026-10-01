@@ -1,0 +1,460 @@
+---
+title: Planning and development
+caption: Business Area Standard Profile
+status: draft
+description: "Standard Profile prototype (Structure E) — value-stream pages for Planning and Development with substantive evidence-informed content"
+layout: default
+parent: ../../hub-lite/hub.html
+parent_title: Planning and development
+---
+<style>
+  /* Sub-area navigation cards */
+  .pd-subarea-card {
+    border: 1px solid #b1b4b6;
+    padding: 20px;
+    background: #fff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+  .pd-subarea-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-color: #505a5f;
+  }
+  .pd-subarea-card--dm { border-top: 4px solid #1d70b8; }
+  .pd-subarea-card--bc { border-top: 4px solid #f47738; }
+  .pd-subarea-card--pp { border-top: 4px solid #00703c; }
+  .pd-subarea-card h3 { margin-top: 0; }
+
+  /* Council applicability cards */
+  .pd-applicability-card {
+    border: 1px solid #b1b4b6;
+    padding: 15px 20px;
+    background: #fff;
+    height: 100%;
+    margin-bottom: 15px;
+  }
+  .pd-applicability-card h3 { margin-top: 0; margin-bottom: 8px; }
+  .pd-applicability-card .pd-tag-row { margin-top: 8px; }
+  .pd-applicability-card .pd-tag-row .govuk-tag { margin-right: 4px; }
+
+  /* Driver feature boxes */
+  .pd-driver-card {
+    background: #f3f2f1;
+    border-left: 4px solid #1d70b8;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .pd-driver-card--odp   { border-left-color: #00703c; }
+  .pd-driver-card--data  { border-left-color: #4c2c92; }
+  .pd-driver-card--lura  { border-left-color: #f47738; }
+  .pd-driver-card--transition { border-left-color: #d4351c; }
+  .pd-driver-card h3 { margin-top: 0; }
+
+  /* Profile page cards */
+  .pd-profile-card {
+    border: 1px solid #b1b4b6;
+    padding: 20px;
+    background: #fff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .pd-profile-card h3 { margin-top: 0; }
+
+  /* Card row spacing */
+  .pd-card-row { margin-bottom: 30px; }
+  .pd-card-row [class*="govuk-grid-column"] { margin-bottom: 15px; }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#definition">Definition and boundary</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#functions">Principal functions</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#applicability">Council applicability</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#drivers">BA-level drivers</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#profile-pages">Profile pages</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format (Structure E).</p>
+      <p class="govuk-body">It explores a value-stream page structure for describing business area architectures. Content is evidence-informed but draws on unvalidated reference sources including synthesised research, draft architectural principles, and general domain knowledge. It should not be treated as authoritative.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Business Area Standard Profile</span>
+  <h1 class="govuk-heading-xl">Planning and development</h1>
+
+  <p class="govuk-body-l">Planning and development encompasses the statutory functions by which local planning authorities regulate the use and development of land, ensure building safety through building regulations compliance, and shape their areas through spatial plan-making. It is one of the most legally complex, data-intensive, and publicly scrutinised domains in local government, touching land use decisions that affect every community.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 1. Definition and boundary -->
+  <h2 class="govuk-heading-l" id="definition">Definition and boundary</h2>
+
+  <h3 class="govuk-heading-m">What this business area includes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Planning applications and development management</strong> &mdash; receiving, validating, consulting on, assessing, and determining applications for planning permission, listed building consent, advertisement consent, lawful development certificates, and related consents</li>
+    <li><strong>Building regulations and building control</strong> &mdash; checking compliance with the Building Regulations 2010, conducting site inspections, issuing completion certificates, and operating the new Building Safety Regulator gateway for higher-risk buildings</li>
+    <li><strong>Spatial plan-making and planning policy</strong> &mdash; production of the Local Plan, supplementary planning documents, neighbourhood plans, and the evidence base that supports them (housing needs assessment, employment land review, strategic flood risk assessment)</li>
+    <li><strong>Land charges</strong> &mdash; maintaining the local land charges register and processing searches for property transactions (increasingly migrating to HM Land Registry)</li>
+    <li><strong>Planning enforcement</strong> &mdash; investigating and taking action against unauthorised development, including enforcement notices, breach of condition notices, and stop notices</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">What this business area excludes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Highways consenting</strong> &mdash; highway authority functions including section 278 and section 38 agreements, crossover applications, and traffic regulation orders (Business Areas: Highways and transport)</li>
+    <li><strong>Environmental permitting</strong> &mdash; pollution control, contaminated land remediation, air quality management (Business Areas: Environmental services)</li>
+    <li><strong>Housing strategy and allocations</strong> &mdash; housing register management, allocations policy, homelessness duty (Business Areas: Housing). Note: the boundary with housing is porous through section 106 affordable housing obligations and housing land supply monitoring</li>
+  </ul>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Boundary questions:</strong> The boundary between planning and development and adjacent business areas is not always clear-cut. Section 106 agreements (affordable housing, education, infrastructure contributions) are negotiated through the planning process but deliver outcomes for housing, education, and transport. Transport assessments are required by the planning process but produced and assessed by highways authorities. Community Infrastructure Levy (CIL) is set and collected through the planning system but spent across council priorities. The LGAM boundary follows the statutory distinction: the regulatory and plan-making functions sit in this business area; the downstream delivery functions sit in their respective areas.</p>
+  </div>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Overlap with other LGAM areas</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Planning and development has functional overlaps with several other LGAM areas:</p>
+      <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+        <li><strong>Housing:</strong> Housing land supply monitoring, five-year land supply calculations, and section 106 affordable housing obligations are negotiated through planning but delivered through housing. Some councils run combined planning and housing strategy teams.</li>
+        <li><strong>Licensing:</strong> Permitted development rights blur the boundary between planning consent and licensing. Some developments that would otherwise require planning permission are instead handled through prior approval or notification procedures.</li>
+        <li><strong>Highways and transport:</strong> Transport assessments, travel plans, and section 278/38 highways agreements are triggered by planning applications but assessed and managed by the highways authority. For district councils, this is typically the county council.</li>
+        <li><strong>Environmental services:</strong> Environmental Impact Assessment (EIA) screening and scoping is part of the planning process, but environmental monitoring and enforcement (air quality, contaminated land, noise) sit with environmental services.</li>
+        <li><strong><a class="govuk-link" href="../../../../index.html#capabilities">Capabilities &mdash; Payments</a>:</strong> Planning application fees, CIL, and building control fees use the council's shared <a class="govuk-link" href="../../../../index.html#capabilities">payments capability</a>.</li>
+        <li><strong><a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information &mdash; Address Register</a>:</strong> Planning systems depend on LLPG/UPRN for property identification and GIS for spatial constraint mapping, both of which are <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> layer concerns.</li>
+      </ul>
+    </div>
+  </details>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Principal functions overview -->
+  <h2 class="govuk-heading-l" id="functions">Principal functions overview</h2>
+
+  <p class="govuk-body">Planning and development splits into three architecturally distinct sub-areas, each with different technology requirements, user groups, and service characteristics. This profile dedicates a separate page to each.</p>
+
+  <p class="govuk-body">The sub-areas map broadly to the <a href="https://standards.esd.org.uk/" class="govuk-link">ESD/LGA service taxonomy</a>, which identifies 11 function areas and 99 services under Planning and Development. The mapping is approximate &mdash; the ESD taxonomy is not structured around the LGAM business area model, and some function areas (such as conservation and sustainability, countryside and farming) span multiple LGAM domains.</p>
+
+  <div class="govuk-grid-row pd-card-row govuk-!-margin-top-6">
+    <div class="govuk-grid-column-one-third">
+      <div class="pd-subarea-card pd-subarea-card--dm">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="development-management.html" class="govuk-link">Development management</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">Processing planning applications from submission through validation, consultation, assessment, and determination. The most transactional, highest-volume, and best-evidenced sub-area. Approximately 450,000 applications per year nationally.</p>
+          <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">ESD: development control (28 services)</span></p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="development-management.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+        </p>
+      </div>
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+      <div class="pd-subarea-card pd-subarea-card--bc">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="building-control.html" class="govuk-link">Building control</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">Building regulations compliance checking, site inspection, and the new Building Safety Act regime. A field-based, inspection-intensive service competing with the private sector.</p>
+          <p class="govuk-body-s"><span class="govuk-tag govuk-tag--orange">ESD: building control (3 services)</span></p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="building-control.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+        </p>
+      </div>
+    </div>
+
+    <div class="govuk-grid-column-one-third">
+      <div class="pd-subarea-card pd-subarea-card--pp">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="planning-policy.html" class="govuk-link">Planning policy</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">Local Plan production, evidence gathering, public consultation on spatial strategy, and neighbourhood planning. A long-cycle, evidence-intensive function.</p>
+          <p class="govuk-body-s"><span class="govuk-tag govuk-tag--green">ESD: planning policy (14 services)</span></p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="planning-policy.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <p class="govuk-body">A fourth page covers <a href="patterns.html" class="govuk-link">cross-cutting patterns</a> &mdash; shared components, reusable capability hypotheses, and evidence position assessments that span all three sub-areas.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 3. Council applicability -->
+  <h2 class="govuk-heading-l" id="applicability">Council applicability</h2>
+
+  <p class="govuk-body">Planning authority status varies by council type and by function. Not all councils exercise all planning functions &mdash; the split between district and county functions in two-tier areas is particularly important.</p>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">District councils</h3>
+        <p class="govuk-body-s">Local Planning Authorities (LPAs) for most development management, building control, and local plan-making within their area. The primary tier for planning technology investment. Handle the majority of planning applications by volume (householder, minor, and most major applications).</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM</span>
+          <span class="govuk-tag govuk-tag--orange">BC</span>
+          <span class="govuk-tag govuk-tag--green">PP</span>
+        </div>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">County councils</h3>
+        <p class="govuk-body-s">Planning authorities for county matters only: minerals extraction, waste disposal, and the county council's own development. Also statutory consultees for transport assessments on district council applications. Produce minerals and waste local plans. Do not typically operate building control.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--grey">DM (minerals/waste only)</span>
+          <span class="govuk-tag govuk-tag--green">PP (minerals &amp; waste)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">Unitary authorities</h3>
+        <p class="govuk-body-s">Full LPA responsibilities combining district and county planning functions. Handle all application types including minerals and waste. Produce a single local plan covering all matters. Operate building control.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM (all types)</span>
+          <span class="govuk-tag govuk-tag--orange">BC</span>
+          <span class="govuk-tag govuk-tag--green">PP (all)</span>
+        </div>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">Metropolitan borough councils</h3>
+        <p class="govuk-body-s">Full LPA responsibilities equivalent to unitary authorities. May collaborate on strategic planning through combined authorities or joint planning arrangements.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM</span>
+          <span class="govuk-tag govuk-tag--orange">BC</span>
+          <span class="govuk-tag govuk-tag--green">PP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">London borough councils</h3>
+        <p class="govuk-body-s">LPAs for most development, but strategic applications (referable applications above specified thresholds) are subject to Greater London Authority oversight and potential call-in by the Mayor. The London Plan provides the overarching spatial framework; borough local plans must be in general conformity with it.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM (GLA oversight for strategic)</span>
+          <span class="govuk-tag govuk-tag--orange">BC</span>
+          <span class="govuk-tag govuk-tag--green">PP (within London Plan)</span>
+        </div>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">National Park authorities</h3>
+        <p class="govuk-body-s">LPAs within their boundaries, with development management and local plan responsibilities. National Park purposes (conservation and enhancement of natural beauty) create additional policy constraints. Building control may be provided by the underlying district or unitary authority.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM</span>
+          <span class="govuk-tag govuk-tag--grey">BC (may be district/unitary)</span>
+          <span class="govuk-tag govuk-tag--green">PP</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-applicability-card">
+        <h3 class="govuk-heading-s">Mayoral development corporations</h3>
+        <p class="govuk-body-s">LPAs within designated areas (e.g. Old Oak and Park Royal Development Corporation). Exercise development management and plan-making functions within their area, displacing the underlying borough council.</p>
+        <div class="pd-tag-row">
+          <span class="govuk-tag govuk-tag--blue">DM (within area)</span>
+          <span class="govuk-tag govuk-tag--green">PP (within area)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m">Delivery variation</h3>
+  <p class="govuk-body">Significant variation exists in how councils deliver planning functions:</p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Outsourced validation</strong> &mdash; some councils outsource initial validation checking to external providers or shared service centres</li>
+    <li><strong>Shared planning services</strong> &mdash; groups of district councils sharing back-office technology, planning officers, or both (e.g. joint planning units in county areas)</li>
+    <li><strong>Agency planners</strong> &mdash; widespread use of temporary and agency planning officers to manage caseload peaks, creating challenges for system access and training</li>
+    <li><strong>Building control competition</strong> &mdash; councils compete with private sector Approved Inspectors for building control work, with the local authority share of the market having declined significantly over recent decades</li>
+    <li><strong>Joint local plans</strong> &mdash; some authorities produce joint local plans with neighbouring councils, sharing evidence base preparation and examination costs</li>
+  </ul>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. BA-level drivers -->
+  <h2 class="govuk-heading-l" id="drivers">BA-level drivers</h2>
+
+  <p class="govuk-body">Several strategic drivers span all three sub-areas and shape the technology landscape for planning and development as a whole.</p>
+  <div class="lgam-provenance lgam-provenance--medium">
+    <span class="lgam-provenance__level">Evidence-informed</span>
+    <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
+  </div>
+
+  <div class="pd-driver-card">
+    <h3 class="govuk-heading-m">MHCLG digital planning programme</h3>
+    <p class="govuk-body">The Ministry of Housing, Communities and Local Government (MHCLG) has led a sustained programme of digital planning reform. The Local Digital fund has invested approximately <strong>&pound;20.7 million</strong> (comprising &pound;16.7 million in direct grant funding and &pound;3.9 million in delivery costs) into collaborative, council-led digital transformation across Discovery, Alpha, and Beta phases. This funding has engaged 55 lead councils and reached 145 councils overall, fostering cross-council collaboration that rejects isolated, bespoke software procurement in favour of shared, open-source architectural models.</p>
+  </div>
+
+  <div class="pd-driver-card pd-driver-card--odp">
+    <h3 class="govuk-heading-m">Open Digital Planning (ODP) community</h3>
+    <p class="govuk-body">ODP is a cross-sector partnership of local planning authorities, civil servants, software developers, and digital specialists co-designing a unified, data-driven planning ecosystem. Based on available evidence, the ODP community has produced two key products that are progressing through end-to-end pilots:</p>
+    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+      <li><strong>PlanX</strong> &mdash; a dynamic, data-driven submission portal that queries spatial constraint data in real-time to suppress irrelevant questions and capture structured data rather than PDF uploads. Evolved from the RIPA (Reducing Invalid Planning Applications) project.</li>
+      <li><strong>BOPS</strong> &mdash; the Back Office Planning System, a conceptual data-driven back-office alternative to proprietary legacy systems, initially scoped to fast-track determinations (lawful development certificates, householder applications). See the <a class="govuk-link" href="development-management.html#components">DM components detail</a> for the full technical breakdown.</li>
+    </ul>
+    <p class="govuk-body govuk-!-margin-bottom-0">See also: <a class="govuk-link" href="patterns.html#cross-council">ODP community collaboration patterns</a>.</p>
+  </div>
+
+  <div class="pd-driver-card pd-driver-card--data">
+    <h3 class="govuk-heading-m">Planning Data Platform and priority datasets</h3>
+    <p class="govuk-body">MHCLG established the national Planning Data Platform to serve as a harmonised backbone for indexing and publishing structured planning datasets from every local authority in England. The Digital Planning Improvement Fund (DPIF) provides targeted grants of <strong>&pound;50,000</strong> to local authorities for auditing, cleaning, standardising, and publishing critical data. Four priority datasets have been targeted:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Conservation areas (spatial polygons)</li>
+      <li>Listed buildings (outline data linked to the National Heritage List)</li>
+      <li>Tree Preservation Orders (point and polygon data)</li>
+      <li>Article 4 Directions (geospatial boundaries)</li>
+    </ul>
+    <p class="govuk-body govuk-!-margin-bottom-0">These standardised, machine-readable datasets (GeoJSON, CSV, open APIs) enable downstream PropTech integration and automated constraint checking during the application process. They connect to the <a class="govuk-link" href="../../../../index.html#integration">Integration</a> layer via planning.data.gov.uk APIs and underpin the <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> GIS platform.</p>
+  </div>
+
+  <div class="pd-driver-card pd-driver-card--lura">
+    <h3 class="govuk-heading-m">Levelling Up and Regeneration Act (LURA)</h3>
+    <p class="govuk-body">The Levelling Up and Regeneration Act introduces significant plan-making reform, with implications for all three sub-areas. It affects the statutory framework for local plan preparation, the Building Safety Act regime for building control, and the planning data and digital requirements for development management. The Act's detailed impacts are covered in each sub-area page.</p>
+  </div>
+
+  <div class="pd-driver-card pd-driver-card--transition">
+    <h3 class="govuk-heading-m">Document-centric to data-centric transition</h3>
+    <p class="govuk-body">The dominant architectural driver across all three sub-areas is the transition from document-centric to data-centric architecture. Based on available evidence from planning-research.md:</p>
+    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+      <li>Legacy systems are designed to process physical and digital documents (PDFs, TIFFs) rather than structured data</li>
+      <li>Critical development information is trapped within static documents, preventing automated spatial querying or aggregation for trend analysis</li>
+      <li>The back-office software market is highly consolidated with proprietary vendors whose closed database structures actively prevent interoperability</li>
+      <li>Migration costs exceed <strong>&pound;1 million</strong> per authority, creating severe vendor lock-in</li>
+      <li>The emerging alternative is a modular, API-first architecture with open data standards, structured data submission, and interchangeable components</li>
+    </ul>
+    <p class="govuk-body govuk-!-margin-bottom-0">See <a class="govuk-link" href="development-management.html#variation">architecture variation patterns</a> for the legacy vs emerging architecture comparison, and <a class="govuk-link" href="patterns.html#reusable">cross-cutting capability hypotheses</a> for broader reuse implications.</p>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 5. Profile pages -->
+  <h2 class="govuk-heading-l" id="profile-pages">Profile pages</h2>
+
+  <p class="govuk-body">This profile is structured as a hub page (you are here) linking to one page per architecturally distinct sub-area, plus a cross-cutting patterns page:</p>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-profile-card">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">About this business area</h3>
+          <p class="govuk-body govuk-!-font-size-16">Definition, boundary, functions overview, applicability, and drivers summary.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><strong>You are here</strong></p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-profile-card" style="border-top: 4px solid #1d70b8;">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="development-management.html" class="govuk-link">Development management</a></h3>
+          <p class="govuk-body govuk-!-font-size-16">Planning application processing: validation, consultation, assessment, determination, and enforcement. The richest evidence base of the three sub-areas.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-profile-card" style="border-top: 4px solid #f47738;">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="building-control.html" class="govuk-link">Building control</a></h3>
+          <p class="govuk-body govuk-!-font-size-16">Building regulations compliance, inspection, the Building Safety Act regime, and competition with Approved Inspectors.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-profile-card" style="border-top: 4px solid #00703c;">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="planning-policy.html" class="govuk-link">Planning policy</a></h3>
+          <p class="govuk-body govuk-!-font-size-16">Local Plan production, evidence gathering, public consultation, and neighbourhood planning.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pd-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pd-profile-card">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="patterns.html" class="govuk-link">Cross-cutting patterns</a></h3>
+          <p class="govuk-body govuk-!-font-size-16">Shared components, reusable capability hypotheses, cross-council patterns, and evidence position assessment.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+  </div>
+
+</main-content>

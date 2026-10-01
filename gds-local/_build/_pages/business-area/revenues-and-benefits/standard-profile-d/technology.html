@@ -1,0 +1,647 @@
+---
+title: Technology and capabilities
+caption: Revenues and benefits
+status: draft
+description: "Technology components and LGAM layer relationships for the Revenues and Benefits business area"
+layout: default
+parent: index.html
+parent_title: Revenues and benefits
+---
+<style>
+  /* Component cards */
+  .rb-component-card {
+    border: 1px solid #b1b4b6;
+    padding: 20px;
+    background: #fff;
+    height: 100%;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+  .rb-component-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-color: #1d70b8;
+  }
+  .rb-component-card h4 { margin-top: 0; margin-bottom: 8px; }
+  .rb-component-card p { margin-bottom: 10px; }
+
+  /* Stat cards */
+  .rb-stat-card {
+    background: #f3f2f1;
+    border-left: 4px solid #1d70b8;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+  }
+  .rb-stat-card .rb-stat-number {
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* Dependency cards */
+  .rb-dep-card {
+    border: 1px solid #b1b4b6;
+    padding: 15px;
+    background: #fff;
+    height: 100%;
+    margin-bottom: 15px;
+  }
+  .rb-dep-card h4 { margin-top: 0; margin-bottom: 8px; }
+
+  /* Comparison feature boxes */
+  .rb-comparison--integrated {
+    border-top: 4px solid #1d70b8;
+    background: #f3f2f1;
+    padding: 20px;
+    margin-bottom: 30px;
+    height: 100%;
+  }
+  .rb-comparison--bestofbreed {
+    border-top: 4px solid #00703c;
+    background: #f3f2f1;
+    padding: 20px;
+    margin-bottom: 30px;
+    height: 100%;
+  }
+
+  /* Dependency group heading */
+  .rb-dep-group-heading {
+    border-bottom: 2px solid #1d70b8;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+  }
+
+  /* Card grid spacing fix */
+  .rb-card-row { margin-bottom: 30px; }
+  .rb-card-row [class*="govuk-grid-column"] { margin-bottom: 15px; }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#components">Technology components</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#component-detail">Component detail</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#lgam-relationships">LGAM relationships</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format.</p>
+      <p class="govuk-body">It explores a structured, repeatable approach to describing business area architectures. Content is placeholder and the format may change based on feedback.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Revenues and benefits</span>
+  <h1 class="govuk-heading-xl">Technology and capabilities</h1>
+
+  <p class="govuk-body-l">This page describes the technology components that support the revenues and benefits business area, and how those components relate to the layers of the Local Government Architecture Model.</p>
+
+  <p class="govuk-body">Technology in revenues and benefits is characterised by a small number of specialist, service-specific systems &mdash; principally the revenues management system and the benefits assessment engine &mdash; supported by shared council <a href="../../../../index.html#capabilities" class="govuk-link">capabilities</a> (payments, forms, notifications) from the Capabilities layer. The revenues and benefits domain has one of the most developed third-party market offerings of any local government service area, with a handful of specialist vendors providing integrated suites.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- Technology components section -->
+  <h2 class="govuk-heading-l" id="components">Technology components</h2>
+
+  <p class="govuk-body">These are the technology components typically present in a revenues and benefits architecture. They are generic descriptions of functional components, not specific products or platforms.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general market understanding. Requires practitioner validation.</p>
+  </div>
+
+  <!-- Architecture zone diagram -->
+  <div class="arch-diagram-container" aria-label="Architecture zone diagram showing eight revenues and benefits technology components across five zones: External Feeds (top), Citizen Self-Service (left), Integration (middle), Core Revenues and Benefits (right), and Data/Registers (bottom)">
+    <svg viewBox="0 0 960 530" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
+      <defs>
+        <marker id="arrow-rb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b0c0c"/>
+        </marker>
+        <marker id="arrow-rb-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d70b8"/>
+        </marker>
+      </defs>
+
+      <!-- Zone: CITIZEN SELF-SERVICE (left column, full height) -->
+      <rect x="10" y="10" width="270" height="510" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
+      <text x="20" y="30" font-size="11" font-weight="bold" fill="#505a5f">CITIZEN SELF-SERVICE</text>
+
+      <!-- Zone: EXTERNAL FEEDS (top strip, spans right three zones) -->
+      <rect x="290" y="10" width="660" height="88" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
+      <text x="300" y="28" font-size="11" font-weight="bold" fill="#505a5f">EXTERNAL FEEDS</text>
+
+      <!-- Zone: INTEGRATION (middle column) -->
+      <rect x="290" y="108" width="155" height="282" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
+      <text x="300" y="126" font-size="11" font-weight="bold" fill="#505a5f">INTEGRATION</text>
+
+      <!-- Zone: CORE REVENUES &amp; BENEFITS (right column) -->
+      <rect x="455" y="108" width="495" height="282" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
+      <text x="465" y="126" font-size="11" font-weight="bold" fill="#505a5f">CORE REVENUES &amp; BENEFITS</text>
+
+      <!-- Zone: DATA / REGISTERS (bottom strip) -->
+      <rect x="290" y="400" width="660" height="120" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
+      <text x="300" y="418" font-size="11" font-weight="bold" fill="#505a5f">DATA / REGISTERS</text>
+
+      <!-- Component: Integration middleware (INTEGRATION zone) -->
+      <rect x="302" y="178" width="128" height="50" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="366" y="201" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Integration</text>
+      <text x="366" y="217" font-size="10" text-anchor="middle" fill="#505a5f">middleware / API</text>
+
+      <!-- Component: E-billing / self-service portal (CITIZEN SELF-SERVICE) -->
+      <rect x="28" y="195" width="232" height="65" fill="#fff" stroke="#00703c" stroke-width="2" rx="4"/>
+      <text x="144" y="223" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">E-billing /</text>
+      <text x="144" y="242" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">self-service portal</text>
+
+      <!-- Component: VOA interface (EXTERNAL FEEDS) -->
+      <rect x="305" y="28" width="148" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="379" y="52" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">VOA interface</text>
+      <text x="379" y="70" font-size="10" text-anchor="middle" fill="#505a5f">Valuation list feeds</text>
+
+      <!-- Component: DWP / CIS gateway (EXTERNAL FEEDS) -->
+      <rect x="475" y="28" width="185" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="567" y="52" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">DWP / CIS gateway</text>
+      <text x="567" y="70" font-size="10" text-anchor="middle" fill="#505a5f">Benefit verification &amp; UC migration</text>
+
+      <!-- Component: Revenues management system (CORE R&amp;B, top-left) -->
+      <rect x="470" y="138" width="225" height="65" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
+      <text x="582" y="166" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Revenues management</text>
+      <text x="582" y="185" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">system</text>
+
+      <!-- Component: Benefits assessment engine (CORE R&amp;B, mid-left) -->
+      <rect x="470" y="223" width="225" height="65" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
+      <text x="582" y="251" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Benefits assessment</text>
+      <text x="582" y="270" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">engine</text>
+
+      <!-- Component: Enforcement &amp; recovery module (CORE R&amp;B, top-right) -->
+      <rect x="715" y="138" width="220" height="65" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="825" y="162" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Enforcement &amp;</text>
+      <text x="825" y="180" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">recovery module</text>
+      <text x="825" y="196" font-size="10" text-anchor="middle" fill="#505a5f">Statutory recovery sequence</text>
+
+      <!-- Component: SPD review tool (CORE R&amp;B, mid-right) -->
+      <rect x="715" y="223" width="220" height="65" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="825" y="251" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">SPD review tool</text>
+      <text x="825" y="269" font-size="10" text-anchor="middle" fill="#505a5f">Data matching &amp; fraud</text>
+
+      <!-- Component: Document management (DATA/REGISTERS) -->
+      <rect x="305" y="425" width="200" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="405" y="452" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Document management</text>
+      <text x="405" y="469" font-size="10" text-anchor="middle" fill="#505a5f">Evidence scanning &amp; retrieval</text>
+
+      <!-- Component: LLPG / UPRN register (DATA/REGISTERS) -->
+      <rect x="528" y="425" width="200" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
+      <text x="628" y="452" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">LLPG / UPRN register</text>
+      <text x="628" y="469" font-size="10" text-anchor="middle" fill="#505a5f">Property address data</text>
+
+      <!-- Arrow: Portal to Integration zone -->
+      <line x1="260" y1="227" x2="288" y2="220" stroke="#0b0c0c" stroke-width="2" marker-end="url(#arrow-rb)"/>
+
+      <!-- Arrow: Integration to Revenues management -->
+      <line x1="445" y1="175" x2="469" y2="170" stroke="#1d70b8" stroke-width="2" marker-end="url(#arrow-rb-blue)"/>
+      <text x="454" y="165" font-size="10" text-anchor="middle" fill="#1d70b8">Transactions</text>
+
+      <!-- Arrow: Integration to Benefits engine -->
+      <line x1="445" y1="252" x2="469" y2="256" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
+
+      <!-- Arrow: VOA down to Revenues management -->
+      <line x1="379" y1="83" x2="515" y2="136" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
+      <text x="452" y="96" font-size="10" fill="#1d70b8">Valuation data</text>
+
+      <!-- Arrow: DWP/CIS down to Benefits engine -->
+      <line x1="567" y1="83" x2="567" y2="221" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
+      <text x="578" y="130" font-size="10" fill="#1d70b8">Verification</text>
+
+      <!-- Arrow: Revenues to Enforcement -->
+      <line x1="695" y1="168" x2="714" y2="168" stroke="#0b0c0c" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb)"/>
+      <text x="703" y="162" font-size="10" fill="#505a5f">Recovery</text>
+
+      <!-- Arrow: Benefits engine to Document management -->
+      <path d="M 530 288 L 435 423" fill="none" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
+      <text x="453" y="360" font-size="10" fill="#1d70b8">Evidence</text>
+
+      <!-- Arrow: LLPG up to Revenues management -->
+      <path d="M 628 425 L 597 205" fill="none" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
+      <text x="645" y="320" font-size="10" fill="#1d70b8" transform="rotate(-80 645 320)">Property</text>
+
+      <!-- Notation legend (bottom-right of DATA/REGISTERS zone) -->
+      <line x1="755" y1="435" x2="795" y2="435" stroke="#0b0c0c" stroke-width="2"/>
+      <text x="800" y="439" font-size="10" fill="#505a5f">Direct flow</text>
+      <line x1="755" y1="452" x2="795" y2="452" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4"/>
+      <text x="800" y="456" font-size="10" fill="#505a5f">Data / API flow</text>
+      <rect x="755" y="465" width="18" height="11" fill="#fff" stroke="#00703c" stroke-width="2" rx="2"/>
+      <text x="778" y="474" font-size="10" fill="#505a5f">Citizen-facing</text>
+      <rect x="755" y="482" width="18" height="11" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="2"/>
+      <text x="778" y="491" font-size="10" fill="#505a5f">Core system</text>
+    </svg>
+  </div>
+
+  <p class="govuk-body">The diagram shows five architectural zones. The <strong>citizen self-service</strong> zone handles resident and business-facing interactions. The <strong>external feeds</strong> zone receives statutory data from government partners (VOA, DWP). The <strong>integration</strong> zone mediates data exchange. The <strong>core revenues &amp; benefits</strong> zone manages the statutory workflows. The <strong>data/registers</strong> zone provides shared property data and document services.</p>
+
+  <!-- Component summary cards -->
+  <h3 class="govuk-heading-m">Component overview</h3>
+
+  <div class="govuk-grid-row rb-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">Revenues management system</h4>
+        <p class="govuk-body-s">Core system of record for council tax and business rates billing, collection, and statutory recovery.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-revenues">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">Benefits assessment engine</h4>
+        <p class="govuk-body-s">Means-testing and determination for housing benefit and council tax support claims.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-benefits">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row rb-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">E-billing and self-service portal</h4>
+        <p class="govuk-body-s">Citizen-facing digital channel for billing, benefit, and change-of-circumstances interactions.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--green">Potentially reusable</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-portal">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">Document management</h4>
+        <p class="govuk-body-s">Scanning, indexing, and retrieval of benefit evidence documents and correspondence.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-docmgmt">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row rb-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">VOA interface</h4>
+        <p class="govuk-body-s">Automated data feed from the Valuation Office Agency for council tax bands and business rateable values.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-voa">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">DWP / CIS gateway</h4>
+        <p class="govuk-body-s">Customer Information System connection for benefit verification and Universal Credit managed migration.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-dwp">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row rb-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">Single person discount review tool</h4>
+        <p class="govuk-body-s">Data matching against credit reference agency data to identify potentially fraudulent SPD claims.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-spd">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-component-card">
+        <h4 class="govuk-heading-s">Enforcement and recovery module</h4>
+        <p class="govuk-body-s">Statutory recovery process management for council tax and business rates arrears, from reminder to liability order.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--grey">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-enforcement">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- Component detail section -->
+  <h2 class="govuk-heading-l" id="component-detail">Component detail</h2>
+
+  <details class="govuk-details" id="detail-revenues">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Revenues management system</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The revenues management system is the primary system of record for council tax and business rates. It maintains the billing account for every liable property and ratepayer in the council&rsquo;s area, processes the annual billing run, manages in-year changes (occupancy changes, new properties, discounts and exemptions), and drives the statutory recovery process.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Council tax billing, collection, and recovery</li>
+        <li>Business rates (NNDR) billing, collection, and recovery</li>
+        <li>Annual billing runs and direct debit processing</li>
+        <li>Discount and exemption management (single person discount, student exemption, empty properties, etc.)</li>
+        <li>Statutory recovery sequence (reminders, summonses, liability orders)</li>
+        <li>Council tax register maintenance</li>
+        <li>VOA data feed processing (band changes, new properties, splits/merges)</li>
+        <li>Business rates relief calculation and management</li>
+        <li>Collection fund accounting outputs</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> This system is specialist and not reusable across other council functions. The council tax and business rates regimes have no equivalent in other local authority services. The market is dominated by a small number of specialist vendors (Civica, NEC/Northgate, STAX, Capita). See the <a href="ecosystem.html" class="govuk-link">Dependencies and landscape</a> page for architecture archetypes.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-benefits">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Benefits assessment engine</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The benefits assessment engine processes claims for housing benefit and council tax support. It applies means-testing calculations based on claimant income, capital, household composition, and residency; manages evidence collection and verification; produces determination decisions; and generates determination letters. It also handles overpayment identification, calculation, and recovery.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Housing benefit claims processing (new claims, changes, reviews, renewals)</li>
+        <li>Council tax support / council tax reduction assessment</li>
+        <li>Means-testing calculations (income, capital, household composition)</li>
+        <li>Evidence management and verification workflow</li>
+        <li>Determination decision and letter generation</li>
+        <li>Overpayment identification, calculation, and recovery</li>
+        <li>Discretionary housing payment assessment</li>
+        <li>DWP/CIS interface for benefit verification</li>
+        <li>Housing benefit subsidy claim export</li>
+        <li>Annual CTR scheme rule configuration</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The housing benefit and CTR means-testing rules are specific to this service. However, the underlying means-testing capability (income and capital assessment) has some reuse potential for other council services that assess eligibility (free school meals, blue badge). In practice, this is rarely exploited because vendor products do not expose their calculation engines as shared services. See <a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a> for the broader context.</p>
+      <p class="govuk-body"><strong>Note on Universal Credit transition:</strong> The working-age housing benefit caseload is declining as claimants are migrated to DWP Universal Credit. Councils retain pensioner housing benefit and the CTR scheme. The long-term future of the benefits assessment engine is therefore to become primarily a pensioner housing benefit and CTR system.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-portal">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">E-billing and self-service portal</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The self-service portal provides the citizen-facing digital interface for revenues and benefits interactions. It allows residents and businesses to view their bills, make payments, report changes in circumstances, apply for discounts and exemptions, submit benefit claims, and view correspondence.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Online council tax bill viewing and payment</li>
+        <li>Online business rates bill viewing and payment</li>
+        <li>Change of address notification</li>
+        <li>Single person discount application</li>
+        <li>Discount and exemption applications (student, severely mentally impaired, etc.)</li>
+        <li>Housing benefit and CTR online claim submission</li>
+        <li>Change of circumstances reporting for benefits claimants</li>
+        <li>Direct debit setup and amendment</li>
+        <li>Correspondence and decision letter access</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Potentially reusable</span> The e-billing pattern &mdash; view a bill, make a payment, report a change &mdash; is architecturally similar to other council billing functions (trade waste, planning fees, licensing renewals, garden waste subscriptions). In principle the portal pattern could be abstracted and reused via the shared <a href="../../../../index.html#capabilities" class="govuk-link">Forms</a> and <a href="../../../../index.html#capabilities" class="govuk-link">Payments</a> capabilities; in practice, portal implementations tend to be service-specific because the back-end data model differs between service areas.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-docmgmt">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Document management</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Document management supports the evidence-heavy benefits assessment process. Claimants submit documentary evidence (proof of income, bank statements, tenancy agreements, identity documents) and these must be captured, associated with the correct claim, and made available to assessors. Both inbound scanning of paper documents and digital upload are typically supported.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Scanning and indexing of incoming benefits evidence</li>
+        <li>Digital document upload and association with claims</li>
+        <li>Document retrieval for assessors</li>
+        <li>Correspondence scanning and filing</li>
+        <li>Audit trail of evidence received and assessed</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span> Document scanning, indexing, and retrieval is a generic capability with applications across council services. Housing, social care, planning, and licensing all handle significant volumes of documents. Many councils operate a shared document management platform. This component aligns with both the <a href="../../../../index.html#data-and-information" class="govuk-link">Data and Information layer</a> and the <a href="../../../../index.html#capabilities" class="govuk-link">Capabilities layer</a> (forms and evidence capture).</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-voa">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">VOA interface</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The VOA interface receives valuation list data and updates from the Valuation Office Agency. The council tax valuation list (property bands A&ndash;H) and the non-domestic rating list (rateable values) are maintained by VOA, not by councils. Councils receive automated updates when valuations change, new properties are added to the list, or properties are removed, split, or merged. These updates must be processed into the revenues management system to ensure accurate billing.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Automated receipt of council tax valuation list updates from VOA</li>
+        <li>Automated receipt of non-domestic rating list updates from VOA</li>
+        <li>Processing of band changes, new property additions, and deletions</li>
+        <li>Handling of banding and rating appeals outcomes</li>
+        <li>Reconciliation of local property records with VOA list</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The VOA interface is specific to revenues and benefits. The VOA data formats and integration patterns are defined by VOA and HMRC. This is an <a href="../../../../index.html#integration" class="govuk-link">Integration layer</a> component specifically for revenues.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-dwp">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">DWP / CIS gateway</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The DWP/CIS gateway connects the council&rsquo;s benefits system to DWP&rsquo;s Customer Information System. This supports real-time and batch verification of benefit entitlement, income, and claimant identity during housing benefit assessment. It also receives Universal Credit notifications (when working-age claimants are migrated) and supports the housing benefit subsidy claim process.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Real-time CIS benefit verification during claims assessment</li>
+        <li>Batch data matching for fraud detection and change of circumstance identification</li>
+        <li>Universal Credit notification receipt (managed migration events)</li>
+        <li>Housing benefit subsidy claim data exchange</li>
+        <li>HMRC Real Time Information (RTI) earnings verification (via DWP gateway)</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The DWP/CIS and RTI integrations are specific to housing benefit and CTR assessment. Access is governed by data sharing agreements specific to local authority benefits administration. This is an <a href="../../../../index.html#integration" class="govuk-link">Integration layer</a> component.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-spd">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Single person discount review tool</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The single person discount (SPD) review tool performs data matching against external datasets (principally credit reference agency data) to identify council tax accounts where the single person discount may be being claimed incorrectly &mdash; typically because a second adult is present at the property but not disclosed. This is a proactive fraud prevention and revenue protection measure.</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Automated matching of council tax accounts against credit reference agency data</li>
+        <li>Identification of accounts where multiple adults may be present</li>
+        <li>Case management for review and investigation of flagged accounts</li>
+        <li>Correspondence to residents to confirm or withdraw discount claims</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The SPD review tool is specific to council tax administration. However, the underlying data matching capability (matching council data against credit reference agency data for fraud prevention) could in principle be reused across other council services. This is discussed further on the <a href="ecosystem.html#reusable" class="govuk-link">Dependencies and landscape page</a>.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-enforcement">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Enforcement and recovery module</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> The enforcement and recovery module manages the statutory recovery process for council tax and business rates arrears. The legally defined recovery sequence &mdash; reminder, final notice, summons, liability order, enforcement &mdash; must be followed in order, with compliant statutory notices generated at each stage. The module tracks the enforcement stage for each account and manages the referral to enforcement agents (bailiffs) and other recovery methods (attachment of earnings, charging orders, committal proceedings).</p>
+      <h4 class="govuk-heading-s">Functions supported</h4>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Generation of statutory recovery notices (reminder, final notice, summons)</li>
+        <li>Bulk court application management for liability orders</li>
+        <li>Enforcement agent referral and status tracking</li>
+        <li>Attachment of earnings order processing</li>
+        <li>Recovery strategy management (payment arrangement, vulnerability flagging)</li>
+        <li>Audit trail of all recovery action for each account</li>
+      </ul>
+      <h4 class="govuk-heading-s">Reusability</h4>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The statutory recovery process is specific to council tax and NNDR &mdash; the legislation is service-specific and the notices must meet statutory content requirements. This module is typically either part of the revenues management system or a closely integrated add-on from the same vendor.</p>
+    </div>
+  </details>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- LGAM layer relationships section -->
+  <h2 class="govuk-heading-l" id="lgam-relationships">LGAM layer relationships</h2>
+
+  <p class="govuk-body">The following diagram maps revenues and benefits technology components to their position in the LGAM nine-layer model.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Content requires practitioner validation.</p>
+  </div>
+
+  <!-- LGAM layer stack SVG -->
+  <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with revenues and benefits components labelled within each relevant layer">
+    <svg viewBox="0 0 900 480" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
+
+      <!-- Layer 1: Public Channels -->
+      <rect x="10" y="10" width="880" height="48" fill="#CC00CC" fill-opacity="0.12" stroke="#CC00CC" stroke-width="2" rx="3"/>
+      <text x="20" y="38" font-size="12" font-weight="bold" fill="#CC00CC">Public Channels</text>
+      <text x="200" y="38" font-size="11" fill="#0b0c0c">Self-service portal &bull; Council website billing pages &bull; Phone / in-person service</text>
+
+      <!-- Layer 2: Council Interfaces -->
+      <rect x="10" y="64" width="880" height="48" fill="#800080" fill-opacity="0.10" stroke="#800080" stroke-width="2" rx="3"/>
+      <text x="20" y="92" font-size="12" font-weight="bold" fill="#800080">Council Interfaces</text>
+      <text x="200" y="92" font-size="11" fill="#0b0c0c">API gateway (VOA feeds, DWP/CIS, HMRC RTI) &bull; Online accounts</text>
+
+      <!-- Layer 3: Capabilities -->
+      <rect x="10" y="118" width="880" height="48" fill="#000080" fill-opacity="0.08" stroke="#000080" stroke-width="2" rx="3"/>
+      <text x="20" y="146" font-size="12" font-weight="bold" fill="#000080">Capabilities</text>
+      <text x="200" y="146" font-size="11" fill="#0b0c0c">Payments &bull; Forms (discount/exemption applications) &bull; Notifications &bull; Identity</text>
+
+      <!-- Layer 4: Business Areas -->
+      <rect x="10" y="172" width="880" height="48" fill="#0000FF" fill-opacity="0.06" stroke="#0000FF" stroke-width="2" rx="3"/>
+      <text x="20" y="200" font-size="12" font-weight="bold" fill="#0000FF">Business Areas</text>
+      <text x="200" y="200" font-size="11" fill="#0b0c0c">Revenues &amp; Benefits (this profile) &bull; Housing &bull; Corporate Finance</text>
+
+      <!-- Layer 5: Corporate Areas -->
+      <rect x="10" y="226" width="880" height="48" fill="#696969" fill-opacity="0.08" stroke="#696969" stroke-width="2" rx="3"/>
+      <text x="20" y="254" font-size="12" font-weight="bold" fill="#696969">Corporate Areas</text>
+      <text x="200" y="254" font-size="11" fill="#505a5f">Finance (collection fund, precept remittances) &bull; Legal (enforcement, liability orders)</text>
+
+      <!-- Layer 6: Foundational Technology -->
+      <rect x="10" y="280" width="880" height="48" fill="#008080" fill-opacity="0.08" stroke="#008080" stroke-width="2" rx="3"/>
+      <text x="20" y="308" font-size="12" font-weight="bold" fill="#008080">Foundational Technology</text>
+      <text x="200" y="308" font-size="11" fill="#0b0c0c">Infrastructure (on-premise / cloud-hosted) &bull; Document management platform</text>
+
+      <!-- Layer 7: Integration -->
+      <rect x="10" y="334" width="880" height="48" fill="#6B6B00" fill-opacity="0.08" stroke="#6B6B00" stroke-width="2" rx="3"/>
+      <text x="20" y="362" font-size="12" font-weight="bold" fill="#6B6B00">Integration</text>
+      <text x="200" y="362" font-size="11" fill="#0b0c0c">VOA data feed &bull; DWP/CIS gateway &bull; HMRC RTI &bull; Enforcement agent exchange</text>
+
+      <!-- Layer 8: Security -->
+      <rect x="10" y="388" width="880" height="48" fill="#CC0000" fill-opacity="0.08" stroke="#CC0000" stroke-width="2" rx="3"/>
+      <text x="20" y="416" font-size="12" font-weight="bold" fill="#CC0000">Security</text>
+      <text x="200" y="416" font-size="11" fill="#0b0c0c">Role-based access &bull; Audit logging (sensitive financial data) &bull; Data sharing agreements</text>
+
+      <!-- Layer 9: Data and Information -->
+      <rect x="10" y="442" width="880" height="48" fill="#800000" fill-opacity="0.08" stroke="#800000" stroke-width="2" rx="3"/>
+      <text x="20" y="470" font-size="12" font-weight="bold" fill="#800000">Data and Information</text>
+      <text x="200" y="470" font-size="11" fill="#0b0c0c">Council tax register &bull; LLPG/UPRN &bull; Benefits caseload data &bull; VOA valuation lists</text>
+
+    </svg>
+  </div>
+
+  <h3 class="govuk-heading-m">Detailed layer mapping</h3>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body">Relationships shown are indicative and based on general understanding of revenues and benefits architecture. They have not been validated through primary research with councils. <span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+  </div>
+
+  <table class="govuk-table">
+    <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Revenues and benefits components mapped to LGAM layers</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header" style="width: 25%;">LGAM layer</th>
+        <th scope="col" class="govuk-table__header" style="width: 30%;">Components</th>
+        <th scope="col" class="govuk-table__header" style="width: 45%;">R&amp;B context</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell">Self-service portal, council website, telephone</td>
+        <td class="govuk-table__cell">Citizen and business-facing access to billing accounts, payment, change of circumstances, benefit claims. The self-service portal is the primary digital channel; phone and in-person remain important for residents with limited digital access.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell">API gateway (VOA, DWP, HMRC)</td>
+        <td class="govuk-table__cell">Receives statutory data feeds from VOA (valuation list updates) and DWP (CIS verification, Universal Credit notifications). Outbound interfaces for housing benefit subsidy claims and enforcement agent data exchange.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../payments.html">Payments</a>, <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a>, Notifications, Identity</td>
+        <td class="govuk-table__cell">Council tax and rates payment collection (and housing benefit/DHP outbound payments). Online application forms for discounts, exemptions, and benefit claims. Annual billing notifications, recovery notices, and determination letters &mdash; one of the highest-volume notification use cases. Identity verification for benefit claimants.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell">VOA data feed, DWP/CIS gateway, HMRC RTI, enforcement agent exchange</td>
+        <td class="govuk-table__cell">Automated inbound feed from VOA for valuation list changes. Real-time and batch connection to DWP CIS for benefit verification and UC migration notifications. HMRC RTI earnings data via DWP gateway. Bidirectional data exchange with enforcement agents following liability orders.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell">Council tax register, LLPG/UPRN, benefits caseload data</td>
+        <td class="govuk-table__cell">The council tax register (liable persons, banding, discounts) is a key council data asset consumed by electoral registration and housing. The revenues system depends on LLPG/UPRN for property address matching. Benefits caseload data supports subsidy claims and DWP audit.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell">Infrastructure (on-premise / cloud-hosted)</td>
+        <td class="govuk-table__cell">Hosting for revenues and benefits systems. The revenues management system and benefits assessment engine are typically hosted on the same infrastructure, often provided or managed by the specialist vendor. Migration to cloud-hosted models is underway in the sector.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell">Role-based access, audit logging, data sharing agreements</td>
+        <td class="govuk-table__cell">Revenues and benefits systems hold sensitive financial and personal data (income, capital, benefit history). Role-based access must restrict staff to relevant data and functions. Strong audit logging of all access is required. Data sharing agreements with DWP, HMRC, and credit reference agencies require formal legal gateways and governance.</td>
+      </tr>
+    </tbody>
+  </table>
+
+</main-content>
