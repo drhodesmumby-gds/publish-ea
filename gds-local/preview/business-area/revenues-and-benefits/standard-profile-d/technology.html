@@ -223,127 +223,50 @@
 
   <!-- Architecture zone diagram -->
   <div class="arch-diagram-container" aria-label="Architecture zone diagram showing eight revenues and benefits technology components across five zones: External Feeds (top), Citizen Self-Service (left), Integration (middle), Core Revenues and Benefits (right), and Data/Registers (bottom)">
-    <svg viewBox="0 0 960 530" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
-      <defs>
-        <marker id="arrow-rb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b0c0c"/>
-        </marker>
-        <marker id="arrow-rb-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d70b8"/>
-        </marker>
-      </defs>
+    <pre class="mermaid">
+flowchart LR
+  subgraph CITIZEN["CITIZEN SELF-SERVICE"]
+    portal["E-billing /<br/>self-service portal"]
+  end
 
-      <!-- Zone: CITIZEN SELF-SERVICE (left column, full height) -->
-      <rect x="10" y="10" width="270" height="510" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="20" y="30" font-size="11" font-weight="bold" fill="#505a5f">CITIZEN SELF-SERVICE</text>
+  subgraph EXTERNAL["EXTERNAL FEEDS"]
+    voa["VOA interface"]
+    dwp["DWP / CIS gateway"]
+  end
 
-      <!-- Zone: EXTERNAL FEEDS (top strip, spans right three zones) -->
-      <rect x="290" y="10" width="660" height="88" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="300" y="28" font-size="11" font-weight="bold" fill="#505a5f">EXTERNAL FEEDS</text>
+  subgraph INTEG["INTEGRATION"]
+    middleware["Integration<br/>middleware / API"]
+  end
 
-      <!-- Zone: INTEGRATION (middle column) -->
-      <rect x="290" y="108" width="155" height="282" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="300" y="126" font-size="11" font-weight="bold" fill="#505a5f">INTEGRATION</text>
+  subgraph CORE["CORE REVENUES &amp; BENEFITS"]
+    revenues["Revenues management<br/>system"]
+    benefits["Benefits assessment<br/>engine"]
+    enforcement["Enforcement &amp;<br/>recovery module"]
+    spd["SPD review tool"]
+  end
 
-      <!-- Zone: CORE REVENUES &amp; BENEFITS (right column) -->
-      <rect x="455" y="108" width="495" height="282" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="465" y="126" font-size="11" font-weight="bold" fill="#505a5f">CORE REVENUES &amp; BENEFITS</text>
+  subgraph DATAREG["DATA / REGISTERS"]
+    docmgmt["Document management"]
+    llpg["LLPG / UPRN register"]
+  end
 
-      <!-- Zone: DATA / REGISTERS (bottom strip) -->
-      <rect x="290" y="400" width="660" height="120" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="300" y="418" font-size="11" font-weight="bold" fill="#505a5f">DATA / REGISTERS</text>
+  portal -->|"Transactions"| middleware
+  middleware -.->|"Transactions"| revenues
+  middleware -.->|"Claims"| benefits
+  voa -.->|"Valuation data"| revenues
+  dwp -.->|"Verification"| benefits
+  revenues -.->|"Recovery"| enforcement
+  benefits -.->|"Evidence"| docmgmt
+  llpg -.->|"Property data"| revenues
 
-      <!-- Component: Integration middleware (INTEGRATION zone) -->
-      <rect x="302" y="178" width="128" height="50" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="366" y="201" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Integration</text>
-      <text x="366" y="217" font-size="10" text-anchor="middle" fill="#505a5f">middleware / API</text>
+  classDef public fill:#fff,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+  classDef core fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef blueborder fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
 
-      <!-- Component: E-billing / self-service portal (CITIZEN SELF-SERVICE) -->
-      <rect x="28" y="195" width="232" height="65" fill="#fff" stroke="#00703c" stroke-width="2" rx="4"/>
-      <text x="144" y="223" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">E-billing /</text>
-      <text x="144" y="242" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">self-service portal</text>
-
-      <!-- Component: VOA interface (EXTERNAL FEEDS) -->
-      <rect x="305" y="28" width="148" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="379" y="52" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">VOA interface</text>
-      <text x="379" y="70" font-size="10" text-anchor="middle" fill="#505a5f">Valuation list feeds</text>
-
-      <!-- Component: DWP / CIS gateway (EXTERNAL FEEDS) -->
-      <rect x="475" y="28" width="185" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="567" y="52" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">DWP / CIS gateway</text>
-      <text x="567" y="70" font-size="10" text-anchor="middle" fill="#505a5f">Benefit verification &amp; UC migration</text>
-
-      <!-- Component: Revenues management system (CORE R&amp;B, top-left) -->
-      <rect x="470" y="138" width="225" height="65" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
-      <text x="582" y="166" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Revenues management</text>
-      <text x="582" y="185" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">system</text>
-
-      <!-- Component: Benefits assessment engine (CORE R&amp;B, mid-left) -->
-      <rect x="470" y="223" width="225" height="65" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
-      <text x="582" y="251" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Benefits assessment</text>
-      <text x="582" y="270" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">engine</text>
-
-      <!-- Component: Enforcement &amp; recovery module (CORE R&amp;B, top-right) -->
-      <rect x="715" y="138" width="220" height="65" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="825" y="162" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Enforcement &amp;</text>
-      <text x="825" y="180" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">recovery module</text>
-      <text x="825" y="196" font-size="10" text-anchor="middle" fill="#505a5f">Statutory recovery sequence</text>
-
-      <!-- Component: SPD review tool (CORE R&amp;B, mid-right) -->
-      <rect x="715" y="223" width="220" height="65" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="825" y="251" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">SPD review tool</text>
-      <text x="825" y="269" font-size="10" text-anchor="middle" fill="#505a5f">Data matching &amp; fraud</text>
-
-      <!-- Component: Document management (DATA/REGISTERS) -->
-      <rect x="305" y="425" width="200" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="405" y="452" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Document management</text>
-      <text x="405" y="469" font-size="10" text-anchor="middle" fill="#505a5f">Evidence scanning &amp; retrieval</text>
-
-      <!-- Component: LLPG / UPRN register (DATA/REGISTERS) -->
-      <rect x="528" y="425" width="200" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="628" y="452" font-size="12" font-weight="bold" text-anchor="middle" fill="#0b0c0c">LLPG / UPRN register</text>
-      <text x="628" y="469" font-size="10" text-anchor="middle" fill="#505a5f">Property address data</text>
-
-      <!-- Arrow: Portal to Integration zone -->
-      <line x1="260" y1="227" x2="288" y2="220" stroke="#0b0c0c" stroke-width="2" marker-end="url(#arrow-rb)"/>
-
-      <!-- Arrow: Integration to Revenues management -->
-      <line x1="445" y1="175" x2="469" y2="170" stroke="#1d70b8" stroke-width="2" marker-end="url(#arrow-rb-blue)"/>
-      <text x="454" y="165" font-size="10" text-anchor="middle" fill="#1d70b8">Transactions</text>
-
-      <!-- Arrow: Integration to Benefits engine -->
-      <line x1="445" y1="252" x2="469" y2="256" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
-
-      <!-- Arrow: VOA down to Revenues management -->
-      <line x1="379" y1="83" x2="515" y2="136" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
-      <text x="452" y="96" font-size="10" fill="#1d70b8">Valuation data</text>
-
-      <!-- Arrow: DWP/CIS down to Benefits engine -->
-      <line x1="567" y1="83" x2="567" y2="221" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
-      <text x="578" y="130" font-size="10" fill="#1d70b8">Verification</text>
-
-      <!-- Arrow: Revenues to Enforcement -->
-      <line x1="695" y1="168" x2="714" y2="168" stroke="#0b0c0c" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb)"/>
-      <text x="703" y="162" font-size="10" fill="#505a5f">Recovery</text>
-
-      <!-- Arrow: Benefits engine to Document management -->
-      <path d="M 530 288 L 435 423" fill="none" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
-      <text x="453" y="360" font-size="10" fill="#1d70b8">Evidence</text>
-
-      <!-- Arrow: LLPG up to Revenues management -->
-      <path d="M 628 425 L 597 205" fill="none" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-rb-blue)"/>
-      <text x="645" y="320" font-size="10" fill="#1d70b8" transform="rotate(-80 645 320)">Property</text>
-
-      <!-- Notation legend (bottom-right of DATA/REGISTERS zone) -->
-      <line x1="755" y1="435" x2="795" y2="435" stroke="#0b0c0c" stroke-width="2"/>
-      <text x="800" y="439" font-size="10" fill="#505a5f">Direct flow</text>
-      <line x1="755" y1="452" x2="795" y2="452" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4"/>
-      <text x="800" y="456" font-size="10" fill="#505a5f">Data / API flow</text>
-      <rect x="755" y="465" width="18" height="11" fill="#fff" stroke="#00703c" stroke-width="2" rx="2"/>
-      <text x="778" y="474" font-size="10" fill="#505a5f">Citizen-facing</text>
-      <rect x="755" y="482" width="18" height="11" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="2"/>
-      <text x="778" y="491" font-size="10" fill="#505a5f">Core system</text>
-    </svg>
+  class portal public
+  class revenues,benefits core
+  class voa,dwp,middleware,enforcement,spd,docmgmt,llpg blueborder
+    </pre>
   </div>
 
   <p class="govuk-body">The diagram shows five architectural zones. The <strong>citizen self-service</strong> zone handles resident and business-facing interactions. The <strong>external feeds</strong> zone receives statutory data from government partners (VOA, DWP). The <strong>integration</strong> zone mediates data exchange. The <strong>core revenues &amp; benefits</strong> zone manages the statutory workflows. The <strong>data/registers</strong> zone provides shared property data and document services.</p>
@@ -611,54 +534,84 @@
 
   <!-- LGAM layer stack SVG -->
   <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with revenues and benefits components labelled within each relevant layer">
-    <svg viewBox="0 0 900 480" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
+    <pre class="mermaid">
+flowchart TD
+  subgraph PC["Public Channels"]
+    pc1["Self-service portal"]
+    pc2["Council website billing pages"]
+    pc3["Phone / in-person"]
+  end
 
-      <!-- Layer 1: Public Channels -->
-      <rect x="10" y="10" width="880" height="48" fill="#CC00CC" fill-opacity="0.12" stroke="#CC00CC" stroke-width="2" rx="3"/>
-      <text x="20" y="38" font-size="12" font-weight="bold" fill="#CC00CC">Public Channels</text>
-      <text x="200" y="38" font-size="11" fill="#0b0c0c">Self-service portal &bull; Council website billing pages &bull; Phone / in-person service</text>
+  subgraph CI["Council Interfaces"]
+    ci1["API gateway<br/>(VOA, DWP/CIS, HMRC RTI)"]
+    ci2["Online accounts"]
+  end
 
-      <!-- Layer 2: Council Interfaces -->
-      <rect x="10" y="64" width="880" height="48" fill="#800080" fill-opacity="0.10" stroke="#800080" stroke-width="2" rx="3"/>
-      <text x="20" y="92" font-size="12" font-weight="bold" fill="#800080">Council Interfaces</text>
-      <text x="200" y="92" font-size="11" fill="#0b0c0c">API gateway (VOA feeds, DWP/CIS, HMRC RTI) &bull; Online accounts</text>
+  subgraph CAP["Capabilities"]
+    cap1["Payments"]
+    cap2["Forms"]
+    cap3["Notifications"]
+    cap4["Identity"]
+  end
 
-      <!-- Layer 3: Capabilities -->
-      <rect x="10" y="118" width="880" height="48" fill="#000080" fill-opacity="0.08" stroke="#000080" stroke-width="2" rx="3"/>
-      <text x="20" y="146" font-size="12" font-weight="bold" fill="#000080">Capabilities</text>
-      <text x="200" y="146" font-size="11" fill="#0b0c0c">Payments &bull; Forms (discount/exemption applications) &bull; Notifications &bull; Identity</text>
+  subgraph BA["Business Areas"]
+    ba1["Revenues &amp; Benefits"]
+    ba2["Housing"]
+    ba3["Corporate Finance"]
+  end
 
-      <!-- Layer 4: Business Areas -->
-      <rect x="10" y="172" width="880" height="48" fill="#0000FF" fill-opacity="0.06" stroke="#0000FF" stroke-width="2" rx="3"/>
-      <text x="20" y="200" font-size="12" font-weight="bold" fill="#0000FF">Business Areas</text>
-      <text x="200" y="200" font-size="11" fill="#0b0c0c">Revenues &amp; Benefits (this profile) &bull; Housing &bull; Corporate Finance</text>
+  subgraph CA["Corporate Areas"]
+    ca1["Finance<br/>(collection fund)"]
+    ca2["Legal<br/>(enforcement)"]
+  end
 
-      <!-- Layer 5: Corporate Areas -->
-      <rect x="10" y="226" width="880" height="48" fill="#696969" fill-opacity="0.08" stroke="#696969" stroke-width="2" rx="3"/>
-      <text x="20" y="254" font-size="12" font-weight="bold" fill="#696969">Corporate Areas</text>
-      <text x="200" y="254" font-size="11" fill="#505a5f">Finance (collection fund, precept remittances) &bull; Legal (enforcement, liability orders)</text>
+  subgraph FT["Foundational Technology"]
+    ft1["Infrastructure<br/>(on-prem / cloud)"]
+    ft2["Document mgmt platform"]
+  end
 
-      <!-- Layer 6: Foundational Technology -->
-      <rect x="10" y="280" width="880" height="48" fill="#008080" fill-opacity="0.08" stroke="#008080" stroke-width="2" rx="3"/>
-      <text x="20" y="308" font-size="12" font-weight="bold" fill="#008080">Foundational Technology</text>
-      <text x="200" y="308" font-size="11" fill="#0b0c0c">Infrastructure (on-premise / cloud-hosted) &bull; Document management platform</text>
+  subgraph INT["Integration"]
+    int1["VOA data feed"]
+    int2["DWP/CIS gateway"]
+    int3["HMRC RTI"]
+    int4["Enforcement agent exchange"]
+  end
 
-      <!-- Layer 7: Integration -->
-      <rect x="10" y="334" width="880" height="48" fill="#6B6B00" fill-opacity="0.08" stroke="#6B6B00" stroke-width="2" rx="3"/>
-      <text x="20" y="362" font-size="12" font-weight="bold" fill="#6B6B00">Integration</text>
-      <text x="200" y="362" font-size="11" fill="#0b0c0c">VOA data feed &bull; DWP/CIS gateway &bull; HMRC RTI &bull; Enforcement agent exchange</text>
+  subgraph SEC["Security"]
+    sec1["Role-based access"]
+    sec2["Audit logging"]
+    sec3["Data sharing agreements"]
+  end
 
-      <!-- Layer 8: Security -->
-      <rect x="10" y="388" width="880" height="48" fill="#CC0000" fill-opacity="0.08" stroke="#CC0000" stroke-width="2" rx="3"/>
-      <text x="20" y="416" font-size="12" font-weight="bold" fill="#CC0000">Security</text>
-      <text x="200" y="416" font-size="11" fill="#0b0c0c">Role-based access &bull; Audit logging (sensitive financial data) &bull; Data sharing agreements</text>
+  subgraph DI["Data and Information"]
+    di1["Council tax register"]
+    di2["LLPG/UPRN"]
+    di3["Benefits caseload data"]
+    di4["VOA valuation lists"]
+  end
 
-      <!-- Layer 9: Data and Information -->
-      <rect x="10" y="442" width="880" height="48" fill="#800000" fill-opacity="0.08" stroke="#800000" stroke-width="2" rx="3"/>
-      <text x="20" y="470" font-size="12" font-weight="bold" fill="#800000">Data and Information</text>
-      <text x="200" y="470" font-size="11" fill="#0b0c0c">Council tax register &bull; LLPG/UPRN &bull; Benefits caseload data &bull; VOA valuation lists</text>
+  PC --- CI --- CAP --- BA --- CA --- FT --- INT --- SEC --- DI
 
-    </svg>
+  classDef channels fill:#CC00CC15,stroke:#CC00CC,color:#0b0c0c
+  classDef interfaces fill:#80008015,stroke:#800080,color:#0b0c0c
+  classDef capabilities fill:#00008015,stroke:#000080,color:#0b0c0c
+  classDef business fill:#0000FF15,stroke:#0000FF,color:#0b0c0c
+  classDef corporate fill:#69696915,stroke:#696969,color:#0b0c0c
+  classDef foundational fill:#00808015,stroke:#008080,color:#0b0c0c
+  classDef integration fill:#6B6B0015,stroke:#6B6B00,color:#0b0c0c
+  classDef security fill:#CC000015,stroke:#CC0000,color:#0b0c0c
+  classDef data fill:#80000015,stroke:#800000,color:#0b0c0c
+
+  class pc1,pc2,pc3 channels
+  class ci1,ci2 interfaces
+  class cap1,cap2,cap3,cap4 capabilities
+  class ba1,ba2,ba3 business
+  class ca1,ca2 corporate
+  class ft1,ft2 foundational
+  class int1,int2,int3,int4 integration
+  class sec1,sec2,sec3 security
+  class di1,di2,di3,di4 data
+    </pre>
   </div>
 
   <h3 class="govuk-heading-m">Detailed layer mapping</h3>
@@ -765,6 +718,40 @@
   <script src="../../../../js/govuk-frontend.min.js"></script>
   <script>
     window.GOVUKFrontend.initAll();
+  </script>
+
+  <script>
+
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    look: 'classic',
+    themeVariables: {
+      primaryColor: '#f8f8f8',
+      primaryBorderColor: '#b1b4b6',
+      primaryTextColor: '#0b0c0c',
+      lineColor: '#0b0c0c',
+      secondaryColor: '#ffffff',
+      tertiaryColor: '#f3f2f1',
+      fontFamily: '"GDS Transport", Arial, sans-serif',
+      fontSize: '14px',
+      clusterBkg: '#f8f8f8',
+      clusterBorder: '#b1b4b6'
+    },
+    flowchart: {
+      padding: 20,
+      nodeSpacing: 30,
+      rankSpacing: 50,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+<script>
+
   </script>
 
   <dialog id="lgam-feedback-dialog" class="lgam-feedback-dialog" aria-labelledby="feedback-modal-title" aria-modal="true">

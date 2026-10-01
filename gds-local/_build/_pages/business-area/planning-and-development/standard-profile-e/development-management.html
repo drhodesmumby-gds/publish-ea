@@ -270,108 +270,45 @@ parent_title: Planning and development
 
   <!-- Architecture zone diagram -->
   <div class="arch-diagram-container" aria-label="Architecture zone diagram showing the seven development management technology components and their relationships across four zones: Public/Presentation, Integration, Core Back-Office, and Data/Spatial">
-    <svg viewBox="0 0 960 520" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
-      <defs>
-        <marker id="arrow-dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b0c0c"/>
-        </marker>
-        <marker id="arrow-dm-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d70b8"/>
-        </marker>
-      </defs>
+    <pre class="mermaid">
+flowchart LR
+  subgraph PUBLIC["PUBLIC / PRESENTATION"]
+    portal["Planning portal /<br/>submission engine"]
+    consultation["Public consultation<br/>platform"]
+    register["Planning register /<br/>public access"]
+  end
 
-      <!-- Zone: PUBLIC / PRESENTATION -->
-      <rect x="10" y="10" width="280" height="370" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="20" y="30" font-size="11" font-weight="bold" fill="#505a5f">PUBLIC / PRESENTATION</text>
+  subgraph INTEGRATION["INTEGRATION"]
+    validation["Validation &amp;<br/>rules engine"]
+  end
 
-      <!-- Zone: INTEGRATION -->
-      <rect x="310" y="10" width="170" height="370" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="320" y="30" font-size="11" font-weight="bold" fill="#505a5f">INTEGRATION</text>
+  subgraph BACKOFFICE["CORE BACK-OFFICE"]
+    cms["Back-office case<br/>management system"]
+  end
 
-      <!-- Zone: CORE BACK-OFFICE -->
-      <rect x="500" y="10" width="450" height="370" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="510" y="30" font-size="11" font-weight="bold" fill="#505a5f">CORE BACK-OFFICE</text>
+  subgraph DATA["DATA / SPATIAL"]
+    gis["GIS / spatial<br/>data platform"]
+    docs["Document<br/>management"]
+  end
 
-      <!-- Zone: DATA / SPATIAL -->
-      <rect x="310" y="400" width="640" height="110" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="320" y="420" font-size="11" font-weight="bold" fill="#505a5f">DATA / SPATIAL</text>
+  portal -->|"Structured data"| validation
+  validation -->|"Validated data"| cms
+  cms -.->|"Consultation"| consultation
+  cms -.->|"Publish decisions"| register
+  cms <-.->|"Spatial queries"| gis
+  cms -.->|"Store / retrieve"| docs
+  portal -.->|"Constraint lookup"| gis
 
-      <!-- Component: Planning Portal / Submission Engine -->
-      <rect x="30" y="50" width="240" height="60" fill="#fff" stroke="#00703c" stroke-width="2" rx="4"/>
-      <text x="150" y="75" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Planning portal /</text>
-      <text x="150" y="93" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">submission engine</text>
+  classDef public fill:#fff,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+  classDef integration fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+  classDef core fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef data fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
 
-      <!-- Component: Public Consultation Platform -->
-      <rect x="30" y="160" width="240" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="150" y="185" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Public consultation</text>
-      <text x="150" y="203" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">platform</text>
-
-      <!-- Component: Planning Register / Public Access -->
-      <rect x="30" y="270" width="240" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="150" y="295" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Planning register /</text>
-      <text x="150" y="313" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">public access</text>
-
-      <!-- Component: Validation and Rules Engine -->
-      <rect x="325" y="70" width="140" height="80" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="395" y="100" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Validation &amp;</text>
-      <text x="395" y="118" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">rules engine</text>
-
-      <!-- Component: Back-office Case Management -->
-      <rect x="530" y="50" width="240" height="80" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
-      <text x="650" y="80" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Back-office case</text>
-      <text x="650" y="100" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0c0c">management system</text>
-      <text x="650" y="120" font-size="11" text-anchor="middle" fill="#505a5f">Core processing engine</text>
-
-      <!-- Component: GIS / Spatial Data Platform -->
-      <rect x="340" y="435" width="240" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="460" y="460" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">GIS / spatial data platform</text>
-      <text x="460" y="478" font-size="11" text-anchor="middle" fill="#505a5f">Constraints, mapping, UPRN</text>
-
-      <!-- Component: Document Management -->
-      <rect x="620" y="435" width="240" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="740" y="460" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Document management</text>
-      <text x="740" y="478" font-size="11" text-anchor="middle" fill="#505a5f">Storage, indexing, versioning</text>
-
-      <!-- Arrows: Portal to Rules Engine -->
-      <line x1="270" y1="80" x2="320" y2="95" stroke="#0b0c0c" stroke-width="2" marker-end="url(#arrow-dm)"/>
-
-      <!-- Arrows: Rules Engine to Back-office -->
-      <line x1="465" y1="100" x2="525" y2="85" stroke="#1d70b8" stroke-width="2" marker-end="url(#arrow-dm-blue)"/>
-      <text x="498" y="82" font-size="10" text-anchor="middle" fill="#1d70b8">Validated data</text>
-
-      <!-- Arrows: Back-office to Consultation (bidirectional) -->
-      <line x1="530" y1="130" x2="395" y2="175" stroke="#0b0c0c" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-dm)"/>
-      <path d="M 395 195 L 270 195" fill="none" stroke="#0b0c0c" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-dm)"/>
-      <text x="455" y="165" font-size="10" fill="#505a5f">Consultation</text>
-
-      <!-- Arrows: Back-office to Register -->
-      <line x1="530" y1="130" x2="395" y2="270" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4"/>
-      <path d="M 395 300 L 270 300" fill="none" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-dm-blue)"/>
-      <text x="310" y="260" font-size="10" fill="#1d70b8">Publish decisions</text>
-
-      <!-- Arrows: Back-office to GIS -->
-      <line x1="620" y1="130" x2="490" y2="430" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-dm-blue)"/>
-      <text x="510" y="290" font-size="10" fill="#1d70b8" transform="rotate(-60 510 290)">Spatial queries</text>
-
-      <!-- Arrows: Back-office to Document Management -->
-      <line x1="700" y1="130" x2="740" y2="430" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-dm-blue)"/>
-      <text x="740" y="290" font-size="10" fill="#1d70b8" transform="rotate(83 740 290)">Store / retrieve</text>
-
-      <!-- Arrows: Portal to GIS (spatial query during submission) -->
-      <path d="M 150 110 L 150 462 L 335 462" fill="none" stroke="#505a5f" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-dm)"/>
-      <text x="100" y="350" font-size="10" fill="#505a5f" transform="rotate(-90 100 350)">Constraint lookup at submission</text>
-
-      <!-- Notation legend -->
-      <rect x="800" y="50" width="130" height="90" fill="none" stroke="none"/>
-      <line x1="810" y1="60" x2="850" y2="60" stroke="#0b0c0c" stroke-width="2"/>
-      <text x="855" y="64" font-size="10" fill="#505a5f">Direct flow</text>
-      <line x1="810" y1="80" x2="850" y2="80" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4"/>
-      <text x="855" y="84" font-size="10" fill="#505a5f">Data / API flow</text>
-      <rect x="810" y="95" width="20" height="12" fill="#fff" stroke="#00703c" stroke-width="2" rx="2"/>
-      <text x="835" y="105" font-size="10" fill="#505a5f">Public-facing</text>
-      <rect x="810" y="115" width="20" height="12" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="2"/>
-      <text x="835" y="125" font-size="10" fill="#505a5f">Core system</text>
-    </svg>
+  class portal,consultation,register public
+  class validation integration
+  class cms core
+  class gis,docs data
+    </pre>
   </div>
 
   <p class="govuk-body">The diagram above shows the four architectural zones of development management. The <strong>public/presentation</strong> zone handles citizen-facing interactions, the <strong>integration</strong> zone (including the validation and rules engine) mediates data flows, the <strong>core back-office</strong> manages the statutory workflow, and the <strong>data/spatial</strong> zone provides shared spatial and document services. See also the <a class="govuk-link" href="../hub-lite/development-management.html">hub-lite development management profile</a> for a complementary view.</p>
@@ -562,54 +499,83 @@ parent_title: Planning and development
 
   <!-- LGAM layer stack SVG -->
   <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with development management components labelled within each relevant layer">
-    <svg viewBox="0 0 900 480" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
+    <pre class="mermaid">
+flowchart TD
+  subgraph PC["Public Channels"]
+    pc1["Planning Portal"]
+    pc2["PlanX"]
+    pc3["Public access website"]
+  end
 
-      <!-- Layer 1: Public Channels -->
-      <rect x="10" y="10" width="880" height="48" fill="#CC00CC" fill-opacity="0.12" stroke="#CC00CC" stroke-width="2" rx="3"/>
-      <text x="20" y="38" font-size="12" font-weight="bold" fill="#CC00CC">Public Channels</text>
-      <text x="200" y="38" font-size="11" fill="#0b0c0c">Planning Portal &bull; PlanX &bull; Public access website</text>
+  subgraph CI["Council Interfaces"]
+    ci1["API Gateway<br/>(Planning Portal ingestion, ODP APIs)"]
+  end
 
-      <!-- Layer 2: Council Interfaces -->
-      <rect x="10" y="64" width="880" height="48" fill="#800080" fill-opacity="0.10" stroke="#800080" stroke-width="2" rx="3"/>
-      <text x="20" y="92" font-size="12" font-weight="bold" fill="#800080">Council Interfaces</text>
-      <text x="200" y="92" font-size="11" fill="#0b0c0c">API Gateway (Planning Portal ingestion, ODP APIs)</text>
+  subgraph CAP["Capabilities"]
+    cap1["Forms"]
+    cap2["Payments"]
+    cap3["Notifications"]
+    cap4["Workflow"]
+    cap5["Document Mgmt"]
+  end
 
-      <!-- Layer 3: Capabilities -->
-      <rect x="10" y="118" width="880" height="48" fill="#000080" fill-opacity="0.08" stroke="#000080" stroke-width="2" rx="3"/>
-      <text x="20" y="146" font-size="12" font-weight="bold" fill="#000080">Capabilities</text>
-      <text x="200" y="146" font-size="11" fill="#0b0c0c">Forms &bull; Payments &bull; Notifications &bull; Workflow &bull; Document Management</text>
+  subgraph BA["Business Areas"]
+    ba1["Development Management"]
+    ba2["Planning Policy"]
+    ba3["Building Control"]
+  end
 
-      <!-- Layer 4: Business Areas -->
-      <rect x="10" y="172" width="880" height="48" fill="#0000FF" fill-opacity="0.06" stroke="#0000FF" stroke-width="2" rx="3"/>
-      <text x="20" y="200" font-size="12" font-weight="bold" fill="#0000FF">Business Areas</text>
-      <text x="200" y="200" font-size="11" fill="#0b0c0c">Development Management (this profile) &bull; Planning Policy &bull; Building Control</text>
+  subgraph CA["Corporate Areas"]
+    ca1["Finance<br/>(planning fees)"]
+    ca2["Legal<br/>(enforcement, S106)"]
+  end
 
-      <!-- Layer 5: Corporate Areas -->
-      <rect x="10" y="226" width="880" height="48" fill="#696969" fill-opacity="0.08" stroke="#696969" stroke-width="2" rx="3"/>
-      <text x="20" y="254" font-size="12" font-weight="bold" fill="#696969">Corporate Areas</text>
-      <text x="200" y="254" font-size="11" fill="#505a5f">Finance (planning fees) &bull; Legal (enforcement, S106 agreements)</text>
+  subgraph FT["Foundational Technology"]
+    ft1["GIS platform"]
+    ft2["AI/ML (emerging:<br/>Extract tool)"]
+  end
 
-      <!-- Layer 6: Foundational Technology -->
-      <rect x="10" y="280" width="880" height="48" fill="#008080" fill-opacity="0.08" stroke="#008080" stroke-width="2" rx="3"/>
-      <text x="20" y="308" font-size="12" font-weight="bold" fill="#008080">Foundational Technology</text>
-      <text x="200" y="308" font-size="11" fill="#0b0c0c">GIS platform &bull; AI/ML (emerging: Extract tool, document parsing)</text>
+  subgraph INT["Integration"]
+    int1["API gateway"]
+    int2["Event broker"]
+    int3["Statutory consultee APIs"]
+    int4["Planning Data Platform"]
+  end
 
-      <!-- Layer 7: Integration -->
-      <rect x="10" y="334" width="880" height="48" fill="#6B6B00" fill-opacity="0.08" stroke="#6B6B00" stroke-width="2" rx="3"/>
-      <text x="20" y="362" font-size="12" font-weight="bold" fill="#6B6B00">Integration</text>
-      <text x="200" y="362" font-size="11" fill="#0b0c0c">API gateway &bull; Event broker &bull; Statutory consultee APIs &bull; Planning Data Platform</text>
+  subgraph SEC["Security"]
+    sec1["Access control<br/>(public vs officer)"]
+    sec2["PII redaction"]
+    sec3["DPIA for cloud"]
+  end
 
-      <!-- Layer 8: Security -->
-      <rect x="10" y="388" width="880" height="48" fill="#CC0000" fill-opacity="0.08" stroke="#CC0000" stroke-width="2" rx="3"/>
-      <text x="20" y="416" font-size="12" font-weight="bold" fill="#CC0000">Security</text>
-      <text x="200" y="416" font-size="11" fill="#0b0c0c">Access control (public vs officer) &bull; PII redaction &bull; DPIA for cloud systems</text>
+  subgraph DI["Data and Information"]
+    di1["Planning register"]
+    di2["LLPG/UPRN"]
+    di3["Constraint datasets"]
+  end
 
-      <!-- Layer 9: Data and Information -->
-      <rect x="10" y="442" width="880" height="48" fill="#800000" fill-opacity="0.08" stroke="#800000" stroke-width="2" rx="3"/>
-      <text x="20" y="470" font-size="12" font-weight="bold" fill="#800000">Data and Information</text>
-      <text x="200" y="470" font-size="11" fill="#0b0c0c">Planning register &bull; LLPG/UPRN &bull; Constraint datasets (conservation, TPO, flood, SSSI)</text>
+  PC --- CI --- CAP --- BA --- CA --- FT --- INT --- SEC --- DI
 
-    </svg>
+  classDef channels fill:#CC00CC15,stroke:#CC00CC,color:#0b0c0c
+  classDef interfaces fill:#80008015,stroke:#800080,color:#0b0c0c
+  classDef capabilities fill:#00008015,stroke:#000080,color:#0b0c0c
+  classDef business fill:#0000FF15,stroke:#0000FF,color:#0b0c0c
+  classDef corporate fill:#69696915,stroke:#696969,color:#0b0c0c
+  classDef foundational fill:#00808015,stroke:#008080,color:#0b0c0c
+  classDef integration fill:#6B6B0015,stroke:#6B6B00,color:#0b0c0c
+  classDef security fill:#CC000015,stroke:#CC0000,color:#0b0c0c
+  classDef data fill:#80000015,stroke:#800000,color:#0b0c0c
+
+  class pc1,pc2,pc3 channels
+  class ci1 interfaces
+  class cap1,cap2,cap3,cap4,cap5 capabilities
+  class ba1,ba2,ba3 business
+  class ca1,ca2 corporate
+  class ft1,ft2 foundational
+  class int1,int2,int3,int4 integration
+  class sec1,sec2,sec3 security
+  class di1,di2,di3 data
+    </pre>
   </div>
 
   <h3 class="govuk-heading-m">Detailed layer mapping</h3>
@@ -887,3 +853,34 @@ parent_title: Planning and development
   </details>
 
 </main-content>
+<page-script>
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    look: 'classic',
+    themeVariables: {
+      primaryColor: '#f8f8f8',
+      primaryBorderColor: '#b1b4b6',
+      primaryTextColor: '#0b0c0c',
+      lineColor: '#0b0c0c',
+      secondaryColor: '#ffffff',
+      tertiaryColor: '#f3f2f1',
+      fontFamily: '"GDS Transport", Arial, sans-serif',
+      fontSize: '14px',
+      clusterBkg: '#f8f8f8',
+      clusterBorder: '#b1b4b6'
+    },
+    flowchart: {
+      padding: 20,
+      nodeSpacing: 30,
+      rankSpacing: 50,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+<script>
+</page-script>

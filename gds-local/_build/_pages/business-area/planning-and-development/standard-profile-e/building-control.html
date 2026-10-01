@@ -245,121 +245,51 @@ parent_title: Planning and development
 
   <!-- Architecture zone diagram -->
   <div class="arch-diagram-container" aria-label="Architecture zone diagram showing the six building control technology components across four zones: Applicant/Submission, Compliance Checking, Inspection/Field, and Data/Records">
-    <svg viewBox="0 0 960 500" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
-      <defs>
-        <marker id="arrow-bc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b0c0c"/>
-        </marker>
-        <marker id="arrow-bc-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d70b8"/>
-        </marker>
-        <marker id="arrow-bc-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="#d4351c"/>
-        </marker>
-      </defs>
+    <pre class="mermaid">
+flowchart LR
+  subgraph APPLICANT["APPLICANT / SUBMISSION"]
+    bcportal["BC application<br/>portal"]
+    dangerous["Dangerous structures<br/>report"]
+  end
 
-      <!-- Zone: APPLICANT / SUBMISSION -->
-      <rect x="10" y="10" width="220" height="360" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="20" y="30" font-size="11" font-weight="bold" fill="#505a5f">APPLICANT / SUBMISSION</text>
+  subgraph COMPLIANCE["COMPLIANCE CHECKING"]
+    bccms["BC case management<br/>system"]
+    certs["Completion certificate<br/>generation"]
+  end
 
-      <!-- Zone: COMPLIANCE CHECKING -->
-      <rect x="245" y="10" width="230" height="360" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="255" y="30" font-size="11" font-weight="bold" fill="#505a5f">COMPLIANCE CHECKING</text>
+  subgraph INSPECTION["INSPECTION / FIELD"]
+    mobile["Inspection scheduling<br/>&amp; mobile platform"]
+  end
 
-      <!-- Zone: INSPECTION / FIELD -->
-      <rect x="490" y="10" width="215" height="360" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="500" y="30" font-size="11" font-weight="bold" fill="#505a5f">INSPECTION / FIELD</text>
+  subgraph REGULATORY["REGULATORY / GATEWAY"]
+    bsr["Building Safety<br/>Regulator gateway"]
+    firesafety["Fire safety information<br/>management"]
+  end
 
-      <!-- Zone: REGULATORY / GATEWAY -->
-      <rect x="720" y="10" width="230" height="360" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="730" y="30" font-size="11" font-weight="bold" fill="#505a5f">REGULATORY / GATEWAY</text>
+  subgraph DATAZONE["DATA / RECORDS"]
+    bcreg["BC register / LLPG"]
+    dangreg["Dangerous structures<br/>register"]
+  end
 
-      <!-- Zone: DATA / RECORDS -->
-      <rect x="245" y="385" width="705" height="105" fill="#f8f8f8" stroke="#b1b4b6" stroke-dasharray="4" rx="4"/>
-      <text x="255" y="405" font-size="11" font-weight="bold" fill="#505a5f">DATA / RECORDS</text>
+  bcportal -->|"Application"| bccms
+  bccms -.->|"Allocate"| mobile
+  bccms -->|"Certificate"| certs
+  bccms -.->|"HRB data"| bsr
+  bsr -->|"Fire safety"| firesafety
+  certs -.->|"Record"| bcreg
+  dangerous -.->|"Log"| dangreg
 
-      <!-- Component: BC Application Portal -->
-      <rect x="28" y="55" width="186" height="60" fill="#fff" stroke="#00703c" stroke-width="2" rx="4"/>
-      <text x="121" y="80" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">BC application</text>
-      <text x="121" y="98" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">portal</text>
+  classDef public fill:#fff,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+  classDef core fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef blueborder fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+  classDef regulatory fill:#fff,stroke:#d4351c,stroke-width:2px,color:#0b0c0c
 
-      <!-- Component: Dangerous Structures (Public) -->
-      <rect x="28" y="250" width="186" height="60" fill="#fff" stroke="#d4351c" stroke-width="2" rx="4"/>
-      <text x="121" y="275" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Dangerous structures</text>
-      <text x="121" y="293" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">report</text>
-
-      <!-- Component: BC Case Management -->
-      <rect x="263" y="55" width="194" height="80" fill="#fff" stroke="#0b0c0c" stroke-width="2" rx="4"/>
-      <text x="360" y="85" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0c0c">BC case management</text>
-      <text x="360" y="105" font-size="14" font-weight="bold" text-anchor="middle" fill="#0b0c0c">system</text>
-      <text x="360" y="123" font-size="11" text-anchor="middle" fill="#505a5f">Plan-check, certs, fees</text>
-
-      <!-- Component: Completion Certificates -->
-      <rect x="263" y="200" width="194" height="60" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="360" y="225" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Completion certificate</text>
-      <text x="360" y="243" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">generation</text>
-
-      <!-- Component: Inspection Scheduling / Mobile -->
-      <rect x="508" y="55" width="180" height="80" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="598" y="85" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Inspection scheduling</text>
-      <text x="598" y="103" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">&amp; mobile platform</text>
-      <text x="598" y="121" font-size="11" text-anchor="middle" fill="#505a5f">Offline-capable</text>
-
-      <!-- Component: BSR Gateway -->
-      <rect x="738" y="55" width="194" height="80" fill="#fff" stroke="#d4351c" stroke-width="2" rx="4"/>
-      <text x="835" y="85" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Building Safety</text>
-      <text x="835" y="103" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Regulator gateway</text>
-      <text x="835" y="121" font-size="11" text-anchor="middle" fill="#505a5f">Higher-risk buildings</text>
-
-      <!-- Component: Fire Safety Info Management -->
-      <rect x="738" y="200" width="194" height="60" fill="#fff" stroke="#d4351c" stroke-width="2" rx="4"/>
-      <text x="835" y="225" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Fire safety information</text>
-      <text x="835" y="243" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">management</text>
-
-      <!-- Data zone components -->
-      <rect x="263" y="408" width="220" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="373" y="433" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">BC register / LLPG</text>
-      <text x="373" y="451" font-size="11" text-anchor="middle" fill="#505a5f">Applications, completions, UPRN</text>
-
-      <rect x="510" y="408" width="220" height="55" fill="#fff" stroke="#1d70b8" stroke-width="2" rx="4"/>
-      <text x="620" y="433" font-size="13" font-weight="bold" text-anchor="middle" fill="#0b0c0c">Dangerous structures register</text>
-      <text x="620" y="451" font-size="11" text-anchor="middle" fill="#505a5f">Statutory log, emergency response</text>
-
-      <!-- Arrows -->
-      <!-- Portal to Case Management -->
-      <line x1="214" y1="80" x2="258" y2="90" stroke="#0b0c0c" stroke-width="2" marker-end="url(#arrow-bc)"/>
-
-      <!-- Case Management to Inspection Scheduling -->
-      <line x1="457" y1="95" x2="503" y2="95" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4" marker-end="url(#arrow-bc-blue)"/>
-      <text x="480" y="88" font-size="10" text-anchor="middle" fill="#1d70b8">Allocate</text>
-
-      <!-- Case Management to Completion Certs -->
-      <line x1="360" y1="135" x2="360" y2="195" stroke="#1d70b8" stroke-width="2" marker-end="url(#arrow-bc-blue)"/>
-
-      <!-- Case Management to BSR Gateway -->
-      <line x1="457" y1="80" x2="733" y2="90" stroke="#d4351c" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-bc-red)"/>
-      <text x="595" y="45" font-size="10" text-anchor="middle" fill="#d4351c">HRB data</text>
-
-      <!-- BSR Gateway to Fire Safety Info -->
-      <line x1="835" y1="135" x2="835" y2="195" stroke="#d4351c" stroke-width="1.5" marker-end="url(#arrow-bc-red)"/>
-
-      <!-- Dangerous structures to register -->
-      <path d="M 121 310 L 121 378 L 620 378 L 620 408" fill="none" stroke="#505a5f" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-bc)"/>
-
-      <!-- Completion certs to data zone -->
-      <line x1="360" y1="260" x2="360" y2="403" stroke="#1d70b8" stroke-width="1.5" stroke-dasharray="4" marker-end="url(#arrow-bc-blue)"/>
-
-      <!-- Legend -->
-      <rect x="508" y="185" width="170" height="100" fill="none" stroke="none"/>
-      <line x1="515" y1="195" x2="555" y2="195" stroke="#0b0c0c" stroke-width="2"/>
-      <text x="560" y="199" font-size="10" fill="#505a5f">Direct flow</text>
-      <line x1="515" y1="215" x2="555" y2="215" stroke="#1d70b8" stroke-width="2" stroke-dasharray="4"/>
-      <text x="560" y="219" font-size="10" fill="#505a5f">Data / API flow</text>
-      <line x1="515" y1="235" x2="555" y2="235" stroke="#d4351c" stroke-width="2" stroke-dasharray="4"/>
-      <text x="560" y="239" font-size="10" fill="#505a5f">BSA / HRB flow</text>
-      <rect x="515" y="250" width="20" height="12" fill="#fff" stroke="#00703c" stroke-width="2" rx="2"/>
-      <text x="540" y="260" font-size="10" fill="#505a5f">Public-facing</text>
-    </svg>
+  class bcportal public
+  class dangerous regulatory
+  class bccms core
+  class certs,mobile,bcreg,dangreg blueborder
+  class bsr,firesafety regulatory
+    </pre>
   </div>
 
   <p class="govuk-body">The diagram above shows the four operational zones of building control. The <strong>applicant/submission</strong> zone handles incoming applications and dangerous structures reports; the <strong>compliance checking</strong> zone manages the plan-checking workflow and certificate generation; the <strong>inspection/field</strong> zone supports mobile inspectors on site; and the <strong>regulatory/gateway</strong> zone handles data exchange with the Building Safety Regulator for higher-risk buildings.</p>
@@ -516,54 +446,84 @@ parent_title: Planning and development
 
   <!-- LGAM layer stack SVG -->
   <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with building control components labelled within each relevant layer">
-    <svg viewBox="0 0 900 480" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family: 'GDS Transport', Arial, sans-serif;">
+    <pre class="mermaid">
+flowchart TD
+  subgraph PC["Public Channels"]
+    pc1["BC application portal"]
+    pc2["Online fee payment"]
+    pc3["Dangerous structures report"]
+  end
 
-      <!-- Layer 1: Public Channels -->
-      <rect x="10" y="10" width="880" height="48" fill="#CC00CC" fill-opacity="0.12" stroke="#CC00CC" stroke-width="2" rx="3"/>
-      <text x="20" y="38" font-size="12" font-weight="bold" fill="#CC00CC">Public Channels</text>
-      <text x="200" y="38" font-size="11" fill="#0b0c0c">BC application portal &bull; Online fee payment &bull; Dangerous structures report</text>
+  subgraph CI["Council Interfaces"]
+    ci1["API Gateway<br/>(BSR integration for HRB)"]
+  end
 
-      <!-- Layer 2: Council Interfaces -->
-      <rect x="10" y="64" width="880" height="48" fill="#800080" fill-opacity="0.10" stroke="#800080" stroke-width="2" rx="3"/>
-      <text x="20" y="92" font-size="12" font-weight="bold" fill="#800080">Council Interfaces</text>
-      <text x="200" y="92" font-size="11" fill="#0b0c0c">API Gateway (BSR integration for higher-risk buildings)</text>
+  subgraph CAP["Capabilities"]
+    cap1["Workflow"]
+    cap2["Payments"]
+    cap3["Mobile/offline forms"]
+    cap4["Notifications"]
+    cap5["Document Mgmt"]
+  end
 
-      <!-- Layer 3: Capabilities -->
-      <rect x="10" y="118" width="880" height="48" fill="#000080" fill-opacity="0.08" stroke="#000080" stroke-width="2" rx="3"/>
-      <text x="20" y="146" font-size="12" font-weight="bold" fill="#000080">Capabilities</text>
-      <text x="200" y="146" font-size="11" fill="#0b0c0c">Workflow &bull; Payments (fee-funded service) &bull; Mobile/offline forms &bull; Notifications &bull; Document Management</text>
+  subgraph BA["Business Areas"]
+    ba1["Building Control"]
+    ba2["Development Management"]
+    ba3["Planning Policy"]
+  end
 
-      <!-- Layer 4: Business Areas -->
-      <rect x="10" y="172" width="880" height="48" fill="#0000FF" fill-opacity="0.06" stroke="#0000FF" stroke-width="2" rx="3"/>
-      <text x="20" y="200" font-size="12" font-weight="bold" fill="#0000FF">Business Areas</text>
-      <text x="200" y="200" font-size="11" fill="#0b0c0c">Building Control (this profile) &bull; Development Management &bull; Planning Policy</text>
+  subgraph CA["Corporate Areas"]
+    ca1["Finance<br/>(trading account)"]
+    ca2["Legal<br/>(enforcement)"]
+  end
 
-      <!-- Layer 5: Corporate Areas -->
-      <rect x="10" y="226" width="880" height="48" fill="#696969" fill-opacity="0.08" stroke="#696969" stroke-width="2" rx="3"/>
-      <text x="20" y="254" font-size="12" font-weight="bold" fill="#696969">Corporate Areas</text>
-      <text x="200" y="254" font-size="11" fill="#505a5f">Finance (trading account, fee income) &bull; Legal (dangerous structures notices, enforcement)</text>
+  subgraph FT["Foundational Technology"]
+    ft1["GIS (route planning)"]
+    ft2["Mobile device mgmt"]
+    ft3["Offline sync"]
+  end
 
-      <!-- Layer 6: Foundational Technology -->
-      <rect x="10" y="280" width="880" height="48" fill="#008080" fill-opacity="0.08" stroke="#008080" stroke-width="2" rx="3"/>
-      <text x="20" y="308" font-size="12" font-weight="bold" fill="#008080">Foundational Technology</text>
-      <text x="200" y="308" font-size="11" fill="#0b0c0c">GIS (route planning, site location) &bull; Mobile device management &bull; Offline sync</text>
+  subgraph INT["Integration"]
+    int1["BSR gateway API"]
+    int2["Local Land Charges (HMLR)"]
+    int3["Fire &amp; rescue exchange"]
+  end
 
-      <!-- Layer 7: Integration -->
-      <rect x="10" y="334" width="880" height="48" fill="#6B6B00" fill-opacity="0.08" stroke="#6B6B00" stroke-width="2" rx="3"/>
-      <text x="20" y="362" font-size="12" font-weight="bold" fill="#6B6B00">Integration</text>
-      <text x="200" y="362" font-size="11" fill="#0b0c0c">BSR gateway API &bull; Local Land Charges (HMLR) &bull; Fire and rescue data exchange</text>
+  subgraph SEC["Security"]
+    sec1["Commercial<br/>confidentiality"]
+    sec2["Mobile device security"]
+    sec3["BSR data exchange"]
+  end
 
-      <!-- Layer 8: Security -->
-      <rect x="10" y="388" width="880" height="48" fill="#CC0000" fill-opacity="0.08" stroke="#CC0000" stroke-width="2" rx="3"/>
-      <text x="20" y="416" font-size="12" font-weight="bold" fill="#CC0000">Security</text>
-      <text x="200" y="416" font-size="11" fill="#0b0c0c">Commercial confidentiality (technical drawings) &bull; Mobile device security &bull; BSR data exchange security</text>
+  subgraph DI["Data and Information"]
+    di1["BC register"]
+    di2["Dangerous structures log"]
+    di3["LLPG/UPRN"]
+    di4["Golden thread (emerging)"]
+  end
 
-      <!-- Layer 9: Data and Information -->
-      <rect x="10" y="442" width="880" height="48" fill="#800000" fill-opacity="0.08" stroke="#800000" stroke-width="2" rx="3"/>
-      <text x="20" y="470" font-size="12" font-weight="bold" fill="#800000">Data and Information</text>
-      <text x="200" y="470" font-size="11" fill="#0b0c0c">BC register &bull; Dangerous structures log &bull; LLPG/UPRN &bull; Golden thread (emerging) &bull; Building safety case records</text>
+  PC --- CI --- CAP --- BA --- CA --- FT --- INT --- SEC --- DI
 
-    </svg>
+  classDef channels fill:#CC00CC15,stroke:#CC00CC,color:#0b0c0c
+  classDef interfaces fill:#80008015,stroke:#800080,color:#0b0c0c
+  classDef capabilities fill:#00008015,stroke:#000080,color:#0b0c0c
+  classDef business fill:#0000FF15,stroke:#0000FF,color:#0b0c0c
+  classDef corporate fill:#69696915,stroke:#696969,color:#0b0c0c
+  classDef foundational fill:#00808015,stroke:#008080,color:#0b0c0c
+  classDef integration fill:#6B6B0015,stroke:#6B6B00,color:#0b0c0c
+  classDef security fill:#CC000015,stroke:#CC0000,color:#0b0c0c
+  classDef data fill:#80000015,stroke:#800000,color:#0b0c0c
+
+  class pc1,pc2,pc3 channels
+  class ci1 interfaces
+  class cap1,cap2,cap3,cap4,cap5 capabilities
+  class ba1,ba2,ba3 business
+  class ca1,ca2 corporate
+  class ft1,ft2,ft3 foundational
+  class int1,int2,int3 integration
+  class sec1,sec2,sec3 security
+  class di1,di2,di3,di4 data
+    </pre>
   </div>
 
   <h3 class="govuk-heading-m">Detailed layer mapping</h3>
@@ -774,3 +734,34 @@ parent_title: Planning and development
   </div>
 
 </main-content>
+<page-script>
+</script>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    look: 'classic',
+    themeVariables: {
+      primaryColor: '#f8f8f8',
+      primaryBorderColor: '#b1b4b6',
+      primaryTextColor: '#0b0c0c',
+      lineColor: '#0b0c0c',
+      secondaryColor: '#ffffff',
+      tertiaryColor: '#f3f2f1',
+      fontFamily: '"GDS Transport", Arial, sans-serif',
+      fontSize: '14px',
+      clusterBkg: '#f8f8f8',
+      clusterBorder: '#b1b4b6'
+    },
+    flowchart: {
+      padding: 20,
+      nodeSpacing: 30,
+      rankSpacing: 50,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+<script>
+</page-script>
