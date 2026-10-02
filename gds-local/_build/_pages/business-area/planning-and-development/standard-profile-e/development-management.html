@@ -384,12 +384,15 @@ parent_title: Planning and development
     <!-- Left: Diagram area -->
     <div class="dm-explorer__diagram">
       <h3 class="govuk-heading-m">System container view</h3>
-      <p class="govuk-body govuk-!-font-size-16">Click a component in the diagram to see its detail in the panel.</p>
+      <p class="govuk-body govuk-!-font-size-16">Click a container label to expand or collapse it. Click a component to see its detail.</p>
       <div class="dm-diagram-wrapper" aria-label="C4-style container diagram for development management">
         <div class="dm-diagram-controls">
           <button type="button" onclick="this.closest('.dm-explorer').classList.toggle('is-fullscreen')" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
         </div>
-        <pre class="mermaid">
+        <div id="dm-container-diagram">
+          <p class="govuk-body">Loading diagram&hellip;</p>
+        </div>
+        <script type="text/mermaid" id="dm-container-source">
 ---
 config:
   flowchart:
@@ -495,7 +498,7 @@ flowchart LR
   class portal_intake,rules_check,cms_reg,cms_alloc,cms_assess,cms_determ,consult_public,consult_statutory,gis,register domain
   class portal_fees,portal_spatial,rules_engine,cms_payment,cms_notify,cms_workflow,consult_notify,gis_platform,docmgmt reusable
   class natportal,mapping,opendata,titlereg external
-        </pre>
+        </script>
       </div>
 
       <!-- Legend -->
@@ -1395,6 +1398,7 @@ flowchart TD
 <page-script>
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script src="../../../../js/diagram-renderer.js"></script>
 <script>
   mermaid.initialize({
     startOnLoad: false,
@@ -1428,7 +1432,6 @@ flowchart TD
     var panel = document.getElementById('dm-panel-' + nodeId);
     if (panel) {
       panel.hidden = false;
-      // Initialise any GOV.UK accordions inside the panel
       var accordions = panel.querySelectorAll('[data-module="govuk-accordion"]');
       accordions.forEach(function(acc) {
         if (!acc.hasAttribute('data-govuk-init')) {
@@ -1437,28 +1440,24 @@ flowchart TD
         }
       });
     }
-
-    document.querySelectorAll('.dm-explorer__diagram .node').forEach(function(el) {
-      el.style.opacity = '0.4';
-      el.style.filter = '';
-    });
-    document.querySelectorAll('.dm-explorer__diagram .node').forEach(function(el) {
-      var rawId = el.id || '';
-      if (rawId.indexOf('flowchart-' + nodeId + '-') !== -1) {
-        el.style.opacity = '1';
-        el.style.filter = 'drop-shadow(0 0 6px rgba(29, 112, 184, 0.5))';
-      }
-    });
   };
 
+  // Interactive container diagram — loaded from external file, re-rendered on expand/collapse
+  var containerDiagram = new DiagramRenderer({
+    container: document.getElementById('dm-container-diagram'),
+    sourceEl: document.getElementById('dm-container-source'),
+    containers: ['PORTAL', 'VALIDATE', 'CMS', 'CONSULT', 'DATASVC'],
+    defaultView: 'collapsed',
+    onNodeClick: function(nodeId) { showDetail(nodeId); }
+  });
+  containerDiagram.init();
+
+  // Render the static component decomposition diagram (inside the govuk-details expandable)
   mermaid.run();
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
-      document.querySelectorAll('.dm-explorer.is-fullscreen').forEach(function(el) {
-        el.classList.remove('is-fullscreen');
-      });
-      document.querySelectorAll('.dm-diagram-wrapper.is-fullscreen').forEach(function(el) {
+      document.querySelectorAll('.dm-explorer.is-fullscreen, .dm-diagram-wrapper.is-fullscreen').forEach(function(el) {
         el.classList.remove('is-fullscreen');
       });
     }
