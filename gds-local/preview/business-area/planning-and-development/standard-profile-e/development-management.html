@@ -471,9 +471,9 @@ flowchart LR
   citizen(["Citizen / Agent"])
   consultees(["Statutory Consultees"])
 
-  subgraph INTAKE["Submission &amp; Validation"]
+  subgraph INTAKE["Submission & Validation"]
     portal["Submission Portal"]
-    rules["Validation &amp; Rules Engine"]
+    rules["Validation & Rules Engine"]
   end
 
   subgraph CORE["Core Processing"]
@@ -481,24 +481,24 @@ flowchart LR
     consult["Consultation Platform"]
   end
 
-  subgraph DATAVIZ["Data &amp; Spatial Services"]
+  subgraph DATAVIZ["Data & Spatial Services"]
     gis["GIS / Spatial"]
     docmgmt["Document Management"]
     register["Planning Register"]
   end
 
   subgraph EXT["External Systems"]
-    pp["Planning Portal DLUHC"]
-    govpay["GOV.UK Pay"]
-    govnotify["GOV.UK Notify"]
-    os["Ordnance Survey"]
-    pdp["Planning Data Platform"]
-    lr["Land Registry"]
+    natportal["National Submission Portal"]
+    payments["Payment Service"]
+    notifications["Notification Service"]
+    mapping["Base Mapping Service"]
+    opendata["National Data Platform"]
+    titlereg["Title / Ownership Registry"]
   end
 
   %% Data flow
   citizen --> portal
-  pp --> portal
+  natportal --> portal
   portal --> rules
   rules -->|"Validated"| cms
   cms --> consult
@@ -507,11 +507,11 @@ flowchart LR
   portal -.->|"Constraints"| gis
   cms --> docmgmt
   cms -->|"Decisions"| register
-  register -.-> pdp
-  cms -.-> govpay
-  cms -.-> govnotify
-  gis <-.-> os
-  cms -.-> lr
+  register -.-> opendata
+  cms -.-> payments
+  cms -.-> notifications
+  gis <-.-> mapping
+  cms -.-> titlereg
 
   %% Click interaction
   click portal call showDetail()
@@ -526,14 +526,12 @@ flowchart LR
   classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
   classDef shared fill:#e8f0fa,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
   classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
-  classDef govext fill:#fff5e6,stroke:#f47738,stroke-width:2px,color:#0b0c0c
 
   class citizen,consultees person
   class portal,rules domain
   class cms,consult domain
   class gis,docmgmt,register shared
-  class pp,os,lr,pdp external
-  class govpay,govnotify govext
+  class natportal,mapping,titlereg,opendata,payments,notifications external
         </pre>
       </div>
 
@@ -556,219 +554,515 @@ flowchart LR
 
       <!-- Submission Portal -->
       <div id="dm-panel-portal" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Submission Portal</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Submission Portal</h4>
         <span class="govuk-tag govuk-tag--yellow">Service-specific</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Citizen and agent-facing intake for planning applications. Captures the application form, supporting documents, application fees, and (in modern implementations) structured data about the proposed development.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Application submission</li>
-          <li>Fee calculation</li>
-          <li>Initial data capture</li>
-          <li>Applicant communication</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">The national Planning Portal (operated by DLUHC) serves as the primary submission route for most English authorities. PlanX (emerging from ODP) provides a dynamic, data-driven alternative that queries spatial constraints in real-time and captures structured data rather than PDF uploads.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">Service-specific in current form. However, the structured data submission pattern (dynamic conditional <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a> querying spatial data) could potentially apply to building control, licensing, and other spatially-dependent services.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Whether PlanX is suitable for non-DM use cases has not been assessed.</p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-portal">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-portal-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-1">Citizen-facing intake capturing structured application data</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-portal-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Captures the application form, supporting documents, and fees</li>
+                <li>Modern implementations capture structured data rather than PDF uploads</li>
+                <li>Queries spatial constraints in real-time during submission</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-portal-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-2">Submission, fee calculation, data capture</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-portal-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Application submission</li>
+                <li>Fee calculation</li>
+                <li>Initial structured data capture</li>
+                <li>Applicant communication</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-portal-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-3">Planning Portal (DLUHC) dominant; PlanX (ODP) emerging</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-portal-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li><strong>Planning Portal</strong> (DLUHC) &mdash; primary submission route for most authorities</li>
+                <li><strong>PlanX</strong> (ODP) &mdash; dynamic, data-driven alternative with real-time spatial constraint queries</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-portal-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-4">Service-specific; data submission pattern potentially reusable</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-portal-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Service-specific to DM in current form</li>
+                <li>The structured data submission pattern (dynamic conditional forms querying spatial data) could apply to building control, licensing, and other spatially-dependent services</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Case Management Backend -->
       <div id="dm-panel-cms" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Case Management Backend</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Case Management Backend</h4>
         <span class="govuk-tag govuk-tag--yellow">Service-specific</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Core processing engine for the application lifecycle. Handles application registration, officer allocation, <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> management, consultation tracking, determination recording, and decision notice generation.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Registration</li>
-          <li>Validation</li>
-          <li>Consultation management</li>
-          <li>Assessment</li>
-          <li>Determination</li>
-          <li>Appeals</li>
-          <li>Enforcement case tracking</li>
-          <li>Condition discharge</li>
-          <li>Statutory reporting (PS1/PS2 returns)</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">The market is dominated by proprietary vendors: Idox Uniform (market leader), NEC/Northgate M3 (common in larger authorities), Agile Planning (cloud-native alternative), and Arcus (newer entrant). BOPS (Back Office Planning System) represents the ODP community&rsquo;s alternative: cloud-native, data-driven, with open APIs and PostgreSQL/PostGIS.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">Largely service-specific. Planning case management has unique statutory <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> requirements (determination timescales, committee processes, delegation schemes). However, the underlying workflow and case management patterns may share infrastructure with other regulatory services.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Market share data is approximate and based on general domain knowledge.</p>
-        <p class="govuk-body govuk-!-font-size-14"><a class="govuk-link" href="#component-detail">See component decomposition diagram below</a></p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-cms">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-cms-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-1">Core processing engine for planning application lifecycle management</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-cms-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Core processing engine for the application lifecycle</li>
+                <li>Handles application registration, officer allocation, and <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> management</li>
+                <li>Manages consultation tracking, determination recording, and decision notice generation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-cms-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-2">Registration, validation, consultation, assessment, determination, enforcement</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-cms-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Registration</li>
+                <li>Validation</li>
+                <li>Consultation management</li>
+                <li>Assessment</li>
+                <li>Determination</li>
+                <li>Appeals</li>
+                <li>Enforcement case tracking</li>
+                <li>Condition discharge</li>
+                <li>Statutory reporting (PS1/PS2 returns)</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-cms-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-3">Idox Uniform dominant; BOPS (ODP) emerging as cloud-native alternative</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-cms-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li><strong>Idox Uniform</strong> &mdash; market leader in planning back-office</li>
+                <li><strong>NEC/Northgate M3</strong> &mdash; common in larger authorities</li>
+                <li><strong>Agile Planning</strong> &mdash; cloud-native alternative</li>
+                <li><strong>Arcus</strong> &mdash; newer entrant</li>
+                <li><strong>BOPS</strong> (ODP) &mdash; cloud-native, data-driven, open APIs and PostgreSQL/PostGIS</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-cms-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-4">Largely service-specific; underlying workflow patterns may be shared</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-cms-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Largely service-specific due to unique statutory <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> requirements (determination timescales, committee processes, delegation schemes)</li>
+                <li>Underlying workflow and case management patterns may share infrastructure with other regulatory services</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Market share data is approximate.</p>
+            </div>
+          </div>
+        </div>
+        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-2"><a class="govuk-link" href="#component-detail">See component decomposition diagram below</a></p>
       </div>
 
       <!-- Validation & Rules Engine -->
       <div id="dm-panel-rules" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Validation &amp; Rules Engine</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Validation &amp; Rules Engine</h4>
         <span class="govuk-tag govuk-tag--green">Reusable pattern</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Automated checking of application completeness against the local validation checklist. Designed to reduce the approximately 50% invalidation rate by validating structured data submissions at the point of intake, before they reach the back-office.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Validation compliance checking</li>
-          <li>Fee verification</li>
-          <li>Document completeness checking</li>
-          <li>National and local list verification</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">Under legacy architectures, validation is almost entirely manual. BOPS introduces automated validation rules that check structured data against the validation checklist programmatically. The architectural principle of decoupling the submission portal from the back-office using a Rules Engine API is identified as a recommended pattern.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">The rules engine pattern &mdash; capturing business rules as executable code that validates structured data against a checklist &mdash; is highly reusable. Similar patterns could apply to building control, licensing, and any regulatory submission requiring completeness checking.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md and architectural principles</span></p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-rules">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-rules-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-1">Automated completeness checking to reduce the ~50% invalidation rate</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-rules-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Automated checking of application completeness against the local validation checklist</li>
+                <li>Designed to reduce the approximately 50% invalidation rate</li>
+                <li>Validates structured data submissions at the point of intake, before they reach the back-office</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-rules-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-2">Validation compliance, fee verification, document completeness</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-rules-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Validation compliance checking</li>
+                <li>Fee verification</li>
+                <li>Document completeness checking</li>
+                <li>National and local list verification</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-rules-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-3">Manual under legacy systems; BOPS introduces automated validation rules</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-rules-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Under legacy architectures, validation is almost entirely manual</li>
+                <li><strong>BOPS</strong> introduces automated validation rules checking structured data against the validation checklist</li>
+                <li>Architectural principle: decoupling the submission portal from the back-office using a Rules Engine API</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-rules-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-4">Highly reusable pattern applicable to any regulatory submission</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-rules-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The rules engine pattern (capturing business rules as executable code that validates structured data against a checklist) is highly reusable</li>
+                <li>Similar patterns could apply to building control, licensing, and any regulatory submission requiring completeness checking</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md and architectural principles</span></p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- GIS / Spatial -->
       <div id="dm-panel-gis" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">GIS / Spatial</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">GIS / Spatial</h4>
         <span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Spatial querying, constraint mapping, and red-line boundary validation. Enables the system to determine which policies, designations, and constraints apply to a given site based on its geographic location. GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> capability shared across many business areas.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Constraint identification (conservation areas, TPOs, listed buildings, Article 4, flood zones)</li>
-          <li>Site boundary validation</li>
-          <li>Neighbouring property identification for consultation</li>
-          <li>Spatial policy application</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">Ordnance Survey (base mapping, AddressBase, MasterMap), Land Registry (title boundaries), Environment Agency (flood risk zones), council-held constraint datasets, and the Planning Data Platform (priority datasets) all feed the spatial layer. Corporate GIS platforms are typically shared across highways, environmental services, housing, and asset management.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">Highly reusable &mdash; GIS is a corporate capability used by multiple business areas including highways, environmental services, housing, and asset management. The specific constraint datasets and spatial queries are DM-specific.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> GIS as a shared capability is well-established practice.</p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-gis">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gis-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-1">Spatial querying, constraint mapping, and boundary validation</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gis-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Spatial querying, constraint mapping, and red-line boundary validation</li>
+                <li>Determines which policies, designations, and constraints apply to a given site based on its geographic location</li>
+                <li>GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> capability shared across many business areas</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gis-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-2">Constraint identification, boundary validation, neighbour identification</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gis-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Constraint identification (conservation areas, TPOs, listed buildings, Article 4, flood zones)</li>
+                <li>Site boundary validation</li>
+                <li>Neighbouring property identification for consultation</li>
+                <li>Spatial policy application</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gis-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-3">Corporate GIS fed by OS, Land Registry, EA, and council datasets</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gis-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li><strong>Ordnance Survey</strong> &mdash; base mapping, AddressBase, MasterMap</li>
+                <li><strong>Land Registry</strong> &mdash; title boundaries</li>
+                <li><strong>Environment Agency</strong> &mdash; flood risk zones</li>
+                <li><strong>Council-held</strong> constraint datasets</li>
+                <li><strong>Planning Data Platform</strong> &mdash; priority datasets</li>
+                <li>Corporate GIS platforms typically shared across highways, environmental services, housing, and asset management</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gis-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-4">Highly reusable corporate capability across multiple business areas</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gis-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; GIS is a corporate capability used by multiple business areas including highways, environmental services, housing, and asset management</li>
+                <li>The specific constraint datasets and spatial queries are DM-specific</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> GIS as a shared capability is well-established practice.</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Consultation Platform -->
       <div id="dm-panel-consult" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Consultation Platform</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Consultation Platform</h4>
         <span class="govuk-tag govuk-tag--yellow">Partially reusable</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Managing the statutory consultation process &mdash; neighbour notification, public comment collection, and statutory consultee response management. Must support online public access to application documents and comments, and formal exchange of consultation responses with statutory bodies. Notifications typically use <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> as the delivery mechanism.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Neighbour notification (letter generation or email)</li>
-          <li>Public comment submission and display</li>
-          <li>Statutory consultee notification and response tracking</li>
-          <li>Consultation period management</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">Most back-office systems include a public access module for viewing applications and submitting comments. Statutory consultations increasingly managed through automated API exchange. The architectural principle recommends automated egress via an Event Broker rather than zipped email exports.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">Partially reusable. Planning policy also requires public consultation (on draft local plans), but the statutory requirements, format, and scale differ. A shared consultation infrastructure might serve both, but this is a hypothesis.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-consult">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consult-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-1">Statutory consultation management for neighbour and consultee engagement</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consult-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Manages the statutory consultation process</li>
+                <li>Handles neighbour notification, public comment collection, and statutory consultee response management</li>
+                <li>Supports online public access to application documents and comments</li>
+                <li>Notifications typically use <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> as the delivery mechanism</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consult-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-2">Neighbour notification, public comments, statutory consultee tracking</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consult-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Neighbour notification (letter generation or email)</li>
+                <li>Public comment submission and display</li>
+                <li>Statutory consultee notification and response tracking</li>
+                <li>Consultation period management</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consult-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-3">Typically a module of the back-office; automated API exchange emerging</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consult-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Most back-office systems include a public access module for viewing applications and submitting comments</li>
+                <li>Statutory consultations increasingly managed through automated API exchange</li>
+                <li>Architectural recommendation: automated egress via an Event Broker rather than zipped email exports</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consult-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-4">Partially reusable; planning policy consultation has different requirements</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consult-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Partially reusable &mdash; planning policy also requires public consultation (on draft local plans)</li>
+                <li>Statutory requirements, format, and scale differ between DM and policy consultations</li>
+                <li>A shared consultation infrastructure might serve both, but this is a hypothesis</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Document Management -->
       <div id="dm-panel-docmgmt" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Document Management</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Document Management</h4>
         <span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">Storage, indexing, versioning, and retrieval of application documents including architectural plans, supporting statements, environmental reports, consultation responses, and decision notices. DM generates very large volumes of unstructured documents. <a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a> is an LGAM capability shared across business areas.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Document upload and storage</li>
-          <li>Metadata indexing</li>
-          <li>Version control</li>
-          <li>Public access (with PII redaction)</li>
-          <li>Archival and statutory retention</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">Typically integrated within the back-office or via a corporate EDM system. Manual indexing of documents is a major pain point. Emerging: ML-powered document classification and AI-driven parsing of unstructured documents (e.g. MHCLG Extract tool).</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">Highly reusable &mdash; document management is a corporate capability. The specific indexing taxonomy and retention rules are DM-specific, but the underlying storage and retrieval infrastructure is shared.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> for shared infrastructure. <span class="lgam-confidence lgam-confidence--medium">Requires validation</span> for AI-powered document parsing maturity.</p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-docmgmt">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-docmgmt-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-1">Storage, indexing, versioning, and retrieval of application documents</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-docmgmt-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Storage, indexing, versioning, and retrieval of application documents</li>
+                <li>Handles architectural plans, supporting statements, environmental reports, consultation responses, and decision notices</li>
+                <li>DM generates very large volumes of unstructured documents</li>
+                <li><a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a> is an LGAM capability shared across business areas</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-docmgmt-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-2">Document upload, metadata indexing, version control, public access</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-docmgmt-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Document upload and storage</li>
+                <li>Metadata indexing</li>
+                <li>Version control</li>
+                <li>Public access (with PII redaction)</li>
+                <li>Archival and statutory retention</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-docmgmt-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-3">Integrated in back-office or via corporate EDM; AI parsing emerging</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-docmgmt-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Typically integrated within the back-office or via a corporate EDM system</li>
+                <li>Manual indexing of documents is a major pain point</li>
+                <li>Emerging: ML-powered document classification and AI-driven parsing (e.g. MHCLG Extract tool)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-docmgmt-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-4">Highly reusable corporate capability; DM-specific indexing taxonomy</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-docmgmt-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; document management is a corporate capability</li>
+                <li>The specific indexing taxonomy and retention rules are DM-specific</li>
+                <li>The underlying storage and retrieval infrastructure is shared</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> for shared infrastructure. <span class="lgam-confidence lgam-confidence--medium">Requires validation</span> for AI-powered document parsing maturity.</p>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Planning Register -->
       <div id="dm-panel-register" class="dm-panel" hidden>
-        <h4 class="govuk-heading-s">Planning Register</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Planning Register</h4>
         <span class="govuk-tag govuk-tag--yellow">Partially reusable</span>
 
-        <h5 class="govuk-heading-xs govuk-!-margin-top-3">Purpose</h5>
-        <p class="govuk-body govuk-!-font-size-14">The statutory public register of planning applications and decisions. Must be publicly accessible and contain prescribed information about every application received and determined. Also supports the &ldquo;public access&rdquo; function.</p>
-
-        <h5 class="govuk-heading-xs">Functions supported</h5>
-        <p class="govuk-body govuk-!-font-size-14">Maps to <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">ESD function 101 &mdash; Development Management</a></p>
-        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-          <li>Statutory register maintenance</li>
-          <li>Public search and viewing</li>
-          <li>Application status tracking</li>
-          <li>Decision notice publication</li>
-        </ul>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Current landscape</span></summary>
-          <div class="govuk-details__text">Typically a module of the back-office system, published as a web-facing search interface. The ODP community is developing a Digital Planning Register. When applications are submitted as structured data, the register can be automatically populated and published via APIs.</div>
-        </details>
-
-        <details class="govuk-details govuk-!-font-size-14">
-          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Reusability assessment</span></summary>
-          <div class="govuk-details__text">The public register pattern is potentially reusable &mdash; building control also maintains a register of applications and completions. A shared register infrastructure could serve both.</div>
-        </details>
-
-        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md</span></p>
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-register">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-register-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-1">Statutory public register of planning applications and decisions</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-register-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The statutory public register of planning applications and decisions</li>
+                <li>Must be publicly accessible and contain prescribed information about every application received and determined</li>
+                <li>Also supports the &ldquo;public access&rdquo; function</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-register-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-2">Register maintenance, public search, status tracking, decision publication</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-register-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Statutory register maintenance</li>
+                <li>Public search and viewing</li>
+                <li>Application status tracking</li>
+                <li>Decision notice publication</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-register-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-3">Typically a back-office module; ODP Digital Planning Register emerging</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-register-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Typically a module of the back-office system, published as a web-facing search interface</li>
+                <li>ODP community developing a Digital Planning Register</li>
+                <li>When applications are submitted as structured data, the register can be automatically populated and published via APIs</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-register-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-4">Partially reusable; building control also maintains a register</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-register-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The public register pattern is potentially reusable</li>
+                <li>Building control also maintains a register of applications and completions</li>
+                <li>A shared register infrastructure could serve both</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md</span></p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1221,7 +1515,17 @@ flowchart TD
     var placeholder = document.getElementById('dm-panel-placeholder');
     if (placeholder) placeholder.hidden = true;
     var panel = document.getElementById('dm-panel-' + nodeId);
-    if (panel) panel.hidden = false;
+    if (panel) {
+      panel.hidden = false;
+      // Initialise any GOV.UK accordions inside the panel
+      var accordions = panel.querySelectorAll('[data-module="govuk-accordion"]');
+      accordions.forEach(function(acc) {
+        if (!acc.hasAttribute('data-govuk-init')) {
+          new window.GOVUKFrontend.Accordion(acc).init();
+          acc.setAttribute('data-govuk-init', 'true');
+        }
+      });
+    }
 
     document.querySelectorAll('.dm-explorer__diagram .node').forEach(function(el) {
       el.style.opacity = '0.4';
