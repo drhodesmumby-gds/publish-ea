@@ -13,16 +13,12 @@ parent_title: Planning and development
     position: relative;
     border: 1px solid #b1b4b6;
     background: #fff;
-    overflow: hidden; /* panzoom handles scrolling */
-    min-height: 300px;
+    overflow: hidden;
+    min-height: 400px;
   }
-  .dm-diagram-wrapper .mermaid {
-    overflow: auto;
-    padding: 20px;
-  }
-  .dm-diagram-wrapper .mermaid svg {
-    max-width: 100%;
-    height: auto;
+  .dm-diagram-wrapper #dm-container-diagram {
+    height: 100%;
+    min-height: 400px;
   }
   .dm-diagram-wrapper svg {
     cursor: grab;
@@ -30,37 +26,81 @@ parent_title: Planning and development
   .dm-diagram-wrapper svg:active {
     cursor: grabbing;
   }
+  /* Override GOV.UK focus yellow fill on diagram container and SVG elements */
+  #dm-container-diagram:focus,
+  #dm-container-diagram:focus-visible,
+  .dm-diagram-wrapper:focus,
+  .dm-diagram-wrapper:focus-visible,
+  .dm-diagram-wrapper *:focus,
+  .dm-diagram-wrapper *:focus-visible {
+    outline: 2px solid #ffdd00 !important;
+    outline-offset: -2px;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    color: inherit !important;
+  }
+  .dm-diagram-wrapper {
+    -webkit-tap-highlight-color: transparent;
+    border: 2px solid #b1b4b6;
+  }
+  .dm-diagram-wrapper:focus-within {
+    border-color: #ffdd00;
+  }
   .dm-zoom-btn {
     min-width: 32px;
   }
-  .dm-diagram-wrapper.is-fullscreen {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 1000;
-    border: none;
-    min-height: auto;
+  /* Panel typography — component title must be most prominent */
+  .dm-explorer__detail .dm-panel > h4 {
+    font-size: 24px;
+    margin-bottom: 4px;
   }
-  .dm-diagram-wrapper.is-fullscreen .mermaid {
-    height: 100%;
-    overflow: auto;
-    display: flex;
-    align-items: start;
-    justify-content: center;
-    padding: 40px;
+  .dm-explorer__detail .govuk-accordion__section-summary {
+    font-size: 14px;
+    font-weight: 400;
   }
-  .dm-diagram-wrapper.is-fullscreen .mermaid svg {
-    max-width: none;
-    width: auto;
-    height: auto;
-    transform-origin: top center;
-  }
+  /* Explorer fullscreen — covers entire viewport */
   .dm-explorer.is-fullscreen {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     z-index: 1000;
     background: #fff;
-    padding: 20px;
-    overflow: auto;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+  }
+  .dm-explorer.is-fullscreen .dm-explorer__diagram {
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .dm-explorer.is-fullscreen .dm-explorer__diagram h3,
+  .dm-explorer.is-fullscreen .dm-explorer__diagram > p {
+    padding: 10px 20px 0;
+    margin-bottom: 0;
+  }
+  .dm-explorer.is-fullscreen .dm-diagram-wrapper {
+    flex: 1;
+    border: none;
+    min-height: 0;
+  }
+  .dm-explorer.is-fullscreen .dm-diagram-wrapper #dm-container-diagram {
+    height: 100%;
+    min-height: 0;
+  }
+  .dm-explorer.is-fullscreen .dm-explorer__detail {
+    height: 100vh;
+    overflow-y: auto;
+    border-left: 4px solid #1d70b8;
+    padding: 15px;
+    background: #f8f8f8;
+  }
+  /* Prevent background scroll in fullscreen */
+  body.dm-fullscreen-active {
+    overflow: hidden !important;
+    height: 100vh !important;
   }
   .dm-diagram-controls {
     position: absolute;
@@ -393,10 +433,10 @@ parent_title: Planning and development
     <!-- Left: Diagram area -->
     <div class="dm-explorer__diagram">
       <h3 class="govuk-heading-m">System container view</h3>
-      <p class="govuk-body govuk-!-font-size-16">Click a container label to expand or collapse it. Click a component to see its detail.</p>
+      <p class="govuk-body govuk-!-font-size-16">Click a container to expand it. Click a component to see its detail.</p>
       <div class="dm-diagram-wrapper" aria-label="C4-style container diagram for development management">
         <div class="dm-diagram-controls">
-          <button type="button" onclick="this.closest('.dm-explorer').classList.toggle('is-fullscreen')" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
+          <button type="button" onclick="var ex=this.closest('.dm-explorer');ex.classList.toggle('is-fullscreen');document.body.classList.toggle('dm-fullscreen-active',ex.classList.contains('is-fullscreen'))" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
         </div>
         <div id="dm-container-diagram">
           <p class="govuk-body">Loading diagram&hellip;</p>
@@ -524,11 +564,10 @@ flowchart LR
 
       <!-- Legend -->
       <div class="govuk-!-margin-top-4 govuk-!-margin-bottom-4">
-        <p class="govuk-body govuk-!-font-size-14">
-          <span style="display:inline-block;width:16px;height:16px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Domain-specific [Domain]
-          <span style="display:inline-block;width:16px;height:16px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;margin-left:16px;border-radius:4px;"></span> Potentially reusable [Reusable]
-          <span style="display:inline-block;width:16px;height:16px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> External system
-          <span style="display:inline-block;width:16px;height:4px;border:1px dashed #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Containers are collapsible &#x2014; click to expand
+        <p class="govuk-body govuk-!-font-size-14" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+          <span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Domain-specific</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Potentially reusable</span>
+          <span><span style="display:inline-block;width:12px;height:12px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> External</span>
         </p>
       </div>
     </div>
@@ -556,13 +595,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-portal-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-portal-s-1">Citizen-facing intake capturing structured application data</div>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-1">Citizen-facing intake for planning applications</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-portal-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Captures the application form, supporting documents, and fees</li>
-                <li>Modern implementations capture structured data rather than PDF uploads</li>
-                <li>Queries spatial constraints in real-time during submission</li>
+                <li>Captures application forms, supporting documents, ownership certificates, and fees as structured data (JSON) rather than PDF uploads &mdash; preserving field-level data for downstream automation</li>
+                <li>Without a modern portal, applicants fill out PDF forms that lose metadata when emailed to the back-office, requiring Technical Support Officers to manually re-enter every data field</li>
+                <li>Queries spatial constraint datasets (conservation areas, flood zones, TPOs) in real-time during submission, guiding applicants through conditional questions relevant to their specific site</li>
+                <li>The application data schema follows the ODP Planning Application data standard, enabling interoperability between portals and back-office systems</li>
               </ul>
             </div>
           </div>
@@ -571,14 +611,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-portal-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-portal-s-2">Submission, fee calculation, data capture</div>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-2">Application submission, fees, and spatial queries</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-portal-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Application submission</li>
-                <li>Fee calculation</li>
-                <li>Initial structured data capture</li>
-                <li>Applicant communication</li>
+                <li><strong>Application intake</strong> &mdash; ingests the application form as a structured data object rather than a PDF, preserving field-level data so validation and case management can process it without manual re-entry</li>
+                <li><strong>Fee calculation</strong> &mdash; applies the statutory fee schedule (Town and Country Planning Fees Regulations 2012) to compute the correct fee based on application type, floor area, and number of dwellings</li>
+                <li><strong>Constraint lookup</strong> &mdash; queries the council&rsquo;s GIS layers at submission time to identify planning constraints affecting the site (e.g. listed building curtilage, Article 4 direction), triggering additional form questions dynamically</li>
+                <li><strong>Applicant communication</strong> &mdash; sends acknowledgement, validation status, and progress updates, typically via <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> integration</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -588,12 +628,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-portal-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-portal-s-3">Planning Portal (DLUHC) dominant; PlanX (ODP) emerging</div>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-3">Planning Portal dominant; PlanX emerging as open alternative</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-portal-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li><strong>Planning Portal</strong> (DLUHC) &mdash; primary submission route for most authorities</li>
-                <li><strong>PlanX</strong> (ODP) &mdash; dynamic, data-driven alternative with real-time spatial constraint queries</li>
+                <li><strong>Planning Portal</strong> (DLUHC) &mdash; national submission platform used by the majority of English LPAs. Generates application data in a proprietary XML format. Does not perform real-time spatial constraint queries at point of submission.</li>
+                <li><strong>PlanX</strong> (ODP) &mdash; open-source, data-driven portal using a flowchart-based conditional form engine that adapts questions based on site and proposal. Currently supports householder, LDC, and prior approval application types, with major applications in development.</li>
+                <li>Some authorities accept direct submissions via their own web forms, particularly for pre-application enquiries and minor amendments</li>
               </ul>
             </div>
           </div>
@@ -602,12 +643,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-portal-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-portal-s-4">Service-specific; data submission pattern potentially reusable</div>
+              <div class="govuk-accordion__section-summary" id="acc-portal-s-4">Portal is DM-specific; submission pattern is reusable</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-portal-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Service-specific to DM in current form</li>
-                <li>The structured data submission pattern (dynamic conditional forms querying spatial data) could apply to building control, licensing, and other spatially-dependent services</li>
+                <li>The portal itself is purpose-built for planning, with form logic tied to the DMPO validation checklist and planning-specific application types</li>
+                <li>The underlying pattern &mdash; a dynamic conditional form that queries spatial data in real-time to adapt its questions &mdash; could apply to building control applications, licensing applications, and any spatially-dependent council service</li>
+                <li>Reuse would require replacing the planning question set and validation rules with those of the target service, while retaining the form engine and spatial integration infrastructure</li>
+                <li>PlanX&rsquo;s open-source codebase (MIT licence) lowers the barrier to adaptation by other services</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -626,13 +669,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-cms-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-cms-s-1">Core processing engine for planning application lifecycle management</div>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-1">Back-office system for the full application lifecycle</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-cms-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Core processing engine for the application lifecycle</li>
-                <li>Handles application registration, officer allocation, and <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> management</li>
-                <li>Manages consultation tracking, determination recording, and decision notice generation</li>
+                <li>The central system where officers spend most of their working day &mdash; every planning application passes through it from registration to decision notice</li>
+                <li>Orchestrates the statutory workflow: ingesting validated applications, assigning cases to officers, tracking consultation deadlines, recording assessments against policy, and generating formal decision notices with conditions</li>
+                <li>Under legacy architectures, this system is the primary bottleneck &mdash; it stores applications as documents rather than structured data, preventing automated querying, aggregation, or reporting without manual extraction</li>
+                <li>Modern alternatives (BOPS) store applications as structured data in PostgreSQL/PostGIS, exposing open APIs that enable automation throughout the lifecycle</li>
               </ul>
             </div>
           </div>
@@ -641,19 +685,17 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-cms-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-cms-s-2">Registration, validation, consultation, assessment, determination, enforcement</div>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-2">Covers every stage from registration to enforcement</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-cms-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Registration</li>
-                <li>Validation</li>
-                <li>Consultation management</li>
-                <li>Assessment</li>
-                <li>Determination</li>
-                <li>Appeals</li>
-                <li>Enforcement case tracking</li>
-                <li>Condition discharge</li>
-                <li>Statutory reporting (PS1/PS2 returns)</li>
+                <li><strong>Registration</strong> &mdash; creates the case record, assigns a unique reference number, and starts the statutory clock (8/13/16 weeks depending on application type per DMPO 2015)</li>
+                <li><strong>Validation</strong> &mdash; confirms the application meets the national and local validation checklist requirements before it enters the assessment workflow</li>
+                <li><strong>Consultation management</strong> &mdash; dispatches statutory consultee notifications, tracks response deadlines, and flags overdue responses for officer attention</li>
+                <li><strong>Assessment</strong> &mdash; supports officers in evaluating the application against local plan policies and the NPPF, recording material considerations and site visit notes</li>
+                <li><strong>Determination</strong> &mdash; records the formal decision (approve/refuse/withdraw), routes between delegated and committee pathways, and generates the decision notice with attached conditions</li>
+                <li><strong>Post-decision</strong> &mdash; tracks appeals, condition discharge applications, and enforcement cases for unauthorised development</li>
+                <li><strong>Statutory reporting</strong> &mdash; generates PS1/PS2 returns for MHCLG performance monitoring and feeds the Planning Data Platform</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -663,15 +705,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-cms-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-cms-s-3">Idox Uniform dominant; BOPS (ODP) emerging as cloud-native alternative</div>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-3">Highly consolidated market; BOPS is the open-source challenger</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-cms-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li><strong>Idox Uniform</strong> &mdash; market leader in planning back-office</li>
-                <li><strong>NEC/Northgate M3</strong> &mdash; common in larger authorities</li>
-                <li><strong>Agile Planning</strong> &mdash; cloud-native alternative</li>
-                <li><strong>Arcus</strong> &mdash; newer entrant</li>
-                <li><strong>BOPS</strong> (ODP) &mdash; cloud-native, data-driven, open APIs and PostgreSQL/PostGIS</li>
+                <li><strong>Idox Uniform</strong> &mdash; dominant market share across English LPAs. Proprietary Oracle-based database; limited API surface. Migration costs frequently exceed &pound;1M, creating significant lock-in.</li>
+                <li><strong>NEC/Northgate M3</strong> &mdash; common in larger metropolitan authorities. Similar proprietary architecture to Uniform with closed database structures.</li>
+                <li><strong>Agile Planning</strong> &mdash; cloud-native SaaS alternative, gaining traction with authorities seeking to avoid on-premise infrastructure management</li>
+                <li><strong>Arcus</strong> &mdash; newer entrant positioning as a modern alternative to legacy vendors</li>
+                <li><strong>BOPS</strong> (ODP) &mdash; open-source, Ruby on Rails application backed by PostgreSQL/PostGIS. API-first design enables component substitution. Initially scoped to householder and LDC types; expanding to major applications. Piloted at Barnet, Camden, Lambeth, Medway.</li>
               </ul>
             </div>
           </div>
@@ -680,12 +722,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-cms-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-cms-s-4">Largely service-specific; underlying workflow patterns may be shared</div>
+              <div class="govuk-accordion__section-summary" id="acc-cms-s-4">Domain-specific system; workflow patterns could be shared</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-cms-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Largely service-specific due to unique statutory <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> requirements (determination timescales, committee processes, delegation schemes)</li>
-                <li>Underlying workflow and case management patterns may share infrastructure with other regulatory services</li>
+                <li>The case management system is domain-specific because it encodes planning&rsquo;s unique statutory workflow &mdash; DMPO determination timescales, committee referral thresholds, delegation schemes, and Section 106 agreement tracking</li>
+                <li>Building control and licensing share a similar receive&ndash;assess&ndash;determine pattern, so the underlying <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> engine and case tracking infrastructure could potentially be shared &mdash; each service would configure its own process steps and timescales</li>
+                <li>The constraint is data model depth: planning cases carry application-type-specific fields (e.g. dwelling count, floor area, EIA screening) that do not map to other regulatory domains</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Market share data is approximate.</p>
             </div>
@@ -705,13 +748,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-rules-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-rules-s-1">Automated completeness checking to reduce the ~50% invalidation rate</div>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-1">Automated completeness checking at the point of intake</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-rules-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Automated checking of application completeness against the local validation checklist</li>
-                <li>Designed to reduce the approximately 50% invalidation rate</li>
-                <li>Validates structured data submissions at the point of intake, before they reach the back-office</li>
+                <li>Checks submitted data against both the national and local authority validation checklists before the application enters the back-office workflow</li>
+                <li>Catches missing documents, incorrect fee calculations, and incomplete ownership certificates &mdash; errors that currently trigger weeks of back-and-forth emails between officers and applicants</li>
+                <li>Operates as a decoupled service between the submission portal and the case management system, following the architectural principle of separation via a Rules Engine API</li>
+                <li>Under legacy systems, this function is performed entirely manually by Technical Support Officers &mdash; contributing to the approximately 50% invalidation rate and an estimated &pound;500M annual waste nationally</li>
               </ul>
             </div>
           </div>
@@ -720,14 +764,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-rules-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-rules-s-2">Validation compliance, fee verification, document completeness</div>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-2">Validates fees, documents, and checklist compliance</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-rules-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Validation compliance checking</li>
-                <li>Fee verification</li>
-                <li>Document completeness checking</li>
-                <li>National and local list verification</li>
+                <li><strong>National list verification</strong> &mdash; checks the application against the national information requirements set out in DMPO 2015, Article 7 (e.g. completed form, correct fee, site plan with north arrow and scale bar)</li>
+                <li><strong>Local list verification</strong> &mdash; checks against the authority&rsquo;s own local validation checklist, which specifies additional requirements by application type (e.g. heritage statement for listed buildings, flood risk assessment for Flood Zone 2/3 sites)</li>
+                <li><strong>Fee verification</strong> &mdash; recalculates the statutory fee from the application parameters and confirms it matches the amount paid</li>
+                <li><strong>Document completeness</strong> &mdash; verifies all required supporting documents are present and correctly formatted (e.g. plans at required scale, design and access statement where mandatory)</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -737,13 +781,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-rules-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-rules-s-3">Manual under legacy systems; BOPS introduces automated validation rules</div>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-3">Entirely manual under legacy systems; BOPS automates it</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-rules-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Under legacy architectures, validation is almost entirely manual</li>
-                <li><strong>BOPS</strong> introduces automated validation rules checking structured data against the validation checklist</li>
-                <li>Architectural principle: decoupling the submission portal from the back-office using a Rules Engine API</li>
+                <li>Under legacy architectures, Technical Support Officers manually open each uploaded PDF, check its contents against a printed checklist, and email the applicant if anything is missing &mdash; a process that can take several days per application</li>
+                <li><strong>BOPS</strong> encodes both the national and local validation checklists as executable rules, checking structured data fields programmatically and returning a pass/fail result with specific error messages in seconds</li>
+                <li>The ODP architectural pattern positions the rules engine as a standalone API service, decoupled from both the submission portal and the back-office &mdash; enabling any compliant front-end to use the same validation logic</li>
+                <li>RIPA benefits case projects savings of &pound;66,500&ndash;&pound;171,500 per authority per year from automated validation alone</li>
               </ul>
             </div>
           </div>
@@ -752,12 +797,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-rules-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-rules-s-4">Highly reusable pattern applicable to any regulatory submission</div>
+              <div class="govuk-accordion__section-summary" id="acc-rules-s-4">Rules engine pattern reusable across regulatory services</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-rules-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The rules engine pattern (capturing business rules as executable code that validates structured data against a checklist) is highly reusable</li>
-                <li>Similar patterns could apply to building control, licensing, and any regulatory submission requiring completeness checking</li>
+                <li>The architectural pattern &mdash; encoding business rules as executable code that validates structured data against a checklist &mdash; is directly transferable to other regulatory submission workflows</li>
+                <li><strong>Building control</strong> could use an equivalent engine to check initial notice completeness and compliance plan requirements</li>
+                <li><strong>Licensing</strong> (premises, taxi, HMO) could validate application completeness against licence-type-specific checklists</li>
+                <li>Reuse requires the target service to express its validation rules in a structured, machine-readable format &mdash; the engine itself is domain-agnostic but the rule sets are not</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md and architectural principles</span></p>
             </div>
@@ -776,13 +823,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gis-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gis-s-1">Spatial querying, constraint mapping, and boundary validation</div>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-1">Determines which constraints and policies apply to a site</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gis-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Spatial querying, constraint mapping, and red-line boundary validation</li>
-                <li>Determines which policies, designations, and constraints apply to a given site based on its geographic location</li>
-                <li>GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> capability shared across many business areas</li>
+                <li>Performs point-in-polygon and buffer queries to identify every planning constraint affecting a site &mdash; conservation areas, TPOs, listed buildings, Article 4 directions, flood zones, SSSIs, ancient monuments &mdash; from the council&rsquo;s spatial datasets</li>
+                <li>Validates the red-line boundary (the applicant&rsquo;s site boundary polygon) against Ordnance Survey MasterMap to confirm accuracy and identify discrepancies</li>
+                <li>Identifies neighbouring properties within a defined buffer zone for statutory consultation notification (DMPO 2015)</li>
+                <li>This is a DM-specific query layer that sits on top of the corporate <a class="govuk-link" href="../../../../index.html#foundational-technology">GIS Platform</a> &mdash; it uses the same spatial infrastructure but applies planning-specific constraint datasets and query logic</li>
               </ul>
             </div>
           </div>
@@ -791,14 +839,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gis-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gis-s-2">Constraint identification, boundary validation, neighbour identification</div>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-2">Constraint lookup, boundary checks, and neighbour notification</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gis-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Constraint identification (conservation areas, TPOs, listed buildings, Article 4, flood zones)</li>
-                <li>Site boundary validation</li>
-                <li>Neighbouring property identification for consultation</li>
-                <li>Spatial policy application</li>
+                <li><strong>Constraint identification</strong> &mdash; queries multiple spatial layers to build a complete constraint profile for the site, determining which local plan policies and national designations are engaged</li>
+                <li><strong>Boundary validation</strong> &mdash; compares the submitted red-line boundary against OS MasterMap topographic features to flag potential errors (e.g. boundary extending beyond the applicant&rsquo;s ownership)</li>
+                <li><strong>Neighbour identification</strong> &mdash; calculates a buffer zone around the site and identifies all residential properties within it for statutory consultation notification under DMPO 2015</li>
+                <li><strong>Spatial policy application</strong> &mdash; determines which area-specific policies apply (e.g. town centre boundary, employment area, green belt) and feeds these into the policy assessment workflow</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -808,16 +856,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gis-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gis-s-3">Corporate GIS fed by OS, Land Registry, EA, and council datasets</div>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-3">Corporate GIS shared across the council; multiple data suppliers</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gis-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li><strong>Ordnance Survey</strong> &mdash; base mapping, AddressBase, MasterMap</li>
-                <li><strong>Land Registry</strong> &mdash; title boundaries</li>
-                <li><strong>Environment Agency</strong> &mdash; flood risk zones</li>
-                <li><strong>Council-held</strong> constraint datasets</li>
-                <li><strong>Planning Data Platform</strong> &mdash; priority datasets</li>
-                <li>Corporate GIS platforms typically shared across highways, environmental services, housing, and asset management</li>
+                <li><strong>Ordnance Survey</strong> &mdash; provides base mapping (MasterMap), property-level addressing (AddressBase Premium), and the UPRN framework. Consumed via the OS Data Hub APIs or bulk data supply under the PSGA agreement.</li>
+                <li><strong>HM Land Registry</strong> &mdash; registered title boundaries used for ownership verification and Certificate B notification under DMPO 2015</li>
+                <li><strong>Environment Agency</strong> &mdash; Flood Map for Planning (Flood Zones 2 and 3), surface water flood risk, and contaminated land registers</li>
+                <li><strong>Council-held datasets</strong> &mdash; locally maintained constraint layers including conservation area boundaries, TPO locations, Article 4 direction areas, and local plan policy area boundaries</li>
+                <li><strong>Planning Data Platform</strong> (planning.data.gov.uk) &mdash; provides nationally standardised datasets for conservation areas, listed buildings, and tree preservation orders as the ODP priority dataset programme matures</li>
               </ul>
             </div>
           </div>
@@ -826,12 +873,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gis-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gis-s-4">Highly reusable corporate capability across multiple business areas</div>
+              <div class="govuk-accordion__section-summary" id="acc-gis-s-4">Corporate platform is shared; constraint queries are DM-specific</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gis-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; GIS is a corporate capability used by multiple business areas including highways, environmental services, housing, and asset management</li>
-                <li>The specific constraint datasets and spatial queries are DM-specific</li>
+                <li>The underlying GIS platform (ESRI ArcGIS, Cadcorp, or QGIS Server) is a corporate asset shared with highways, environmental services, housing, and asset management</li>
+                <li>What is DM-specific is the query layer: the particular constraint datasets queried, the buffer distances used for neighbour notification, and the logic that maps spatial intersections to planning policy requirements</li>
+                <li>Building control shares some of the same spatial infrastructure (site location, flood risk) but queries different constraint sets (e.g. building regulation compliance zones rather than conservation areas)</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> GIS as a shared capability is well-established practice.</p>
             </div>
@@ -850,14 +898,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consult-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consult-s-1">Statutory consultation management for neighbour and consultee engagement</div>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-1">Manages public and statutory consultation on applications</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consult-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Manages the statutory consultation process</li>
-                <li>Handles neighbour notification, public comment collection, and statutory consultee response management</li>
-                <li>Supports online public access to application documents and comments</li>
-                <li>Notifications typically use <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> as the delivery mechanism</li>
+                <li>Orchestrates the two parallel consultation tracks required by DMPO 2015: public notification (neighbours and parish councils) and statutory consultee engagement (EA, Historic England, Natural England, Highways)</li>
+                <li>Failure to properly consult is a procedural defect that can invalidate a planning decision on legal challenge &mdash; making accurate consultee identification and deadline tracking a statutory requirement, not an operational preference</li>
+                <li>Provides the &ldquo;public access&rdquo; interface where citizens can view application documents, track status, and submit representations during the consultation period</li>
+                <li>Notification dispatch typically uses <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> for email and SMS, with physical letters generated for neighbour notifications where no email address is available</li>
               </ul>
             </div>
           </div>
@@ -866,14 +914,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consult-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consult-s-2">Neighbour notification, public comments, statutory consultee tracking</div>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-2">Notification, comment collection, and deadline tracking</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consult-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Neighbour notification (letter generation or email)</li>
-                <li>Public comment submission and display</li>
-                <li>Statutory consultee notification and response tracking</li>
-                <li>Consultation period management</li>
+                <li><strong>Neighbour notification</strong> &mdash; generates letters or emails to properties identified by the GIS buffer query, with the minimum 21-day response window required by DMPO 2015</li>
+                <li><strong>Public comment management</strong> &mdash; accepts representations via the public access website, timestamps each submission, and routes comments to the assigned case officer for consideration as material representations</li>
+                <li><strong>Statutory consultee tracking</strong> &mdash; dispatches consultations to required bodies based on application type and location, monitors the 21-day response window, and flags overdue responses</li>
+                <li><strong>Consultation period management</strong> &mdash; ensures the statutory minimum period has elapsed before determination can proceed, preventing premature decisions that would be vulnerable to legal challenge</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -883,13 +931,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consult-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consult-s-3">Typically a module of the back-office; automated API exchange emerging</div>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-3">Back-office module today; API-based exchange emerging</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consult-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Most back-office systems include a public access module for viewing applications and submitting comments</li>
-                <li>Statutory consultations increasingly managed through automated API exchange</li>
-                <li>Architectural recommendation: automated egress via an Event Broker rather than zipped email exports</li>
+                <li>Most legacy back-office systems include a &ldquo;public access&rdquo; module &mdash; a web-facing search interface that publishes application documents and accepts public comments. These are often slow, difficult to navigate, and do not provide structured data for downstream processing.</li>
+                <li>Statutory consultations with bodies like the Environment Agency are increasingly moving from emailed ZIP files to structured API-based exchange, enabling automated routing and response ingestion</li>
+                <li>The ODP architectural pattern recommends automated egress via an <a class="govuk-link" href="../../../../index.html#integration">Event Broker</a> &mdash; when an application is registered, consultation requests are dispatched automatically based on spatial triggers, rather than requiring manual identification of relevant consultees</li>
               </ul>
             </div>
           </div>
@@ -898,13 +946,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consult-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consult-s-4">Partially reusable; planning policy consultation has different requirements</div>
+              <div class="govuk-accordion__section-summary" id="acc-consult-s-4">Notification infrastructure reusable; consultation rules are not</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consult-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Partially reusable &mdash; planning policy also requires public consultation (on draft local plans)</li>
-                <li>Statutory requirements, format, and scale differ between DM and policy consultations</li>
-                <li>A shared consultation infrastructure might serve both, but this is a hypothesis</li>
+                <li>The notification dispatch infrastructure (GOV.UK Notify integration, letter generation, email templates) is directly reusable across planning policy consultations, building control, and licensing</li>
+                <li>What is DM-specific is the consultation logic: which statutory bodies to consult depends on application type and spatial characteristics (e.g. EA for Flood Zone 2/3, Historic England for Grade I/II* listed building settings), and these rules do not transfer to other services</li>
+                <li>Planning policy consultation (on draft local plans under Regulation 18/19) has different requirements: longer consultation periods, wider public notification, and representation handling rather than comment collection</li>
+                <li>A shared consultation platform could serve both DM and policy if it separates the dispatch infrastructure from the service-specific routing rules</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -923,14 +972,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-docmgmt-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-1">Storage, indexing, versioning, and retrieval of application documents</div>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-1">Stores and indexes the large volume of planning documents</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-docmgmt-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Storage, indexing, versioning, and retrieval of application documents</li>
-                <li>Handles architectural plans, supporting statements, environmental reports, consultation responses, and decision notices</li>
-                <li>DM generates very large volumes of unstructured documents</li>
-                <li><a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a> is an LGAM capability shared across business areas</li>
+                <li>A single major planning application can generate hundreds of documents: architectural drawings, design and access statements, environmental impact assessments, arboricultural surveys, consultation responses, officer reports, committee minutes, and the decision notice with conditions</li>
+                <li>Each document must be indexed with metadata (document type, application reference, date received, version) and made publicly accessible via the planning register &mdash; with PII redacted from financial data, personal addresses, and signatures</li>
+                <li>Under legacy systems, Technical Support Officers manually open, read, name, classify, and file each uploaded PDF &mdash; a process that consumes a significant proportion of administrative time and is highly error-prone</li>
+                <li>This component uses the corporate <a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a> infrastructure but applies planning-specific indexing taxonomy and statutory retention rules (planning documents must be retained for the lifetime of the building)</li>
               </ul>
             </div>
           </div>
@@ -939,15 +988,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-docmgmt-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-2">Document upload, metadata indexing, version control, public access</div>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-2">Upload, indexing, versioning, redaction, and retention</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-docmgmt-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Document upload and storage</li>
-                <li>Metadata indexing</li>
-                <li>Version control</li>
-                <li>Public access (with PII redaction)</li>
-                <li>Archival and statutory retention</li>
+                <li><strong>Upload and storage</strong> &mdash; ingests documents from the submission portal, officer uploads, and consultation responses. Must handle large files (architectural plans can exceed 50MB) and diverse formats (PDF, DWG, TIFF, JPEG)</li>
+                <li><strong>Metadata indexing</strong> &mdash; classifies each document by type (e.g. &ldquo;Flood Risk Assessment&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Consultation Response &mdash; EA&rdquo;) and links it to the correct application reference, enabling search and retrieval across the register</li>
+                <li><strong>Version control</strong> &mdash; tracks amended plans and resubmissions, ensuring officers assess the correct version and the public register shows the latest approved drawings</li>
+                <li><strong>PII redaction</strong> &mdash; removes personal data (signatures, financial details, personal addresses) before documents are published on the public access website</li>
+                <li><strong>Statutory retention</strong> &mdash; planning documents must be retained indefinitely (for the lifetime of the development) per records management guidance, unlike many other council documents with fixed retention periods</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -957,13 +1006,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-docmgmt-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-3">Integrated in back-office or via corporate EDM; AI parsing emerging</div>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-3">Built into back-office or corporate EDM; AI classification emerging</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-docmgmt-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Typically integrated within the back-office or via a corporate EDM system</li>
-                <li>Manual indexing of documents is a major pain point</li>
-                <li>Emerging: ML-powered document classification and AI-driven parsing (e.g. MHCLG Extract tool)</li>
+                <li>Legacy back-office systems (Idox, NEC) include an integrated document store, but it typically operates as a file repository with minimal metadata &mdash; officers must manually name and classify every uploaded file</li>
+                <li>Some authorities use a separate corporate Electronic Document Management (EDM) system (e.g. OpenText, SharePoint) with the back-office linking to documents via reference IDs</li>
+                <li>Manual indexing is consistently cited as one of the most time-consuming administrative tasks in user research &mdash; officers report spending hours per day naming and filing PDFs</li>
+                <li><strong>Emerging:</strong> MHCLG&rsquo;s Extract tool uses ML to automatically classify planning documents by type. AI-driven parsing can extract structured data (floor areas, unit counts, materials) from unstructured PDFs, potentially eliminating the need for manual data re-entry</li>
               </ul>
             </div>
           </div>
@@ -972,13 +1022,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-docmgmt-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-4">Highly reusable corporate capability; DM-specific indexing taxonomy</div>
+              <div class="govuk-accordion__section-summary" id="acc-docmgmt-s-4">Storage infrastructure shared; taxonomy and retention are DM-specific</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-docmgmt-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; document management is a corporate capability</li>
-                <li>The specific indexing taxonomy and retention rules are DM-specific</li>
-                <li>The underlying storage and retrieval infrastructure is shared</li>
+                <li>The storage, retrieval, and version control infrastructure is a corporate capability used across the entire council &mdash; legal, finance, housing, and social care all rely on the same underlying EDM platform</li>
+                <li>What is DM-specific is the document type taxonomy (the classification scheme for planning documents: &ldquo;Location Plan&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Design and Access Statement&rdquo;, etc.) and the statutory retention rules</li>
+                <li>Building control shares some document types (structural calculations, building regulations compliance certificates) but uses a different classification scheme and retention schedule</li>
+                <li>AI-powered document classification is potentially reusable across any service that receives large volumes of unstructured documents, though the training data and classification model would need to be service-specific</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> for shared infrastructure. <span class="lgam-confidence lgam-confidence--medium">Requires validation</span> for AI-powered document parsing maturity.</p>
             </div>
@@ -997,13 +1048,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-register-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-register-s-1">Statutory public register of planning applications and decisions</div>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-1">Legally required public record of all applications and decisions</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-register-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The statutory public register of planning applications and decisions</li>
-                <li>Must be publicly accessible and contain prescribed information about every application received and determined</li>
-                <li>Also supports the &ldquo;public access&rdquo; function</li>
+                <li>Every LPA is required under Section 69 of TCPA 1990 to maintain a register containing prescribed information about every planning application received, its current status, and the decision (if determined)</li>
+                <li>The register is the authoritative source of truth for property searches (conveyancing), enforcement investigations, and historical planning decisions &mdash; it serves solicitors, developers, neighbours, and other councils as well as the general public</li>
+                <li>Under legacy systems the register is often a poorly searchable web interface generated from the back-office database, with limited filtering, no spatial search, and no API access for downstream consumers</li>
+                <li>The ODP Digital Planning Register aims to provide a modern, searchable, API-accessible register that publishes structured decision data to planning.data.gov.uk</li>
               </ul>
             </div>
           </div>
@@ -1012,14 +1064,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-register-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-register-s-2">Register maintenance, public search, status tracking, decision publication</div>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-2">Public search, status tracking, and decision publication</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-register-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Statutory register maintenance</li>
-                <li>Public search and viewing</li>
-                <li>Application status tracking</li>
-                <li>Decision notice publication</li>
+                <li><strong>Register maintenance</strong> &mdash; automatically creates a register entry when an application is validated, updates it at each lifecycle stage, and records the final decision with conditions</li>
+                <li><strong>Public search</strong> &mdash; enables citizens, solicitors, and developers to search by address, application reference, postcode, or map location to find current and historical applications</li>
+                <li><strong>Status tracking</strong> &mdash; shows the current stage of each live application (awaiting validation, under consultation, pending determination) so applicants and interested parties can follow progress</li>
+                <li><strong>Decision publication</strong> &mdash; publishes decision notices, approved plans, officer reports, and condition details. Feeds the Planning Data Platform via structured data export for national aggregation.</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14">Maps to ESD <a class="govuk-link" href="https://standards.esd.org.uk/?uri=function%2F101">Development Management (function 101)</a></p>
             </div>
@@ -1029,13 +1081,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-register-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-register-s-3">Typically a back-office module; ODP Digital Planning Register emerging</div>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-3">Legacy web interface from back-office; Digital Planning Register in development</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-register-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Typically a module of the back-office system, published as a web-facing search interface</li>
-                <li>ODP community developing a Digital Planning Register</li>
-                <li>When applications are submitted as structured data, the register can be automatically populated and published via APIs</li>
+                <li>Legacy registers are typically the &ldquo;public access&rdquo; module of the back-office system (e.g. Idox&rsquo;s Public Access, NEC&rsquo;s Public Access for Planning) &mdash; these render back-office data as a web search interface but offer limited usability and no API access</li>
+                <li>The ODP community is developing the <strong>Digital Planning Register</strong> as a standalone application that consumes structured decision data from BOPS and publishes it as a modern, accessible, searchable web interface with API endpoints</li>
+                <li>When applications are submitted and processed as structured data throughout the lifecycle, the register can be automatically populated without manual data entry &mdash; closing the loop between submission, determination, and publication</li>
               </ul>
             </div>
           </div>
@@ -1044,13 +1096,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-register-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-register-s-4">Partially reusable; building control also maintains a register</div>
+              <div class="govuk-accordion__section-summary" id="acc-register-s-4">Register pattern reusable; data schema is planning-specific</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-register-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The public register pattern is potentially reusable</li>
-                <li>Building control also maintains a register of applications and completions</li>
-                <li>A shared register infrastructure could serve both</li>
+                <li>The public register pattern (receive application, track lifecycle, publish decision) is directly applicable to building control, which maintains its own statutory register of building control applications and completion certificates</li>
+                <li>The register&rsquo;s data schema is planning-specific: application types (householder, full, outline, reserved matters, LDC), decision categories, condition types, and the relationships between linked applications</li>
+                <li>A shared register infrastructure could serve both planning and building control if it separates the presentation layer and data schema from the underlying search, indexing, and API publishing capabilities</li>
+                <li>Licensing also maintains public registers (premises licences, taxi licences) but with very different data structures and statutory requirements</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Based on planning-research.md</span></p>
             </div>
@@ -1069,13 +1122,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-alloc-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-alloc-s-1">Assigns applications to case officers by type, area, and caseload</div>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-1">Routes cases to officers based on rules and workload</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-alloc-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Assigns incoming applications to case officers based on type, geographic area, specialism, and caseload</li>
-                <li>Balances workload across the planning team</li>
-                <li>Routes specialist applications (e.g. major applications, heritage) to appropriately qualified officers</li>
+                <li>Once a validated application is registered, it must be assigned to a case officer promptly &mdash; the statutory clock is already running and any delay reduces the time available for assessment</li>
+                <li>Allocation rules typically consider: application type (householder vs major), geographic area (ward or parish), officer specialism (heritage, major projects, enforcement), and current caseload balance</li>
+                <li>In smaller authorities this is often a manual decision by the team leader; larger authorities use configurable rule-based allocation within the case management system</li>
+                <li>Poor allocation creates bottlenecks: specialist officers become overloaded while generalists handle applications outside their expertise, increasing the risk of determination deadline breaches</li>
               </ul>
             </div>
           </div>
@@ -1084,13 +1138,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-alloc-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-alloc-s-2">Case allocation, workload balancing, specialist routing</div>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-2">Allocation, workload visibility, and specialist routing</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-alloc-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Case allocation</li>
-                <li>Workload balancing</li>
-                <li>Specialist routing (e.g. major applications, heritage)</li>
+                <li><strong>Case allocation</strong> &mdash; assigns an incoming application to a named case officer who takes responsibility for the assessment from site visit through to recommendation</li>
+                <li><strong>Workload balancing</strong> &mdash; provides team leaders with visibility of each officer&rsquo;s active caseload, applications approaching deadline, and capacity, enabling informed allocation decisions</li>
+                <li><strong>Specialist routing</strong> &mdash; directs applications requiring specific expertise (major developments, heritage/listed buildings, EIA screening, tree works) to officers with the relevant qualifications and experience</li>
+                <li><strong>Reallocation</strong> &mdash; handles officer absence, leaving, or overload by reassigning cases while maintaining continuity of the case record and applicant communications</li>
               </ul>
             </div>
           </div>
@@ -1099,12 +1154,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-alloc-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-alloc-s-3">Typically a module within the case management system</div>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-3">CMS module; ranges from fully manual to semi-automated</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-alloc-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Typically a module within the case management system with configurable allocation rules</li>
-                <li>May be semi-automated or entirely manual depending on the back-office platform</li>
+                <li>In legacy systems (Idox Uniform, NEC M3), allocation is typically a CMS module with configurable rules, but many authorities override the automation and allocate manually via spreadsheet or team meeting</li>
+                <li>BOPS supports rule-based auto-allocation for simpler application types (householder, LDC) where the routing decision is straightforward, reserving manual allocation for complex or major applications</li>
+                <li>No standalone allocation products exist in the planning market &mdash; this function is always embedded within the case management system</li>
               </ul>
             </div>
           </div>
@@ -1113,12 +1169,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-alloc-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-alloc-s-4">Reusable pattern &mdash; routing work items to officers by rules</div>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-4">Work-routing pattern reusable; allocation rules are domain-specific</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-alloc-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The allocation pattern (route work items to officers by rules) is reusable across regulatory services</li>
-                <li>The specific routing rules (application type, geographic area, specialism) are domain-specific to planning</li>
+                <li>The underlying pattern &mdash; route incoming work items to officers based on configurable rules, workload, and specialism &mdash; applies to any case management service: building control, licensing, environmental health, and social care all allocate cases to officers</li>
+                <li>The specific routing dimensions are domain-specific: planning routes by application type, ward/parish, and heritage specialism; building control routes by building type and structural complexity; licensing routes by licence category</li>
+                <li>If the council uses a shared <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> engine, the allocation function could be a configurable module within it rather than a separately implemented component in each service&rsquo;s back-office</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -1137,13 +1194,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-assess-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-assess-s-1">Supports officers in assessing applications against planning policy</div>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-1">Contextual policy guidance during officer assessment</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-assess-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Supports officers in assessing applications against local and national planning policy</li>
-                <li>Presents relevant policies and constraints based on the application&rsquo;s characteristics and location</li>
-                <li>Facilitates the officer report drafting process</li>
+                <li>Planning assessment requires officers to evaluate each application against a complex matrix of national policy (NPPF), local plan policies, supplementary planning documents, and material considerations &mdash; a task that places heavy cognitive load on inexperienced staff</li>
+                <li>This component presents officers with the specific policies relevant to the application based on its type, location, and constraints &mdash; rather than requiring them to manually cross-reference external policy documents</li>
+                <li>Supports the officer report drafting process by structuring the assessment around the relevant policy headings (design, heritage, amenity, highways, ecology, flood risk) with prompts for each consideration</li>
+                <li>Without this contextual guidance, Graduate Planning Officers rely heavily on institutional memory and senior officer mentoring, creating a knowledge transfer bottleneck in authorities with high staff turnover</li>
               </ul>
             </div>
           </div>
@@ -1152,14 +1210,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-assess-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-assess-s-2">Policy checklist, constraint identification, officer report drafting</div>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-2">Policy matching, material considerations, and report drafting</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-assess-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Policy checklist presentation</li>
-                <li>Constraint identification</li>
-                <li>Material consideration tracking</li>
-                <li>Officer report drafting</li>
+                <li><strong>Policy checklist</strong> &mdash; presents the officer with the specific local plan policies and NPPF paragraphs relevant to the application based on its type and spatial context (e.g. heritage policies only appear for sites within or adjacent to conservation areas)</li>
+                <li><strong>Constraint surfacing</strong> &mdash; pulls constraint data from the GIS layer and displays it alongside the assessment workflow, ensuring officers do not overlook designations that affect the application</li>
+                <li><strong>Material consideration tracking</strong> &mdash; records third-party representations, consultation responses, and site visit observations as structured material considerations that must be addressed in the officer report</li>
+                <li><strong>Officer report drafting</strong> &mdash; provides a structured template aligned to the policy headings, pre-populated with relevant constraints, consultation summaries, and site data to reduce drafting time</li>
               </ul>
             </div>
           </div>
@@ -1168,13 +1226,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-assess-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-assess-s-3">Legacy systems provide minimal policy guidance; ODP aims for workflow-integrated prompts</div>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-3">Legacy systems offer no policy context; ODP integrates it into the workflow</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-assess-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Legacy systems provide minimal contextual policy guidance</li>
-                <li>Officers must cross-reference external policy documents manually</li>
-                <li>ODP approaches aim for workflow-integrated policy prompts that adapt to application parameters</li>
+                <li>Legacy back-office systems (Idox, NEC) provide a free-text field for the officer report but no contextual policy guidance &mdash; officers must simultaneously navigate the back-office, the local plan PDF, the NPPF, and any supplementary planning documents</li>
+                <li>ODP/BOPS aims to embed contextual policy prompts within the assessment workflow that adapt dynamically based on the application&rsquo;s characteristics: a householder extension in a conservation area surfaces different policies than a major residential scheme in a flood zone</li>
+                <li>This is one of the least mature components in the ODP stack &mdash; automated policy matching depends on structured policy data that most local plans do not yet provide, making this an area of active development rather than proven practice</li>
               </ul>
             </div>
           </div>
@@ -1183,12 +1241,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-assess-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-assess-s-4">Domain-specific &mdash; planning policy assessment logic is unique to DM</div>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-4">Entirely planning-specific; decision-support pattern is transferable</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-assess-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Domain-specific &mdash; planning policy assessment logic is unique to development management</li>
-                <li>The general pattern of contextual decision support could apply to other regulatory domains, but the policy content and assessment criteria are entirely planning-specific</li>
+                <li>The policy content, assessment criteria, and the weight given to material considerations are entirely unique to planning &mdash; no other regulatory service uses the same decision framework</li>
+                <li>The general architectural pattern (contextual decision support that presents relevant rules based on case characteristics) could apply to building control (presenting relevant Approved Documents based on building type), licensing (presenting relevant conditions based on licence category), and environmental health (presenting relevant regulations based on complaint type)</li>
+                <li>The constraint is data availability: contextual assessment support requires the underlying policies and regulations to be expressed as structured, machine-readable data, which is not yet the case for most local plans</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -1207,13 +1266,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-determ-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-determ-s-1">Records formal planning decisions and generates decision notices</div>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-1">Records the formal decision and issues the decision notice</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-determ-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Records the formal planning decision (approve, refuse, or withdraw)</li>
-                <li>Generates the decision notice with conditions</li>
-                <li>Manages the routing between delegated officer decisions and committee referrals</li>
+                <li>The determination is the legally binding output of the planning process &mdash; the decision notice is the document that grants or refuses permission, and any errors in it can result in legal challenge or void permissions</li>
+                <li>Manages the dual-pathway routing between delegated decisions (approximately 95% of applications, decided by officers under the council&rsquo;s scheme of delegation) and committee referrals (typically major, controversial, or policy-departing applications)</li>
+                <li>For approvals, generates the decision notice with attached planning conditions &mdash; these are legally enforceable requirements that control how the development is carried out (e.g. materials, hours of construction, landscaping)</li>
+                <li>Stops the statutory clock and updates the planning register, feeding performance monitoring data (PS1/PS2 returns) to MHCLG</li>
               </ul>
             </div>
           </div>
@@ -1222,15 +1282,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-determ-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-determ-s-2">Decision recording, condition drafting, notice generation, appeal preparation</div>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-2">Decisions, conditions, committee routing, and appeals</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-determ-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Decision recording</li>
-                <li>Condition drafting</li>
-                <li>Delegation/committee routing</li>
-                <li>Decision notice generation</li>
-                <li>Appeal preparation</li>
+                <li><strong>Decision recording</strong> &mdash; captures the formal outcome (grant, refuse, withdrawn, non-determination) with the date, decision route (delegated or committee), and the officer or committee that made the decision</li>
+                <li><strong>Condition drafting</strong> &mdash; selects and tailors conditions from the authority&rsquo;s condition library (pre-commencement, during construction, and ongoing compliance conditions), ensuring they meet the six tests for planning conditions set out in the NPPF</li>
+                <li><strong>Committee routing</strong> &mdash; prepares the committee report, manages the committee schedule and agenda, records the vote, and handles any deferral or call-in</li>
+                <li><strong>Decision notice generation</strong> &mdash; produces the formal notice in the prescribed format with the decision, reasons, conditions, informatives, and approved plans list</li>
+                <li><strong>Appeal preparation</strong> &mdash; compiles the appeal statement of case, gathers the relevant documents (officer report, consultation responses, committee minutes), and manages the appeal timeline with the Planning Inspectorate</li>
               </ul>
             </div>
           </div>
@@ -1239,13 +1299,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-determ-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-determ-s-3">Core function of all case management systems; decision notice format is prescribed</div>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-3">Built into all CMS platforms; committee module varies</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-determ-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Core function of all case management systems</li>
-                <li>The decision notice format is prescribed by legislation</li>
-                <li>Committee management may be handled by a separate corporate committee module or integrated into the planning back-office</li>
+                <li>Decision recording and notice generation are core functions of every planning CMS &mdash; they cannot be omitted or deferred because the decision notice is the legally binding output of the entire process</li>
+                <li>The decision notice format is prescribed by Article 35 of DMPO 2015, requiring specific information including the decision, reasons, conditions, and a statement of community engagement</li>
+                <li>Committee management varies: some authorities use the planning CMS&rsquo;s built-in committee module; others use a separate corporate committee management system (e.g. Modern.gov) and manually bridge the two, creating data synchronisation challenges</li>
+                <li>BOPS generates decision notices as structured data documents rather than formatted PDFs, enabling automated publication to the Digital Planning Register and Planning Data Platform</li>
               </ul>
             </div>
           </div>
@@ -1254,12 +1315,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-determ-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-determ-s-4">Domain-specific; decision-recording pattern exists in other regulatory services</div>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-4">DM-specific notices; decision-recording pattern is common</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-determ-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The decision-recording pattern exists in other regulatory services (licensing, building control) but with different statutory requirements</li>
-                <li>Decision notice templates and condition libraries are unique to planning</li>
+                <li>Decision notice templates, condition libraries, and the dual-pathway routing (delegated vs committee) are unique to planning &mdash; building control and licensing use different notice formats, different condition types, and different delegation rules</li>
+                <li>The underlying pattern (record a formal decision, attach conditions, generate a notice, update a register) is common across regulatory services and could share infrastructure if the template and routing logic is configurable per service</li>
+                <li>Committee management is potentially shareable &mdash; licensing committees, planning committees, and other regulatory committees share similar agenda preparation, scheduling, and minute-taking requirements. Some authorities already use a single corporate committee platform across all committees.</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -1278,13 +1340,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-payment-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-payment-s-1">Calculates statutory planning fees and collects payment</div>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-1">Computes and collects statutory planning fees</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-payment-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Calculates statutory planning application fees based on application type and floor area</li>
-                <li>Collects payment, typically via <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a> or an existing corporate payment platform</li>
-                <li>Handles fee exemptions and refund processing</li>
+                <li>Planning application fees are set nationally by the Town and Country Planning (Fees) Regulations 2012 and calculated from application parameters: type, floor area, number of dwellings, and site area. Incorrect fee calculation is a common cause of invalid applications under legacy systems.</li>
+                <li>This component automates the fee calculation from structured application data and triggers payment collection, typically via <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a> or the council&rsquo;s existing corporate payment gateway</li>
+                <li>Handles edge cases that frequently trip manual calculation: fee exemptions for listed building consent and tree works, reduced fees for alternative applications (Section 70A), and refunds when applications are withdrawn before validation</li>
+                <li>Correct fee payment is a validation prerequisite &mdash; an application cannot be registered until the fee is verified, making this a gateway step in the workflow</li>
               </ul>
             </div>
           </div>
@@ -1293,14 +1356,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-payment-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-payment-s-2">Fee calculation, payment collection, refund processing</div>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-2">Calculation, collection, exemptions, and refunds</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-payment-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Fee calculation (based on application type and floor area)</li>
-                <li>Payment collection</li>
-                <li>Refund processing</li>
-                <li>Fee exemption handling</li>
+                <li><strong>Fee calculation</strong> &mdash; applies the fee schedule from the Fees Regulations, handling the different calculation bases for each application type (e.g. per dwelling for new housing, per 75 sq m for commercial floor space, flat rate for householder)</li>
+                <li><strong>Payment collection</strong> &mdash; integrates with <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a> or the corporate payment gateway to process card payments online, issuing a payment reference that links to the application record</li>
+                <li><strong>Exemption handling</strong> &mdash; identifies fee-exempt application types (listed building consent, tree works, some reserved matters) and processes applications without requiring payment</li>
+                <li><strong>Refund processing</strong> &mdash; handles refunds for withdrawn applications and fee recalculations where the original amount was incorrect</li>
               </ul>
             </div>
           </div>
@@ -1309,12 +1372,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-payment-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-payment-s-3">May delegate to a national payment service or be built into the CMS</div>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-3">GOV.UK Pay, corporate gateway, or CMS-integrated</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-payment-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>May delegate to a national payment service (e.g. <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a>) or be built into the case management platform</li>
-                <li>Some authorities use a corporate payment gateway shared across council services</li>
+                <li><strong><a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a></strong> &mdash; the government&rsquo;s shared payment platform, used by ODP/BOPS and an increasing number of authorities. Provides PCI-DSS compliance, Stripe backend, and standard API integration. No per-transaction fee for government organisations.</li>
+                <li><strong>Corporate payment gateway</strong> &mdash; some authorities route all council payments (council tax, parking, planning fees, licensing fees) through a single corporate gateway, providing consolidated financial reporting and reconciliation</li>
+                <li><strong>CMS-integrated</strong> &mdash; legacy back-office systems may include built-in payment processing, but this is typically limited to recording payment receipt rather than collecting payment online</li>
+                <li>The Planning Portal handles fee collection for applications submitted through it, passing payment confirmation to the LPA alongside the application data</li>
               </ul>
             </div>
           </div>
@@ -1323,12 +1388,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-payment-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-payment-s-4">Highly reusable &mdash; payment processing is an LGAM Capabilities layer component</div>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-4">Payment infrastructure shared; fee schedule is DM-specific</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-payment-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; payment processing is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component</li>
-                <li>The fee calculation rules are domain-specific but the payment infrastructure is shared</li>
+                <li>Payment processing is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component &mdash; every council service that collects money (council tax, parking fines, licensing fees, planning fees) uses the same underlying payment infrastructure</li>
+                <li>The fee calculation logic is domain-specific: planning fees follow the Fees Regulations 2012 schedule; building control has its own fee regime; licensing fees are set locally. Each service needs its own fee calculator but can share the payment collection and reconciliation pipeline.</li>
+                <li>Councils that already use GOV.UK Pay for other services can add planning fee collection with minimal infrastructure work &mdash; only the fee calculation API endpoint and the CMS integration need to be planning-specific</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Payment as a shared capability is well-established.</p>
             </div>
@@ -1347,13 +1413,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-workflow-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-workflow-s-1">Manages the statutory workflow through the application lifecycle</div>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-1">Enforces the statutory timescales and process sequence</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-workflow-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Manages the statutory workflow through the application lifecycle &mdash; registration, validation, consultation, assessment, determination</li>
-                <li>Tracks statutory timescales (8/13/16 weeks) and manages extensions of time</li>
-                <li>Assigns tasks and manages status transitions</li>
+                <li>The planning application lifecycle has a strict statutory sequence (register &rarr; validate &rarr; consult &rarr; assess &rarr; determine) with legally mandated timescales. The workflow engine ensures applications progress through this sequence in the correct order and within the required timeframes.</li>
+                <li>Tracks the statutory clock: 8 weeks for householder/minor, 13 weeks for major, 16 weeks for EIA applications. When deadlines approach, the engine triggers alerts and escalation actions.</li>
+                <li>Manages extensions of time (EoT) agreements with applicants &mdash; a formal mechanism under DMPO 2015 that extends the determination deadline without triggering a non-determination appeal right</li>
+                <li>Failure to manage the workflow correctly has real consequences: breached timescales expose the authority to non-determination appeals, impact government performance monitoring, and can lead to MHCLG designation as an underperforming authority</li>
               </ul>
             </div>
           </div>
@@ -1362,15 +1429,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-workflow-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-workflow-s-2">Timescale tracking, task assignment, status management, deadline alerts</div>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-2">Timescale enforcement, task routing, and escalation</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-workflow-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Statutory timescale tracking (8/13/16 weeks)</li>
-                <li>Task assignment</li>
-                <li>Status management</li>
-                <li>Deadline alerts</li>
-                <li>Extension of time management</li>
+                <li><strong>Statutory timescale tracking</strong> &mdash; starts the clock at registration, pauses for invalid applications awaiting resubmission, and monitors elapsed time against the 8/13/16 week targets per application type</li>
+                <li><strong>Task generation</strong> &mdash; creates tasks at each lifecycle stage (e.g. &ldquo;validate application&rdquo;, &ldquo;conduct site visit&rdquo;, &ldquo;draft officer report&rdquo;) and assigns them to the responsible officer</li>
+                <li><strong>Status management</strong> &mdash; transitions the application through defined states (received, valid, under consultation, under assessment, determined) and prevents out-of-sequence actions (e.g. cannot determine before consultation period has closed)</li>
+                <li><strong>Deadline alerting</strong> &mdash; notifies officers and team leaders when applications approach their statutory deadline, enabling proactive extension of time requests before the breach date</li>
+                <li><strong>EoT management</strong> &mdash; records extension of time agreements, updates the effective deadline, and adjusts alerting thresholds accordingly</li>
               </ul>
             </div>
           </div>
@@ -1379,13 +1446,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-workflow-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-workflow-s-3">Core engine within CMS; increasingly configurable rather than hard-coded</div>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-3">Hard-coded in legacy CMS; configurable in modern platforms</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-workflow-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Core engine within case management systems</li>
-                <li>Increasingly exposed as configurable <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> rather than hard-coded process</li>
-                <li>ODP/BOPS approaches separate workflow configuration from application code</li>
+                <li>In legacy systems (Idox, NEC), the workflow is typically hard-coded into the application &mdash; changing the process steps, timescales, or routing logic requires vendor development work, which is expensive and slow</li>
+                <li>Modern platforms increasingly expose the workflow as configurable rules that can be changed by administrators without code changes, enabling authorities to adapt processes to legislative updates and local requirements</li>
+                <li>ODP/BOPS separates workflow configuration from application code entirely, storing process definitions as data that can be versioned, tested, and deployed independently of the application codebase</li>
+                <li>This separation is architecturally significant: when legislation changes (e.g. new application types, revised timescales), a configurable workflow engine can be updated in days rather than months</li>
               </ul>
             </div>
           </div>
@@ -1394,13 +1462,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-workflow-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-workflow-s-4">Highly reusable &mdash; workflow/orchestration is an LGAM Capabilities layer component</div>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-4">Engine is shared infrastructure; process definitions are per-service</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-workflow-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>/orchestration is an LGAM Capabilities layer component</li>
-                <li>The specific statutory timescales and process steps are domain-specific</li>
-                <li>The workflow engine pattern is shared across regulatory and transactional services</li>
+                <li><a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>/orchestration is an LGAM Capabilities layer component &mdash; the engine that manages state transitions, task assignment, deadline tracking, and escalation is the same infrastructure pattern regardless of which service uses it</li>
+                <li>Each service configures its own process definitions: planning has registration&ndash;validation&ndash;consultation&ndash;assessment&ndash;determination with 8/13/16 week timescales; building control has initial notice&ndash;plan check&ndash;inspection&ndash;completion with different deadlines; licensing has application&ndash;consultation&ndash;hearing&ndash;determination</li>
+                <li>A council-wide configurable workflow engine could serve planning, building control, licensing, environmental health, and social care &mdash; each service deploying its own process definitions onto shared infrastructure, reducing per-service technology cost and maintenance burden</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Workflow as a shared capability is well-established.</p>
             </div>
@@ -1419,13 +1487,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-notify-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-notify-s-1">Sends notifications to applicants, consultees, and officers throughout the lifecycle</div>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-1">Dispatches statutory and operational communications</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-notify-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Sends notifications to applicants, consultees, and internal officers throughout the application lifecycle</li>
-                <li>Generates neighbour notification letters and statutory consultee notifications</li>
-                <li>Delivers determination notifications and deadline reminders</li>
+                <li>Planning generates a high volume of outbound communications at every lifecycle stage: acknowledgement of receipt, validation outcome, neighbour notification letters, statutory consultee requests, public notice posting, decision notification, and condition compliance reminders</li>
+                <li>Some notifications are statutory requirements (neighbour letters, consultee notifications, decision notices) where failure to send can invalidate the entire process; others are operational (deadline reminders, internal task alerts) where failure creates inefficiency rather than legal risk</li>
+                <li>Under legacy systems, many of these notifications are generated manually &mdash; officers create individual letters, print and post them, or compose emails from scratch. This is slow, error-prone, and a significant administrative burden.</li>
+                <li>Automated notification dispatch triggered by workflow events (e.g. &ldquo;application validated&rdquo; triggers consultee notifications automatically) eliminates manual intervention and ensures statutory notifications are never missed</li>
               </ul>
             </div>
           </div>
@@ -1434,15 +1503,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-notify-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-notify-s-2">Neighbour notifications, consultee notifications, decision notices, reminders</div>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-2">Letters, emails, SMS, and public notices across the lifecycle</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-notify-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Neighbour notification letters</li>
-                <li>Statutory consultee notifications</li>
-                <li>Determination notifications</li>
-                <li>Deadline reminders</li>
-                <li>Public notice generation</li>
+                <li><strong>Neighbour notification letters</strong> &mdash; generated from the GIS neighbour identification query, personalised with the application details and consultation closing date, sent via Royal Mail or email depending on authority preference</li>
+                <li><strong>Statutory consultee notifications</strong> &mdash; formal requests to EA, Historic England, Natural England, Highways, and other bodies as required by DMPO Schedule 4, including the application summary and relevant constraint data</li>
+                <li><strong>Applicant communications</strong> &mdash; acknowledgement of receipt, validation outcome (with specific reasons if invalid), requests for additional information, and the final decision notification</li>
+                <li><strong>Internal notifications</strong> &mdash; deadline approaching alerts, site visit reminders, committee referral notifications, and task assignment confirmations for officers and team leaders</li>
+                <li><strong>Public notices</strong> &mdash; site notices and press advertisements required for major applications and applications affecting conservation areas or listed buildings</li>
               </ul>
             </div>
           </div>
@@ -1451,13 +1520,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-notify-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-notify-s-3">May delegate to <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> or use built-in generation</div>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-3">GOV.UK Notify for ODP; built-in templates for legacy systems</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-notify-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>May delegate to a notification service such as <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a></li>
-                <li>Legacy systems often use built-in email/letter generation</li>
-                <li>ODP/BOPS integrates with GOV.UK Notify for automated communications</li>
+                <li><strong><a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a></strong> &mdash; the government&rsquo;s shared notification platform, providing email, SMS, and letter dispatch via API. ODP/BOPS integrates with Notify for all automated communications. Free for government organisations; provides delivery tracking, template management, and audit trail.</li>
+                <li><strong>Legacy CMS built-in</strong> &mdash; Idox and NEC include mail-merge and email generation capabilities, but these typically produce static documents that must be manually triggered, printed, and posted by Technical Support Officers</li>
+                <li>The transition from manual to automated notification requires not just a technology integration but also a redesign of notification templates &mdash; converting static letter templates into parameterised Notify templates populated from structured application data</li>
+                <li>Some authorities use a corporate Notify account shared across all council services, enabling consistent branding and centralised template management</li>
               </ul>
             </div>
           </div>
@@ -1466,12 +1536,13 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-notify-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-notify-s-4">Highly reusable &mdash; notification dispatch is an LGAM Capabilities layer component</div>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-4">Delivery infrastructure shared; templates and triggers are per-service</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-notify-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; notification dispatch is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component</li>
-                <li>The templates and triggers are domain-specific but the delivery infrastructure is shared</li>
+                <li>Notification dispatch is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component &mdash; GOV.UK Notify (or any equivalent notification service) provides the same email, SMS, and letter delivery infrastructure regardless of which service sends the message</li>
+                <li>What is DM-specific are the templates (neighbour letter wording, consultee request format, decision notice layout) and the triggers (which workflow events generate which notifications)</li>
+                <li>Every council service that communicates with the public &mdash; council tax, revenues and benefits, housing, social care &mdash; needs notification dispatch. Centralising on a single platform (GOV.UK Notify) avoids duplicate infrastructure and ensures consistent service branding.</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Notification as a shared capability is well-established.</p>
             </div>
@@ -1490,13 +1561,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consstat-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consstat-s-1">Manages formal consultation exchange with statutory bodies (EA, HE, NE, Highways)</div>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-1">Formal exchange with statutory bodies on planning applications</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consstat-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Manages the formal exchange of consultation requests and responses with statutory bodies (Environment Agency, Historic England, Natural England, Highways)</li>
-                <li>Identifies required consultees based on application type and location</li>
-                <li>Tracks consultation deadlines and applies standing advice where available</li>
+                <li>DMPO 2015 (Schedule 4) mandates consultation with specific statutory bodies depending on the application&rsquo;s type, location, and characteristics &mdash; for example, Environment Agency for flood risk zones, Historic England for Grade I/II* listed buildings, Natural England for SSSIs and protected species</li>
+                <li>This component determines which consultees must be consulted (based on spatial constraint data), dispatches the consultation request with the relevant application data, tracks the 21-day response window, and ingests the formal response</li>
+                <li>Where statutory consultees have published standing advice (generic guidance that applies to common scenario types), the system can apply this automatically without dispatching a formal consultation &mdash; reducing both the consultee&rsquo;s workload and the LPA&rsquo;s determination timeline</li>
+                <li>Failure to consult a required statutory body is a procedural defect that can invalidate the planning decision on judicial review, making accurate consultee identification critical</li>
               </ul>
             </div>
           </div>
@@ -1505,15 +1577,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consstat-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consstat-s-2">Consultee identification, request dispatch, response tracking, deadline management</div>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-2">Identification, dispatch, tracking, and standing advice</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consstat-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Consultee identification (based on application type and location)</li>
-                <li>Request dispatch</li>
-                <li>Response tracking</li>
-                <li>Deadline management</li>
-                <li>Standing advice application</li>
+                <li><strong>Consultee identification</strong> &mdash; uses spatial constraint data and application type to determine which of the 20+ potential statutory consultees must be notified for each application (e.g. Coal Authority for former mining areas, HSE for hazardous substance zones)</li>
+                <li><strong>Request dispatch</strong> &mdash; sends the consultation request with the application summary, relevant drawings, and the specific constraint that triggered the consultation. Increasingly via API rather than email or letter.</li>
+                <li><strong>Response tracking</strong> &mdash; monitors whether each consultee has responded within the 21-day period, flags overdue responses for officer chase-up, and records the response content (object, no objection, conditions recommended)</li>
+                <li><strong>Deadline management</strong> &mdash; the officer cannot determine the application until the consultation period has closed; this component ensures the workflow does not permit premature determination</li>
+                <li><strong>Standing advice</strong> &mdash; where a statutory consultee has published generic guidance for common scenarios, the system applies it automatically instead of dispatching a full consultation, reducing the end-to-end determination timeline</li>
               </ul>
             </div>
           </div>
@@ -1522,13 +1594,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consstat-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consstat-s-3">Moving from email/letter to API-based exchange; Event Broker recommended</div>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-3">Transitioning from email attachments to structured API exchange</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consstat-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Increasingly moving from email/letter to API-based exchange</li>
-                <li>Architectural principle recommends automated egress via an <a class="govuk-link" href="../../../../index.html#integration">Event Broker</a> rather than zipped email exports</li>
-                <li>Some statutory consultees are developing their own API endpoints for receiving consultation requests</li>
+                <li>Legacy consultation exchange typically involves officers emailing zipped PDF bundles to statutory consultees, who then manually extract, review, and respond by email &mdash; a process that is slow, error-prone, and untrackable</li>
+                <li>The ODP architectural pattern recommends automated dispatch via an <a class="govuk-link" href="../../../../index.html#integration">Event Broker</a>: when an application is registered and the spatial analysis identifies required consultees, consultation requests are dispatched automatically as structured data messages</li>
+                <li>Some statutory consultees (notably Natural England and Historic England) are developing their own API endpoints for receiving consultation requests in structured format, enabling bi-directional machine-to-machine exchange</li>
+                <li>The Environment Agency&rsquo;s flood risk standing advice is already available as a structured dataset, enabling automated application without formal consultation for standard scenarios</li>
               </ul>
             </div>
           </div>
@@ -1537,13 +1610,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-consstat-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-consstat-s-4">Partially reusable &mdash; other planning functions also consult statutory bodies</div>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-4">Dispatch infrastructure reusable; consultee rules are per-service</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-consstat-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Partially reusable &mdash; other planning functions (Building Control, Planning Policy) also consult statutory bodies</li>
-                <li>The consultee identification rules and response format requirements differ between functions</li>
-                <li>A shared consultation dispatch infrastructure could serve multiple regulatory functions</li>
+                <li>The consultation dispatch infrastructure (API-based request/response exchange, deadline tracking, standing advice application) is reusable across multiple regulatory functions that consult the same or overlapping statutory bodies</li>
+                <li>Building control consults some of the same bodies (e.g. Fire Authority, HSE) but with different triggers and different data requirements. Planning policy consults the same bodies during local plan preparation but at strategic scale rather than per-application.</li>
+                <li>The consultee identification rules (which bodies to consult for which application/constraint combinations) are entirely DM-specific and defined in DMPO Schedule 4</li>
+                <li>A shared consultation hub could serve DM, building control, and licensing if it separates the per-service routing rules from the common dispatch, tracking, and response ingestion infrastructure</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
             </div>
@@ -1562,13 +1636,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gisplat-h-1">Purpose</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-1">Underlying geospatial platform providing mapping, spatial analysis, and data management</div>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-1">Corporate geospatial infrastructure used across the council</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gisplat-c-1">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>The underlying geospatial platform providing mapping, spatial analysis, and data management capabilities</li>
-                <li>Typically a corporate platform shared across council services</li>
-                <li>Provides the foundational spatial infrastructure that the DM-specific <a class="govuk-link" href="#" onclick="showDetail('gis'); return false;">Spatial Querying</a> component builds upon</li>
+                <li>The GIS platform is the council-wide geospatial infrastructure that stores, manages, and serves spatial datasets to every business area &mdash; planning is one of its largest consumers but not its only one</li>
+                <li>Provides the foundational capabilities that the DM-specific <a class="govuk-link" href="#" onclick="showDetail('gis'); return false;">Spatial Querying</a> component builds upon: base mapping display, point-in-polygon queries, buffer calculations, coordinate reference system transformations, and spatial data layer management</li>
+                <li>The distinction between this component and the DM Spatial Querying component matters architecturally: the GIS Platform is a corporate asset managed by the council&rsquo;s GIS team; the DM spatial queries are application-specific logic owned by the planning service</li>
+                <li>Typically represents one of the council&rsquo;s most expensive technology investments, with annual licensing costs for commercial platforms (ESRI) running to tens of thousands of pounds</li>
               </ul>
             </div>
           </div>
@@ -1577,15 +1652,15 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gisplat-h-2">Functions supported</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-2">Base mapping, spatial querying, coordinate systems, UPRN/LLPG integration</div>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-2">Mapping, spatial queries, addressing, and data layer management</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gisplat-c-2">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Base mapping display</li>
-                <li>Spatial querying (point-in-polygon, buffer)</li>
-                <li>Coordinate reference systems</li>
-                <li>Data layer management</li>
-                <li>UPRN/LLPG integration</li>
+                <li><strong>Base mapping</strong> &mdash; renders OS MasterMap topographic and cartographic layers as the background for all spatial interfaces across the council</li>
+                <li><strong>Spatial querying</strong> &mdash; provides the core geospatial operations (point-in-polygon, buffer, intersection, union) that planning, highways, environmental services, and housing use to answer location-based questions</li>
+                <li><strong>Coordinate reference systems</strong> &mdash; handles the conversions between British National Grid (OSGB36), WGS84, and Web Mercator projections that are required when integrating data from different sources</li>
+                <li><strong>Data layer management</strong> &mdash; maintains the council&rsquo;s spatial data catalogue, including layer permissions, update schedules, and metadata. Planning constraint layers sit alongside highways adoption data, bin collection routes, and school catchment areas.</li>
+                <li><strong>UPRN/LLPG integration</strong> &mdash; links the council&rsquo;s Local Land and Property Gazetteer to every spatial query, enabling address-based lookup and cross-referencing between systems that use different address formats</li>
               </ul>
             </div>
           </div>
@@ -1594,13 +1669,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gisplat-h-3">Current landscape</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-3">Typically ESRI ArcGIS, Cadcorp, or QGIS Server; shared across council</div>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-3">ESRI dominant; Cadcorp and open-source alternatives exist</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gisplat-c-3">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Typically a corporate platform &mdash; <strong>ESRI ArcGIS</strong>, <strong>Cadcorp</strong>, or <strong>QGIS Server</strong></li>
-                <li>Shared across highways, environmental services, housing, asset management, and many other business areas</li>
-                <li>Consumes Ordnance Survey, Land Registry, and Environment Agency spatial datasets</li>
+                <li><strong>ESRI ArcGIS</strong> &mdash; dominant market position in UK local government. Provides ArcGIS Server (on-premise or cloud), ArcGIS Online (SaaS), and the ArcGIS API ecosystem. High capability but significant licensing cost, typically justified by the breadth of council services it supports.</li>
+                <li><strong>Cadcorp</strong> &mdash; UK-developed GIS platform with a strong local government installed base, particularly in smaller authorities. Lower licensing cost than ESRI with good OS data integration.</li>
+                <li><strong>QGIS Server / PostGIS</strong> &mdash; open-source alternative used by digitally mature authorities and the ODP stack. Zero licensing cost but requires in-house or contracted technical expertise for deployment and maintenance.</li>
+                <li>All three platforms consume the same external spatial datasets (OS via PSGA, Land Registry, EA flood data) and expose similar spatial query capabilities &mdash; the choice is primarily a commercial and support decision rather than a functional one</li>
               </ul>
             </div>
           </div>
@@ -1609,12 +1685,14 @@ flowchart LR
               <h5 class="govuk-accordion__section-heading">
                 <span class="govuk-accordion__section-button" id="acc-gisplat-h-4">Reusability</span>
               </h5>
-              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-4">Highly reusable &mdash; GIS is a Foundational Technology layer component</div>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-4">Corporate foundation; one of the most widely shared council assets</div>
             </div>
             <div class="govuk-accordion__section-content" id="acc-gisplat-c-4">
               <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
-                <li>Highly reusable &mdash; GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> layer component used by highways, environmental services, housing, asset management, and many other business areas</li>
-                <li>The specific constraint datasets queried are DM-specific, but the platform itself is corporate</li>
+                <li>GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> layer component and one of the most widely shared technology assets in any council &mdash; highways uses it for road adoption and streetworks, environmental services for waste collection routes, housing for stock mapping, and asset management for property condition surveys</li>
+                <li>Planning is typically the GIS team&rsquo;s largest internal customer, consuming the most data layers and generating the highest query volumes, but it does not own the platform</li>
+                <li>The platform&rsquo;s value increases with each business area that uses it: shared base mapping, shared addressing (UPRN/LLPG), and shared OS licensing make the marginal cost of adding a new service to the GIS platform very low</li>
+                <li>What would need to change for reuse: nothing &mdash; the platform is already shared. Planning-specific investment goes into the constraint data layers and the DM spatial query logic that sits on top of it.</li>
               </ul>
               <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> GIS as a shared corporate platform is well-established practice.</p>
             </div>
@@ -2060,7 +2138,18 @@ flowchart TD
       document.querySelectorAll('.dm-explorer.is-fullscreen, .dm-diagram-wrapper.is-fullscreen').forEach(function(el) {
         el.classList.remove('is-fullscreen');
       });
+      document.body.classList.remove('dm-fullscreen-active');
     }
   });
+
+  // Prevent wheel events from scrolling the page when in fullscreen
+  document.addEventListener('wheel', function(e) {
+    if (document.body.classList.contains('dm-fullscreen-active')) {
+      // Allow wheel on the detail panel (it scrolls) but prevent page scroll
+      if (!e.target.closest('.dm-explorer__detail')) {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
 </script>
 </page-script>
