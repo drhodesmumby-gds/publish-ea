@@ -400,77 +400,111 @@ flowchart LR
   citizen(["Citizen / Agent"])
   consultees(["Statutory Consultees"])
 
-  subgraph INTAKE["Submission & Validation"]
-    portal["Submission Portal"]
-    rules["Validation & Rules Engine"]
-  end
-
-  subgraph CORE["Core Processing"]
-    cms["Case Management Backend"]
-    consult["Consultation Platform"]
-  end
-
-  subgraph DATAVIZ["Data & Spatial Services"]
-    gis["GIS / Spatial"]
-    docmgmt["Document Management"]
-    register["Planning Register"]
-  end
-
+  %% External systems L1
   subgraph EXT["External Systems"]
     natportal["National Submission Portal"]
-    payments["Payment Service"]
-    notifications["Notification Service"]
     mapping["Base Mapping Service"]
     opendata["National Data Platform"]
     titlereg["Title / Ownership Registry"]
   end
 
-  %% Data flow
-  citizen --> portal
-  natportal --> portal
-  portal --> rules
-  rules -->|"Validated"| cms
-  cms --> consult
-  consultees <--> consult
-  cms <-->|"Spatial queries"| gis
-  portal -.->|"Constraints"| gis
-  cms --> docmgmt
-  cms -->|"Decisions"| register
+  %% System boundary
+  subgraph SYSTEM["Planning and Development System"]
+
+    subgraph PORTAL["Submission Portal &#91;Container&#93;"]
+      portal_intake["Application Intake &#91;Domain&#93;"]
+      portal_fees("Fee Calculation &#91;Reusable&#93;")
+      portal_spatial("Constraint Lookup &#91;Reusable&#93;")
+    end
+
+    subgraph VALIDATE["Validation Engine &#91;Container&#93;"]
+      rules_check["Completeness Check &#91;Domain&#93;"]
+      rules_engine("Rules Engine &#91;Reusable&#93;")
+    end
+
+    subgraph CMS["Case Management &#91;Container&#93;"]
+      cms_reg["Registration &#91;Domain&#93;"]
+      cms_alloc["Officer Allocation &#91;Domain&#93;"]
+      cms_assess["Policy Assessment &#91;Domain&#93;"]
+      cms_determ["Determination &#91;Domain&#93;"]
+      cms_payment("Payment Processing &#91;Reusable&#93;")
+      cms_notify("Notifications &#91;Reusable&#93;")
+      cms_workflow("Workflow Engine &#91;Reusable&#93;")
+    end
+
+    subgraph CONSULT["Consultation &#91;Container&#93;"]
+      consult_public["Public Comments &#91;Domain&#93;"]
+      consult_statutory["Consultee Mgmt &#91;Domain&#93;"]
+      consult_notify("Notification Dispatch &#91;Reusable&#93;")
+    end
+
+    subgraph DATASVC["Data and Spatial &#91;Container&#93;"]
+      gis["Spatial Querying &#91;Domain&#93;"]
+      gis_platform("GIS Platform &#91;Reusable&#93;")
+      docmgmt("Document Mgmt &#91;Reusable&#93;")
+      register["Planning Register &#91;Domain&#93;"]
+    end
+
+  end
+
+  %% Primary flows
+  citizen --> portal_intake
+  natportal --> portal_intake
+  portal_intake --> rules_check
+  rules_check -->|"Validated"| cms_reg
+  cms_reg --> cms_alloc
+  cms_alloc --> cms_assess
+  cms_assess --> cms_determ
+  cms_determ --> consult_statutory
+  consultees <--> consult_statutory
+  consult_public <--> citizen
+
+  %% Data and spatial flows
+  cms_assess -.-> gis
+  portal_spatial -.-> gis
+  gis -.-> gis_platform
+  gis_platform <-.-> mapping
+  cms_determ -.-> docmgmt
+  cms_determ -->|"Decisions"| register
   register -.-> opendata
-  cms -.-> payments
-  cms -.-> notifications
-  gis <-.-> mapping
-  cms -.-> titlereg
+  cms_assess -.-> titlereg
+
+  %% Collapsible containers
+  PORTAL@{ view: collapsed }
+  VALIDATE@{ view: collapsed }
+  CONSULT@{ view: collapsed }
+  DATASVC@{ view: collapsed }
 
   %% Click interaction
-  click portal call showDetail()
-  click rules call showDetail()
-  click cms call showDetail()
-  click consult call showDetail()
+  click portal_intake call showDetail()
+  click rules_check call showDetail()
+  click cms_reg call showDetail()
   click gis call showDetail()
+  click consult_public call showDetail()
   click docmgmt call showDetail()
   click register call showDetail()
 
+  %% Domain-specific: square nodes
   classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c
   classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
-  classDef shared fill:#e8f0fa,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
   classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+  %% Reusable: rounded nodes + green border
+  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c
 
   class citizen,consultees person
-  class portal,rules domain
-  class cms,consult domain
-  class gis,docmgmt,register shared
-  class natportal,mapping,titlereg,opendata,payments,notifications external
+  class portal_intake,rules_check,cms_reg,cms_alloc,cms_assess,cms_determ,consult_public,consult_statutory,gis,register domain
+  class portal_fees,portal_spatial,rules_engine,cms_payment,cms_notify,cms_workflow,consult_notify,gis_platform,docmgmt reusable
+  class natportal,mapping,opendata,titlereg external
         </pre>
       </div>
 
       <!-- Legend -->
       <div class="govuk-!-margin-top-4 govuk-!-margin-bottom-4">
         <p class="govuk-body govuk-!-font-size-14">
-          <span style="display:inline-block;width:16px;height:16px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Domain-specific
-          <span style="display:inline-block;width:16px;height:16px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Generic LGAM capability
-          <span style="display:inline-block;width:16px;height:16px;background:#e8f0fa;border:2px solid #1d70b8;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Shared service
+          <span style="display:inline-block;width:16px;height:16px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Domain-specific [Domain]
+          <span style="display:inline-block;width:16px;height:16px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;margin-left:16px;border-radius:4px;"></span> Potentially reusable [Reusable]
           <span style="display:inline-block;width:16px;height:16px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> External system
+          <span style="display:inline-block;width:16px;height:4px;border:1px dashed #505a5f;vertical-align:middle;margin-right:4px;margin-left:16px;"></span> Containers are collapsible &#x2014; click to expand
         </p>
       </div>
     </div>
@@ -482,7 +516,7 @@ flowchart LR
       </div>
 
       <!-- Submission Portal -->
-      <div id="dm-panel-portal" class="dm-panel" hidden>
+      <div id="dm-panel-portal_intake" class="dm-panel" hidden>
         <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Submission Portal</h4>
         <span class="govuk-tag govuk-tag--yellow">Service-specific</span>
 
@@ -552,7 +586,7 @@ flowchart LR
       </div>
 
       <!-- Case Management Backend -->
-      <div id="dm-panel-cms" class="dm-panel" hidden>
+      <div id="dm-panel-cms_reg" class="dm-panel" hidden>
         <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Case Management Backend</h4>
         <span class="govuk-tag govuk-tag--yellow">Service-specific</span>
 
@@ -631,7 +665,7 @@ flowchart LR
       </div>
 
       <!-- Validation & Rules Engine -->
-      <div id="dm-panel-rules" class="dm-panel" hidden>
+      <div id="dm-panel-rules_check" class="dm-panel" hidden>
         <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Validation &amp; Rules Engine</h4>
         <span class="govuk-tag govuk-tag--green">Reusable pattern</span>
 
@@ -776,7 +810,7 @@ flowchart LR
       </div>
 
       <!-- Consultation Platform -->
-      <div id="dm-panel-consult" class="dm-panel" hidden>
+      <div id="dm-panel-consult_public" class="dm-panel" hidden>
         <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Consultation Platform</h4>
         <span class="govuk-tag govuk-tag--yellow">Partially reusable</span>
 
