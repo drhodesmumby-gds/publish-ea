@@ -76,6 +76,8 @@
       .then(function(result) {
         self.container.innerHTML = result.svg;
         self.bindHandlers();
+        self.initPanZoom();
+        self.addZoomControls();
       })
       .catch(function(err) {
         console.error('DiagramRenderer render error: ', err);
@@ -176,8 +178,87 @@
   };
 
   DiagramRenderer.prototype.toggleContainer = function(containerId) {
+    // Save current viewport before re-render
+    if (this.panzoomInstance) {
+      this.savedTransform = this.panzoomInstance.getTransform();
+    }
     this.state[containerId] = this.state[containerId] === 'collapsed' ? 'expanded' : 'collapsed';
     this.render();
+  };
+
+  DiagramRenderer.prototype.initPanZoom = function() {
+    var svg = this.container.querySelector('svg');
+    if (!svg) return;
+
+    // Destroy previous instance if exists
+    if (this.panzoomInstance) {
+      this.panzoomInstance.dispose();
+    }
+
+    this.panzoomInstance = panzoom(svg, {
+      maxZoom: 5,
+      minZoom: 0.3,
+      smoothScroll: false,
+      zoomDoubleClickSpeed: 1 // disable double-click zoom (interferes with node clicks)
+    });
+
+    // Restore saved transform if re-rendering
+    if (this.savedTransform) {
+      this.panzoomInstance.moveTo(this.savedTransform.x, this.savedTransform.y);
+      this.panzoomInstance.zoomAbs(0, 0, this.savedTransform.scale);
+    }
+  };
+
+  DiagramRenderer.prototype.addZoomControls = function() {
+    var self = this;
+    var wrapper = this.container.closest('.dm-diagram-wrapper');
+    if (!wrapper) return;
+
+    var controls = wrapper.querySelector('.dm-diagram-controls');
+    if (!controls) return;
+
+    // Remove any existing zoom controls
+    controls.querySelectorAll('.dm-zoom-btn').forEach(function(b) { b.remove(); });
+
+    var zoomIn = document.createElement('button');
+    zoomIn.type = 'button';
+    zoomIn.className = 'dm-zoom-btn';
+    zoomIn.textContent = '+';
+    zoomIn.setAttribute('aria-label', 'Zoom in');
+    zoomIn.addEventListener('click', function() {
+      if (self.panzoomInstance) {
+        var t = self.panzoomInstance.getTransform();
+        self.panzoomInstance.zoomAbs(t.x, t.y, t.scale * 1.3);
+      }
+    });
+
+    var zoomOut = document.createElement('button');
+    zoomOut.type = 'button';
+    zoomOut.className = 'dm-zoom-btn';
+    zoomOut.textContent = '−';
+    zoomOut.setAttribute('aria-label', 'Zoom out');
+    zoomOut.addEventListener('click', function() {
+      if (self.panzoomInstance) {
+        var t = self.panzoomInstance.getTransform();
+        self.panzoomInstance.zoomAbs(t.x, t.y, t.scale * 0.7);
+      }
+    });
+
+    var resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'dm-zoom-btn';
+    resetBtn.textContent = 'Reset';
+    resetBtn.setAttribute('aria-label', 'Reset zoom and position');
+    resetBtn.addEventListener('click', function() {
+      if (self.panzoomInstance) {
+        self.panzoomInstance.moveTo(0, 0);
+        self.panzoomInstance.zoomAbs(0, 0, 1);
+      }
+    });
+
+    controls.insertBefore(resetBtn, controls.firstChild);
+    controls.insertBefore(zoomOut, controls.firstChild);
+    controls.insertBefore(zoomIn, controls.firstChild);
   };
 
   DiagramRenderer.prototype.highlightNode = function(nodeEl, svg) {

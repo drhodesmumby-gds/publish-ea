@@ -13,7 +13,7 @@ parent_title: Planning and development
     position: relative;
     border: 1px solid #b1b4b6;
     background: #fff;
-    overflow: hidden;
+    overflow: hidden; /* panzoom handles scrolling */
     min-height: 300px;
   }
   .dm-diagram-wrapper .mermaid {
@@ -23,6 +23,15 @@ parent_title: Planning and development
   .dm-diagram-wrapper .mermaid svg {
     max-width: 100%;
     height: auto;
+  }
+  .dm-diagram-wrapper svg {
+    cursor: grab;
+  }
+  .dm-diagram-wrapper svg:active {
+    cursor: grabbing;
+  }
+  .dm-zoom-btn {
+    min-width: 32px;
   }
   .dm-diagram-wrapper.is-fullscreen {
     position: fixed;
@@ -480,10 +489,22 @@ flowchart LR
 
   %% Click interaction
   click portal_intake call showDetail()
+  click portal_fees call showDetail()
+  click portal_spatial call showDetail()
   click rules_check call showDetail()
+  click rules_engine call showDetail()
   click cms_reg call showDetail()
-  click gis call showDetail()
+  click cms_alloc call showDetail()
+  click cms_assess call showDetail()
+  click cms_determ call showDetail()
+  click cms_payment call showDetail()
+  click cms_notify call showDetail()
+  click cms_workflow call showDetail()
   click consult_public call showDetail()
+  click consult_statutory call showDetail()
+  click consult_notify call showDetail()
+  click gis call showDetail()
+  click gis_platform call showDetail()
   click docmgmt call showDetail()
   click register call showDetail()
 
@@ -516,6 +537,12 @@ flowchart LR
     <div class="dm-explorer__detail">
       <div id="dm-panel-placeholder">
         <p class="govuk-body">Click a component in the diagram to see its detail here.</p>
+      </div>
+
+      <div id="dm-panel-fallback" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s"><span class="dm-fallback-name"></span></h4>
+        <p class="govuk-body govuk-!-font-size-14">Detail for this component has not yet been developed. See the container view for its position in the architecture.</p>
+        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--low">Content gap</span></p>
       </div>
 
       <!-- Submission Portal -->
@@ -1030,6 +1057,570 @@ flowchart LR
           </div>
         </div>
       </div>
+
+      <!-- Officer Allocation -->
+      <div id="dm-panel-cms_alloc" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Officer Allocation</h4>
+        <span class="govuk-tag govuk-tag--yellow">Domain-specific</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-alloc">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-alloc-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-1">Assigns applications to case officers by type, area, and caseload</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-alloc-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Assigns incoming applications to case officers based on type, geographic area, specialism, and caseload</li>
+                <li>Balances workload across the planning team</li>
+                <li>Routes specialist applications (e.g. major applications, heritage) to appropriately qualified officers</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-alloc-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-2">Case allocation, workload balancing, specialist routing</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-alloc-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Case allocation</li>
+                <li>Workload balancing</li>
+                <li>Specialist routing (e.g. major applications, heritage)</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-alloc-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-3">Typically a module within the case management system</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-alloc-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Typically a module within the case management system with configurable allocation rules</li>
+                <li>May be semi-automated or entirely manual depending on the back-office platform</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-alloc-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-alloc-s-4">Reusable pattern &mdash; routing work items to officers by rules</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-alloc-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The allocation pattern (route work items to officers by rules) is reusable across regulatory services</li>
+                <li>The specific routing rules (application type, geographic area, specialism) are domain-specific to planning</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policy Assessment -->
+      <div id="dm-panel-cms_assess" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Policy Assessment</h4>
+        <span class="govuk-tag govuk-tag--yellow">Domain-specific</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-assess">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-assess-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-1">Supports officers in assessing applications against planning policy</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-assess-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Supports officers in assessing applications against local and national planning policy</li>
+                <li>Presents relevant policies and constraints based on the application&rsquo;s characteristics and location</li>
+                <li>Facilitates the officer report drafting process</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-assess-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-2">Policy checklist, constraint identification, officer report drafting</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-assess-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Policy checklist presentation</li>
+                <li>Constraint identification</li>
+                <li>Material consideration tracking</li>
+                <li>Officer report drafting</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-assess-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-3">Legacy systems provide minimal policy guidance; ODP aims for workflow-integrated prompts</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-assess-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Legacy systems provide minimal contextual policy guidance</li>
+                <li>Officers must cross-reference external policy documents manually</li>
+                <li>ODP approaches aim for workflow-integrated policy prompts that adapt to application parameters</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-assess-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-assess-s-4">Domain-specific &mdash; planning policy assessment logic is unique to DM</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-assess-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Domain-specific &mdash; planning policy assessment logic is unique to development management</li>
+                <li>The general pattern of contextual decision support could apply to other regulatory domains, but the policy content and assessment criteria are entirely planning-specific</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Determination -->
+      <div id="dm-panel-cms_determ" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Determination</h4>
+        <span class="govuk-tag govuk-tag--yellow">Domain-specific</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-determ">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-determ-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-1">Records formal planning decisions and generates decision notices</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-determ-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Records the formal planning decision (approve, refuse, or withdraw)</li>
+                <li>Generates the decision notice with conditions</li>
+                <li>Manages the routing between delegated officer decisions and committee referrals</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-determ-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-2">Decision recording, condition drafting, notice generation, appeal preparation</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-determ-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Decision recording</li>
+                <li>Condition drafting</li>
+                <li>Delegation/committee routing</li>
+                <li>Decision notice generation</li>
+                <li>Appeal preparation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-determ-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-3">Core function of all case management systems; decision notice format is prescribed</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-determ-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Core function of all case management systems</li>
+                <li>The decision notice format is prescribed by legislation</li>
+                <li>Committee management may be handled by a separate corporate committee module or integrated into the planning back-office</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-determ-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-determ-s-4">Domain-specific; decision-recording pattern exists in other regulatory services</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-determ-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The decision-recording pattern exists in other regulatory services (licensing, building control) but with different statutory requirements</li>
+                <li>Decision notice templates and condition libraries are unique to planning</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Processing -->
+      <div id="dm-panel-cms_payment" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Payment Processing</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-payment">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-payment-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-1">Calculates statutory planning fees and collects payment</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-payment-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Calculates statutory planning application fees based on application type and floor area</li>
+                <li>Collects payment, typically via <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a> or an existing corporate payment platform</li>
+                <li>Handles fee exemptions and refund processing</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-payment-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-2">Fee calculation, payment collection, refund processing</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-payment-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Fee calculation (based on application type and floor area)</li>
+                <li>Payment collection</li>
+                <li>Refund processing</li>
+                <li>Fee exemption handling</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-payment-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-3">May delegate to a national payment service or be built into the CMS</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-payment-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>May delegate to a national payment service (e.g. <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Pay</a>) or be built into the case management platform</li>
+                <li>Some authorities use a corporate payment gateway shared across council services</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-payment-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-payment-s-4">Highly reusable &mdash; payment processing is an LGAM Capabilities layer component</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-payment-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; payment processing is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component</li>
+                <li>The fee calculation rules are domain-specific but the payment infrastructure is shared</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Payment as a shared capability is well-established.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workflow Engine -->
+      <div id="dm-panel-cms_workflow" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Workflow Engine</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-workflow">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-workflow-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-1">Manages the statutory workflow through the application lifecycle</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-workflow-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Manages the statutory workflow through the application lifecycle &mdash; registration, validation, consultation, assessment, determination</li>
+                <li>Tracks statutory timescales (8/13/16 weeks) and manages extensions of time</li>
+                <li>Assigns tasks and manages status transitions</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-workflow-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-2">Timescale tracking, task assignment, status management, deadline alerts</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-workflow-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Statutory timescale tracking (8/13/16 weeks)</li>
+                <li>Task assignment</li>
+                <li>Status management</li>
+                <li>Deadline alerts</li>
+                <li>Extension of time management</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-workflow-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-3">Core engine within CMS; increasingly configurable rather than hard-coded</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-workflow-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Core engine within case management systems</li>
+                <li>Increasingly exposed as configurable <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a> rather than hard-coded process</li>
+                <li>ODP/BOPS approaches separate workflow configuration from application code</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-workflow-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-workflow-s-4">Highly reusable &mdash; workflow/orchestration is an LGAM Capabilities layer component</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-workflow-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; <a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>/orchestration is an LGAM Capabilities layer component</li>
+                <li>The specific statutory timescales and process steps are domain-specific</li>
+                <li>The workflow engine pattern is shared across regulatory and transactional services</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Workflow as a shared capability is well-established.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div id="dm-panel-cms_notify" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Notifications</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-notify">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-notify-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-1">Sends notifications to applicants, consultees, and officers throughout the lifecycle</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-notify-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Sends notifications to applicants, consultees, and internal officers throughout the application lifecycle</li>
+                <li>Generates neighbour notification letters and statutory consultee notifications</li>
+                <li>Delivers determination notifications and deadline reminders</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-notify-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-2">Neighbour notifications, consultee notifications, decision notices, reminders</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-notify-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Neighbour notification letters</li>
+                <li>Statutory consultee notifications</li>
+                <li>Determination notifications</li>
+                <li>Deadline reminders</li>
+                <li>Public notice generation</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-notify-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-3">May delegate to <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a> or use built-in generation</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-notify-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>May delegate to a notification service such as <a class="govuk-link" href="../../../../index.html#capabilities">GOV.UK Notify</a></li>
+                <li>Legacy systems often use built-in email/letter generation</li>
+                <li>ODP/BOPS integrates with GOV.UK Notify for automated communications</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-notify-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-notify-s-4">Highly reusable &mdash; notification dispatch is an LGAM Capabilities layer component</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-notify-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; notification dispatch is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component</li>
+                <li>The templates and triggers are domain-specific but the delivery infrastructure is shared</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> Notification as a shared capability is well-established.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consultee Management -->
+      <div id="dm-panel-consult_statutory" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Consultee Management</h4>
+        <span class="govuk-tag govuk-tag--yellow">Partially reusable</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-consstat">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consstat-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-1">Manages formal consultation exchange with statutory bodies (EA, HE, NE, Highways)</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consstat-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Manages the formal exchange of consultation requests and responses with statutory bodies (Environment Agency, Historic England, Natural England, Highways)</li>
+                <li>Identifies required consultees based on application type and location</li>
+                <li>Tracks consultation deadlines and applies standing advice where available</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consstat-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-2">Consultee identification, request dispatch, response tracking, deadline management</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consstat-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Consultee identification (based on application type and location)</li>
+                <li>Request dispatch</li>
+                <li>Response tracking</li>
+                <li>Deadline management</li>
+                <li>Standing advice application</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consstat-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-3">Moving from email/letter to API-based exchange; Event Broker recommended</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consstat-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Increasingly moving from email/letter to API-based exchange</li>
+                <li>Architectural principle recommends automated egress via an <a class="govuk-link" href="../../../../index.html#integration">Event Broker</a> rather than zipped email exports</li>
+                <li>Some statutory consultees are developing their own API endpoints for receiving consultation requests</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-consstat-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-consstat-s-4">Partially reusable &mdash; other planning functions also consult statutory bodies</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-consstat-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Partially reusable &mdash; other planning functions (Building Control, Planning Policy) also consult statutory bodies</li>
+                <li>The consultee identification rules and response format requirements differ between functions</li>
+                <li>A shared consultation dispatch infrastructure could serve multiple regulatory functions</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GIS Platform -->
+      <div id="dm-panel-gis_platform" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">GIS Platform</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span>
+
+        <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="acc-gisplat">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gisplat-h-1">Purpose</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-1">Underlying geospatial platform providing mapping, spatial analysis, and data management</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gisplat-c-1">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>The underlying geospatial platform providing mapping, spatial analysis, and data management capabilities</li>
+                <li>Typically a corporate platform shared across council services</li>
+                <li>Provides the foundational spatial infrastructure that the DM-specific <a class="govuk-link" href="#" onclick="showDetail('gis'); return false;">Spatial Querying</a> component builds upon</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gisplat-h-2">Functions supported</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-2">Base mapping, spatial querying, coordinate systems, UPRN/LLPG integration</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gisplat-c-2">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Base mapping display</li>
+                <li>Spatial querying (point-in-polygon, buffer)</li>
+                <li>Coordinate reference systems</li>
+                <li>Data layer management</li>
+                <li>UPRN/LLPG integration</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gisplat-h-3">Current landscape</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-3">Typically ESRI ArcGIS, Cadcorp, or QGIS Server; shared across council</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gisplat-c-3">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Typically a corporate platform &mdash; <strong>ESRI ArcGIS</strong>, <strong>Cadcorp</strong>, or <strong>QGIS Server</strong></li>
+                <li>Shared across highways, environmental services, housing, asset management, and many other business areas</li>
+                <li>Consumes Ordnance Survey, Land Registry, and Environment Agency spatial datasets</li>
+              </ul>
+            </div>
+          </div>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h5 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="acc-gisplat-h-4">Reusability</span>
+              </h5>
+              <div class="govuk-accordion__section-summary" id="acc-gisplat-s-4">Highly reusable &mdash; GIS is a Foundational Technology layer component</div>
+            </div>
+            <div class="govuk-accordion__section-content" id="acc-gisplat-c-4">
+              <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+                <li>Highly reusable &mdash; GIS is a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> layer component used by highways, environmental services, housing, asset management, and many other business areas</li>
+                <li>The specific constraint datasets queried are DM-specific, but the platform itself is corporate</li>
+              </ul>
+              <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--high">High confidence</span> GIS as a shared corporate platform is well-established practice.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -1398,6 +1989,7 @@ flowchart TD
 <page-script>
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
 <script src="../../../../js/diagram-renderer.js"></script>
 <script>
   mermaid.initialize({
@@ -1439,6 +2031,14 @@ flowchart TD
           acc.setAttribute('data-govuk-init', 'true');
         }
       });
+    } else {
+      // Show fallback for nodes without panels
+      var fallback = document.getElementById('dm-panel-fallback');
+      if (fallback) {
+        fallback.hidden = false;
+        var nameEl = fallback.querySelector('.dm-fallback-name');
+        if (nameEl) nameEl.textContent = nodeId.replace(/_/g, ' ');
+      }
     }
   };
 
