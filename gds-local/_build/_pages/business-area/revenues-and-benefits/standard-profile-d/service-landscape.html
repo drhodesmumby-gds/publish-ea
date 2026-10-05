@@ -1,0 +1,453 @@
+---
+title: How the service works
+caption: Revenues and benefits
+status: draft
+description: "Functions, service drivers, and statutory constraints for the Revenues and Benefits business area"
+layout: default
+parent: index.html
+parent_title: Revenues and benefits
+---
+<style>
+  /* Service characteristic cards */
+  .rb-char-card {
+    border: 1px solid #b1b4b6;
+    padding: 20px;
+    background: #fff;
+    height: 100%;
+    margin-bottom: 20px;
+  }
+  .rb-char-card--high-volume   { border-top: 4px solid #1d70b8; }
+  .rb-char-card--annual        { border-top: 4px solid #00703c; }
+  .rb-char-card--external      { border-top: 4px solid #d4351c; }
+  .rb-char-card--regulatory    { border-top: 4px solid #505a5f; }
+  .rb-char-card--means-tested  { border-top: 4px solid #6B6B00; }
+  .rb-char-card h3 { margin-top: 0; margin-bottom: 10px; }
+  .rb-char-card .rb-char-tag { margin-bottom: 12px; }
+  .rb-char-row { margin-bottom: 10px; }
+  .rb-char-row [class*="govuk-grid-column"] { margin-bottom: 20px; }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#functions">Functions and services</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#characteristics">Service characteristics</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#statutory">Statutory framework</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format.</p>
+      <p class="govuk-body">It explores a structured, repeatable approach to describing business area architectures. Content is placeholder and the format may change based on feedback.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Revenues and benefits</span>
+  <h1 class="govuk-heading-xl">How the service works</h1>
+
+  <p class="govuk-body-l">This page describes the functions and services delivered within the revenues and benefits business area, the characteristics that define how this service operates, and the statutory and regulatory framework that constrains its technology requirements.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Functions and services -->
+  <h2 class="govuk-heading-l" id="functions">Functions and services</h2>
+
+  <p class="govuk-body">Function areas as mapped from the <a href="https://standards.esd.org.uk/" class="govuk-link">ESD/LGA service taxonomy</a> to the revenues and benefits business area. Each function is shown with its associated services.</p>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Note:</strong> Functions and services are drawn from the ESD/LGA taxonomy mapping to LGAM. This mapping is unvalidated and may not accurately reflect how councils organise revenues and benefits delivery. Some ESD service groupings span multiple LGAM business areas and the categorisation shown here represents a working interpretation only. <span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+  </div>
+
+  <button type="button" class="govuk-button govuk-button--secondary lgam-show-all-button" data-module="govuk-button" aria-expanded="false" id="functionsOpenAll">
+    Open all <span class="govuk-visually-hidden">function sections</span>
+  </button>
+
+  <ul class="lgam-accordion" id="functionsGrid">
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Advice and welfare rights <span class="lgam-service-count">(11 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Advice, guidance, and practical support to residents navigating complex benefit, debt, and welfare situations. Councils may deliver these directly or commission third-sector organisations.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Debt enforcement</li>
+            <li>Financial advice and support</li>
+            <li>Food banks</li>
+            <li>Welfare rights advice</li>
+            <li>Benefits advice and assessment</li>
+            <li>Bereavement support</li>
+            <li>Credit unions</li>
+            <li>Debt counselling</li>
+            <li>Funeral expenses payment</li>
+            <li>Legal advice</li>
+            <li>Witness support</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Business rates <span class="lgam-service-count">(4 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Non-domestic rating administration including billing, reliefs, and account management for businesses and other non-domestic ratepayers.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Business rate supplement</li>
+            <li>Business rates annual notification</li>
+            <li>Business rate relief</li>
+            <li>Business rates account enquiries</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Carer and disability benefits <span class="lgam-service-count">(2 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Local authority-administered benefits and grants for carers and disabled people. The disabled facilities grant is a significant capital programme delivered by housing authorities.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Disabled facilities grant</li>
+            <li>Employment and support allowance</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Family benefits <span class="lgam-service-count">(4 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Education-related financial support for families. Often administered by education departments but linked to means-testing capabilities in revenues and benefits.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>School clothing grants and vouchers</li>
+            <li>School transport &mdash; additional support</li>
+            <li>Free school meals</li>
+            <li>Nursery education grant</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Heating and housing benefits <span class="lgam-service-count">(12 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Housing benefit administration and related housing cost support. This is the largest means-tested benefit administered by local authorities, though the caseload is declining as Universal Credit absorbs working-age claimants.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Rent determination</li>
+            <li>Home repair assistance grant</li>
+            <li>Housing benefit</li>
+            <li>Local housing allowance</li>
+            <li>Discretionary housing payment</li>
+            <li>Warm home discount scheme</li>
+            <li>Heating and insulation grants</li>
+            <li>Cold weather payment</li>
+            <li>Winter fuel payment</li>
+            <li>Home improvement grants</li>
+            <li>Home energy advice</li>
+            <li>Empty homes grants</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Low income benefits <span class="lgam-service-count">(18 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Council tax support and related means-tested assistance for low-income residents. Includes the locally-designed council tax reduction scheme that replaced national council tax benefit.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Jobseekers allowance</li>
+            <li>Universal credit</li>
+            <li>Local crisis payment</li>
+            <li>Council tax support</li>
+            <li>Council tax reduction</li>
+            <li>Exceptional hardship payment</li>
+            <li>Local welfare assistance</li>
+            <li>Community care grant</li>
+            <li>Crisis loan</li>
+            <li>Budgeting loan</li>
+            <li>Short-term benefit advance</li>
+            <li>Income support</li>
+            <li>Pension credit</li>
+            <li>Employment and support allowance (income-related)</li>
+            <li>Back to work bonus</li>
+            <li>Return to work credit</li>
+            <li>Health in pregnancy grant</li>
+            <li>Sure start maternity grant</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Grants for children and young people <span class="lgam-service-count">(3 services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">Discretionary grant schemes targeting young people. May be administered by education or community departments and linked to means-testing processes.</p>
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-2">Services</h4>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li>Youth Opportunity Fund</li>
+            <li>Gifted and talented awards</li>
+            <li>Early years grant</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+    <li class="lgam-item">
+      <details class="govuk-details" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">Other ESD function areas (parent groupings) <span class="lgam-service-count">(0 direct services)</span></span>
+        </summary>
+        <div class="govuk-details__text">
+          <p class="govuk-body govuk-!-margin-bottom-4">The following ESD function areas map to revenues and benefits in the LGAM taxonomy but are parent-level groupings that contain no services directly &mdash; their child functions (listed above) hold the actual services.</p>
+          <ul class="govuk-list govuk-list--bullet govuk-!-font-size-16">
+            <li><strong>Advice and benefits</strong> &mdash; parent grouping; services appear under Advice and welfare rights and Heating and housing benefits</li>
+            <li><strong>Benefits</strong> &mdash; top-level parent grouping for the entire benefits taxonomy</li>
+            <li><strong>Community support</strong> &mdash; parent grouping; relevant services appear under Low income benefits and Advice and welfare rights</li>
+            <li><strong>Grants and aid</strong> &mdash; parent grouping; relevant services appear under Heating and housing benefits and Grants for children and young people</li>
+            <li><strong>Death and benefits</strong> &mdash; parent grouping; bereavement-related benefit adjustments appear under Advice and welfare rights</li>
+          </ul>
+          <p class="govuk-body govuk-!-margin-top-4">The treatment of these parent groupings requires validation against actual council practice.</p>
+          <div class="lgam-provenance lgam-provenance--draft">
+            <span class="lgam-provenance__level">Draft</span>
+            <p class="lgam-provenance__detail">Based on ESD taxonomy. The treatment of these parent groupings requires practitioner validation.</p>
+          </div>
+        </div>
+      </details>
+    </li>
+
+  </ul>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- Service characteristics -->
+  <h2 class="govuk-heading-l" id="characteristics">Service characteristics</h2>
+
+  <p class="govuk-body">The following characteristics define how revenues and benefits operates as a service and shape its technology requirements. These differ from most council services in their combination of volume, statutory obligation, and external dependency.</p>
+
+  <!-- Row 1: High-volume transactional + Annual-cycle-driven -->
+  <div class="govuk-grid-row rb-char-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-char-card rb-char-card--high-volume">
+        <h3 class="govuk-heading-m">High-volume transactional</h3>
+        <div class="rb-char-tag"><span class="govuk-tag govuk-tag--blue">Scale</span></div>
+        <p class="govuk-body">Revenues and benefits is one of the highest-volume transactional services in local government. A district council of average size may issue hundreds of thousands of council tax bills annually, process millions of payment transactions, and handle tens of thousands of benefit changes of circumstance each year.</p>
+        <p class="govuk-body">Systems must be able to handle bulk processing (batch billing runs, bulk direct debit processing) as well as real-time in-year changes. This is categorically different from low-volume case management services and places stringent requirements on system performance and data integrity.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-char-card rb-char-card--annual">
+        <h3 class="govuk-heading-m">Annual-cycle-driven</h3>
+        <div class="rb-char-tag"><span class="govuk-tag govuk-tag--green">Cycle</span></div>
+        <p class="govuk-body">Most revenues activity is structured around the statutory annual billing cycle. Council tax bills must be issued by a defined date (typically in March, for the financial year starting 1 April). Business rates bills follow a similar pattern.</p>
+        <p class="govuk-body">This creates intense seasonal demand on systems: billing runs, direct debit mandate creation, and associated communications all cluster in a short window. Systems must support configurable billing cycles, parallel processing for large volumes, and reliable scheduling for batch jobs.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Externally-dependent + Regulatory -->
+  <div class="govuk-grid-row rb-char-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-char-card rb-char-card--external">
+        <h3 class="govuk-heading-m">Externally-dependent</h3>
+        <div class="rb-char-tag"><span class="govuk-tag govuk-tag--red">External dependency</span></div>
+        <p class="govuk-body">Revenues and benefits systems cannot operate in isolation. Council tax banding and business rateable values are set by the Valuation Office Agency (VOA), an executive agency of HMRC. Councils receive automated data feeds of valuation list changes and must reflect these promptly.</p>
+        <p class="govuk-body">Housing benefit administration requires real-time and batch data exchange with DWP (the Customer Information System, Universal Credit notifications, and subsidy claims). HMRC Real Time Information is used for earnings verification. These external dependencies require <a href="../../../../index.html#integration" class="govuk-link">integration layer</a> components and service-specific API connections not generalised across the council.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="rb-char-card rb-char-card--regulatory">
+        <h3 class="govuk-heading-m">Regulatory</h3>
+        <div class="rb-char-tag"><span class="govuk-tag">Statutory process</span></div>
+        <p class="govuk-body">The statutory framework for revenues and benefits is detailed and prescriptive. The recovery process for council tax arrears &mdash; reminders, final notices, summonses, liability orders, enforcement &mdash; follows a legally defined sequence with specific timescales and documentation requirements.</p>
+        <p class="govuk-body">Systems must generate compliant statutory notices, support the specific recovery stages in the correct sequence, and maintain audit trails for enforcement action. Housing benefit determinations must meet the statutory decision-making requirements of the Social Security Administration Act 1992, including rights of appeal.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Means-tested (full width) -->
+  <div class="govuk-grid-row rb-char-row">
+    <div class="govuk-grid-column-full">
+      <div class="rb-char-card rb-char-card--means-tested">
+        <h3 class="govuk-heading-m">Means-tested</h3>
+        <div class="rb-char-tag"><span class="govuk-tag govuk-tag--yellow">Complex assessment</span></div>
+        <p class="govuk-body">Housing benefit and council tax support require financial means-testing of applicants. This involves assessment of income (earnings, benefits, pension), capital (savings, investments), household composition, and residency. Evidence must be collected and verified against third-party sources (HMRC RTI, DWP CIS).</p>
+        <p class="govuk-body govuk-!-margin-bottom-0">Calculation rules are complex and change frequently, particularly for council tax support where each billing authority designs its own scheme. Means-tested systems require calculation engines that can be updated when rules change, evidence tracking workflows, and audit trails for determination decisions. See the <a href="technology.html" class="govuk-link">Technology and capabilities</a> page for component details.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- Statutory framework -->
+  <h2 class="govuk-heading-l" id="statutory">Statutory and regulatory framework</h2>
+
+  <p class="govuk-body">The following legislation defines the statutory obligations that revenues and benefits technology must support. Technology requirements noted below are indicative of how legislation constrains system design &mdash; they are not a complete compliance checklist.</p>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Local Government Finance Act 1988 &mdash; business rates / NNDR</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Establishes the non-domestic rating system (NNDR/business rates). Defines liability, relief categories, billing processes, and the national non-domestic rating list maintained by the VOA.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> Systems must ingest and process VOA rating list updates (ideally via automated data feed). Must support the full range of mandatory and discretionary reliefs (small business rate relief, mandatory/discretionary charity relief, empty property relief, rural rate relief, and various temporary relief schemes). Must generate compliant annual business rates bills. Recovery process must follow the statutory sequence defined in the Non-Domestic Rating (Collection and Enforcement) (Local Lists) Regulations 1989.</p>
+      <div class="lgam-provenance lgam-provenance--draft">
+        <span class="lgam-provenance__level">Draft</span>
+        <p class="lgam-provenance__detail">Based on ESD taxonomy mapping. Requires practitioner validation.</p>
+      </div>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Local Government Finance Act 1992 &mdash; council tax</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Establishes the council tax system. Defines liability (based on property and residency), banding (A&ndash;H), discounts and exemptions, the billing and collection process, and the recovery framework.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> Systems must maintain an accurate council tax register based on property data (LLPG/UPRN) and occupancy. Must support all discount and exemption categories (single person discount, student exemption, empty property, second homes, severely mentally impaired, etc.). Must generate compliant annual council tax bills and demand notices. Recovery process must follow the statutory sequence: reminder, final notice, summons, liability order. Must support direct debit and multiple instalment options. Must interface with the council tax valuation band data from the VOA.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Council Tax Reduction Schemes (Prescribed Requirements) Regulations &mdash; council tax support</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Each billing authority must design and publish its own council tax reduction (CTR) scheme. The regulations set minimum requirements (protecting pension-age claimants at legacy levels) while allowing working-age scheme design to vary significantly between councils.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> The benefits assessment engine must implement the specific CTR scheme rules for each council &mdash; there is no single national scheme. This means scheme rules must be configurable within the system, and councils must be able to model changes before implementing them. Annual scheme reviews and resets require recalculation of CTR awards for all claimants. Portability of CTR calculations across system platforms is limited due to the local variation in scheme design.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Social Security Administration Act 1992 &mdash; housing benefit</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">The primary legislative basis for housing benefit administration by local authorities. Sets out the claims process, decision-making requirements, overpayment recovery, subsidy arrangements, and rights of appeal.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> Systems must support the full housing benefit lifecycle (new claims, changes of circumstances, annual reviews, overpayment calculation and recovery). Decision letters must meet the statutory requirements for written decisions including reasons. Overpayment recovery must distinguish between landlord and claimant liability. Subsidy claims to DWP require periodic export of caseload data in a prescribed format. The DWP/CIS interface is required for benefit verification. Systems must support the appeals process and implement revised decisions following tribunal outcomes.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Welfare Reform Act 2012 &mdash; Universal Credit transition</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Established Universal Credit as the replacement benefit for working-age housing benefit claimants. The managed migration of claimants from housing benefit to Universal Credit is ongoing, with full migration expected to complete by 2028.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> Systems must support the managed migration process, identifying claimants who have been migrated and stopping their housing benefit awards accurately. DWP notification data feeds are essential for managing this transition. As the housing benefit caseload declines, systems must remain capable for the remaining pensioner caseload while the working-age caseload disappears. Some councils are managing legacy housing benefit systems in parallel with reduced functionality as the caseload winds down.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Council Tax (Administration and Enforcement) Regulations 1992</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Defines the detailed procedures for billing, collection, and enforcement of council tax, including the exact form and timing of statutory notices and the court process for liability orders.</p>
+      <p class="govuk-body"><strong>Technology implications:</strong> Systems must generate statutory notices (reminder, final notice, summons) in compliant form with legally required content. The recovery sequence and timescales are legally defined &mdash; systems must enforce the sequence and allow sufficient time between stages. Liability order applications require bulk submission to the magistrates' court (typically in batches). Following a liability order, the enforcement stage (attachment of earnings, bailiff referral, charging order, committal) must be tracked and evidenced. Systems must maintain a full audit trail of recovery action for each account.</p>
+    </div>
+  </details>
+
+</main-content>
+<page-script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const showAllBtn = document.getElementById('functionsOpenAll');
+    const grid = document.getElementById('functionsGrid');
+    if (showAllBtn && grid) {
+      const detailsElements = grid.querySelectorAll('details');
+      const hiddenSpan = showAllBtn.querySelector('.govuk-visually-hidden');
+      const hiddenTextHtml = hiddenSpan ? ' ' + hiddenSpan.outerHTML : '';
+
+      const updateButtonState = () => {
+        const allOpen = Array.from(detailsElements).every(d => d.hasAttribute('open'));
+        showAllBtn.setAttribute('aria-expanded', allOpen);
+        showAllBtn.innerHTML = (allOpen ? 'Close all' : 'Open all') + hiddenTextHtml;
+      };
+
+      showAllBtn.addEventListener('click', () => {
+        const isOpening = showAllBtn.getAttribute('aria-expanded') !== 'true';
+        detailsElements.forEach(details => {
+          if (isOpening) {
+            details.setAttribute('open', '');
+          } else {
+            details.removeAttribute('open');
+          }
+        });
+        updateButtonState();
+      });
+
+      grid.addEventListener('click', (e) => {
+        if (e.target.closest('summary')) {
+          setTimeout(updateButtonState, 10);
+        }
+      });
+    }
+  });
+</page-script>

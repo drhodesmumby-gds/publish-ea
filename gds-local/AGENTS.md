@@ -199,6 +199,17 @@ User feedback is collected via a **service navigation link** ("Give feedback") r
 
 Per-page "suggest a change" links appear at the bottom of each built subpage. A full structured survey (MS Forms, to be replaced with GOV.UK Forms when governance allows) is linked from the site footer.
 
+## Mermaid Diagrams
+
+Mermaid diagrams are used in Standard Profile pages and data-sharing topic pages. Key implementation notes:
+
+- **Use the UMD build** (`mermaid.min.js`), not ESM (`+esm`). The ESM import from cdn.jsdelivr.net causes timing issues where `mermaid.initialize()` config (including `securityLevel: 'loose'`) is not applied before diagrams render, breaking click callbacks and other interactive features.
+- **Load via CDN**: `<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>`
+- **Use `startOnLoad: false`** with explicit `mermaid.run()` to ensure config is applied before rendering.
+- **Define callback functions before the Mermaid script** — `window.showDetail` must exist before `mermaid.run()` is called for `click nodeId call showDetail()` to work.
+- **`securityLevel: 'loose'`** is required for click callbacks (`click nodeId call callback()`).
+- **GOV.UK theme**: Use `theme: 'base'` with custom `themeVariables` matching the GDS colour palette. See any Standard Profile page for the full config.
+
 ## Design Conventions
 
 - Follow **GOV.UK Design System** patterns: https://design-system.service.gov.uk/

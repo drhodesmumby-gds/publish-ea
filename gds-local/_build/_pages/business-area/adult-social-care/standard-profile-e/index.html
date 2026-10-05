@@ -1,0 +1,427 @@
+---
+title: Adult social care
+caption: Business Area Standard Profile
+status: draft
+description: "Standard Profile prototype (Structure E) — value-stream pages for Adult Social Care with structured placeholder content"
+layout: default
+parent: ../../../../index.html
+parent_title: Local Government Architecture Model
+---
+<style>
+  /* Sub-area cards with coloured accent borders */
+  .asc-subarea-card {
+    border: 1px solid #b1b4b6;
+    border-top: 4px solid #1d70b8;
+    padding: 24px;
+    background: #fff;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+  .asc-subarea-card--safeguarding { border-top-color: #d4351c; }
+  .asc-subarea-card--patterns     { border-top-color: #00703c; }
+  .asc-subarea-card--hub          { border-top-color: #505a5f; }
+  .asc-subarea-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-color: #1d70b8;
+  }
+  .asc-subarea-card h3 { margin-top: 0; }
+
+  /* Stat callout used in profile summary row */
+  .asc-stat-callout {
+    background: #f3f2f1;
+    border-left: 4px solid #1d70b8;
+    padding: 15px 20px;
+    height: 100%;
+  }
+  .asc-stat-callout .asc-stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    line-height: 1.2;
+    margin-bottom: 4px;
+    color: #0b0c0c;
+  }
+  .asc-stat-callout--red   { border-left-color: #d4351c; }
+  .asc-stat-callout--green { border-left-color: #00703c; }
+
+  /* Driver accent heading */
+  .asc-driver-heading {
+    border-bottom: 2px solid #1d70b8;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+  }
+
+  /* Applicability column layout */
+  .asc-applicability-table { width: 100%; border-collapse: collapse; }
+  .asc-applicability-table td { vertical-align: top; padding: 8px 0; border-bottom: 1px solid #f3f2f1; }
+  .asc-applicability-table td:first-child { width: 35%; font-weight: bold; padding-right: 20px; }
+
+  /* Card grid spacing */
+  .asc-index-card-row { margin-bottom: 30px; }
+  .asc-index-card-row [class*="govuk-grid-column"] { margin-bottom: 20px; }
+
+  /* Layer badge colour overrides for inline cross-links */
+  .asc-layer-badge {
+    display: inline-block;
+    font-size: 0.875rem;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 3px;
+    text-decoration: none;
+    color: #fff;
+    background: #1d70b8;
+  }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#definition">Definition and boundary</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#functions">Principal functions</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#applicability">Council applicability</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#drivers">BA-level drivers</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#profile-pages">Profile pages</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format (Structure E).</p>
+      <p class="govuk-body">It explores a value-stream page structure for describing business area architectures. Content is structured placeholder material drawing on unvalidated reference sources including the existing ASC draft page, draft architectural principles, and general domain knowledge. It should not be treated as authoritative.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Business Area Standard Profile</span>
+  <h1 class="govuk-heading-xl">Adult social care</h1>
+
+  <p class="govuk-body-l">The provision of support services for adults with physical or mental health needs, learning disabilities, and their carers &mdash; from initial contact and assessment through care arrangement, safeguarding, and market oversight.</p>
+
+  <!-- At-a-glance profile summary -->
+  <div class="govuk-grid-row govuk-!-margin-bottom-6">
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-stat-callout">
+        <span class="asc-stat-number">2</span>
+        <span class="govuk-body-s">architecturally distinct sub-areas profiled on this site</span>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-stat-callout asc-stat-callout--red">
+        <span class="asc-stat-number">7+</span>
+        <span class="govuk-body-s">technology components across the two sub-areas</span>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-stat-callout asc-stat-callout--green">
+        <span class="asc-stat-number">Upper-tier</span>
+        <span class="govuk-body-s">and unitary authorities only &mdash; district councils not applicable</span>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 1. Definition and boundary -->
+  <h2 class="govuk-heading-l" id="definition">Definition and boundary</h2>
+
+  <h3 class="govuk-heading-m">What this business area includes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Care needs assessment</strong> &mdash; assessment of an adult's care and support needs under the Care Act 2014 (sections 9&ndash;12), including eligibility determination against the national minimum threshold</li>
+    <li><strong>Care and support planning</strong> &mdash; production and review of individual care and support plans, including personal budgets and direct payments</li>
+    <li><strong>Arranging care</strong> &mdash; commissioning and arranging care services from the provider market, including spot purchasing, framework contracts, and brokerage. Uses the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities layer</a> (Workflow, Payments)</li>
+    <li><strong>Financial assessment</strong> &mdash; means-testing under the Care and Support (Charging and Assessment of Resources) Regulations 2014, including property-based deferred payment agreements</li>
+    <li><strong>Safeguarding adults</strong> &mdash; conducting safeguarding enquiries under section 42 of the Care Act 2014, making safeguarding personal, and operating the Safeguarding Adults Board</li>
+    <li><strong>Deprivation of Liberty Safeguards (DoLS) and Liberty Protection Safeguards (LPS)</strong> &mdash; managing applications, Best Interests Assessor scheduling, and authorisation under the Mental Capacity Act 2005</li>
+    <li><strong>Carers assessments</strong> &mdash; assessing the needs of unpaid carers and arranging support services under the Care Act 2014</li>
+    <li><strong>Reablement and occupational therapy</strong> &mdash; short-term intensive support to maximise independence; equipment and adaptation assessments</li>
+    <li><strong>Market shaping and oversight</strong> &mdash; commissioning strategies, provider relations, quality assurance, and market sustainability</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">What this business area excludes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Children's social care</strong> &mdash; a separate LGAM Business Area, though transition at age 18 creates a boundary between the two</li>
+    <li><strong>NHS-provided health services</strong> &mdash; clinical treatment, nursing, and continuing healthcare are NHS responsibilities; however, shared care records and joint commissioning create close integration points at the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a></li>
+    <li><strong>Public health</strong> &mdash; a separate LGAM Business Area (upper-tier and unitary councils only)</li>
+    <li><strong>Housing</strong> &mdash; a separate LGAM Business Area, though disabled facilities grants, housing adaptations, and supported living create significant boundary overlap</li>
+  </ul>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Boundary questions:</strong> The boundary between adult social care and adjacent business areas is not always clear-cut. NHS Continuing Healthcare (CHC) and joint commissioning under section 75 NHS Act 2006 blur the line between council-funded and NHS-funded care. Disabled Facilities Grants are delivered through housing but depend on occupational therapy assessments from adult social care. Supported living arrangements span housing, social care, and health. The LGAM boundary follows the statutory distinction: the Care Act 2014 duties sit in this business area; health treatment, housing management, and public health sit in their respective areas.</p>
+  </div>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Overlap with other LGAM areas</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Adult social care has functional overlaps with several other LGAM areas:</p>
+      <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+        <li><strong>NHS / ICS:</strong> Joint commissioning under section 75 NHS Act 2006, Better Care Fund pooled budgets, and discharge to assess (D2A) pathways require close data integration between council ASC systems and NHS systems. Shared care record programmes (e.g. Great North Care Record, One London) are jointly operated with NHS Integrated Care Systems. Sits primarily in the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a>.</li>
+        <li><strong>Housing:</strong> Disabled Facilities Grants are administered through housing but require occupational therapy assessments from adult social care. Supported living arrangements require coordination between housing management, support planning, and care commissioning. Homelessness presentations increasingly involve adults with care and support needs.</li>
+        <li><strong>Children's social care:</strong> Transition planning for young people approaching 18 with care needs creates a handover boundary between children's and adult social care. Some councils operate joint transition teams. The architecture must support data transfer at point of transition.</li>
+        <li><strong><a class="govuk-link" href="../../../../index.html#capabilities">Capabilities &mdash; Payments</a>:</strong> Direct payments, client contributions, and provider payments use the council's shared payments capability.</li>
+        <li><strong><a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information &mdash; Address Register</a>:</strong> ASC systems depend on LLPG/UPRN for property-level addressing and client location data.</li>
+        <li><strong><a class="govuk-link" href="../../../../index.html#security">Security</a>:</strong> ASC handles some of the most sensitive personal data in local government. Cross-organisational data sharing with NHS and police requires information governance agreements and technically enforced access controls.</li>
+      </ul>
+    </div>
+  </details>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Principal functions overview -->
+  <h2 class="govuk-heading-l" id="functions">Principal functions overview</h2>
+
+  <p class="govuk-body">Adult social care splits into two architecturally distinct sub-areas, each with different technology requirements, integration patterns, and service characteristics. This profile dedicates a separate page to each.</p>
+
+  <p class="govuk-body">The sub-areas map broadly to the <a href="https://standards.esd.org.uk/" class="govuk-link">ESD/LGA service taxonomy</a>, which identifies 9 function areas and 73 services under Adult Social Care. The mapping is approximate &mdash; the ESD taxonomy is not structured around the LGAM business area model, and some function areas span multiple LGAM domains.</p>
+
+  <div class="govuk-grid-row govuk-!-margin-top-6 asc-index-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="assessment-and-care.html" class="govuk-link">Assessment and care management</a>
+          </h3>
+          <p class="govuk-body">The core case-based workflow from first contact through assessment, care planning, arranging services, financial assessment, and review. Covers reablement, occupational therapy, direct payments, and brokerage.</p>
+          <p class="govuk-body-s">Maps to ESD functions: Adult social care (16 services), Carers (9 services), Equipment and supporting services (11 services).</p>
+          <p class="govuk-body-s govuk-!-margin-bottom-2">
+            <strong>Key LGAM layers:</strong> <a class="govuk-link" href="../../../../index.html#business-areas">Business Areas</a> &bull;
+            <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> (Workflow, Payments, Forms) &bull;
+            <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> (ASC client record)
+          </p>
+          <p class="govuk-body-s govuk-!-margin-bottom-2">
+            <span class="govuk-tag govuk-tag--yellow">7 components</span>
+            <span class="govuk-tag govuk-tag--blue">Service-specific dominant</span>
+          </p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="assessment-and-care.html" class="govuk-link govuk-!-font-size-16 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+          &nbsp;<span class="govuk-tag govuk-tag--yellow">Draft</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card asc-subarea-card--safeguarding">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="safeguarding.html" class="govuk-link">Safeguarding and multi-agency practice</a>
+          </h3>
+          <p class="govuk-body">Safeguarding adults enquiries, multi-agency information sharing, shared care records, and Deprivation of Liberty Safeguards. The most integration-intensive sub-area, requiring data exchange across council, NHS, and police.</p>
+          <p class="govuk-body-s">Maps to ESD functions: Adult social care (safeguarding services), Help and advice for adults.</p>
+          <p class="govuk-body-s govuk-!-margin-bottom-2">
+            <strong>Key LGAM layers:</strong> <a class="govuk-link" href="../../../../index.html#integration">Integration</a> (pub/sub broker, identity resolution) &bull;
+            <a class="govuk-link" href="../../../../index.html#security">Security</a> (cross-org access control) &bull;
+            <a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces</a> (shared care record API)
+          </p>
+          <p class="govuk-body-s govuk-!-margin-bottom-2">
+            <span class="govuk-tag govuk-tag--yellow">5 components</span>
+            <span class="govuk-tag govuk-tag--red">Multi-agency architecture</span>
+          </p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="safeguarding.html" class="govuk-link govuk-!-font-size-16 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+          &nbsp;<span class="govuk-tag govuk-tag--yellow">Draft</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m govuk-!-margin-top-6">Key ESD function groups</h3>
+  <p class="govuk-body">The ESD taxonomy identifies the following main function groups within Adult Social Care (function 59):</p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Adult social care</strong> &mdash; assessment of need, care planning, safeguarding, and arrangement of care services. Includes statutory duties under the Care Act 2014. (16 services)</li>
+    <li><strong>Carers</strong> &mdash; support for unpaid carers including assessment, respite, information and advice, and young carers services. (9 services)</li>
+    <li><strong>Equipment and supporting services</strong> &mdash; aids, adaptations, assistive technology, occupational therapy, direct payments, and telecare. (11 services)</li>
+    <li><strong>Help and advice for adults</strong> &mdash; information, advice, preventative support, advocacy, counselling, and substance misuse services. (10 services)</li>
+  </ul>
+
+  <p class="govuk-body">A fourth page covers <a href="patterns.html" class="govuk-link">cross-cutting patterns</a> &mdash; shared components, reusable capability hypotheses, and the evidence position assessment spanning both sub-areas.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 3. Council applicability -->
+  <h2 class="govuk-heading-l" id="applicability">Council applicability</h2>
+
+  <p class="govuk-body">Adult social care is a statutory responsibility of upper-tier and unitary authorities. The split between district and county functions means that district councils have no direct ASC delivery role.</p>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-half">
+      <table class="asc-applicability-table">
+        <tbody>
+          <tr>
+            <td>County councils</td>
+            <td><span class="govuk-tag govuk-tag--green">Full duties</span></td>
+          </tr>
+          <tr>
+            <td>Unitary authorities</td>
+            <td><span class="govuk-tag govuk-tag--green">Full duties</span></td>
+          </tr>
+          <tr>
+            <td>Metropolitan borough councils</td>
+            <td><span class="govuk-tag govuk-tag--green">Full duties</span></td>
+          </tr>
+          <tr>
+            <td>London borough councils</td>
+            <td><span class="govuk-tag govuk-tag--green">Full duties</span></td>
+          </tr>
+          <tr>
+            <td>District councils</td>
+            <td><span class="govuk-tag govuk-tag--grey">Not applicable</span></td>
+          </tr>
+          <tr>
+            <td>NHS Integrated Care Systems</td>
+            <td><span class="govuk-tag govuk-tag--blue">Integration partner</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="govuk-inset-text govuk-!-margin-top-0">
+        <p class="govuk-body"><strong>County councils</strong> are the statutory ASC authority in two-tier areas, serving large geographic areas and typically operating larger ASC departments with more sophisticated case management infrastructure.</p>
+        <p class="govuk-body"><strong>London boroughs</strong> have several cross-borough shared care record and commissioning initiatives. Some pan-London market shaping is coordinated through London Councils.</p>
+        <p class="govuk-body"><strong>District councils</strong> may deliver related services through housing (Disabled Facilities Grants, housing adaptations) but these are housing functions, not ASC.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m govuk-!-margin-top-4">Delivery variation</h3>
+  <p class="govuk-body">Significant variation exists in how councils deliver adult social care functions:</p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>In-house versus commissioned delivery</strong> &mdash; some councils retain in-house care teams (day centres, reablement) while others commission entirely from the independent sector</li>
+    <li><strong>Section 75 pooled budget arrangements</strong> &mdash; some councils operate significant pooled budgets with their local NHS ICS, creating shared governance and data sharing requirements at the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a></li>
+    <li><strong>Better Care Fund</strong> &mdash; mandatory joint planning with the NHS ICS for the integrated Better Care Fund, with associated data reporting requirements</li>
+    <li><strong>Shared care record partnerships</strong> &mdash; councils participate in regional shared care record programmes at varying levels of maturity (some are data contributors only; others have bidirectional read access)</li>
+    <li><strong>Brokerage models</strong> &mdash; some councils operate centralised brokerage functions to arrange care packages; others delegate to care managers or use e-marketplace platforms</li>
+  </ul>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. BA-level drivers -->
+  <h2 class="govuk-heading-l" id="drivers">BA-level drivers</h2>
+
+  <p class="govuk-body">Several strategic drivers span both sub-areas and shape the technology landscape for adult social care as a whole.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge and draft architectural principles. Requires practitioner validation.</p>
+  </div>
+
+  <h3 class="govuk-heading-m asc-driver-heading">Care Act 2014</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--blue">Statutory</span></p>
+  <p class="govuk-body">The primary statutory framework for adult social care. Consolidates and modernises care and support law, establishing the national eligibility criteria, the wellbeing principle, the duty to assess, and the framework for charging. The Care Act defines what council ASC systems must record &mdash; forming the basis for the ASC-CLD statutory data collection. Every council ASC case management system is shaped by the Care Act's procedural requirements. See <a class="govuk-link" href="../../../../index.html#business-areas">Business Areas</a> for how ASC sits in the LGAM model.</p>
+
+  <h3 class="govuk-heading-m asc-driver-heading">Health and Care Act 2022</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--blue">Statutory</span></p>
+  <p class="govuk-body">Establishes Integrated Care Systems as statutory bodies and places new integration duties on NHS bodies and local authorities. Creates the legal framework for closer data sharing between councils and ICSs, and for shared care record programmes. Has implications for joint commissioning governance and information sharing arrangements. Directly relevant to the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> and the <a class="govuk-link" href="../../../../index.html#security">Security layer</a> of the LGAM.</p>
+
+  <h3 class="govuk-heading-m asc-driver-heading">CQC regulation and inspection</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--blue">Regulatory</span></p>
+  <p class="govuk-body">The Care Quality Commission regulates and inspects all care providers in England, and since 2023 also assesses local authority ASC performance directly. CQC inspection of councils creates pressure to demonstrate good data quality, effective safeguarding systems, and robust commissioning practices. The CQC provider register is a key external data source for commissioning and safeguarding, consumed via the <a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces</a> and <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> layers.</p>
+
+  <h3 class="govuk-heading-m asc-driver-heading">Demographic pressure</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Operational</span></p>
+  <p class="govuk-body">An ageing population with increasingly complex health and care needs is driving volume growth in ASC. This creates pressure to automate routine processes, improve care co-ordination to avoid unnecessary care escalation, and use data to support preventative interventions. Technology investment in ASC is increasingly framed around managing demand, not just processing it. Automation in the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities layer</a> (Workflow, Notifications) is the primary lever.</p>
+
+  <h3 class="govuk-heading-m asc-driver-heading">Workforce challenges</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Operational</span></p>
+  <p class="govuk-body">Recruitment and retention difficulties, high agency costs, and skill shortages affect both council ASC teams and the care provider workforce. Technology that reduces administrative burden on practitioners &mdash; reducing data re-entry, automating routine communications, providing decision support &mdash; is increasingly valuable. Workforce data (ASC-WDS, Skills for Care) is relevant to market shaping and commissioning at the <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a>.</p>
+
+  <h3 class="govuk-heading-m asc-driver-heading">Integration with NHS</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--purple">Integration</span></p>
+  <p class="govuk-body">The shared care record agenda &mdash; providing care professionals across health and social care with a unified view of a citizen's interactions &mdash; is the dominant integration driver. Based on draft architectural principles, the recommended approach is event-driven shared infrastructure using pub/sub brokers and identity resolution engines. The architectural principle explicitly favours automated, event-driven data sharing over manual download-and-patch approaches. This is the primary driver for <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> investment in ASC. See the <a class="govuk-link" href="safeguarding.html">safeguarding sub-area profile</a> for detail on the shared care record architecture.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 5. Profile pages -->
+  <h2 class="govuk-heading-l" id="profile-pages">Profile pages</h2>
+
+  <p class="govuk-body">This profile is structured as a hub page (you are here) linking to one page per architecturally distinct sub-area, plus a cross-cutting patterns page:</p>
+
+  <div class="govuk-grid-row asc-index-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card asc-subarea-card--hub">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">About this business area</h3>
+          <p class="govuk-body">Definition, boundary, functions overview, applicability, and drivers summary. You are here.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><strong>You are here</strong></p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="assessment-and-care.html" class="govuk-link">Assessment and care management</a></h3>
+          <p class="govuk-body">The core case-based workflow from referral through assessment, care planning, arranging services, financial assessment, direct payments, and review. Zone diagram, component cards, LGAM layer mapping, external dependencies, and architecture variation.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row asc-index-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card asc-subarea-card--safeguarding">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="safeguarding.html" class="govuk-link">Safeguarding and multi-agency practice</a></h3>
+          <p class="govuk-body">Safeguarding adults enquiries, multi-agency information sharing, shared care records, and Deprivation of Liberty Safeguards. Multi-agency zone diagram showing council, shared infrastructure, NHS, and police zones with data flows.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="asc-subarea-card asc-subarea-card--patterns">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1"><a href="patterns.html" class="govuk-link">Cross-cutting patterns</a></h3>
+          <p class="govuk-body">Shared components comparison table, reusable capability hypotheses with evidence ratings, and evidence position assessment. Spans both sub-areas.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><span class="govuk-tag govuk-tag--yellow">Draft</span></p>
+      </div>
+    </div>
+  </div>
+
+</main-content>
