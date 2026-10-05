@@ -81,12 +81,16 @@
     lines.push('  subgraph SYSTEM["' + data.meta.system + ' System"]');
     lines.push('');
 
-    // Containers with components
+    // Containers with components (flat lookup)
     data.containers.forEach(function(container) {
+      var compIds = container.componentIds || [];
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
-      container.components.forEach(function(comp) {
-        var label = comp.label + ' #91;' + (comp.classification === 'reusable' ? 'Reusable' : 'Domain') + '#93;';
-        var shape = comp.classification === 'reusable'
+      compIds.forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var tag = comp.reusable === true ? 'Reusable' : 'Domain';
+        var label = comp.label + ' #91;' + tag + '#93;';
+        var shape = comp.reusable === true
           ? '("' + label + '")'
           : '["' + label + '"]';
         lines.push('      ' + comp.id + shape);
@@ -114,10 +118,8 @@
     lines.push('');
 
     // Click callbacks for all components
-    data.containers.forEach(function(container) {
-      container.components.forEach(function(comp) {
-        lines.push('  click ' + comp.id + ' call showDetail()');
-      });
+    data.components.forEach(function(comp) {
+      lines.push('  click ' + comp.id + ' call showDetail()');
     });
     lines.push('');
 
@@ -133,11 +135,9 @@
     var externalIds = data.external.map(function(e) { return e.id; });
     var domainIds = [];
     var reusableIds = [];
-    data.containers.forEach(function(c) {
-      c.components.forEach(function(comp) {
-        if (comp.classification === 'reusable') reusableIds.push(comp.id);
-        else domainIds.push(comp.id);
-      });
+    data.components.forEach(function(comp) {
+      if (comp.reusable === true) reusableIds.push(comp.id);
+      else domainIds.push(comp.id);
     });
 
     if (personIds.length) lines.push('  class ' + personIds.join(',') + ' person');
@@ -196,10 +196,9 @@
 
     // Component panels
     var panelCount = 0;
-    data.containers.forEach(function(container) {
-      container.components.forEach(function(comp) {
-        html.push(self.generateOnePanel(data, comp, container, panelCount++));
-      });
+    data.components.forEach(function(comp) {
+      var container = self.findContainerForComponent(data, comp.id);
+      html.push(self.generateOnePanel(data, comp, container, panelCount++));
     });
 
     return html.join('\n');
@@ -215,8 +214,8 @@
     html.push('  <h4 class="govuk-heading-s govuk-!-margin-bottom-1">' + this.escapeHtml(comp.label) + '</h4>');
 
     // Classification tag
-    var tagClass = comp.classification === 'reusable' ? 'govuk-tag--green' : 'govuk-tag--yellow';
-    var tagText = comp.classification === 'reusable' ? 'Reusable' : 'Domain-specific';
+    var tagClass = comp.reusable === true ? 'govuk-tag--green' : 'govuk-tag--yellow';
+    var tagText = comp.reusable === true ? 'Reusable' : 'Domain-specific';
     html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
 
     if (comp.detail) {
@@ -314,18 +313,33 @@
     return html.join('\n');
   };
 
+  DiagramRenderer.prototype.findComponent = function(data, compId) {
+    for (var i = 0; i < data.components.length; i++) {
+      if (data.components[i].id === compId) return data.components[i];
+    }
+    return null;
+  };
+
+  DiagramRenderer.prototype.findContainerForComponent = function(data, compId) {
+    for (var i = 0; i < data.containers.length; i++) {
+      var ids = data.containers[i].componentIds || [];
+      if (ids.indexOf(compId) !== -1) return data.containers[i];
+    }
+    return null;
+  };
+
   DiagramRenderer.prototype.resolveLabel = function(data, nodeId) {
-    var i, j, c;
+    var i;
     for (i = 0; i < data.actors.length; i++) {
       if (data.actors[i].id === nodeId) return { label: data.actors[i].label, container: null };
     }
     for (i = 0; i < data.external.length; i++) {
       if (data.external[i].id === nodeId) return { label: data.external[i].label, container: 'External' };
     }
-    for (i = 0; i < data.containers.length; i++) {
-      c = data.containers[i];
-      for (j = 0; j < c.components.length; j++) {
-        if (c.components[j].id === nodeId) return { label: c.components[j].label, container: c.label };
+    for (i = 0; i < data.components.length; i++) {
+      if (data.components[i].id === nodeId) {
+        var cont = this.findContainerForComponent(data, nodeId);
+        return { label: data.components[i].label, container: cont ? cont.label : null };
       }
     }
     return { label: nodeId, container: null };
