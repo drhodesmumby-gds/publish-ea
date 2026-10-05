@@ -72,10 +72,11 @@
     overflow: hidden;
     display: grid;
     grid-template-columns: 3fr 1fr;
+    height: 100vh;
   }
   .dm-explorer.is-fullscreen .dm-explorer__diagram {
     overflow: hidden;
-    height: 100vh;
+    height: 100%;
     display: flex;
     flex-direction: column;
   }
@@ -83,6 +84,7 @@
   .dm-explorer.is-fullscreen .dm-explorer__diagram > p {
     padding: 10px 20px 0;
     margin-bottom: 0;
+    flex-shrink: 0;
   }
   .dm-explorer.is-fullscreen .dm-diagram-wrapper {
     flex: 1;
@@ -94,7 +96,8 @@
     min-height: 0;
   }
   .dm-explorer.is-fullscreen .dm-explorer__detail {
-    height: 100vh;
+    height: 100%;
+    max-height: none;
     overflow-y: auto;
     border-left: 4px solid #1d70b8;
     padding: 15px;

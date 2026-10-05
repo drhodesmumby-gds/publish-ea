@@ -264,39 +264,50 @@
         html.push('    </div>');
       });
 
+      // Auto-generated connections as 5th accordion section
+      var inbound = [];
+      var outbound = [];
+      data.relationships.forEach(function(rel) {
+        if (rel.to === comp.id) {
+          var resolved = self.resolveLabel(data, rel.from);
+          var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
+          if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
+          if (rel.label) text += ' &mdash; ' + rel.label;
+          inbound.push(text);
+        }
+        if (rel.from === comp.id) {
+          var resolved = self.resolveLabel(data, rel.to);
+          var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
+          if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
+          if (rel.label) text += ' &mdash; ' + rel.label;
+          outbound.push(text);
+        }
+      });
+
+      if (inbound.length > 0 || outbound.length > 0) {
+        var connCount = inbound.length + outbound.length;
+        var si = 4;
+        html.push('    <div class="govuk-accordion__section">');
+        html.push('      <div class="govuk-accordion__section-header">');
+        html.push('        <h5 class="govuk-accordion__section-heading">');
+        html.push('          <span class="govuk-accordion__section-button" id="' + accId + '-h-' + si + '">Connections</span>');
+        html.push('        </h5>');
+        html.push('        <div class="govuk-accordion__section-summary" id="' + accId + '-s-' + si + '">' + connCount + ' connection' + (connCount !== 1 ? 's' : '') + ' (' + inbound.length + ' inbound, ' + outbound.length + ' outbound)</div>');
+        html.push('      </div>');
+        html.push('      <div class="govuk-accordion__section-content" id="' + accId + '-c-' + si + '">');
+        html.push('        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">');
+        inbound.forEach(function(text) {
+          html.push('          <li>Receives from: ' + text + '</li>');
+        });
+        outbound.forEach(function(text) {
+          html.push('          <li>Sends to: ' + text + '</li>');
+        });
+        html.push('        </ul>');
+        html.push('      </div>');
+        html.push('    </div>');
+      }
+
       html.push('  </div>');
-    }
-
-    // Auto-generated relationships
-    var inbound = [];
-    var outbound = [];
-    data.relationships.forEach(function(rel) {
-      if (rel.to === comp.id) {
-        var resolved = self.resolveLabel(data, rel.from);
-        var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
-        if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
-        if (rel.label) text += ' &mdash; ' + rel.label;
-        inbound.push(text);
-      }
-      if (rel.from === comp.id) {
-        var resolved = self.resolveLabel(data, rel.to);
-        var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
-        if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
-        if (rel.label) text += ' &mdash; ' + rel.label;
-        outbound.push(text);
-      }
-    });
-
-    if (inbound.length > 0 || outbound.length > 0) {
-      html.push('  <h5 class="govuk-heading-xs govuk-!-margin-top-3">Connections</h5>');
-      html.push('  <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">');
-      inbound.forEach(function(text) {
-        html.push('    <li>Receives from: ' + text + '</li>');
-      });
-      outbound.forEach(function(text) {
-        html.push('    <li>Sends to: ' + text + '</li>');
-      });
-      html.push('  </ul>');
     }
 
     html.push('</div>');
