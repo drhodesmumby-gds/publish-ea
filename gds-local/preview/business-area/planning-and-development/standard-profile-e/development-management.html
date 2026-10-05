@@ -255,9 +255,10 @@
     padding: 15px;
     background: #f8f8f8;
     overflow-y: auto;
-    max-height: 700px;
+    max-height: 600px;
     position: sticky;
     top: 20px;
+    align-self: start;
   }
   .dm-explorer__detail h4 {
     margin-top: 0;
@@ -520,10 +521,11 @@ config:
 ---
 flowchart LR
   %% Actors
-  citizen(["Citizen / Agent"])
+  applicant(["Applicant"])
+  public(["Public"])
   consultees(["Statutory Consultees"])
 
-  %% External systems L1
+  %% External systems (L1)
   subgraph EXT["External Systems"]
     natportal["National Submission Portal"]
     mapping["Base Mapping Service"]
@@ -534,44 +536,44 @@ flowchart LR
   %% System boundary
   subgraph SYSTEM["Planning and Development System"]
 
-    subgraph PORTAL["Submission Portal &#91;Container&#93;"]
-      portal_intake["Application Intake &#91;Domain&#93;"]
-      portal_fees("Fee Calculation &#91;Reusable&#93;")
-      portal_spatial("Constraint Lookup &#91;Reusable&#93;")
+    subgraph PORTAL["Submission Portal #91;Container#93;"]
+      portal_intake["Application Intake #91;Domain#93;"]
+      portal_fees("Fee Calculation #91;Reusable#93;")
+      portal_spatial("Constraint Lookup #91;Reusable#93;")
     end
 
-    subgraph VALIDATE["Validation Engine &#91;Container&#93;"]
-      rules_check["Completeness Check &#91;Domain&#93;"]
-      rules_engine("Rules Engine &#91;Reusable&#93;")
+    subgraph VALIDATE["Validation Engine #91;Container#93;"]
+      rules_check["Completeness Check #91;Domain#93;"]
+      rules_engine("Rules Engine #91;Reusable#93;")
     end
 
-    subgraph CMS["Case Management &#91;Container&#93;"]
-      cms_reg["Registration &#91;Domain&#93;"]
-      cms_alloc["Officer Allocation &#91;Domain&#93;"]
-      cms_assess["Policy Assessment &#91;Domain&#93;"]
-      cms_determ["Determination &#91;Domain&#93;"]
-      cms_payment("Payment Processing &#91;Reusable&#93;")
-      cms_notify("Notifications &#91;Reusable&#93;")
-      cms_workflow("Workflow Engine &#91;Reusable&#93;")
+    subgraph CMS["Case Management #91;Container#93;"]
+      cms_reg["Registration #91;Domain#93;"]
+      cms_alloc["Officer Allocation #91;Domain#93;"]
+      cms_assess["Policy Assessment #91;Domain#93;"]
+      cms_determ["Determination #91;Domain#93;"]
+      cms_payment("Payment Processing #91;Reusable#93;")
+      cms_notify("Notifications #91;Reusable#93;")
+      cms_workflow("Workflow Engine #91;Reusable#93;")
     end
 
-    subgraph CONSULT["Consultation &#91;Container&#93;"]
-      consult_public["Public Comments &#91;Domain&#93;"]
-      consult_statutory["Consultee Mgmt &#91;Domain&#93;"]
-      consult_notify("Notification Dispatch &#91;Reusable&#93;")
+    subgraph CONSULT["Consultation #91;Container#93;"]
+      consult_public["Public Comments #91;Domain#93;"]
+      consult_statutory["Consultee Mgmt #91;Domain#93;"]
+      consult_notify("Notification Dispatch #91;Reusable#93;")
     end
 
-    subgraph DATASVC["Data and Spatial &#91;Container&#93;"]
-      gis["Spatial Querying &#91;Domain&#93;"]
-      gis_platform("GIS Platform &#91;Reusable&#93;")
-      docmgmt("Document Mgmt &#91;Reusable&#93;")
-      register["Planning Register &#91;Domain&#93;"]
+    subgraph DATASVC["Data and Spatial #91;Container#93;"]
+      gis["Spatial Querying #91;Domain#93;"]
+      gis_platform("GIS Platform #91;Reusable#93;")
+      docmgmt("Document Mgmt #91;Reusable#93;")
+      register["Planning Register #91;Domain#93;"]
     end
 
   end
 
   %% Primary flows
-  citizen --> portal_intake
+  applicant --> portal_intake
   natportal --> portal_intake
   portal_intake --> rules_check
   rules_check -->|"Validated"| cms_reg
@@ -580,7 +582,7 @@ flowchart LR
   cms_assess --> cms_determ
   cms_determ --> consult_statutory
   consultees <--> consult_statutory
-  consult_public <--> citizen
+  consult_public <--> public
 
   %% Data and spatial flows
   cms_assess -.-> gis
@@ -592,41 +594,13 @@ flowchart LR
   register -.-> opendata
   cms_assess -.-> titlereg
 
-  %% Collapsible containers
-  PORTAL@{ view: collapsed }
-  VALIDATE@{ view: collapsed }
-  CONSULT@{ view: collapsed }
-  DATASVC@{ view: collapsed }
-
-  %% Click interaction
-  click portal_intake call showDetail()
-  click portal_fees call showDetail()
-  click portal_spatial call showDetail()
-  click rules_check call showDetail()
-  click rules_engine call showDetail()
-  click cms_reg call showDetail()
-  click cms_alloc call showDetail()
-  click cms_assess call showDetail()
-  click cms_determ call showDetail()
-  click cms_payment call showDetail()
-  click cms_notify call showDetail()
-  click cms_workflow call showDetail()
-  click consult_public call showDetail()
-  click consult_statutory call showDetail()
-  click consult_notify call showDetail()
-  click gis call showDetail()
-  click gis_platform call showDetail()
-  click docmgmt call showDetail()
-  click register call showDetail()
-
-  %% Domain-specific: square nodes
+  %% Styles
   classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c
   classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
   classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
-  %% Reusable: rounded nodes + green border
   classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c
 
-  class citizen,consultees person
+  class applicant,public,consultees person
   class portal_intake,rules_check,cms_reg,cms_alloc,cms_assess,cms_determ,consult_public,consult_statutory,gis,register domain
   class portal_fees,portal_spatial,rules_engine,cms_payment,cms_notify,cms_workflow,consult_notify,gis_platform,docmgmt reusable
   class natportal,mapping,opendata,titlereg external
@@ -647,6 +621,42 @@ flowchart LR
     <div class="dm-explorer__detail">
       <div id="dm-panel-placeholder">
         <p class="govuk-body">Click a component in the diagram to see its detail here.</p>
+      </div>
+
+      <!-- Rules Engine -->
+      <div id="dm-panel-rules_engine" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Rules Engine</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-3">The configurable rules execution engine that powers the Validation Engine container. Encodes local and national validation checklist requirements as executable rules, enabling automated data validation without hard-coding business logic into the application.</p>
+        <p class="govuk-body govuk-!-font-size-14">This pattern &mdash; externalising business rules from application code &mdash; is reusable across any regulatory submission process (building control, licensing, environmental permits).</p>
+        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+      </div>
+
+      <!-- Fee Calculation -->
+      <div id="dm-panel-portal_fees" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Fee Calculation</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-3">Calculates the statutory planning application fee based on application type, floor area, and other parameters defined in the Town and Country Planning (Fees for Applications, Deemed Applications, Requests and Site Visits) Regulations. Integrated into the submission flow so applicants see the exact fee before paying.</p>
+        <p class="govuk-body govuk-!-font-size-14">The fee calculation logic is domain-specific but the pattern (configurable fee schedule applied at point of submission) is reusable across council services that charge fees.</p>
+        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+      </div>
+
+      <!-- Constraint Lookup -->
+      <div id="dm-panel-portal_spatial" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Constraint Lookup</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-3">Queries spatial constraint datasets (conservation areas, TPOs, listed buildings, Article 4 directions, flood zones) at the point of submission based on the application site boundary. Enables the submission form to adapt dynamically &mdash; asking additional questions and requiring additional documents when constraints apply.</p>
+        <p class="govuk-body govuk-!-font-size-14">The real-time spatial query pattern is reusable for any location-dependent service (building control, licensing, environmental health).</p>
+        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+      </div>
+
+      <!-- Notification Dispatch (Consultation) -->
+      <div id="dm-panel-consult_notify" class="dm-panel" hidden>
+        <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Notification Dispatch</h4>
+        <span class="govuk-tag govuk-tag--green">Reusable</span>
+        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-3">Handles the dispatch of consultation notifications to neighbours, statutory bodies, and the public. Generates and sends neighbour notification letters, emails to statutory consultees, and site notice requirements. May delegate to a council-wide notification service or use built-in capabilities.</p>
+        <p class="govuk-body govuk-!-font-size-14">Notification dispatch is an <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities</a> layer component reusable across all council services.</p>
+        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
       </div>
 
       <div id="dm-panel-fallback" class="dm-panel" hidden>
