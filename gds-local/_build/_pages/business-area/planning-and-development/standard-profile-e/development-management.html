@@ -1006,6 +1006,174 @@ parent_title: Planning and development
               "confidence": "high"
             }
           }
+        },
+        {
+          "id": "gis",
+          "label": "Spatial Services",
+          "classification": "domain",
+          "detail": {
+            "purpose": {
+              "summary": "Spatial querying, constraint mapping, and GIS platform",
+              "content": [
+                "Determines which policies, designations, and constraints apply to a site based on geographic location",
+                "Provides the underlying GIS platform for spatial analysis across council services",
+                "Integrates with OS base mapping, Land Registry boundaries, and council constraint datasets"
+              ]
+            },
+            "functions": {
+              "summary": "Constraint lookup, boundary checks, and neighbour notification",
+              "items": [
+                "<strong>Constraint identification</strong> &mdash; queries multiple spatial layers to build a complete constraint profile for the site, determining which local plan policies and national designations are engaged",
+                "<strong>Boundary validation</strong> &mdash; compares the submitted red-line boundary against OS MasterMap topographic features to flag potential errors (e.g. boundary extending beyond the applicant&rsquo;s ownership)",
+                "<strong>Neighbour identification</strong> &mdash; calculates a buffer zone around the site and identifies all residential properties within it for statutory consultation notification under DMPO 2015",
+                "<strong>Spatial policy application</strong> &mdash; determines which area-specific policies apply (e.g. town centre boundary, employment area, green belt) and feeds these into the policy assessment workflow"
+              ]
+            },
+            "landscape": {
+              "summary": "Corporate GIS shared across the council; multiple data suppliers",
+              "content": [
+                "<strong>Ordnance Survey</strong> &mdash; provides base mapping (MasterMap), property-level addressing (AddressBase Premium), and the UPRN framework. Consumed via the OS Data Hub APIs or bulk data supply under the PSGA agreement.",
+                "<strong>HM Land Registry</strong> &mdash; registered title boundaries used for ownership verification and Certificate B notification under DMPO 2015",
+                "<strong>Environment Agency</strong> &mdash; Flood Map for Planning (Flood Zones 2 and 3), surface water flood risk, and contaminated land registers",
+                "<strong>Council-held datasets</strong> &mdash; locally maintained constraint layers including conservation area boundaries, TPO locations, Article 4 direction areas, and local plan policy area boundaries",
+                "<strong>Planning Data Platform</strong> (planning.data.gov.uk) &mdash; provides nationally standardised datasets for conservation areas, listed buildings, and tree preservation orders as the ODP priority dataset programme matures"
+              ]
+            },
+            "reusability": {
+              "summary": "Corporate platform is shared; constraint queries are DM-specific",
+              "content": [
+                "The underlying GIS platform (ESRI ArcGIS, Cadcorp, or QGIS Server) is a corporate asset shared with highways, environmental services, housing, and asset management",
+                "What is DM-specific is the query layer: the particular constraint datasets queried, the buffer distances used for neighbour notification, and the logic that maps spatial intersections to planning policy requirements",
+                "Building control shares some of the same spatial infrastructure (site location, flood risk) but queries different constraint sets (e.g. building regulation compliance zones rather than conservation areas)"
+              ],
+              "confidence": "high"
+            }
+          }
+        },
+        {
+          "id": "cms_docmgmt",
+          "label": "Document Management",
+          "classification": "reusable",
+          "detail": {
+            "purpose": {
+              "summary": "Stores and indexes the large volume of planning documents",
+              "content": [
+                "A single major planning application can generate hundreds of documents: architectural drawings, design and access statements, environmental impact assessments, arboricultural surveys, consultation responses, officer reports, committee minutes, and the decision notice with conditions",
+                "Each document must be indexed with metadata (document type, application reference, date received, version) and made publicly accessible via the planning register &mdash; with PII redacted from financial data, personal addresses, and signatures",
+                "Under legacy systems, Technical Support Officers manually open, read, name, classify, and file each uploaded PDF &mdash; a process that consumes a significant proportion of administrative time and is highly error-prone",
+                "This component uses the corporate <a class=\"govuk-link\" href=\"../../../../index.html#capabilities\">Document Management</a> infrastructure but applies planning-specific indexing taxonomy and statutory retention rules (planning documents must be retained for the lifetime of the building)"
+              ]
+            },
+            "functions": {
+              "summary": "Upload, indexing, versioning, redaction, and retention",
+              "items": [
+                "<strong>Upload and storage</strong> &mdash; ingests documents from the submission portal, officer uploads, and consultation responses. Must handle large files (architectural plans can exceed 50MB) and diverse formats (PDF, DWG, TIFF, JPEG)",
+                "<strong>Metadata indexing</strong> &mdash; classifies each document by type (e.g. &ldquo;Flood Risk Assessment&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Consultation Response &mdash; EA&rdquo;) and links it to the correct application reference, enabling search and retrieval across the register",
+                "<strong>Version control</strong> &mdash; tracks amended plans and resubmissions, ensuring officers assess the correct version and the public register shows the latest approved drawings",
+                "<strong>PII redaction</strong> &mdash; removes personal data (signatures, financial details, personal addresses) before documents are published on the public access website",
+                "<strong>Statutory retention</strong> &mdash; planning documents must be retained indefinitely (for the lifetime of the development) per records management guidance, unlike many other council documents with fixed retention periods"
+              ]
+            },
+            "landscape": {
+              "summary": "Built into back-office or corporate EDM; AI classification emerging",
+              "content": [
+                "Legacy back-office systems (Idox, NEC) include an integrated document store, but it typically operates as a file repository with minimal metadata &mdash; officers must manually name and classify every uploaded file",
+                "Some authorities use a separate corporate Electronic Document Management (EDM) system (e.g. OpenText, SharePoint) with the back-office linking to documents via reference IDs",
+                "Manual indexing is consistently cited as one of the most time-consuming administrative tasks in user research &mdash; officers report spending hours per day naming and filing PDFs",
+                "<strong>Emerging:</strong> MHCLG&rsquo;s Extract tool uses ML to automatically classify planning documents by type. AI-driven parsing can extract structured data (floor areas, unit counts, materials) from unstructured PDFs, potentially eliminating the need for manual data re-entry"
+              ]
+            },
+            "reusability": {
+              "summary": "Storage infrastructure shared; taxonomy and retention are DM-specific",
+              "content": [
+                "The storage, retrieval, and version control infrastructure is a corporate capability used across the entire council &mdash; legal, finance, housing, and social care all rely on the same underlying EDM platform",
+                "What is DM-specific is the document type taxonomy (the classification scheme for planning documents: &ldquo;Location Plan&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Design and Access Statement&rdquo;, etc.) and the statutory retention rules",
+                "Building control shares some document types (structural calculations, building regulations compliance certificates) but uses a different classification scheme and retention schedule",
+                "AI-powered document classification is potentially reusable across any service that receives large volumes of unstructured documents, though the training data and classification model would need to be service-specific"
+              ],
+              "confidence": "high"
+            }
+          }
+        },
+        {
+          "id": "cms_conditions",
+          "label": "Condition Management",
+          "classification": "domain",
+          "detail": {
+            "purpose": {
+              "summary": "Tracks planning conditions attached to permissions",
+              "content": [
+                "Manages pre-commencement and ongoing conditions attached to planning permissions",
+                "Processes condition discharge applications",
+                "Monitors compliance with conditions"
+              ]
+            },
+            "functions": {
+              "summary": "Condition tracking, discharge applications, compliance",
+              "items": [
+                "Pre-commencement condition tracking",
+                "Condition discharge application processing",
+                "Ongoing condition compliance monitoring",
+                "Condition breach flagging to enforcement"
+              ]
+            },
+            "landscape": {
+              "summary": "Module within case management system",
+              "content": [
+                "Typically a module within the DM case management system",
+                "Condition discharge applications follow a simplified version of the main application workflow",
+                "S106 obligation monitoring is related but often handled separately"
+              ]
+            },
+            "reusability": {
+              "summary": "Condition tracking pattern exists in building control",
+              "content": [
+                "Building control has similar condition/completion tracking",
+                "The statutory conditions differ but the track-and-discharge pattern is similar"
+              ],
+              "confidence": "medium"
+            }
+          }
+        },
+        {
+          "id": "cms_reporting",
+          "label": "Reporting and Statistics",
+          "classification": "domain",
+          "detail": {
+            "purpose": {
+              "summary": "Generates statutory returns and performance data",
+              "content": [
+                "Produces PS1/PS2 statutory returns for MHCLG",
+                "Generates performance monitoring data (speed of determination, designation thresholds)",
+                "Supports management reporting and workload analysis"
+              ]
+            },
+            "functions": {
+              "summary": "Statutory returns, performance monitoring, management reporting",
+              "items": [
+                "PS1/PS2 quarterly and annual returns",
+                "Speed of determination calculations",
+                "Designation threshold monitoring",
+                "Caseload and workload reporting"
+              ]
+            },
+            "landscape": {
+              "summary": "Built into case management; often supplemented by external BI",
+              "content": [
+                "Core case management systems include basic reporting modules",
+                "Many councils supplement with external business intelligence tools",
+                "MHCLG collects returns via an online portal"
+              ]
+            },
+            "reusability": {
+              "summary": "Reporting infrastructure is generic; metrics are planning-specific",
+              "content": [
+                "Reporting and dashboard infrastructure is a corporate capability",
+                "The specific KPIs, statutory return formats, and designation thresholds are planning-specific"
+              ],
+              "confidence": "medium"
+            }
+          }
         }
       ]
     },
@@ -1143,145 +1311,135 @@ parent_title: Planning and development
       ]
     },
     {
-      "id": "DATASVC",
-      "label": "Data and Spatial",
+      "id": "ENFORCE",
+      "label": "Enforcement",
       "components": [
         {
-          "id": "gis",
-          "label": "Spatial Querying",
+          "id": "enforce_investigate",
+          "label": "Breach Investigation",
           "classification": "domain",
           "detail": {
             "purpose": {
-              "summary": "Determines which constraints and policies apply to a site",
+              "summary": "Investigates reports of unauthorised development",
               "content": [
-                "Performs point-in-polygon and buffer queries to identify every planning constraint affecting a site &mdash; conservation areas, TPOs, listed buildings, Article 4 directions, flood zones, SSSIs, ancient monuments &mdash; from the council&rsquo;s spatial datasets",
-                "Validates the red-line boundary (the applicant&rsquo;s site boundary polygon) against Ordnance Survey MasterMap to confirm accuracy and identify discrepancies",
-                "Identifies neighbouring properties within a defined buffer zone for statutory consultation notification (DMPO 2015)",
-                "This is a DM-specific query layer that sits on top of the corporate <a class=\"govuk-link\" href=\"../../../../index.html#foundational-technology\">GIS Platform</a> &mdash; it uses the same spatial infrastructure but applies planning-specific constraint datasets and query logic"
+                "Receives breach reports from public, councillors, and officers",
+                "Site visits and evidence gathering",
+                "Determines whether a breach has occurred and whether enforcement action is expedient"
               ]
             },
             "functions": {
-              "summary": "Constraint lookup, boundary checks, and neighbour notification",
+              "summary": "Investigation, evidence, expediency assessment",
               "items": [
-                "<strong>Constraint identification</strong> &mdash; queries multiple spatial layers to build a complete constraint profile for the site, determining which local plan policies and national designations are engaged",
-                "<strong>Boundary validation</strong> &mdash; compares the submitted red-line boundary against OS MasterMap topographic features to flag potential errors (e.g. boundary extending beyond the applicant&rsquo;s ownership)",
-                "<strong>Neighbour identification</strong> &mdash; calculates a buffer zone around the site and identifies all residential properties within it for statutory consultation notification under DMPO 2015",
-                "<strong>Spatial policy application</strong> &mdash; determines which area-specific policies apply (e.g. town centre boundary, employment area, green belt) and feeds these into the policy assessment workflow"
+                "Breach report intake and triage",
+                "Site inspection scheduling",
+                "Evidence documentation and photography",
+                "Expediency assessment against enforcement policy"
               ]
             },
             "landscape": {
-              "summary": "Corporate GIS shared across the council; multiple data suppliers",
+              "summary": "Usually a module within the planning case management system",
               "content": [
-                "<strong>Ordnance Survey</strong> &mdash; provides base mapping (MasterMap), property-level addressing (AddressBase Premium), and the UPRN framework. Consumed via the OS Data Hub APIs or bulk data supply under the PSGA agreement.",
-                "<strong>HM Land Registry</strong> &mdash; registered title boundaries used for ownership verification and Certificate B notification under DMPO 2015",
-                "<strong>Environment Agency</strong> &mdash; Flood Map for Planning (Flood Zones 2 and 3), surface water flood risk, and contaminated land registers",
-                "<strong>Council-held datasets</strong> &mdash; locally maintained constraint layers including conservation area boundaries, TPO locations, Article 4 direction areas, and local plan policy area boundaries",
-                "<strong>Planning Data Platform</strong> (planning.data.gov.uk) &mdash; provides nationally standardised datasets for conservation areas, listed buildings, and tree preservation orders as the ODP priority dataset programme matures"
+                "Typically integrated with the DM case management system",
+                "Some councils use separate enforcement case tracking",
+                "Often understaffed relative to caseload"
               ]
             },
             "reusability": {
-              "summary": "Corporate platform is shared; constraint queries are DM-specific",
+              "summary": "Domain-specific to planning enforcement",
               "content": [
-                "The underlying GIS platform (ESRI ArcGIS, Cadcorp, or QGIS Server) is a corporate asset shared with highways, environmental services, housing, and asset management",
-                "What is DM-specific is the query layer: the particular constraint datasets queried, the buffer distances used for neighbour notification, and the logic that maps spatial intersections to planning policy requirements",
-                "Building control shares some of the same spatial infrastructure (site location, flood risk) but queries different constraint sets (e.g. building regulation compliance zones rather than conservation areas)"
+                "Enforcement investigation patterns exist in other regulatory services (building control, environmental health, licensing)",
+                "The underlying case management pattern is similar but the statutory framework differs significantly"
               ],
-              "confidence": "high"
+              "confidence": "medium"
             }
           }
         },
         {
-          "id": "gis_platform",
-          "label": "GIS Platform",
+          "id": "enforce_action",
+          "label": "Enforcement Action",
+          "classification": "domain",
+          "detail": {
+            "purpose": {
+              "summary": "Manages formal enforcement notices and appeals",
+              "content": [
+                "Issues enforcement notices, stop notices, breach of condition notices",
+                "Manages appeals to the Planning Inspectorate",
+                "Tracks compliance and escalation to prosecution"
+              ]
+            },
+            "functions": {
+              "summary": "Notice serving, appeals, prosecution",
+              "items": [
+                "Enforcement notice drafting and service",
+                "Stop notice and temporary stop notice management",
+                "Breach of condition notice management",
+                "Appeal tracking with Planning Inspectorate",
+                "Prosecution case preparation"
+              ]
+            },
+            "landscape": {
+              "summary": "Integrated with case management; legal team involvement",
+              "content": [
+                "Notice generation typically within the case management system",
+                "Legal review and prosecution involves the council's legal team",
+                "Appeals managed through the Planning Inspectorate's portal"
+              ]
+            },
+            "reusability": {
+              "summary": "Statutory notice pattern exists across regulatory services",
+              "content": [
+                "The pattern of investigate, serve notice, appeal, comply/prosecute exists in building control, environmental health, and licensing",
+                "Statutory notice templates and timescales are planning-specific"
+              ],
+              "confidence": "medium"
+            }
+          }
+        },
+        {
+          "id": "enforce_notify",
+          "label": "Notification Dispatch",
           "classification": "reusable",
           "detail": {
             "purpose": {
-              "summary": "Corporate geospatial infrastructure used across the council",
+              "summary": "Sends enforcement correspondence to developers and complainants",
               "content": [
-                "The GIS platform is the council-wide geospatial infrastructure that stores, manages, and serves spatial datasets to every business area &mdash; planning is one of its largest consumers but not its only one",
-                "Provides the foundational capabilities that the DM-specific <a class=\"govuk-link\" href=\"#\" onclick=\"showDetail('gis'); return false;\">Spatial Querying</a> component builds upon: base mapping display, point-in-polygon queries, buffer calculations, coordinate reference system transformations, and spatial data layer management",
-                "The distinction between this component and the DM Spatial Querying component matters architecturally: the GIS Platform is a corporate asset managed by the council&rsquo;s GIS team; the DM spatial queries are application-specific logic owned by the planning service",
-                "Typically represents one of the council&rsquo;s most expensive technology investments, with annual licensing costs for commercial platforms (ESRI) running to tens of thousands of pounds"
+                "Dispatches formal enforcement notices",
+                "Updates complainants on investigation progress",
+                "Sends deadline reminders for compliance"
               ]
             },
             "functions": {
-              "summary": "Mapping, spatial queries, addressing, and data layer management",
+              "summary": "Notice dispatch, complainant updates, deadline alerts",
               "items": [
-                "<strong>Base mapping</strong> &mdash; renders OS MasterMap topographic and cartographic layers as the background for all spatial interfaces across the council",
-                "<strong>Spatial querying</strong> &mdash; provides the core geospatial operations (point-in-polygon, buffer, intersection, union) that planning, highways, environmental services, and housing use to answer location-based questions",
-                "<strong>Coordinate reference systems</strong> &mdash; handles the conversions between British National Grid (OSGB36), WGS84, and Web Mercator projections that are required when integrating data from different sources",
-                "<strong>Data layer management</strong> &mdash; maintains the council&rsquo;s spatial data catalogue, including layer permissions, update schedules, and metadata. Planning constraint layers sit alongside highways adoption data, bin collection routes, and school catchment areas.",
-                "<strong>UPRN/LLPG integration</strong> &mdash; links the council&rsquo;s Local Land and Property Gazetteer to every spatial query, enabling address-based lookup and cross-referencing between systems that use different address formats"
+                "Formal notice dispatch (recorded delivery)",
+                "Complainant progress notifications",
+                "Compliance deadline reminders"
               ]
             },
             "landscape": {
-              "summary": "ESRI dominant; Cadcorp and open-source alternatives exist",
+              "summary": "May use council-wide notification service or built-in capabilities",
               "content": [
-                "<strong>ESRI ArcGIS</strong> &mdash; dominant market position in UK local government. Provides ArcGIS Server (on-premise or cloud), ArcGIS Online (SaaS), and the ArcGIS API ecosystem. High capability but significant licensing cost, typically justified by the breadth of council services it supports.",
-                "<strong>Cadcorp</strong> &mdash; UK-developed GIS platform with a strong local government installed base, particularly in smaller authorities. Lower licensing cost than ESRI with good OS data integration.",
-                "<strong>QGIS Server / PostGIS</strong> &mdash; open-source alternative used by digitally mature authorities and the ODP stack. Zero licensing cost but requires in-house or contracted technical expertise for deployment and maintenance.",
-                "All three platforms consume the same external spatial datasets (OS via PSGA, Land Registry, EA flood data) and expose similar spatial query capabilities &mdash; the choice is primarily a commercial and support decision rather than a functional one"
+                "Same notification infrastructure as other containers",
+                "Enforcement notices may require recorded/special delivery"
               ]
             },
             "reusability": {
-              "summary": "Corporate foundation; one of the most widely shared council assets",
+              "summary": "Generic notification capability",
               "content": [
-                "GIS is a <a class=\"govuk-link\" href=\"../../../../index.html#foundational-technology\">Foundational Technology</a> layer component and one of the most widely shared technology assets in any council &mdash; highways uses it for road adoption and streetworks, environmental services for waste collection routes, housing for stock mapping, and asset management for property condition surveys",
-                "Planning is typically the GIS team&rsquo;s largest internal customer, consuming the most data layers and generating the highest query volumes, but it does not own the platform",
-                "The platform&rsquo;s value increases with each business area that uses it: shared base mapping, shared addressing (UPRN/LLPG), and shared OS licensing make the marginal cost of adding a new service to the GIS platform very low",
-                "What would need to change for reuse: nothing &mdash; the platform is already shared. Planning-specific investment goes into the constraint data layers and the DM spatial query logic that sits on top of it."
+                "Notification dispatch is reusable across all containers"
               ],
               "confidence": "high"
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "id": "PUBREC",
+      "label": "Publication and Records",
+      "components": [
         {
-          "id": "docmgmt",
-          "label": "Document Management",
-          "classification": "reusable",
-          "detail": {
-            "purpose": {
-              "summary": "Stores and indexes the large volume of planning documents",
-              "content": [
-                "A single major planning application can generate hundreds of documents: architectural drawings, design and access statements, environmental impact assessments, arboricultural surveys, consultation responses, officer reports, committee minutes, and the decision notice with conditions",
-                "Each document must be indexed with metadata (document type, application reference, date received, version) and made publicly accessible via the planning register &mdash; with PII redacted from financial data, personal addresses, and signatures",
-                "Under legacy systems, Technical Support Officers manually open, read, name, classify, and file each uploaded PDF &mdash; a process that consumes a significant proportion of administrative time and is highly error-prone",
-                "This component uses the corporate <a class=\"govuk-link\" href=\"../../../../index.html#capabilities\">Document Management</a> infrastructure but applies planning-specific indexing taxonomy and statutory retention rules (planning documents must be retained for the lifetime of the building)"
-              ]
-            },
-            "functions": {
-              "summary": "Upload, indexing, versioning, redaction, and retention",
-              "items": [
-                "<strong>Upload and storage</strong> &mdash; ingests documents from the submission portal, officer uploads, and consultation responses. Must handle large files (architectural plans can exceed 50MB) and diverse formats (PDF, DWG, TIFF, JPEG)",
-                "<strong>Metadata indexing</strong> &mdash; classifies each document by type (e.g. &ldquo;Flood Risk Assessment&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Consultation Response &mdash; EA&rdquo;) and links it to the correct application reference, enabling search and retrieval across the register",
-                "<strong>Version control</strong> &mdash; tracks amended plans and resubmissions, ensuring officers assess the correct version and the public register shows the latest approved drawings",
-                "<strong>PII redaction</strong> &mdash; removes personal data (signatures, financial details, personal addresses) before documents are published on the public access website",
-                "<strong>Statutory retention</strong> &mdash; planning documents must be retained indefinitely (for the lifetime of the development) per records management guidance, unlike many other council documents with fixed retention periods"
-              ]
-            },
-            "landscape": {
-              "summary": "Built into back-office or corporate EDM; AI classification emerging",
-              "content": [
-                "Legacy back-office systems (Idox, NEC) include an integrated document store, but it typically operates as a file repository with minimal metadata &mdash; officers must manually name and classify every uploaded file",
-                "Some authorities use a separate corporate Electronic Document Management (EDM) system (e.g. OpenText, SharePoint) with the back-office linking to documents via reference IDs",
-                "Manual indexing is consistently cited as one of the most time-consuming administrative tasks in user research &mdash; officers report spending hours per day naming and filing PDFs",
-                "<strong>Emerging:</strong> MHCLG&rsquo;s Extract tool uses ML to automatically classify planning documents by type. AI-driven parsing can extract structured data (floor areas, unit counts, materials) from unstructured PDFs, potentially eliminating the need for manual data re-entry"
-              ]
-            },
-            "reusability": {
-              "summary": "Storage infrastructure shared; taxonomy and retention are DM-specific",
-              "content": [
-                "The storage, retrieval, and version control infrastructure is a corporate capability used across the entire council &mdash; legal, finance, housing, and social care all rely on the same underlying EDM platform",
-                "What is DM-specific is the document type taxonomy (the classification scheme for planning documents: &ldquo;Location Plan&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Design and Access Statement&rdquo;, etc.) and the statutory retention rules",
-                "Building control shares some document types (structural calculations, building regulations compliance certificates) but uses a different classification scheme and retention schedule",
-                "AI-powered document classification is potentially reusable across any service that receives large volumes of unstructured documents, though the training data and classification model would need to be service-specific"
-              ],
-              "confidence": "high"
-            }
-          }
-        },
-        {
-          "id": "register",
+          "id": "pubrec_register",
           "label": "Planning Register",
           "classification": "domain",
           "detail": {
@@ -1318,6 +1476,125 @@ parent_title: Planning and development
                 "The register&rsquo;s data schema is planning-specific: application types (householder, full, outline, reserved matters, LDC), decision categories, condition types, and the relationships between linked applications",
                 "A shared register infrastructure could serve both planning and building control if it separates the presentation layer and data schema from the underlying search, indexing, and API publishing capabilities",
                 "Licensing also maintains public registers (premises licences, taxi licences) but with very different data structures and statutory requirements"
+              ],
+              "confidence": "medium"
+            }
+          }
+        },
+        {
+          "id": "pubrec_archive",
+          "label": "Document Archive",
+          "classification": "reusable",
+          "detail": {
+            "purpose": {
+              "summary": "Archives decision documents and application records",
+              "content": [
+                "Long-term storage of decision notices, officer reports, and application documents",
+                "Meets statutory retention requirements",
+                "Supports land charges searches and FOI requests"
+              ]
+            },
+            "functions": {
+              "summary": "Archival, retention, retrieval for searches",
+              "items": [
+                "Decision document archival",
+                "Statutory retention management",
+                "Document retrieval for land charges searches",
+                "FOI request support"
+              ]
+            },
+            "landscape": {
+              "summary": "Corporate document management or dedicated records system",
+              "content": [
+                "May use the same document management platform as CMS",
+                "Some councils have dedicated records management systems",
+                "Retention policies are council-wide but planning has specific statutory requirements"
+              ]
+            },
+            "reusability": {
+              "summary": "Document archival is a corporate capability",
+              "content": [
+                "Archival and retention management is shared across all council services",
+                "The specific retention schedules and retrieval patterns are domain-specific"
+              ],
+              "confidence": "high"
+            }
+          }
+        },
+        {
+          "id": "pubrec_data",
+          "label": "Data Publication",
+          "classification": "domain",
+          "detail": {
+            "purpose": {
+              "summary": "Publishes structured decision data to national platforms",
+              "content": [
+                "Submits data to the Planning Data Platform (MHCLG)",
+                "Generates PS1/PS2 statutory statistical returns",
+                "Updates land charges register"
+              ]
+            },
+            "functions": {
+              "summary": "National platform feeds, statistical returns, land charges",
+              "items": [
+                "Planning Data Platform publication",
+                "PS1/PS2 statutory returns to MHCLG",
+                "Land charges register updates",
+                "Performance monitoring data"
+              ]
+            },
+            "landscape": {
+              "summary": "Automated API feeds or manual CSV exports",
+              "content": [
+                "Modern architectures use event-driven API publication to planning.data.gov.uk",
+                "Legacy systems require manual CSV exports and uploads",
+                "Statistical returns (PS1/PS2) submitted to MHCLG"
+              ]
+            },
+            "reusability": {
+              "summary": "Data publication pattern is reusable; schemas are planning-specific",
+              "content": [
+                "The pattern of publishing structured data to national platforms exists across local government",
+                "The specific data schemas and target platforms are planning-specific"
+              ],
+              "confidence": "medium"
+            }
+          }
+        },
+        {
+          "id": "pubrec_spatial",
+          "label": "Spatial Data Updates",
+          "classification": "reusable",
+          "detail": {
+            "purpose": {
+              "summary": "Updates spatial datasets following planning decisions",
+              "content": [
+                "Updates constraint datasets when decisions create new constraints (e.g., new conservation area, TPO)",
+                "Reflects completed developments in the spatial record",
+                "Feeds updated spatial data back to the GIS platform"
+              ]
+            },
+            "functions": {
+              "summary": "Constraint updates, spatial record maintenance",
+              "items": [
+                "Conservation area boundary updates",
+                "TPO record updates",
+                "Development completion spatial recording",
+                "GIS platform data feeds"
+              ]
+            },
+            "landscape": {
+              "summary": "GIS platform updates, typically manual",
+              "content": [
+                "Currently often a manual process — officers update the GIS after decisions",
+                "Modern architectures could automate this via event-driven updates from the case management system"
+              ]
+            },
+            "reusability": {
+              "summary": "GIS update patterns are corporate",
+              "content": [
+                "Spatial data maintenance is a shared capability across council services",
+                "The specific constraint types and update triggers are planning-specific"
               ],
               "confidence": "medium"
             }
@@ -1396,35 +1673,52 @@ parent_title: Planning and development
     },
     {
       "from": "gis",
-      "to": "gis_platform",
-      "type": "data"
-    },
-    {
-      "from": "gis_platform",
       "to": "mapping",
       "type": "external"
     },
     {
       "from": "cms_determ",
-      "to": "docmgmt",
-      "type": "data"
-    },
-    {
-      "from": "cms_determ",
-      "to": "register",
+      "to": "pubrec_register",
       "type": "primary",
       "label": "Decisions",
       "processOrder": 7
     },
     {
-      "from": "register",
+      "from": "cms_determ",
+      "to": "cms_conditions",
+      "type": "primary",
+      "processOrder": 8
+    },
+    {
+      "from": "cms_determ",
+      "to": "pubrec_archive",
+      "type": "data"
+    },
+    {
+      "from": "pubrec_register",
       "to": "opendata",
       "type": "external"
+    },
+    {
+      "from": "pubrec_data",
+      "to": "opendata",
+      "type": "external"
+    },
+    {
+      "from": "cms_conditions",
+      "to": "enforce_investigate",
+      "type": "data",
+      "label": "Breach flagged"
     },
     {
       "from": "cms_assess",
       "to": "titlereg",
       "type": "external"
+    },
+    {
+      "from": "cms_assess",
+      "to": "cms_docmgmt",
+      "type": "data"
     }
   ]
 }
