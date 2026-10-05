@@ -144,6 +144,14 @@
     if (domainIds.length) lines.push('  class ' + domainIds.join(',') + ' domain');
     if (reusableIds.length) lines.push('  class ' + reusableIds.join(',') + ' reusable');
     if (externalIds.length) lines.push('  class ' + externalIds.join(',') + ' external');
+    lines.push('');
+
+    // Subgraph styling - system boundary heavier than containers
+    lines.push('  style SYSTEM fill:none,stroke:#0b0c0c,stroke-width:3px,stroke-dasharray:0');
+    lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    data.containers.forEach(function(container) {
+      lines.push('  style ' + container.id + ' fill:#fafafa,stroke:#b1b4b6,stroke-width:1px');
+    });
 
     return lines.join('\n');
   };

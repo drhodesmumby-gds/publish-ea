@@ -52,6 +52,28 @@
   .dm-zoom-btn {
     min-width: 32px;
   }
+  .dm-view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dm-view-btn {
+    background: #f3f2f1;
+    border: 1px solid #b1b4b6;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-family: "GDS Transport", Arial, sans-serif;
+    font-size: 14px;
+    color: #0b0c0c;
+  }
+  .dm-view-btn:hover {
+    background: #e8e8e8;
+  }
+  .dm-view-btn--active {
+    background: #1d70b8;
+    color: #fff;
+    border-color: #1d70b8;
+  }
   /* Panel typography — component title must be most prominent */
   .dm-explorer__detail .dm-panel > h4 {
     font-size: 24px;
@@ -366,7 +388,7 @@
     </div>
     <div class="govuk-notification-banner__content">
       <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format (Structure E).</p>
-      <p class="govuk-body">Content is evidence-informed, drawing primarily on synthesised research from the MHCLG digital planning programme and the ODP community. It has not been validated with practitioners and should not be treated as authoritative. Development management is the best-evidenced of the three sub-areas.</p>
+      <p class="govuk-body">This is a technology architecture model for development management, organised around the phases and functions of the business process. It describes the technology capabilities needed to deliver the service without prescribing specific products, vendors, or deployment models. Content is evidence-informed but draws on unvalidated reference sources and should not be treated as authoritative.</p>
     </div>
   </div>
 
@@ -497,7 +519,7 @@
   <!-- 3. Technology components -->
   <h2 class="govuk-heading-l" id="components">Technology components</h2>
 
-  <p class="govuk-body">Development management requires several distinct technology components. The following describes each component's purpose, the functions it supports, and whether it is service-specific or potentially reusable.</p>
+  <p class="govuk-body">The diagram below shows the technology architecture for development management as a C4-style model. Containers represent functional phases of the business process. Components within them are the technology capabilities that fulfil specific functions in each phase. The same capability may appear in multiple containers where it serves a distinct function in each.</p>
   <div class="lgam-provenance lgam-provenance--medium">
     <span class="lgam-provenance__level">Evidence-informed</span>
     <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
@@ -508,7 +530,12 @@
     <!-- Left: Diagram area -->
     <div class="dm-explorer__diagram">
       <h3 class="govuk-heading-m">System container view</h3>
-      <p class="govuk-body govuk-!-font-size-16">Click a container to expand it. Click a component to see its detail.</p>
+      <p class="govuk-body govuk-!-font-size-16">Click a container to expand it and see its components. Click a component for detail. Use the view toggle to switch between architecture and process flow views.</p>
+      <div class="dm-view-toggle govuk-!-margin-bottom-3">
+        <span class="govuk-body govuk-!-font-size-14 govuk-!-font-weight-bold govuk-!-margin-right-2">View:</span>
+        <button type="button" class="dm-view-btn dm-view-btn--active" data-view="container">Architecture</button>
+        <button type="button" class="dm-view-btn" data-view="process">Process flow</button>
+      </div>
       <div class="dm-diagram-wrapper" aria-label="C4-style container diagram for development management">
         <div class="dm-diagram-controls">
           <button type="button" onclick="var ex=this.closest('.dm-explorer');ex.classList.toggle('is-fullscreen');document.body.classList.toggle('dm-fullscreen-active',ex.classList.contains('is-fullscreen'))" aria-label="Toggle fullscreen">&#x26F6; Fullscreen</button>
@@ -2044,6 +2071,8 @@
           <span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Domain-specific</span>
           <span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Potentially reusable</span>
           <span><span style="display:inline-block;width:12px;height:12px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> External</span>
+          <span><span style="display:inline-block;width:12px;height:3px;border-top:3px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> System boundary</span>
+          <span><span style="display:inline-block;width:12px;height:3px;border-top:1px solid #b1b4b6;vertical-align:middle;margin-right:4px;"></span> Container</span>
         </p>
       </div>
     </div>
@@ -2054,7 +2083,7 @@
 
   </div>
 
-  <p class="govuk-body govuk-!-margin-top-4">The container diagram above shows the C4-level system architecture for development management. Seven containers sit within the system boundary: the <strong>Submission Portal</strong> handles citizen-facing intake, the <strong>Validation &amp; Rules Engine</strong> mediates data flows (decoupled from both the portal and the back-office per architectural principles), the <strong>Case Management Backend</strong> manages the statutory workflow, and supporting containers provide consultation, spatial, document, and register services. <strong>Shared services</strong> (GIS, document management) are used across business areas. <strong>Generic capabilities</strong> (GOV.UK Pay, GOV.UK Notify) are LGAM-level services consumed by many domains.</p>
+  <p class="govuk-body govuk-!-margin-top-4">Six containers represent the major functional phases: <strong>Submission Portal</strong> handles applicant intake, <strong>Validation Engine</strong> checks completeness, <strong>Case Management</strong> manages the application lifecycle, <strong>Consultation</strong> coordinates public and statutory input, <strong>Enforcement</strong> investigates breaches, and <strong>Publication and Records</strong> handles post-determination outputs. Components marked as potentially reusable (green, rounded) represent technology capabilities that could serve other business areas.</p>
 
   <!-- C4 Component diagram: Case Management Backend -->
   <details class="govuk-details govuk-!-margin-top-6" id="component-detail">
@@ -2534,6 +2563,16 @@ flowchart TD
     });
     document.getElementById('dm-detail-target').innerHTML = renderer.generatePanels(data);
     renderer.init();
+
+    // View mode toggle
+    document.querySelectorAll('.dm-view-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.dm-view-btn').forEach(function(b) { b.classList.remove('dm-view-btn--active'); });
+        btn.classList.add('dm-view-btn--active');
+        renderer.viewMode = btn.getAttribute('data-view');
+        renderer.render();
+      });
+    });
   } catch(e) {
     console.error('Failed to parse architecture data:', e);
     document.getElementById('dm-container-diagram').innerHTML =
