@@ -84,6 +84,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Application Intake",
+          "showTags": true
+        },
+        "process": {
+          "label": "Submit application",
+          "showTags": false
+        }
       }
     },
     {
@@ -129,6 +139,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Fee Calculation",
+          "showTags": true
+        },
+        "process": {
+          "label": "Calculate fee",
+          "showTags": false
+        }
       }
     },
     {
@@ -173,6 +193,16 @@
             "The specific constraint datasets queried are planning-specific"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Constraint Lookup",
+          "showTags": true
+        },
+        "process": {
+          "label": "Check constraints",
+          "showTags": false
         }
       }
     },
@@ -225,6 +255,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Completeness Check",
+          "showTags": true
+        },
+        "process": {
+          "label": "Validate application",
+          "showTags": false
+        }
       }
     },
     {
@@ -267,6 +307,15 @@
             "The rule sets themselves are domain-specific but the engine pattern is not"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Rules Engine",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
         }
       }
     },
@@ -321,6 +370,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Registration",
+          "showTags": true
+        },
+        "process": {
+          "label": "Register application",
+          "showTags": false
+        }
       }
     },
     {
@@ -370,6 +429,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Officer Allocation",
+          "showTags": true
+        },
+        "process": {
+          "label": "Allocate to officer",
+          "showTags": false
+        }
       }
     },
     {
@@ -417,6 +486,16 @@
             "The constraint is data availability: contextual assessment support requires the underlying policies and regulations to be expressed as structured, machine-readable data, which is not yet the case for most local plans"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Policy Assessment",
+          "showTags": true
+        },
+        "process": {
+          "label": "Assess against policy",
+          "showTags": false
         }
       }
     },
@@ -468,6 +547,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Determination",
+          "showTags": true
+        },
+        "process": {
+          "label": "Determine application",
+          "showTags": false
+        }
       }
     },
     {
@@ -517,55 +606,14 @@
           ],
           "confidence": "high"
         }
-      }
-    },
-    {
-      "id": "cms_notify",
-      "label": "Notifications",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
-      "containers": [
-        "CMS"
-      ],
-      "detail": {
-        "purpose": {
-          "summary": "Dispatches statutory and operational communications",
-          "content": [
-            "Planning generates a high volume of outbound communications at every lifecycle stage: acknowledgement of receipt, validation outcome, neighbour notification letters, statutory consultee requests, public notice posting, decision notification, and condition compliance reminders",
-            "Some notifications are statutory requirements (neighbour letters, consultee notifications, decision notices) where failure to send can invalidate the entire process; others are operational (deadline reminders, internal task alerts) where failure creates inefficiency rather than legal risk",
-            "Under legacy systems, many of these notifications are generated manually &mdash; officers create individual letters, print and post them, or compose emails from scratch. This is slow, error-prone, and a significant administrative burden.",
-            "Automated notification dispatch triggered by workflow events (e.g. &ldquo;application validated&rdquo; triggers consultee notifications automatically) eliminates manual intervention and ensures statutory notifications are never missed"
-          ]
+      },
+      "views": {
+        "container": {
+          "label": "Payment Processing",
+          "showTags": true
         },
-        "functions": {
-          "summary": "Letters, emails, SMS, and public notices across the lifecycle",
-          "items": [
-            "<strong>Neighbour notification letters</strong> &mdash; generated from the GIS neighbour identification query, personalised with the application details and consultation closing date, sent via Royal Mail or email depending on authority preference",
-            "<strong>Statutory consultee notifications</strong> &mdash; formal requests to EA, Historic England, Natural England, Highways, and other bodies as required by DMPO Schedule 4, including the application summary and relevant constraint data",
-            "<strong>Applicant communications</strong> &mdash; acknowledgement of receipt, validation outcome (with specific reasons if invalid), requests for additional information, and the final decision notification",
-            "<strong>Internal notifications</strong> &mdash; deadline approaching alerts, site visit reminders, committee referral notifications, and task assignment confirmations for officers and team leaders",
-            "<strong>Public notices</strong> &mdash; site notices and press advertisements required for major applications and applications affecting conservation areas or listed buildings"
-          ]
-        },
-        "landscape": {
-          "summary": "GOV.UK Notify for ODP; built-in templates for legacy systems",
-          "content": [
-            "<strong><a class=\"govuk-link\" href=\"../../../../index.html#capabilities\">GOV.UK Notify</a></strong> &mdash; the government&rsquo;s shared notification platform, providing email, SMS, and letter dispatch via API. ODP/BOPS integrates with Notify for all automated communications. Free for government organisations; provides delivery tracking, template management, and audit trail.",
-            "<strong>Legacy CMS built-in</strong> &mdash; Idox and NEC include mail-merge and email generation capabilities, but these typically produce static documents that must be manually triggered, printed, and posted by Technical Support Officers",
-            "The transition from manual to automated notification requires not just a technology integration but also a redesign of notification templates &mdash; converting static letter templates into parameterised Notify templates populated from structured application data",
-            "Some authorities use a corporate Notify account shared across all council services, enabling consistent branding and centralised template management"
-          ]
-        },
-        "reusability": {
-          "summary": "Delivery infrastructure shared; templates and triggers are per-service",
-          "content": [
-            "Notification dispatch is an <a class=\"govuk-link\" href=\"../../../../index.html#capabilities\">LGAM Capabilities</a> layer component &mdash; GOV.UK Notify (or any equivalent notification service) provides the same email, SMS, and letter delivery infrastructure regardless of which service sends the message",
-            "What is DM-specific are the templates (neighbour letter wording, consultee request format, decision notice layout) and the triggers (which workflow events generate which notifications)",
-            "Every council service that communicates with the public &mdash; council tax, revenues and benefits, housing, social care &mdash; needs notification dispatch. Centralising on a single platform (GOV.UK Notify) avoids duplicate infrastructure and ensures consistent service branding."
-          ],
-          "confidence": "high"
+        "process": {
+          "visible": false
         }
       }
     },
@@ -617,6 +665,15 @@
           ],
           "confidence": "high"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Workflow Engine",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
       }
     },
     {
@@ -665,6 +722,15 @@
             "Building control shares some of the same spatial infrastructure (site location, flood risk) but queries different constraint sets (e.g. building regulation compliance zones rather than conservation areas)"
           ],
           "confidence": "high"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Spatial Services",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
         }
       }
     },
@@ -717,6 +783,15 @@
           ],
           "confidence": "high"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Document Management",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
       }
     },
     {
@@ -764,6 +839,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Condition Management",
+          "showTags": true
+        },
+        "process": {
+          "label": "Manage conditions",
+          "showTags": false
+        }
       }
     },
     {
@@ -810,6 +895,16 @@
             "The specific KPIs, statutory return formats, and designation thresholds are planning-specific"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Reporting and Statistics",
+          "showTags": true
+        },
+        "process": {
+          "label": "Generate reports",
+          "showTags": false
         }
       }
     },
@@ -860,6 +955,16 @@
             "A shared consultation platform could serve both DM and policy if it separates the dispatch infrastructure from the service-specific routing rules"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Public Comments",
+          "showTags": true
+        },
+        "process": {
+          "label": "Collect public comments",
+          "showTags": false
         }
       }
     },
@@ -913,50 +1018,15 @@
           ],
           "confidence": "medium"
         }
-      }
-    },
-    {
-      "id": "consult_notify",
-      "label": "Notification Dispatch",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
-      "containers": [
-        "CONSULT"
-      ],
-      "detail": {
-        "purpose": {
-          "summary": "Dispatches consultation notifications to neighbours and statutory bodies",
-          "content": [
-            "Handles the dispatch of consultation notifications to neighbours, statutory bodies, and the public",
-            "Generates and sends neighbour notification letters, emails to statutory consultees, and site notice requirements"
-          ]
+      },
+      "views": {
+        "container": {
+          "label": "Consultee Management",
+          "showTags": true
         },
-        "functions": {
-          "summary": "Letter generation, email dispatch, site notice management",
-          "items": [
-            "Generates neighbour notification letters from address data",
-            "Dispatches email notifications to statutory consultees",
-            "Manages site notice requirements and records of display",
-            "May delegate to a council-wide notification service"
-          ]
-        },
-        "landscape": {
-          "summary": "GOV.UK Notify or corporate notification infrastructure",
-          "content": [
-            "Increasingly using GOV.UK Notify for email and SMS dispatch",
-            "Physical letters still required for neighbour notifications where no email is available",
-            "Some authorities use a corporate notification service shared across all council departments"
-          ]
-        },
-        "reusability": {
-          "summary": "Notification dispatch is an LGAM Capabilities layer component",
-          "content": [
-            "Notification dispatch is reusable across all council services",
-            "The notification templates and trigger rules are service-specific"
-          ],
-          "confidence": "medium"
+        "process": {
+          "label": "Consult statutory bodies",
+          "showTags": false
         }
       }
     },
@@ -1003,6 +1073,16 @@
             "The underlying case management pattern is similar but the statutory framework differs significantly"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Breach Investigation",
+          "showTags": true
+        },
+        "process": {
+          "label": "Investigate breach",
+          "showTags": false
         }
       }
     },
@@ -1052,48 +1132,15 @@
           ],
           "confidence": "medium"
         }
-      }
-    },
-    {
-      "id": "enforce_notify",
-      "label": "Notification Dispatch",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
-      "containers": [
-        "ENFORCE"
-      ],
-      "detail": {
-        "purpose": {
-          "summary": "Sends enforcement correspondence to developers and complainants",
-          "content": [
-            "Dispatches formal enforcement notices",
-            "Updates complainants on investigation progress",
-            "Sends deadline reminders for compliance"
-          ]
+      },
+      "views": {
+        "container": {
+          "label": "Enforcement Action",
+          "showTags": true
         },
-        "functions": {
-          "summary": "Notice dispatch, complainant updates, deadline alerts",
-          "items": [
-            "Formal notice dispatch (recorded delivery)",
-            "Complainant progress notifications",
-            "Compliance deadline reminders"
-          ]
-        },
-        "landscape": {
-          "summary": "May use council-wide notification service or built-in capabilities",
-          "content": [
-            "Same notification infrastructure as other containers",
-            "Enforcement notices may require recorded/special delivery"
-          ]
-        },
-        "reusability": {
-          "summary": "Generic notification capability",
-          "content": [
-            "Notification dispatch is reusable across all containers"
-          ],
-          "confidence": "high"
+        "process": {
+          "label": "Issue enforcement notice",
+          "showTags": false
         }
       }
     },
@@ -1145,6 +1192,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Planning Register",
+          "showTags": true
+        },
+        "process": {
+          "label": "Update planning register",
+          "showTags": false
+        }
       }
     },
     {
@@ -1190,6 +1247,15 @@
             "The specific retention schedules and retrieval patterns are domain-specific"
           ],
           "confidence": "high"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Document Archive",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
         }
       }
     },
@@ -1238,6 +1304,16 @@
           ],
           "confidence": "medium"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Data Publication",
+          "showTags": true
+        },
+        "process": {
+          "label": "Publish data",
+          "showTags": false
+        }
       }
     },
     {
@@ -1282,6 +1358,15 @@
             "The specific constraint types and update triggers are planning-specific"
           ],
           "confidence": "medium"
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Spatial Data Updates",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
         }
       }
     },
@@ -1329,6 +1414,128 @@
           ],
           "confidence": "high"
         }
+      },
+      "views": {
+        "container": {
+          "label": "Forms",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      }
+    },
+    {
+      "id": "notify_dispatch",
+      "label": "Notification Dispatch",
+      "type": [
+        "technology"
+      ],
+      "reusable": true,
+      "containers": [
+        "CMS",
+        "CONSULT",
+        "ENFORCE"
+      ],
+      "detail": {
+        "purpose": {
+          "summary": "Dispatches notifications to stakeholders",
+          "content": [
+            "Sends letters, emails, and digital notifications across all process phases",
+            "May delegate to a council-wide notification service or use CMS built-in capabilities"
+          ]
+        },
+        "functions": {
+          "summary": "Letter generation, email dispatch, deadline alerts",
+          "items": [
+            "Multi-channel notification dispatch (letter, email, SMS)",
+            "Template management and personalisation",
+            "Delivery tracking and audit trail"
+          ]
+        },
+        "landscape": {
+          "summary": "CMS built-in or council-wide notification service",
+          "content": [
+            "Most case management systems include notification modules",
+            "Some councils use council-wide platforms"
+          ]
+        },
+        "reusability": {
+          "summary": "Generic notification infrastructure reusable across all services",
+          "content": [
+            "Notification dispatch is an LGAM Capabilities layer component",
+            "Templates, triggers, and statutory requirements differ per context"
+          ],
+          "confidence": "high"
+        },
+        "containerOverrides": {
+          "CMS": {
+            "purpose": {
+              "summary": "Sends case management notifications to applicants and officers",
+              "content": [
+                "Applicant status updates (registered, determined, condition discharge)",
+                "Officer deadline alerts and workflow reminders",
+                "Decision notice dispatch"
+              ]
+            },
+            "functions": {
+              "summary": "Status updates, deadline alerts, decision notices",
+              "items": [
+                "Application status change notifications to applicants",
+                "Statutory determination deadline reminders to officers",
+                "Decision notice dispatch to applicant and agent",
+                "Condition discharge notification"
+              ]
+            }
+          },
+          "CONSULT": {
+            "purpose": {
+              "summary": "Dispatches consultation notifications to neighbours and statutory bodies",
+              "content": [
+                "Neighbour notification letters (statutory 21-day consultation requirement)",
+                "Statutory consultee emails with application data and site plans",
+                "Public notice generation for press and site notices"
+              ]
+            },
+            "functions": {
+              "summary": "Neighbour letters, consultee emails, public notices",
+              "items": [
+                "Neighbour notification letter generation and postal dispatch",
+                "Statutory consultee notification via email with structured application data",
+                "Site notice and press notice generation",
+                "Consultation period deadline tracking"
+              ]
+            }
+          },
+          "ENFORCE": {
+            "purpose": {
+              "summary": "Dispatches enforcement correspondence including formal notices",
+              "content": [
+                "Formal enforcement notice dispatch (recorded delivery, proof of service)",
+                "Complainant progress update letters",
+                "Compliance deadline reminder notices"
+              ]
+            },
+            "functions": {
+              "summary": "Formal notices, complainant updates, compliance reminders",
+              "items": [
+                "Enforcement notice dispatch with recorded delivery tracking",
+                "Breach of condition notice service",
+                "Complainant progress notifications",
+                "Compliance deadline reminders with escalation triggers"
+              ]
+            }
+          }
+        }
+      },
+      "views": {
+        "container": {
+          "label": "Notification Dispatch",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
       }
     }
   ],
@@ -1354,7 +1561,7 @@
         "cms_assess",
         "cms_determ",
         "cms_payment",
-        "cms_notify",
+        "notify_dispatch",
         "cms_workflow",
         "gis",
         "cms_docmgmt",
@@ -1368,7 +1575,7 @@
       "componentIds": [
         "consult_public",
         "consult_statutory",
-        "consult_notify"
+        "notify_dispatch"
       ]
     },
     {
@@ -1377,7 +1584,7 @@
       "componentIds": [
         "enforce_investigate",
         "enforce_action",
-        "enforce_notify"
+        "notify_dispatch"
       ]
     },
     {
