@@ -484,6 +484,220 @@ parent_title: Planning and development
     </div>
 
   </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. LGAM relationships -->
+  <h2 class="govuk-heading-l" id="lgam-relationships">LGAM relationships</h2>
+
+  <p class="govuk-body">The following table maps development management technology components to their position in the LGAM nine-layer model.</p>
+  <div class="lgam-provenance lgam-provenance--medium">
+    <span class="lgam-provenance__level">Evidence-informed</span>
+    <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
+  </div>
+
+  <h3 class="govuk-heading-m">Layer mapping</h3>
+
+  <table class="govuk-table">
+    <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Development management components mapped to LGAM layers</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header" style="width: 25%;">LGAM layer</th>
+        <th scope="col" class="govuk-table__header" style="width: 30%;">Components</th>
+        <th scope="col" class="govuk-table__header" style="width: 45%;">DM context</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell">Planning Portal, public access website, PlanX</td>
+        <td class="govuk-table__cell">Citizen and agent-facing submission of applications, public viewing and commenting on applications, tracking application status</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell">API Gateway (Planning Portal ingestion, ODP APIs)</td>
+        <td class="govuk-table__cell">Receives structured data from submission portals and routes to back-office. Exposes planning data APIs for PropTech integration and the Planning Data Platform.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Forms</a>, <a class="govuk-link" href="../../../../payments.html">Payments</a>, Notifications, Workflow, <a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a></td>
+        <td class="govuk-table__cell">Dynamic application forms (with spatial-aware conditional logic), planning fee processing, consultation notifications (neighbour letters, statutory consultee emails), case workflow management, document storage and indexing</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell">API gateway, event broker</td>
+        <td class="govuk-table__cell">API gateway for statutory consultees (Environment Agency, Historic England, Natural England), Land Registry, OS data. Event broker for automated consultation egress. Planning Data Platform publishing.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell">Planning register, LLPG/UPRN, constraint datasets</td>
+        <td class="govuk-table__cell">Statutory planning register of applications and decisions. Property addressing via LLPG/UPRN. Spatial constraint data: conservation areas, TPOs, listed buildings, Article 4 directions, flood zones, ancient monuments, SSSIs.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell">GIS platform, AI/ML (emerging)</td>
+        <td class="govuk-table__cell">Corporate GIS for spatial querying and constraint mapping. Emerging: AI/ML for document parsing (Extract tool), automated red-line boundary validation, and classification of unstructured attachments.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell">Access control, PII redaction</td>
+        <td class="govuk-table__cell">Role-based access: public view (applications and decision notices) vs officer view (full case file, internal notes). PII redaction for financial data, personal addresses, and sensitive information before public register publication. Data Protection Impact Assessments for cloud-hosted systems.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 5. External dependencies -->
+  <h2 class="govuk-heading-l" id="external">External dependencies</h2>
+
+  <p class="govuk-body">Development management relies on a wide range of external systems, data sources, and statutory bodies.</p>
+  <div class="lgam-provenance lgam-provenance--medium">
+    <span class="lgam-provenance__level">Evidence-informed</span>
+    <p class="lgam-provenance__detail">Based on secondary sources. Not validated with practitioners.</p>
+  </div>
+
+  <h3 class="govuk-heading-m dm-dep-group-heading">Statutory consultees</h3>
+  <div class="govuk-grid-row dm-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Environment Agency</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Statutory consultee for applications in flood risk zones, near watercourses, or involving waste/contamination.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Provides flood risk data, environmental constraint mapping, and standing advice. Receives consultation requests with application details and site plans. Returns formal consultation responses.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Historic England</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Statutory consultee for applications affecting listed buildings, scheduled monuments, and registered parks.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Maintains the National Heritage List for England. Receives consultation requests. Returns conservation advice and formal responses.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Natural England</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Statutory consultee for applications affecting SSSIs, habitats, protected species, and AONBs.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Provides standing advice and Biodiversity Net Gain requirements. Returns consultation responses on ecological impact.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m dm-dep-group-heading">National platforms and services</h3>
+  <div class="govuk-grid-row dm-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Ordnance Survey</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Inbound</span></p>
+        <p class="govuk-body-s">Base mapping data (MasterMap), property addressing (AddressBase), vector tiles.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">HM Land Registry</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Inbound</span></p>
+        <p class="govuk-body-s">Title data and ownership information for neighbour notification and ownership verification.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">MHCLG</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Sets data standards, manages ODP programme, publishes NPPF, collects PS1/PS2 returns, monitors LPA performance.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m dm-dep-group-heading">Local partners</h3>
+  <div class="govuk-grid-row dm-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Highways authority</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Statutory consultee for transport implications. For district councils, typically the county council.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Parish and town councils</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Outbound</span></p>
+        <p class="govuk-body-s">Statutory notification required under DMPO 2015. Comments are material considerations.</p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="dm-dep-card">
+        <h4 class="govuk-heading-s">Neighbouring authorities</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Duty to cooperate on strategic matters. Cross-boundary application notification.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 6. Architecture variation -->
+  <h2 class="govuk-heading-l" id="variation">Architecture variation</h2>
+
+  <p class="govuk-body">Development management architecture varies significantly across councils. Based on available evidence, two dominant patterns can be compared.</p>
+  <div class="lgam-provenance lgam-provenance--medium">
+    <span class="lgam-provenance__level">Evidence-informed</span>
+    <p class="lgam-provenance__detail">Based on planning-research.md and general market understanding. Not validated with practitioners.</p>
+  </div>
+
+  <div class="govuk-grid-row govuk-!-margin-top-4 govuk-!-margin-bottom-6">
+    <div class="govuk-grid-column-one-half">
+      <div class="feature-box dm-comparison--legacy">
+        <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--red">Dominant</span> Legacy proprietary</h3>
+        <p class="govuk-body">Single-vendor back-office system handling the full application lifecycle. Document-centric architecture with closed, proprietary database structures.</p>
+        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+          <li>High vendor lock-in (migration costs frequently exceed &pound;1 million)</li>
+          <li>Closed database structures preventing interoperability</li>
+          <li>Complex, unintuitive user interfaces</li>
+          <li>Limited ability to ingest structured digital data</li>
+          <li>Reliance on manual workarounds and institutional memory</li>
+        </ul>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="feature-box dm-comparison--emerging">
+        <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--green">Growing</span> ODP-aligned emerging</h3>
+        <p class="govuk-body">Modular, API-first architecture using ODP community products. Data-centric, open standards, cloud-native.</p>
+        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">
+          <li>Data-centric rather than document-centric</li>
+          <li>Automated validation through structured data checking</li>
+          <li>Open APIs enabling interoperability</li>
+          <li>Integration with GOV.UK Notify for communications</li>
+          <li>Initially scoped to simpler application types, expanding</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m">Other archetypes</h3>
+  <details class="govuk-details">
+    <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Shared service arrangements</span></summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Multiple LPAs sharing back-office technology, staff, or both. Reduced per-authority costs but governance complexity in shared procurement.</p>
+    </div>
+  </details>
+  <details class="govuk-details">
+    <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Hybrid / transitional</span></summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Legacy proprietary back-office with ODP-compliant submission front-end. Pragmatic transition pathway capturing some benefits of structured data submission without replacing the back-office.</p>
+    </div>
+  </details>
+
 </main-content>
 <page-script>
 </script>
