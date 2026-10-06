@@ -163,11 +163,14 @@
       if (rel.type === 'primary' && rel.processOrder) {
         style = 'solid';
         label = rel.processOrder + '. ' + (rel.label || '');
+      } else if (rel.type === 'primary') {
+        style = 'solid';
+        label = rel.label || '';
       } else if (rel.type === 'data') {
         style = 'dashed';
         label = rel.label || '';
-      } else if (rel.type === 'primary') {
-        style = 'solid';
+      } else if (rel.type === 'external') {
+        style = 'dashed';
         label = rel.label || '';
       } else {
         return null;

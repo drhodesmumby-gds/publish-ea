@@ -622,7 +622,7 @@ parent_title: Planning and development
           "summary": "Real-time spatial constraint queries during submission",
           "content": [
             "Queries spatial constraint datasets at the point of submission based on the application site boundary",
-            "Enables the submission form to adapt dynamically — asking additional questions and requiring additional documents when constraints apply"
+            "Enables the submission form to adapt dynamically \u2014 asking additional questions and requiring additional documents when constraints apply"
           ]
         },
         "functions": {
@@ -660,7 +660,7 @@ parent_title: Planning and development
       ],
       "reusable": false,
       "containers": [
-        "VALIDATE"
+        "PORTAL"
       ],
       "detail": {
         "purpose": {
@@ -710,7 +710,7 @@ parent_title: Planning and development
       ],
       "reusable": true,
       "containers": [
-        "VALIDATE"
+        "PORTAL"
       ],
       "detail": {
         "purpose": {
@@ -732,7 +732,7 @@ parent_title: Planning and development
           "summary": "Integrated within BOPS; no standalone products",
           "content": [
             "In the ODP stack, the rules engine is part of BOPS rather than a standalone product",
-            "Legacy systems have no equivalent — validation is entirely manual"
+            "Legacy systems have no equivalent \u2014 validation is entirely manual"
           ]
         },
         "reusability": {
@@ -1746,7 +1746,7 @@ parent_title: Planning and development
         "landscape": {
           "summary": "GIS platform updates, typically manual",
           "content": [
-            "Currently often a manual process — officers update the GIS after decisions",
+            "Currently often a manual process \u2014 officers update the GIS after decisions",
             "Modern architectures could automate this via event-driven updates from the case management system"
           ]
         },
@@ -1815,13 +1815,7 @@ parent_title: Planning and development
         "portal_intake",
         "portal_fees",
         "portal_spatial",
-        "portal_forms"
-      ]
-    },
-    {
-      "id": "VALIDATE",
-      "label": "Validation Engine",
-      "componentIds": [
+        "portal_forms",
         "rules_check",
         "rules_engine"
       ]
@@ -1876,7 +1870,8 @@ parent_title: Planning and development
     {
       "from": "applicant",
       "to": "portal_intake",
-      "type": "primary"
+      "type": "primary",
+      "processOrder": 1
     },
     {
       "from": "natportal",
@@ -1887,38 +1882,38 @@ parent_title: Planning and development
       "from": "portal_intake",
       "to": "rules_check",
       "type": "primary",
-      "processOrder": 1
+      "processOrder": 2
     },
     {
       "from": "rules_check",
       "to": "cms_reg",
       "type": "primary",
       "label": "Validated",
-      "processOrder": 2
+      "processOrder": 3
     },
     {
       "from": "cms_reg",
       "to": "cms_alloc",
       "type": "primary",
-      "processOrder": 3
+      "processOrder": 4
+    },
+    {
+      "from": "cms_alloc",
+      "to": "consult_statutory",
+      "type": "primary",
+      "processOrder": 5
     },
     {
       "from": "cms_alloc",
       "to": "cms_assess",
       "type": "primary",
-      "processOrder": 4
-    },
-    {
-      "from": "cms_assess",
-      "to": "cms_determ",
-      "type": "primary",
       "processOrder": 5
     },
     {
-      "from": "cms_determ",
-      "to": "consult_statutory",
+      "from": "consult_statutory",
+      "to": "cms_assess",
       "type": "primary",
-      "processOrder": 6
+      "label": "Consultation responses"
     },
     {
       "from": "consultees",
@@ -1929,6 +1924,12 @@ parent_title: Planning and development
       "from": "consult_public",
       "to": "public",
       "type": "primary"
+    },
+    {
+      "from": "cms_assess",
+      "to": "cms_determ",
+      "type": "primary",
+      "processOrder": 6
     },
     {
       "from": "cms_assess",
@@ -1943,6 +1944,16 @@ parent_title: Planning and development
     {
       "from": "gis",
       "to": "mapping",
+      "type": "external"
+    },
+    {
+      "from": "cms_assess",
+      "to": "cms_docmgmt",
+      "type": "data"
+    },
+    {
+      "from": "cms_assess",
+      "to": "titlereg",
       "type": "external"
     },
     {
@@ -1978,16 +1989,6 @@ parent_title: Planning and development
       "to": "enforce_investigate",
       "type": "data",
       "label": "Breach flagged"
-    },
-    {
-      "from": "cms_assess",
-      "to": "titlereg",
-      "type": "external"
-    },
-    {
-      "from": "cms_assess",
-      "to": "cms_docmgmt",
-      "type": "data"
     }
   ]
 }
@@ -2012,7 +2013,7 @@ parent_title: Planning and development
 
   </div>
 
-  <p class="govuk-body govuk-!-margin-top-4">Six containers represent the major functional phases: <strong>Submission Portal</strong> handles applicant intake, <strong>Validation Engine</strong> checks completeness, <strong>Case Management</strong> manages the application lifecycle, <strong>Consultation</strong> coordinates public and statutory input, <strong>Enforcement</strong> investigates breaches, and <strong>Publication and Records</strong> handles post-determination outputs. Components marked as potentially reusable (green, rounded) represent technology capabilities that could serve other business areas.</p>
+  <p class="govuk-body govuk-!-margin-top-4">Five containers represent the major functional phases: <strong>Submission Portal</strong> handles applicant intake and validates completeness, <strong>Case Management</strong> manages the application lifecycle, <strong>Consultation</strong> coordinates public and statutory input, <strong>Enforcement</strong> investigates breaches, and <strong>Publication and Records</strong> handles post-determination outputs. Components marked as potentially reusable (green, rounded) represent technology capabilities that could serve other business areas.</p>
 
   <!-- C4 Component diagram: Case Management Backend -->
   <details class="govuk-details govuk-!-margin-top-6" id="component-detail">
