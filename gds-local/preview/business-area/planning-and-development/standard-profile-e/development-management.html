@@ -1992,9 +1992,10 @@
       "type": "primary"
     },
     {
-      "from": "consult_public",
-      "to": "public",
-      "type": "primary"
+      "from": "public",
+      "to": "consult_public",
+      "type": "primary",
+      "label": "Comments"
     },
     {
       "from": "cms_assess",
@@ -2060,6 +2061,12 @@
       "to": "enforce_investigate",
       "type": "data",
       "label": "Breach flagged"
+    },
+    {
+      "from": "consult_public",
+      "to": "cms_assess",
+      "type": "primary",
+      "label": "Public comments"
     }
   ]
 }
