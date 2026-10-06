@@ -81,19 +81,30 @@
     lines.push('  subgraph SYSTEM["' + data.meta.system + ' System"]');
     lines.push('');
 
-    // Containers with components (flat lookup)
+    // Containers with components (view-aware, prefixed IDs for multi-container)
     data.containers.forEach(function(container) {
       var compIds = container.componentIds || [];
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
       compIds.forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
-        var tag = comp.reusable === true ? 'Reusable' : 'Domain';
-        var label = comp.label + ' #91;' + tag + '#93;';
+
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+
+        var displayLabel = viewConf.label || comp.label;
+        var showTags = viewConf.showTags !== undefined ? viewConf.showTags : true;
+        if (showTags) {
+          var tag = comp.reusable === true ? 'Reusable' : 'Domain';
+          displayLabel = displayLabel + ' #91;' + tag + '#93;';
+        }
+
+        // Multi-container: prefix node ID to avoid Mermaid duplicate
+        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
         var shape = comp.reusable === true
-          ? '("' + label + '")'
-          : '["' + label + '"]';
-        lines.push('      ' + comp.id + shape);
+          ? '("' + displayLabel + '")'
+          : '["' + displayLabel + '"]';
+        lines.push('      ' + nodeId + shape);
       });
       lines.push('    end');
       lines.push('');
@@ -102,9 +113,22 @@
     lines.push('  end');
     lines.push('');
 
-    // Relationships
+    // Relationships (resolve prefixed IDs, skip hidden endpoints)
     data.relationships.forEach(function(rel) {
-      var line = self.renderRelationship(rel, viewMode);
+      // Skip relationships where either end is hidden in this view
+      var fromComp = self.findComponent(data, rel.from);
+      var toComp = self.findComponent(data, rel.to);
+      if (fromComp) {
+        var fv = (fromComp.views && fromComp.views[viewMode]) || {};
+        if (fv.visible === false) return;
+      }
+      if (toComp) {
+        var tv = (toComp.views && toComp.views[viewMode]) || {};
+        if (tv.visible === false) return;
+      }
+      var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
+      var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+      var line = self.renderRelationship(rel, viewMode, fromId, toId);
       if (line) lines.push('  ' + line);
     });
     lines.push('');
@@ -117,9 +141,16 @@
     }
     lines.push('');
 
-    // Click callbacks for all components
-    data.components.forEach(function(comp) {
-      lines.push('  click ' + comp.id + ' call showDetail()');
+    // Click callbacks (prefixed IDs for multi-container, skip hidden)
+    data.containers.forEach(function(container) {
+      (container.componentIds || []).forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
     });
     lines.push('');
 
@@ -130,14 +161,21 @@
     lines.push('  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c');
     lines.push('');
 
-    // Class assignments
+    // Class assignments (prefixed IDs for multi-container, skip hidden)
     var personIds = data.actors.map(function(a) { return a.id; });
     var externalIds = data.external.map(function(e) { return e.id; });
     var domainIds = [];
     var reusableIds = [];
-    data.components.forEach(function(comp) {
-      if (comp.reusable === true) reusableIds.push(comp.id);
-      else domainIds.push(comp.id);
+    data.containers.forEach(function(container) {
+      (container.componentIds || []).forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+        if (comp.reusable === true) reusableIds.push(nodeId);
+        else domainIds.push(nodeId);
+      });
     });
 
     if (personIds.length) lines.push('  class ' + personIds.join(',') + ' person');
@@ -156,8 +194,10 @@
     return lines.join('\n');
   };
 
-  DiagramRenderer.prototype.renderRelationship = function(rel, viewMode) {
+  DiagramRenderer.prototype.renderRelationship = function(rel, viewMode, fromId, toId) {
     var style, label;
+    fromId = fromId || rel.from;
+    toId = toId || rel.to;
 
     if (viewMode === 'process') {
       if (rel.type === 'primary' && rel.processOrder) {
@@ -182,9 +222,9 @@
 
     var arrow = (style === 'solid') ? '-->' : '-.->';
     if (label) {
-      return rel.from + ' ' + arrow + '|"' + label + '"| ' + rel.to;
+      return fromId + ' ' + arrow + '|"' + label + '"| ' + toId;
     }
-    return rel.from + ' ' + arrow + ' ' + rel.to;
+    return fromId + ' ' + arrow + ' ' + toId;
   };
 
   // ── Panel generation ────────────────────────────────────────────
@@ -205,24 +245,65 @@
     html.push('  <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--low">Content gap</span></p>');
     html.push('</div>');
 
-    // Component panels
+    // Component panels (container-specific for multi-container components)
     var panelCount = 0;
     data.components.forEach(function(comp) {
-      var container = self.findContainerForComponent(data, comp.id);
-      html.push(self.generateOnePanel(data, comp, container, panelCount++));
+      if (comp.containers.length > 1 && comp.detail && comp.detail.containerOverrides) {
+        // Multi-container with overrides: one panel per container context
+        comp.containers.forEach(function(containerId) {
+          var container = null;
+          for (var i = 0; i < data.containers.length; i++) {
+            if (data.containers[i].id === containerId) { container = data.containers[i]; break; }
+          }
+          // Merge detail: start with base, overlay container-specific overrides
+          var mergedDetail = JSON.parse(JSON.stringify(comp.detail));
+          var overrides = comp.detail.containerOverrides[containerId];
+          if (overrides) {
+            for (var key in overrides) {
+              mergedDetail[key] = overrides[key];
+            }
+          }
+          delete mergedDetail.containerOverrides;
+
+          var panelComp = JSON.parse(JSON.stringify(comp));
+          panelComp.detail = mergedDetail;
+
+          // Panel ID includes container prefix to match the Mermaid node ID
+          var panelId = containerId + '_' + comp.id;
+          html.push(self.generateOnePanel(data, panelComp, container, panelCount++, panelId));
+        });
+      } else if (comp.containers.length > 1) {
+        // Multi-container without overrides: one panel per container (same content, different panel ID)
+        comp.containers.forEach(function(containerId) {
+          var container = null;
+          for (var i = 0; i < data.containers.length; i++) {
+            if (data.containers[i].id === containerId) { container = data.containers[i]; break; }
+          }
+          var panelId = containerId + '_' + comp.id;
+          html.push(self.generateOnePanel(data, comp, container, panelCount++, panelId));
+        });
+      } else {
+        // Single-container: one panel
+        var container = self.findContainerForComponent(data, comp.id);
+        html.push(self.generateOnePanel(data, comp, container, panelCount++, comp.id));
+      }
     });
 
     return html.join('\n');
   };
 
-  DiagramRenderer.prototype.generateOnePanel = function(data, comp, container, index) {
+  DiagramRenderer.prototype.generateOnePanel = function(data, comp, container, index, panelId) {
     var self = this;
     var html = [];
-    var panelId = 'dm-panel-' + comp.id;
+    panelId = panelId || comp.id;
     var accId = 'acc-' + index;
 
-    html.push('<div id="' + panelId + '" class="dm-panel" hidden>');
+    html.push('<div id="dm-panel-' + panelId + '" class="dm-panel" hidden>');
     html.push('  <h4 class="govuk-heading-s govuk-!-margin-bottom-1">' + this.escapeHtml(comp.label) + '</h4>');
+    // Show container context for multi-container components
+    if (comp.containers.length > 1 && container) {
+      html.push('  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-1" style="color:#505a5f;">In: ' + this.escapeHtml(container.label) + '</p>');
+    }
 
     // Classification tag
     var tagClass = comp.reusable === true ? 'govuk-tag--green' : 'govuk-tag--yellow';
@@ -324,6 +405,36 @@
     return html.join('\n');
   };
 
+  DiagramRenderer.prototype.resolveMermaidNodeId = function(data, rawId, viewMode, containerState) {
+    var comp = this.findComponent(data, rawId);
+    // Not a component (actor or external) — use as-is
+    if (!comp) return rawId;
+    // Single-container — no prefix needed
+    if (comp.containers.length <= 1) return rawId;
+    // Multi-container — find the first expanded container, or first container
+    for (var i = 0; i < comp.containers.length; i++) {
+      if (containerState[comp.containers[i]] === 'expanded') {
+        return comp.containers[i] + '_' + rawId;
+      }
+    }
+    return comp.containers[0] + '_' + rawId;
+  };
+
+  DiagramRenderer.prototype.generateLegend = function(viewMode) {
+    var items = [];
+    if (viewMode === 'process') {
+      items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Process flow</span>');
+      items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px dashed #505a5f;vertical-align:middle;margin-right:4px;"></span> Data / external dependency</span>');
+    } else {
+      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Domain-specific</span>');
+      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Potentially reusable</span>');
+      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> External</span>');
+    }
+    items.push('<span><span style="display:inline-block;width:12px;height:3px;border-top:3px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> System boundary</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:3px;border-top:1px solid #b1b4b6;vertical-align:middle;margin-right:4px;"></span> Container</span>');
+    return '<p class="govuk-body govuk-!-font-size-14" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' + items.join('\n') + '</p>';
+  };
+
   DiagramRenderer.prototype.findComponent = function(data, compId) {
     for (var i = 0; i < data.components.length; i++) {
       if (data.components[i].id === compId) return data.components[i];
@@ -374,6 +485,15 @@
         self.bindHandlers();
         self.initPanZoom();
         self.addZoomControls();
+
+        // Regenerate legend for current view mode
+        var legendTarget = self.container.closest('.dm-explorer__diagram');
+        if (legendTarget) {
+          var legendEl = legendTarget.querySelector('.dm-legend');
+          if (legendEl) {
+            legendEl.innerHTML = self.generateLegend(self.viewMode);
+          }
+        }
       })
       .catch(function(err) {
         console.error('DiagramRenderer render error: ', err);

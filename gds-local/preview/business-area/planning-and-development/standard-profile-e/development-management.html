@@ -543,6 +543,18 @@
         <div id="dm-container-diagram">
           <p class="govuk-body">Loading diagram&hellip;</p>
         </div>
+      </div>
+      <div class="dm-legend govuk-!-margin-top-4 govuk-!-margin-bottom-4"></div>
+    </div>
+
+    <!-- Right: Detail panel -->
+    <div class="dm-explorer__detail" id="dm-detail-target">
+      <div id="dm-panel-placeholder">
+        <p class="govuk-body">Click a component in the diagram to see its detail here.</p>
+      </div>
+    </div>
+
+  </div>
 
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
         <p class="govuk-body-s" style="color:#505a5f;">
@@ -632,13 +644,21 @@
     document.querySelectorAll('.dm-panel').forEach(function(el) { el.hidden = true; });
     var placeholder = document.getElementById('dm-panel-placeholder');
     if (placeholder) placeholder.hidden = true;
+
+    // Try the full node ID first (handles container-prefixed multi-container panels)
     var panel = document.getElementById('dm-panel-' + nodeId);
+    // If not found, try without container prefix (single-container components)
+    if (!panel) {
+      var match = nodeId.match(/^[A-Z]+_(.+)$/);
+      if (match) panel = document.getElementById('dm-panel-' + match[1]);
+    }
+
     if (panel) {
       panel.hidden = false;
       var accordions = panel.querySelectorAll('[data-module="govuk-accordion"]');
       accordions.forEach(function(acc) {
         if (!acc.hasAttribute('data-govuk-init')) {
-          new window.GOVUKFrontend.Accordion(acc).init();
+          new window.GOVUKFrontend.Accordion(acc);
           acc.setAttribute('data-govuk-init', 'true');
         }
       });
@@ -647,7 +667,10 @@
       if (fallback) {
         fallback.hidden = false;
         var nameEl = fallback.querySelector('.dm-fallback-name');
-        if (nameEl) nameEl.textContent = nodeId.replace(/_/g, ' ');
+        if (nameEl) {
+          var cleanId = nodeId.replace(/^[A-Z]+_/, '').replace(/_/g, ' ');
+          nameEl.textContent = cleanId;
+        }
       }
     }
   };
