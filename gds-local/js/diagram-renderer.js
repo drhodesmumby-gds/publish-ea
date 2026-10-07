@@ -1,18 +1,20 @@
 /**
  * LGAM Diagram Renderer
  *
- * Loads Mermaid diagram source from a .mmd file, preprocesses it to inject
- * view state (collapsed/expanded containers), renders via Mermaid, and binds
- * click handlers for interactive expand/collapse and detail panel display.
+ * Generates Mermaid diagram syntax and HTML detail panels from a JSON
+ * data model. Supports multiple view modes (container, process) and
+ * interactive expand/collapse of container subgraphs via re-rendering.
  *
  * Usage:
+ *   var data = JSON.parse(document.getElementById('dm-data').textContent);
  *   var renderer = new DiagramRenderer({
  *     container: document.getElementById('diagram-target'),
- *     sourceUrl: '../../../../js/diagrams/dm-container.mmd',
- *     containers: ['PORTAL', 'VALIDATE', 'CMS', 'CONSULT', 'DATASVC'],
+ *     data: data,
+ *     containers: data.containers.map(function(c) { return c.id; }),
  *     defaultView: 'collapsed',
  *     onNodeClick: function(nodeId) { showDetail(nodeId); }
  *   });
+ *   document.getElementById('detail-target').innerHTML = renderer.generatePanels(data);
  *   renderer.init();
  */
 (function(window) {
@@ -20,92 +22,599 @@
 
   function DiagramRenderer(opts) {
     this.container = opts.container;
-    this.sourceEl = opts.sourceEl || null;
+    this.data = opts.data || null;
     this.containers = opts.containers || [];
     this.defaultView = opts.defaultView || 'collapsed';
+    this.viewMode = opts.viewMode || 'container';
     this.onNodeClick = opts.onNodeClick || null;
-    this.source = '';
     this.state = {};
     this.renderCount = 0;
+    this.savedTransform = null;
+    this.panzoomInstance = null;
 
+    var self = this;
     this.containers.forEach(function(id) {
-      this.state[id] = this.defaultView;
-    }.bind(this));
+      self.state[id] = self.defaultView;
+    });
   }
 
+  // ── Initialisation ──────────────────────────────────────────────
+
   DiagramRenderer.prototype.init = function() {
-    if (this.sourceEl) {
-      this.source = this.sourceEl.textContent.trim();
-    }
-    if (!this.source) {
-      this.container.innerHTML = '<p class="govuk-body">Diagram source not found.</p>';
+    if (!this.data) {
+      this.container.innerHTML = '<p class="govuk-body">No architecture data provided.</p>';
       return;
     }
     this.render();
   };
 
-  DiagramRenderer.prototype.preprocess = function() {
-    var processed = this.source;
+  // ── Mermaid generation ──────────────────────────────────────────
 
-    // Inject @{ view: ... } metadata for each tracked container
-    var viewLines = [];
-    for (var id in this.state) {
-      viewLines.push('  ' + id + '@{ view: ' + this.state[id] + ' }');
+  DiagramRenderer.prototype.generateMermaid = function(data, viewMode, containerState) {
+    var lines = [];
+    var self = this;
+
+    lines.push('---');
+    lines.push('config:');
+    lines.push('  flowchart:');
+    lines.push('    curve: stepBefore');
+    lines.push('---');
+    lines.push('flowchart LR');
+
+    // Actors
+    data.actors.forEach(function(a) {
+      lines.push('  ' + a.id + '(["' + a.label + '"])');
+    });
+    lines.push('');
+
+    // External systems subgraph
+    if (data.external.length > 0) {
+      lines.push('  subgraph EXT["External Systems"]');
+      data.external.forEach(function(e) {
+        lines.push('    ' + e.id + '["' + e.label + '"]');
+      });
+      lines.push('  end');
+      lines.push('');
     }
 
-    // Insert view directives before the classDef lines
-    // Find the first classDef line and insert before it
-    var classDefIndex = processed.indexOf('classDef ');
-    if (classDefIndex !== -1) {
-      // Find the start of that line
-      var lineStart = processed.lastIndexOf('\n', classDefIndex);
-      var before = processed.substring(0, lineStart + 1);
-      var after = processed.substring(lineStart + 1);
-      processed = before + '\n  %% View state\n' + viewLines.join('\n') + '\n\n  ' + after;
-    }
+    // System boundary
+    lines.push('  subgraph SYSTEM["' + data.meta.system + ' System"]');
+    lines.push('');
 
-    return processed;
+    // Containers with components — subcontainer model groups by type
+    var renderedSubcontainers = [];
+    data.containers.forEach(function(container) {
+      var compIds = container.componentIds || [];
+      lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
+
+      // Group visible components by type
+      var groups = { process: [], reusable: [], domain: [] };
+      compIds.forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+        var bucket = groups[comp.type] || groups.process;
+        bucket.push({ comp: comp, compId: compId });
+      });
+
+      var subcontainers = [
+        { key: 'process', suffix: 'PROC', label: 'Process' },
+        { key: 'reusable', suffix: 'REUSE', label: 'Reusable capabilities' },
+        { key: 'domain', suffix: 'DOMAIN', label: 'Domain capabilities' }
+      ];
+
+      subcontainers.forEach(function(sub) {
+        var items = groups[sub.key];
+        if (items.length === 0) return;
+        var subId = container.id + '_' + sub.suffix;
+        renderedSubcontainers.push(subId);
+        lines.push('      subgraph ' + subId + '["' + sub.label + '"]');
+        items.forEach(function(item) {
+          var comp = item.comp;
+          var viewConf = (comp.views && comp.views[viewMode]) || {};
+          var displayLabel = viewConf.label || comp.label;
+          var showTags = viewConf.showTags !== undefined ? viewConf.showTags : true;
+          if (showTags) {
+            var tag;
+            if (comp.type === 'reusable') tag = 'Reusable';
+            else if (comp.type === 'domain') tag = 'Domain';
+            else tag = 'Process';
+            displayLabel = displayLabel + ' #91;' + tag + '#93;';
+          }
+          var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+          var shape;
+          if (comp.type === 'reusable') {
+            shape = '("' + displayLabel + '")';
+          } else if (comp.type === 'domain') {
+            shape = '(["' + displayLabel + '"])';
+          } else {
+            shape = '["' + displayLabel + '"]';
+          }
+          lines.push('        ' + nodeId + shape);
+        });
+        lines.push('      end');
+      });
+
+      lines.push('    end');
+      lines.push('');
+    });
+
+    lines.push('  end');
+    lines.push('');
+
+    // Relationships (resolve prefixed IDs, skip hidden endpoints)
+    data.relationships.forEach(function(rel) {
+      // Skip relationships where either end is hidden in this view
+      var fromComp = self.findComponent(data, rel.from);
+      var toComp = self.findComponent(data, rel.to);
+      if (fromComp) {
+        var fv = (fromComp.views && fromComp.views[viewMode]) || {};
+        if (fv.visible === false) return;
+      }
+      if (toComp) {
+        var tv = (toComp.views && toComp.views[viewMode]) || {};
+        if (tv.visible === false) return;
+      }
+
+      // "Uses" edges: resolve within shared container, only render when expanded
+      if (rel.type === 'uses') {
+        if (!fromComp || !toComp) return;
+        var sharedContainer = null;
+        for (var ci = 0; ci < data.containers.length; ci++) {
+          var cIds = data.containers[ci].componentIds || [];
+          if (cIds.indexOf(rel.from) !== -1 && cIds.indexOf(rel.to) !== -1) {
+            sharedContainer = data.containers[ci].id;
+            break;
+          }
+        }
+        if (!sharedContainer || containerState[sharedContainer] !== 'expanded') return;
+        var uFromId = fromComp.containers.length > 1 ? sharedContainer + '_' + rel.from : rel.from;
+        var uToId = toComp.containers.length > 1 ? sharedContainer + '_' + rel.to : rel.to;
+        var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
+        if (uLine) lines.push('  ' + uLine);
+      } else {
+        var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
+        var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+        var line = self.renderRelationship(rel, viewMode, fromId, toId);
+        if (line) lines.push('  ' + line);
+      }
+    });
+    lines.push('');
+
+    // Container collapsed/expanded state
+    for (var cid in containerState) {
+      if (containerState.hasOwnProperty(cid)) {
+        lines.push('  ' + cid + '@{ view: ' + containerState[cid] + ' }');
+      }
+    }
+    lines.push('');
+
+    // Click callbacks (prefixed IDs for multi-container, skip hidden)
+    data.containers.forEach(function(container) {
+      (container.componentIds || []).forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
+    });
+    lines.push('');
+
+    // ClassDefs — three component types
+    lines.push('  classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef process fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef domain fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c');
+    lines.push('');
+
+    // Class assignments (prefixed IDs for multi-container, skip hidden)
+    var personIds = data.actors.map(function(a) { return a.id; });
+    var externalIds = data.external.map(function(e) { return e.id; });
+    var processIds = [];
+    var reusableIds = [];
+    var domainIds = [];
+    data.containers.forEach(function(container) {
+      (container.componentIds || []).forEach(function(compId) {
+        var comp = self.findComponent(data, compId);
+        if (!comp) return;
+        var viewConf = (comp.views && comp.views[viewMode]) || {};
+        if (viewConf.visible === false) return;
+        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+        if (comp.type === 'process') processIds.push(nodeId);
+        else if (comp.type === 'reusable') reusableIds.push(nodeId);
+        else if (comp.type === 'domain') domainIds.push(nodeId);
+      });
+    });
+
+    if (personIds.length) lines.push('  class ' + personIds.join(',') + ' person');
+    if (processIds.length) lines.push('  class ' + processIds.join(',') + ' process');
+    if (reusableIds.length) lines.push('  class ' + reusableIds.join(',') + ' reusable');
+    if (domainIds.length) lines.push('  class ' + domainIds.join(',') + ' domain');
+    if (externalIds.length) lines.push('  class ' + externalIds.join(',') + ' external');
+    lines.push('');
+
+    // Subgraph styling - system boundary heavier than containers
+    lines.push('  style SYSTEM fill:none,stroke:#0b0c0c,stroke-width:3px,stroke-dasharray:0');
+    lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    data.containers.forEach(function(container) {
+      lines.push('  style ' + container.id + ' fill:#fafafa,stroke:#b1b4b6,stroke-width:1px');
+    });
+
+    // Subcontainer styling — lighter than containers
+    renderedSubcontainers.forEach(function(subId) {
+      lines.push('  style ' + subId + ' fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3');
+    });
+
+    return lines.join('\n');
   };
+
+  DiagramRenderer.prototype.renderRelationship = function(rel, viewMode, fromId, toId) {
+    var style, label;
+    fromId = fromId || rel.from;
+    toId = toId || rel.to;
+
+    if (viewMode === 'process') {
+      if (rel.type === 'primary' && rel.processOrder) {
+        style = 'solid';
+        label = rel.processOrder + '. ' + (rel.label || '');
+      } else if (rel.type === 'primary') {
+        style = 'solid';
+        label = rel.label || '';
+      } else if (rel.type === 'data') {
+        style = 'dashed';
+        label = rel.label || '';
+      } else if (rel.type === 'external') {
+        style = 'dashed';
+        label = rel.label || '';
+      } else if (rel.type === 'uses') {
+        style = 'dashed';
+        label = '';
+      } else {
+        return null;
+      }
+    } else {
+      style = (rel.type === 'primary') ? 'solid' : 'dashed';
+      label = rel.label || '';
+    }
+
+    var arrow = (style === 'solid') ? '-->' : '-.->';
+    if (label) {
+      return fromId + ' ' + arrow + '|"' + label + '"| ' + toId;
+    }
+    return fromId + ' ' + arrow + ' ' + toId;
+  };
+
+  // ── Panel generation ────────────────────────────────────────────
+
+  DiagramRenderer.prototype.generatePanels = function(data) {
+    var self = this;
+    var html = [];
+
+    // Placeholder
+    html.push('<div id="dm-panel-placeholder">');
+    html.push('  <p class="govuk-body">Click a component in the diagram to see its detail here.</p>');
+    html.push('</div>');
+
+    // Fallback
+    html.push('<div id="dm-panel-fallback" class="dm-panel" hidden>');
+    html.push('  <h4 class="govuk-heading-s"><span class="dm-fallback-name"></span></h4>');
+    html.push('  <p class="govuk-body govuk-!-font-size-14">Detail for this component has not yet been developed.</p>');
+    html.push('  <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence lgam-confidence--low">Content gap</span></p>');
+    html.push('</div>');
+
+    // Component panels (container-specific for multi-container components)
+    var panelCount = 0;
+    data.components.forEach(function(comp) {
+      if (comp.containers.length > 1 && comp.detail && comp.detail.containerOverrides) {
+        // Multi-container with overrides: one panel per container context
+        comp.containers.forEach(function(containerId) {
+          var container = null;
+          for (var i = 0; i < data.containers.length; i++) {
+            if (data.containers[i].id === containerId) { container = data.containers[i]; break; }
+          }
+          // Merge detail: start with base, overlay container-specific overrides
+          var mergedDetail = JSON.parse(JSON.stringify(comp.detail));
+          var overrides = comp.detail.containerOverrides[containerId];
+          if (overrides) {
+            for (var key in overrides) {
+              mergedDetail[key] = overrides[key];
+            }
+          }
+          delete mergedDetail.containerOverrides;
+
+          var panelComp = JSON.parse(JSON.stringify(comp));
+          panelComp.detail = mergedDetail;
+
+          // Panel ID includes container prefix to match the Mermaid node ID
+          var panelId = containerId + '_' + comp.id;
+          html.push(self.generateOnePanel(data, panelComp, container, panelCount++, panelId));
+        });
+      } else if (comp.containers.length > 1) {
+        // Multi-container without overrides: one panel per container (same content, different panel ID)
+        comp.containers.forEach(function(containerId) {
+          var container = null;
+          for (var i = 0; i < data.containers.length; i++) {
+            if (data.containers[i].id === containerId) { container = data.containers[i]; break; }
+          }
+          var panelId = containerId + '_' + comp.id;
+          html.push(self.generateOnePanel(data, comp, container, panelCount++, panelId));
+        });
+      } else {
+        // Single-container: one panel
+        var container = self.findContainerForComponent(data, comp.id);
+        html.push(self.generateOnePanel(data, comp, container, panelCount++, comp.id));
+      }
+    });
+
+    return html.join('\n');
+  };
+
+  DiagramRenderer.prototype.generateOnePanel = function(data, comp, container, index, panelId) {
+    var self = this;
+    var html = [];
+    panelId = panelId || comp.id;
+    var accId = 'acc-' + index;
+
+    html.push('<div id="dm-panel-' + panelId + '" class="dm-panel" hidden>');
+    html.push('  <h4 class="govuk-heading-s govuk-!-margin-bottom-1">' + this.escapeHtml(comp.label) + '</h4>');
+    // Show container context for multi-container components
+    if (comp.containers.length > 1 && container) {
+      html.push('  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-1" style="color:#505a5f;">In: ' + this.escapeHtml(container.label) + '</p>');
+    }
+
+    // Classification tag
+    var tagClass, tagText;
+    if (comp.type === 'reusable') {
+      tagClass = 'govuk-tag--green';
+      tagText = 'Reusable capability';
+    } else if (comp.type === 'domain') {
+      tagClass = 'govuk-tag--yellow';
+      tagText = 'Domain capability';
+    } else {
+      tagClass = 'govuk-tag--grey';
+      tagText = 'Process step';
+    }
+    html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
+
+    // LGAM domain link using lgam-domain-link component
+    if (comp.lgam) {
+      var layerAnchors = {
+        'Capabilities': 'capabilities',
+        'Business Areas': 'business-areas',
+        'Data and Information': 'data-information',
+        'Integration': 'integration',
+        'Security': 'security',
+        'Foundational Technology': 'foundational-technology',
+        'Public Channels': 'public-channels',
+        'Council Interfaces': 'council-interfaces',
+        'Corporate Areas': 'corporate-areas'
+      };
+      var layerCssClasses = {
+        'Capabilities': 'capabilities',
+        'Business Areas': 'business-areas',
+        'Data and Information': 'data',
+        'Integration': 'integration',
+        'Security': 'security',
+        'Foundational Technology': 'foundational-technology',
+        'Public Channels': 'public-channels',
+        'Council Interfaces': 'council-interfaces',
+        'Corporate Areas': 'corporate-areas'
+      };
+      var anchor = layerAnchors[comp.lgam.layer] || '';
+      var cssClass = layerCssClasses[comp.lgam.layer] || '';
+      var layerShort = comp.lgam.layer === 'Data and Information' ? 'Data' :
+                       comp.lgam.layer === 'Foundational Technology' ? 'Technology' :
+                       comp.lgam.layer === 'Public Channels' ? 'Channels' :
+                       comp.lgam.layer === 'Council Interfaces' ? 'Interfaces' :
+                       comp.lgam.layer === 'Corporate Areas' ? 'Corporate' :
+                       comp.lgam.layer === 'Business Areas' ? 'Business' :
+                       comp.lgam.layer;
+      html.push('  <a href="../../../../index.html#' + anchor + '" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--' + cssClass + ' govuk-!-margin-top-2">');
+      html.push('    <span class="lgam-domain-link__layer">' + self.escapeHtml(layerShort) + '</span>');
+      html.push('    <span class="lgam-domain-link__domain">' + self.escapeHtml(comp.lgam.domain) + '</span>');
+      html.push('  </a>');
+    }
+
+    if (comp.detail) {
+      html.push('  <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="' + accId + '">');
+
+      var sections = [
+        { key: 'purpose', title: 'Purpose', listKey: 'content' },
+        { key: 'functions', title: 'Functions supported', listKey: 'items' },
+        { key: 'landscape', title: 'Current landscape', listKey: 'content' },
+        { key: 'reusability', title: 'Reusability', listKey: 'content' }
+      ];
+
+      sections.forEach(function(section, si) {
+        var detail = comp.detail[section.key];
+        if (!detail) return;
+
+        html.push('    <div class="govuk-accordion__section">');
+        html.push('      <div class="govuk-accordion__section-header">');
+        html.push('        <h5 class="govuk-accordion__section-heading">');
+        html.push('          <span class="govuk-accordion__section-button" id="' + accId + '-h-' + si + '">' + section.title + '</span>');
+        html.push('        </h5>');
+        html.push('        <div class="govuk-accordion__section-summary" id="' + accId + '-s-' + si + '">' + self.escapeHtml(detail.summary || '') + '</div>');
+        html.push('      </div>');
+        html.push('      <div class="govuk-accordion__section-content" id="' + accId + '-c-' + si + '">');
+
+        var items = detail[section.listKey] || detail.content || [];
+        if (items.length > 0) {
+          html.push('        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">');
+          items.forEach(function(item) {
+            html.push('          <li>' + item + '</li>');
+          });
+          html.push('        </ul>');
+        }
+
+        // Confidence marker on reusability
+        if (section.key === 'reusability' && detail.confidence) {
+          var confClass = detail.confidence === 'high' ? 'lgam-confidence--high' :
+                          detail.confidence === 'low' ? 'lgam-confidence--low' : 'lgam-confidence--medium';
+          var confLabel = detail.confidence === 'high' ? 'High confidence' :
+                          detail.confidence === 'low' ? 'Low confidence' : 'Requires validation';
+          html.push('        <p class="govuk-body govuk-!-font-size-14"><span class="lgam-confidence ' + confClass + '">' + confLabel + '</span></p>');
+        }
+
+        html.push('      </div>');
+        html.push('    </div>');
+      });
+
+      // Auto-generated connections as 5th accordion section
+      var inbound = [];
+      var outbound = [];
+      data.relationships.forEach(function(rel) {
+        if (rel.to === comp.id) {
+          var resolved = self.resolveLabel(data, rel.from);
+          var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
+          if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
+          if (rel.label) text += ' &mdash; ' + rel.label;
+          inbound.push(text);
+        }
+        if (rel.from === comp.id) {
+          var resolved = self.resolveLabel(data, rel.to);
+          var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
+          if (resolved.container) text += ' (' + self.escapeHtml(resolved.container) + ')';
+          if (rel.label) text += ' &mdash; ' + rel.label;
+          outbound.push(text);
+        }
+      });
+
+      if (inbound.length > 0 || outbound.length > 0) {
+        var connCount = inbound.length + outbound.length;
+        var si = 4;
+        html.push('    <div class="govuk-accordion__section">');
+        html.push('      <div class="govuk-accordion__section-header">');
+        html.push('        <h5 class="govuk-accordion__section-heading">');
+        html.push('          <span class="govuk-accordion__section-button" id="' + accId + '-h-' + si + '">Connections</span>');
+        html.push('        </h5>');
+        html.push('        <div class="govuk-accordion__section-summary" id="' + accId + '-s-' + si + '">' + connCount + ' connection' + (connCount !== 1 ? 's' : '') + ' (' + inbound.length + ' inbound, ' + outbound.length + ' outbound)</div>');
+        html.push('      </div>');
+        html.push('      <div class="govuk-accordion__section-content" id="' + accId + '-c-' + si + '">');
+        html.push('        <ul class="govuk-list govuk-list--bullet govuk-!-font-size-14">');
+        inbound.forEach(function(text) {
+          html.push('          <li>Receives from: ' + text + '</li>');
+        });
+        outbound.forEach(function(text) {
+          html.push('          <li>Sends to: ' + text + '</li>');
+        });
+        html.push('        </ul>');
+        html.push('      </div>');
+        html.push('    </div>');
+      }
+
+      html.push('  </div>');
+    }
+
+    html.push('</div>');
+    return html.join('\n');
+  };
+
+  DiagramRenderer.prototype.resolveMermaidNodeId = function(data, rawId, viewMode, containerState) {
+    var comp = this.findComponent(data, rawId);
+    // Not a component (actor or external) — use as-is
+    if (!comp) return rawId;
+    // Single-container — no prefix needed
+    if (comp.containers.length <= 1) return rawId;
+    // Multi-container — find the first expanded container, or first container
+    for (var i = 0; i < comp.containers.length; i++) {
+      if (containerState[comp.containers[i]] === 'expanded') {
+        return comp.containers[i] + '_' + rawId;
+      }
+    }
+    return comp.containers[0] + '_' + rawId;
+  };
+
+  DiagramRenderer.prototype.generateLegend = function(viewMode) {
+    var items = [];
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Process step</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Reusable capability</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fef7e5;border:2px solid #f47738;vertical-align:middle;margin-right:4px;border-radius:10px;"></span> Domain capability</span>');
+    items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Process flow</span>');
+    items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px dashed #505a5f;vertical-align:middle;margin-right:4px;"></span> Uses / data</span>');
+    return '<p class="govuk-body govuk-!-font-size-14" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' + items.join('\n') + '</p>';
+  };
+
+  DiagramRenderer.prototype.findComponent = function(data, compId) {
+    for (var i = 0; i < data.components.length; i++) {
+      if (data.components[i].id === compId) return data.components[i];
+    }
+    return null;
+  };
+
+  DiagramRenderer.prototype.findContainerForComponent = function(data, compId) {
+    for (var i = 0; i < data.containers.length; i++) {
+      var ids = data.containers[i].componentIds || [];
+      if (ids.indexOf(compId) !== -1) return data.containers[i];
+    }
+    return null;
+  };
+
+  DiagramRenderer.prototype.resolveLabel = function(data, nodeId) {
+    var i;
+    for (i = 0; i < data.actors.length; i++) {
+      if (data.actors[i].id === nodeId) return { label: data.actors[i].label, container: null };
+    }
+    for (i = 0; i < data.external.length; i++) {
+      if (data.external[i].id === nodeId) return { label: data.external[i].label, container: 'External' };
+    }
+    for (i = 0; i < data.components.length; i++) {
+      if (data.components[i].id === nodeId) {
+        var cont = this.findContainerForComponent(data, nodeId);
+        return { label: data.components[i].label, container: cont ? cont.label : null };
+      }
+    }
+    return { label: nodeId, container: null };
+  };
+
+  DiagramRenderer.prototype.escapeHtml = function(text) {
+    if (!text) return '';
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  };
+
+  // ── Rendering ───────────────────────────────────────────────────
 
   DiagramRenderer.prototype.render = function() {
     var self = this;
-    var processed = this.preprocess();
+    var source = this.generateMermaid(this.data, this.viewMode, this.state);
     var renderTarget = 'lgam-diagram-' + (++this.renderCount);
 
-    mermaid.render(renderTarget, processed)
+    mermaid.render(renderTarget, source)
       .then(function(result) {
         self.container.innerHTML = result.svg;
         self.bindHandlers();
         self.initPanZoom();
         self.addZoomControls();
+
+        // Regenerate legend for current view mode
+        var legendTarget = self.container.closest('.dm-explorer__diagram');
+        if (legendTarget) {
+          var legendEl = legendTarget.querySelector('.dm-legend');
+          if (legendEl) {
+            legendEl.innerHTML = self.generateLegend(self.viewMode);
+          }
+        }
       })
       .catch(function(err) {
         console.error('DiagramRenderer render error: ', err);
       });
   };
 
+  // ── Event binding ───────────────────────────────────────────────
+
   DiagramRenderer.prototype.bindHandlers = function() {
     var self = this;
     var svg = this.container.querySelector('svg');
     if (!svg) return;
 
-    // Diagnostic: log what Mermaid actually generated
-    var allNodes = svg.querySelectorAll('.node');
-    var allClusters = svg.querySelectorAll('.cluster');
-    console.group('DiagramRenderer: SVG structure after render');
-    console.log('State:', JSON.stringify(this.state));
-    console.log('Clusters found:', allClusters.length);
-    allClusters.forEach(function(c) { console.log('  cluster:', c.id, c.querySelector('text')?.textContent); });
-    console.log('Nodes found:', allNodes.length);
-    allNodes.forEach(function(n) { console.log('  node:', n.id, n.classList.toString()); });
-    console.groupEnd();
-
-    // Bind click handlers on cluster labels (expanded subgraphs) for collapse
-    var clusters = svg.querySelectorAll('.cluster');
-    clusters.forEach(function(cluster) {
+    // Expanded container labels → click to collapse
+    svg.querySelectorAll('.cluster').forEach(function(cluster) {
       var clusterId = self.getClusterId(cluster);
       if (clusterId && self.state.hasOwnProperty(clusterId)) {
-        // Make the cluster label clickable
         var label = cluster.querySelector('.cluster-label') ||
                     cluster.querySelector('text') ||
                     cluster.querySelector('foreignObject');
@@ -119,12 +628,11 @@
       }
     });
 
-    // Bind click handlers on all nodes
+    // Nodes — collapsed containers or component detail
     svg.querySelectorAll('.node').forEach(function(nodeEl) {
       var nodeId = self.getNodeId(nodeEl);
       if (!nodeId) return;
 
-      // Check if this node represents a collapsed container
       var containerId = self.getContainerIdFromNode(nodeId);
       if (containerId) {
         nodeEl.style.cursor = 'pointer';
@@ -135,7 +643,6 @@
         return;
       }
 
-      // Otherwise it's a component node — bind detail panel click
       if (self.onNodeClick) {
         nodeEl.style.cursor = 'pointer';
         nodeEl.addEventListener('click', function(e) {
@@ -148,7 +655,6 @@
   };
 
   DiagramRenderer.prototype.getClusterId = function(cluster) {
-    // Mermaid generates cluster IDs like "flowchart-PORTAL-NNN" or similar
     var id = cluster.id || '';
     for (var i = 0; i < this.containers.length; i++) {
       if (id.indexOf(this.containers[i]) !== -1) {
@@ -160,17 +666,18 @@
 
   DiagramRenderer.prototype.getNodeId = function(node) {
     var id = node.id || '';
-    // Regular nodes: "{svgId}-flowchart-{nodeId}-{counter}"
     var match = id.match(/flowchart-([a-zA-Z_]+)-\d+$/);
     if (match) return match[1];
-    return id; // Return full ID for other matching
+    return id;
   };
 
   DiagramRenderer.prototype.getContainerIdFromNode = function(nodeId) {
-    // Collapsed subgraph IDs: "{svgId}-{SUBGRAPH_ID}" e.g. "lgam-diagram-1-DATASVC"
     for (var i = 0; i < this.containers.length; i++) {
       var cid = this.containers[i];
-      if (nodeId.indexOf('-' + cid) !== -1) {
+      // Exact suffix match: '-CID' followed by '-' (counter) or end-of-string,
+      // but NOT '_' (which indicates a subcontainer suffix like CMS_PROC)
+      var pattern = new RegExp('-' + cid + '(?:-|$)');
+      if (pattern.test(nodeId)) {
         return cid;
       }
     }
@@ -178,7 +685,6 @@
   };
 
   DiagramRenderer.prototype.toggleContainer = function(containerId) {
-    // Save current viewport before re-render
     if (this.panzoomInstance) {
       this.savedTransform = this.panzoomInstance.getTransform();
     }
@@ -186,11 +692,21 @@
     this.render();
   };
 
+  DiagramRenderer.prototype.highlightNode = function(nodeEl, svg) {
+    svg.querySelectorAll('.node').forEach(function(n) {
+      n.style.opacity = '0.4';
+      n.style.filter = '';
+    });
+    nodeEl.style.opacity = '1';
+    nodeEl.style.filter = 'drop-shadow(0 0 6px rgba(29, 112, 184, 0.5))';
+  };
+
+  // ── Pan/zoom ────────────────────────────────────────────────────
+
   DiagramRenderer.prototype.initPanZoom = function() {
     var svg = this.container.querySelector('svg');
     if (!svg) return;
 
-    // Destroy previous instance if exists
     if (this.panzoomInstance) {
       this.panzoomInstance.dispose();
     }
@@ -199,10 +715,9 @@
       maxZoom: 5,
       minZoom: 0.3,
       smoothScroll: false,
-      zoomDoubleClickSpeed: 1 // disable double-click zoom (interferes with node clicks)
+      zoomDoubleClickSpeed: 1
     });
 
-    // Restore saved transform if re-rendering
     if (this.savedTransform) {
       this.panzoomInstance.moveTo(this.savedTransform.x, this.savedTransform.y);
       this.panzoomInstance.zoomAbs(0, 0, this.savedTransform.scale);
@@ -217,7 +732,6 @@
     var controls = wrapper.querySelector('.dm-diagram-controls');
     if (!controls) return;
 
-    // Remove any existing zoom controls
     controls.querySelectorAll('.dm-zoom-btn').forEach(function(b) { b.remove(); });
 
     var zoomIn = document.createElement('button');
@@ -259,15 +773,6 @@
     controls.insertBefore(resetBtn, controls.firstChild);
     controls.insertBefore(zoomOut, controls.firstChild);
     controls.insertBefore(zoomIn, controls.firstChild);
-  };
-
-  DiagramRenderer.prototype.highlightNode = function(nodeEl, svg) {
-    svg.querySelectorAll('.node').forEach(function(n) {
-      n.style.opacity = '0.4';
-      n.style.filter = '';
-    });
-    nodeEl.style.opacity = '1';
-    nodeEl.style.filter = 'drop-shadow(0 0 6px rgba(29, 112, 184, 0.5))';
   };
 
   window.DiagramRenderer = DiagramRenderer;
