@@ -310,7 +310,7 @@
     var tagText = comp.reusable === true ? 'Reusable' : 'Domain-specific';
     html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
 
-    // LGAM domain link
+    // LGAM domain link using lgam-domain-link component
     if (comp.lgam) {
       var layerAnchors = {
         'Capabilities': 'capabilities',
@@ -323,8 +323,30 @@
         'Council Interfaces': 'council-interfaces',
         'Corporate Areas': 'corporate-areas'
       };
+      var layerCssClasses = {
+        'Capabilities': 'capabilities',
+        'Business Areas': 'business-areas',
+        'Data and Information': 'data',
+        'Integration': 'integration',
+        'Security': 'security',
+        'Foundational Technology': 'foundational-technology',
+        'Public Channels': 'public-channels',
+        'Council Interfaces': 'council-interfaces',
+        'Corporate Areas': 'corporate-areas'
+      };
       var anchor = layerAnchors[comp.lgam.layer] || '';
-      html.push('  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-2 govuk-!-margin-bottom-0" style="color:#505a5f;">LGAM: <a class="govuk-link" href="../../../../index.html#' + anchor + '">' + self.escapeHtml(comp.lgam.domain) + ' &rsaquo;</a></p>');
+      var cssClass = layerCssClasses[comp.lgam.layer] || '';
+      var layerShort = comp.lgam.layer === 'Data and Information' ? 'Data' :
+                       comp.lgam.layer === 'Foundational Technology' ? 'Technology' :
+                       comp.lgam.layer === 'Public Channels' ? 'Channels' :
+                       comp.lgam.layer === 'Council Interfaces' ? 'Interfaces' :
+                       comp.lgam.layer === 'Corporate Areas' ? 'Corporate' :
+                       comp.lgam.layer === 'Business Areas' ? 'Business' :
+                       comp.lgam.layer;
+      html.push('  <a href="../../../../index.html#' + anchor + '" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--' + cssClass + ' govuk-!-margin-top-2">');
+      html.push('    <span class="lgam-domain-link__layer">' + self.escapeHtml(layerShort) + '</span>');
+      html.push('    <span class="lgam-domain-link__domain">' + self.escapeHtml(comp.lgam.domain) + '</span>');
+      html.push('  </a>');
     }
 
     if (comp.detail) {

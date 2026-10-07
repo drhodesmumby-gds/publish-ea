@@ -1,0 +1,123 @@
+/* ==========================================================================
+   LGAM - DOMAIN LINK
+   A compact linked element showing an LGAM layer label + domain name.
+   The layer label uses the LGAM taxonomy colour. The domain name is
+   a clickable link. The whole element is wrapped in an <a> tag.
+
+   Usage:
+     <a href="#capabilities" class="lgam-domain-link lgam-domain-link--capabilities">
+       <span class="lgam-domain-link__layer">Capabilities</span>
+       <span class="lgam-domain-link__domain">Payments</span>
+     </a>
+
+   Modifiers:
+     .lgam-domain-link--sm         — smaller variant (12px)
+     .lgam-domain-link--[layer]    — layer colour (see list below)
+   ========================================================================== */
+
+.lgam-domain-link {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid;
+  text-decoration: none;
+  line-height: 1;
+
+  &:hover .lgam-domain-link__domain {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+  }
+}
+
+.lgam-domain-link__layer {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.lgam-domain-link__domain {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #0b0c0c;
+
+  &::after {
+    content: '\2192';
+    font-size: 14px;
+    color: #505a5f;
+  }
+}
+
+/* Small variant */
+.lgam-domain-link--sm {
+  .lgam-domain-link__layer {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+
+  .lgam-domain-link__domain {
+    font-size: 12px;
+    padding: 4px 8px;
+
+    &::after {
+      font-size: 12px;
+    }
+  }
+}
+
+/* Layer colour modifiers — using LGAM taxonomy colours */
+.lgam-domain-link--capabilities {
+  border-color: #000080;
+  .lgam-domain-link__layer { background-color: #000080; }
+}
+
+.lgam-domain-link--business-areas {
+  border-color: #0000FF;
+  .lgam-domain-link__layer { background-color: #0000FF; }
+}
+
+.lgam-domain-link--data {
+  border-color: #800000;
+  .lgam-domain-link__layer { background-color: #800000; }
+}
+
+.lgam-domain-link--integration {
+  border-color: #6B6B00;
+  .lgam-domain-link__layer { background-color: #6B6B00; }
+}
+
+.lgam-domain-link--security {
+  border-color: #CC0000;
+  .lgam-domain-link__layer { background-color: #CC0000; }
+}
+
+.lgam-domain-link--foundational-technology {
+  border-color: #008080;
+  .lgam-domain-link__layer { background-color: #008080; }
+}
+
+.lgam-domain-link--public-channels {
+  border-color: #CC00CC;
+  .lgam-domain-link__layer { background-color: #CC00CC; }
+}
+
+.lgam-domain-link--council-interfaces {
+  border-color: #800080;
+  .lgam-domain-link__layer { background-color: #800080; }
+}
+
+.lgam-domain-link--corporate-areas {
+  border-color: #696969;
+  .lgam-domain-link__layer { background-color: #696969; }
+}

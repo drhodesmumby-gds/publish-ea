@@ -1,0 +1,92 @@
+/* ==========================================================================
+   LGAM - META CARD
+   A left-border-accented card showing metadata such as LGAM domain/layer.
+   The left border uses the LGAM taxonomy colour. Domain is the primary
+   linked text, layer is secondary caption text.
+
+   Usage (B1c — grey background):
+     <div class="lgam-meta-card lgam-meta-card--bg lgam-meta-card--data">
+       <a href="#data-information" class="lgam-meta-card__domain govuk-link">Geospatial data</a>
+       <span class="lgam-meta-card__layer">Data and Information</span>
+     </div>
+
+   Usage (B1e — bordered):
+     <div class="lgam-meta-card lgam-meta-card--bordered lgam-meta-card--capabilities">
+       <a href="#capabilities" class="lgam-meta-card__domain govuk-link">Payments</a>
+       <span class="lgam-meta-card__layer">Capabilities</span>
+     </div>
+
+   Modifiers:
+     .lgam-meta-card--bg        — light grey background
+     .lgam-meta-card--bordered  — thin monochrome top/right/bottom borders
+     .lgam-meta-card--[layer]   — layer colour for left border
+   ========================================================================== */
+
+.lgam-meta-card {
+  border-left: 4px solid;
+  padding: 6px 10px;
+  margin-top: 8px;
+}
+
+.lgam-meta-card__domain {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+}
+
+.lgam-meta-card__layer {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 12px;
+  color: #505a5f;
+  display: block;
+}
+
+/* Grey background variant */
+.lgam-meta-card--bg {
+  background: #f3f2f1;
+}
+
+/* Bordered variant */
+.lgam-meta-card--bordered {
+  border-top: 1px solid #b1b4b6;
+  border-right: 1px solid #b1b4b6;
+  border-bottom: 1px solid #b1b4b6;
+}
+
+/* Layer colour modifiers — using LGAM taxonomy colours */
+.lgam-meta-card--capabilities {
+  border-left-color: #000080;
+}
+
+.lgam-meta-card--business-areas {
+  border-left-color: #0000FF;
+}
+
+.lgam-meta-card--data {
+  border-left-color: #800000;
+}
+
+.lgam-meta-card--integration {
+  border-left-color: #6B6B00;
+}
+
+.lgam-meta-card--security {
+  border-left-color: #CC0000;
+}
+
+.lgam-meta-card--foundational-technology {
+  border-left-color: #008080;
+}
+
+.lgam-meta-card--public-channels {
+  border-left-color: #CC00CC;
+}
+
+.lgam-meta-card--council-interfaces {
+  border-left-color: #800080;
+}
+
+.lgam-meta-card--corporate-areas {
+  border-left-color: #696969;
+}
