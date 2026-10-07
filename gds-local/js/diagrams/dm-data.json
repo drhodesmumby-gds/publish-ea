@@ -1754,6 +1754,296 @@
       }
     },
     {
+      "id": "cms_policy_rules",
+      "label": "Local plan policies",
+      "type": "domain",
+      "containers": [
+        "CMS"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Local plan policies",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Local and national planning policies assessed at determination",
+          "content": [
+            "Encodes the development plan policies (local plan, neighbourhood plan, national planning policy) that officers must assess applications against under s.38(6) Planning and Compulsory Purchase Act 2004",
+            "Without explicit policy mapping, officers must locate relevant policies from multiple plan documents manually, increasing inconsistency risk and the time taken to draft a report",
+            "Provides the structured policy set \u2014 including saved policies from old-style plans \u2014 against which the officer\u2019s assessment and committee report are structured",
+            "Policy rules are nationally framed (NPPF) but locally applied through adopted development plan documents that vary between LPAs"
+          ]
+        },
+        "functions": {
+          "summary": "Policy identification, mapping to application type, and assessment criteria",
+          "items": [
+            "<strong>Policy identification</strong> &mdash; maps application type and site characteristics to the relevant development plan policies that apply",
+            "<strong>Policy weight management</strong> &mdash; tracks the adopted, emerging, and saved status of each policy, which determines the weight it carries in decision-making",
+            "<strong>NPPF alignment</strong> &mdash; links local plan policies to the corresponding NPPF paragraphs to support the tilted balance assessment",
+            "<strong>Assessment criteria</strong> &mdash; expresses each policy as a structured set of criteria against which the proposal is measured"
+          ]
+        },
+        "landscape": {
+          "summary": "Embedded in CMS policy libraries or maintained as configurable content",
+          "content": [
+            "Most modern case management systems include a policy library module where policies are entered and associated with application types",
+            "The NPPF and local plan are updated periodically, requiring policy libraries to be maintained \u2014 a significant ongoing administrative burden for LPAs",
+            "Some LPAs use standalone policy management tools or document repositories (SharePoint) to hold policy text, with less structured integration into case management"
+          ]
+        },
+        "reusability": {
+          "summary": "Policy assessment pattern exists across regulatory services; content is planning-specific",
+          "content": [
+            "The pattern of assessing proposals against a structured policy framework applies in licensing, building control, environmental permitting, and other regulatory domains",
+            "The specific policy content \u2014 NPPF, development plan documents, supplementary planning documents \u2014 is unique to planning and development",
+            "The data model for storing policies (hierarchy, weight, criteria) could be generalised to other policy-driven assessment services"
+          ],
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "cms_delegation_scheme",
+      "label": "Delegation scheme",
+      "type": "domain",
+      "containers": [
+        "CMS"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Delegation scheme",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Rules determining whether an application goes to committee or is decided under delegated authority",
+          "content": [
+            "Encodes the council\u2019s scheme of delegation, which defines the conditions under which the planning officer can determine an application under delegated authority versus referring it to the Planning Committee",
+            "Without automated delegation routing, officers must manually apply delegation rules and seek sign-off, creating bottlenecks and inconsistency in high-volume applications",
+            "Delegation conditions typically include application type (householder vs. major), number of material objections received, site sensitivity (conservation area, listed building), and councillor call-in requests",
+            "The delegation scheme is a decision of Full Council and varies between authorities, making this an LPA-configured capability rather than a nationally standardised one"
+          ]
+        },
+        "functions": {
+          "summary": "Delegation routing, committee referral, and officer-level authority tracking",
+          "items": [
+            "<strong>Delegation routing</strong> &mdash; applies the scheme rules to determine whether the application should be decided under delegated authority or referred to committee",
+            "<strong>Threshold monitoring</strong> &mdash; tracks objection counts, call-in requests, and sensitivity flags that trigger committee referral",
+            "<strong>Officer authority levels</strong> &mdash; maps decision type and scale to the level of officer authorised to determine it (planning officer, senior officer, head of service)",
+            "<strong>Committee agenda management</strong> &mdash; generates the committee report and schedules the application for the appropriate committee meeting"
+          ]
+        },
+        "landscape": {
+          "summary": "Configured in case management systems; scheme content is LPA-specific",
+          "content": [
+            "Case management systems typically provide a configurable delegation rules module where the council sets its own thresholds and conditions",
+            "The legal framework (Local Government Act 1972, s.101 delegation) is national, but the specific scheme is adopted by each council individually",
+            "Some LPAs manage delegation manually through internal procedures rather than encoding the rules in their CMS, relying on officer knowledge"
+          ]
+        },
+        "reusability": {
+          "summary": "Delegation routing pattern is common across council services; scheme content is service-specific",
+          "content": [
+            "The pattern of routing decisions to either delegated officer authority or elected-member committee applies across licensing, environmental health, trading standards, and other regulatory services",
+            "The specific delegation scheme rules and thresholds are unique to the planning function and to each LPA\u2019s adopted scheme",
+            "A generalised delegation routing capability (apply configurable rules to route a decision) could support multiple regulatory services"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "cms_condition_templates",
+      "label": "Condition templates",
+      "type": "domain",
+      "containers": [
+        "CMS"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Condition templates",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Standard planning condition wordings and the rules for when each applies",
+          "content": [
+            "Encodes the library of standard planning condition wordings and the rules governing which conditions apply to which type of development, fulfilling the requirement that conditions be necessary, relevant, enforceable, precise, and reasonable (six tests, PPG)",
+            "Without condition templates, officers draft conditions freehand, introducing inconsistency in wording that can make conditions legally unenforceable and create disputes at discharge stage",
+            "Condition templates encode case law and national practice guidance (PPG \u2014 Planning Conditions) into standard wordings that have been legally tested and approved by the LPA\u2019s legal team",
+            "Conditions must reference the development plan and comply with s.91 (time limits), s.92 (outline consents), and the general power under s.70(1)(a) TCPA 1990"
+          ]
+        },
+        "functions": {
+          "summary": "Condition selection, wording management, and discharge tracking",
+          "items": [
+            "<strong>Condition library</strong> &mdash; holds the approved set of standard condition wordings, grouped by development type and purpose (pre-commencement, pre-occupation, during construction)",
+            "<strong>Selection rules</strong> &mdash; identifies which standard conditions are applicable based on application type, proposal description, and site constraints",
+            "<strong>Wording versioning</strong> &mdash; tracks updates to condition wordings following case law changes or PPG revisions",
+            "<strong>Discharge workflow</strong> &mdash; links each condition to a discharge trigger (approval of details before works commence) and routes discharge applications to the relevant officer"
+          ]
+        },
+        "landscape": {
+          "summary": "Condition libraries held in CMS or as managed document libraries",
+          "content": [
+            "Most case management systems include a condition library module where condition templates are stored and selected during report drafting",
+            "The model conditions provided by the Planning Advisory Service (PAS) and MHCLG provide a nationally available starting point for condition libraries",
+            "Some LPAs maintain condition libraries as Word documents or SharePoint lists outside the CMS, with manual selection by officers"
+          ]
+        },
+        "reusability": {
+          "summary": "Condition template pattern exists in other consenting regimes; content is planning-specific",
+          "content": [
+            "The pattern of maintaining a library of approved, legally tested standard wordings for regulatory conditions appears in building regulation completion conditions, licensing conditions, and environmental permit conditions",
+            "The specific condition wordings, statutory tests, and legal framework are unique to the town and country planning system",
+            "A generalised condition library capability (versioned, searchable library of standard regulatory condition wordings with selection rules) could support multiple consent regimes"
+          ],
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "enforce_notice_templates",
+      "label": "Enforcement notice templates",
+      "type": "domain",
+      "containers": [
+        "ENFORCE"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Enforcement notice templates",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Statutory notice formats and the legal framework for enforcement action",
+          "content": [
+            "Encodes the statutory notice formats prescribed under the Town and Country Planning (Enforcement Notices and Appeals) (England) Regulations 2002, and the associated legal requirements of ss.171\u2013196 TCPA 1990",
+            "Without correct statutory notice formats, enforcement notices are vulnerable to successful appeal on procedural grounds, preventing remediation of breaches and exposing the council to costs",
+            "Notice types include Enforcement Notice (s.172), Stop Notice (s.183), Temporary Stop Notice (s.171E), Breach of Condition Notice (s.187A), and Planning Contravention Notice (s.171C)",
+            "Each notice type has specific mandatory content requirements, prescribed periods, and appeal routes that must be correctly stated to be legally valid"
+          ]
+        },
+        "functions": {
+          "summary": "Notice template library, legal content requirements, and service record management",
+          "items": [
+            "<strong>Notice template library</strong> &mdash; holds the prescribed formats for each statutory notice type, populated with case-specific details by the enforcement officer",
+            "<strong>Legal content rules</strong> &mdash; enforces the inclusion of mandatory elements (alleged breach, steps required, compliance period, appeal rights) for each notice type",
+            "<strong>Service record management</strong> &mdash; records the method and date of service for each notice, satisfying the service requirements under s.329 TCPA 1990",
+            "<strong>Compliance period tracking</strong> &mdash; monitors the compliance date for each notice and triggers follow-up actions when the period expires without compliance"
+          ]
+        },
+        "landscape": {
+          "summary": "Held in enforcement case management modules or as managed document templates",
+          "content": [
+            "Dedicated enforcement modules within planning CMS platforms typically include notice template libraries with statutory content validation",
+            "Smaller authorities may use Word templates maintained by their legal team, with less integration into the enforcement case management workflow",
+            "The statutory notice formats are nationally prescribed and do not vary between LPAs, though the LPA\u2019s legal team may add approved supplementary language"
+          ]
+        },
+        "reusability": {
+          "summary": "Statutory notice template pattern exists across enforcement regimes; content is planning-specific",
+          "content": [
+            "The pattern of maintaining legally prescribed notice templates with mandatory content validation applies across environmental enforcement, licensing enforcement, and building control enforcement",
+            "The specific statutory framework (TCPA 1990 ss.171\u2013196, 2002 Regulations) and notice types are unique to planning enforcement",
+            "A generalised statutory notice library (prescribed formats with mandatory content validation and service record management) could support multiple enforcement functions"
+          ],
+          "confidence": "low"
+        }
+      }
+    },
+    {
+      "id": "pubrec_data_schemas",
+      "label": "Planning data schemas",
+      "type": "domain",
+      "containers": [
+        "PUBREC"
+      ],
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Data governance and quality"
+      },
+      "views": {
+        "container": {
+          "label": "Planning data schemas",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "MHCLG data schemas for the Planning Data Platform and statutory returns",
+          "content": [
+            "Encodes the data schemas mandated by MHCLG for submission to the Planning Data Platform (formerly planning.data.gov.uk) and for the PS1/PS2 planning performance statistical returns",
+            "Without correct schema compliance, data submissions are rejected by the national platform and statutory return submissions fail validation, risking non-compliance and loss of performance data",
+            "The Planning Data Platform schemas define the mandatory fields, data types, and vocabularies for datasets such as conservation areas, listed buildings, article 4 directions, and development plan documents",
+            "PS1/PS2 returns are submitted annually to MHCLG and measure LPA performance on speed, quality, and volume of decisions \u2014 non-submission can affect Planning Guarantee obligations"
+          ]
+        },
+        "functions": {
+          "summary": "Schema definitions, data validation, and return submission formatting",
+          "items": [
+            "<strong>Schema definitions</strong> &mdash; holds the current MHCLG-mandated field specifications, data types, and controlled vocabularies for each required dataset and return type",
+            "<strong>Data validation</strong> &mdash; validates LPA data against the schema before submission, identifying missing mandatory fields, incorrect data types, and vocabulary mismatches",
+            "<strong>Return formatting</strong> &mdash; transforms internal CMS data into the required submission format (CSV, GeoJSON, JSON-LD) for each platform and return type",
+            "<strong>Schema version management</strong> &mdash; tracks schema versions and communicates breaking changes to data owners, since MHCLG updates schemas periodically through the ODP governance process"
+          ]
+        },
+        "landscape": {
+          "summary": "Schemas published by MHCLG via Planning Data Platform; compliance tooling varies",
+          "content": [
+            "The Open Digital Planning (ODP) programme publishes and governs the schemas on behalf of MHCLG, with LPA and supplier engagement through technical working groups",
+            "CMS suppliers vary in their level of built-in schema compliance support \u2014 some provide validated export modules, others require manual data extraction and transformation by the LPA",
+            "The Planning Data Platform provides a data manager tool for LPAs to upload, validate, and publish their datasets, partially automating schema compliance checking"
+          ]
+        },
+        "reusability": {
+          "summary": "Schema compliance pattern is reusable; planning schemas are domain-specific",
+          "content": [
+            "The pattern of maintaining schema definitions, validating data against them, and formatting exports for national data platforms applies across multiple local government data obligations (housing returns, electoral data, street works)",
+            "The specific Planning Data Platform schemas and PS1/PS2 return formats are unique to the planning and development domain",
+            "A generalised data schema compliance capability (schema registry, validation engine, export formatter) could reduce the cost of managing multiple statutory data obligations across service areas"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
       "id": "identity_access",
       "label": "Identity and access",
       "type": "reusable",
@@ -2126,7 +2416,10 @@
         "cms_reporting",
         "identity_access",
         "api_gateway",
-        "bi_reporting"
+        "bi_reporting",
+        "cms_policy_rules",
+        "cms_delegation_scheme",
+        "cms_condition_templates"
       ]
     },
     {
@@ -2152,7 +2445,8 @@
         "notify_dispatch",
         "doc_mgmt",
         "identity_access",
-        "portal_forms"
+        "portal_forms",
+        "enforce_notice_templates"
       ]
     },
     {
@@ -2165,7 +2459,8 @@
         "pubrec_spatial",
         "api_gateway",
         "search_public_access",
-        "gis"
+        "gis",
+        "pubrec_data_schemas"
       ]
     }
   ],
@@ -2438,6 +2733,31 @@
     {
       "from": "pubrec_spatial",
       "to": "gis",
+      "type": "uses"
+    },
+    {
+      "from": "cms_assess",
+      "to": "cms_policy_rules",
+      "type": "uses"
+    },
+    {
+      "from": "cms_determ",
+      "to": "cms_delegation_scheme",
+      "type": "uses"
+    },
+    {
+      "from": "cms_conditions",
+      "to": "cms_condition_templates",
+      "type": "uses"
+    },
+    {
+      "from": "enforce_action",
+      "to": "enforce_notice_templates",
+      "type": "uses"
+    },
+    {
+      "from": "pubrec_data",
+      "to": "pubrec_data_schemas",
       "type": "uses"
     }
   ]
