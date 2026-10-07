@@ -81,31 +81,61 @@
     lines.push('  subgraph SYSTEM["' + data.meta.system + ' System"]');
     lines.push('');
 
-    // Containers with components (view-aware, prefixed IDs for multi-container)
+    // Containers with components — subcontainer model groups by type
+    var renderedSubcontainers = [];
     data.containers.forEach(function(container) {
       var compIds = container.componentIds || [];
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
+
+      // Group visible components by type
+      var groups = { process: [], reusable: [], domain: [] };
       compIds.forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
-
         var viewConf = (comp.views && comp.views[viewMode]) || {};
         if (viewConf.visible === false) return;
-
-        var displayLabel = viewConf.label || comp.label;
-        var showTags = viewConf.showTags !== undefined ? viewConf.showTags : true;
-        if (showTags) {
-          var tag = comp.reusable === true ? 'Reusable' : 'Domain';
-          displayLabel = displayLabel + ' #91;' + tag + '#93;';
-        }
-
-        // Multi-container: prefix node ID to avoid Mermaid duplicate
-        var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
-        var shape = comp.reusable === true
-          ? '("' + displayLabel + '")'
-          : '["' + displayLabel + '"]';
-        lines.push('      ' + nodeId + shape);
+        var bucket = groups[comp.type] || groups.process;
+        bucket.push({ comp: comp, compId: compId });
       });
+
+      var subcontainers = [
+        { key: 'process', suffix: 'PROC', label: 'Process' },
+        { key: 'reusable', suffix: 'REUSE', label: 'Reusable capabilities' },
+        { key: 'domain', suffix: 'DOMAIN', label: 'Domain capabilities' }
+      ];
+
+      subcontainers.forEach(function(sub) {
+        var items = groups[sub.key];
+        if (items.length === 0) return;
+        var subId = container.id + '_' + sub.suffix;
+        renderedSubcontainers.push(subId);
+        lines.push('      subgraph ' + subId + '["' + sub.label + '"]');
+        items.forEach(function(item) {
+          var comp = item.comp;
+          var viewConf = (comp.views && comp.views[viewMode]) || {};
+          var displayLabel = viewConf.label || comp.label;
+          var showTags = viewConf.showTags !== undefined ? viewConf.showTags : true;
+          if (showTags) {
+            var tag;
+            if (comp.type === 'reusable') tag = 'Reusable';
+            else if (comp.type === 'domain') tag = 'Domain';
+            else tag = 'Process';
+            displayLabel = displayLabel + ' #91;' + tag + '#93;';
+          }
+          var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
+          var shape;
+          if (comp.type === 'reusable') {
+            shape = '("' + displayLabel + '")';
+          } else if (comp.type === 'domain') {
+            shape = '(["' + displayLabel + '"])';
+          } else {
+            shape = '["' + displayLabel + '"]';
+          }
+          lines.push('        ' + nodeId + shape);
+        });
+        lines.push('      end');
+      });
+
       lines.push('    end');
       lines.push('');
     });
@@ -126,10 +156,29 @@
         var tv = (toComp.views && toComp.views[viewMode]) || {};
         if (tv.visible === false) return;
       }
-      var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
-      var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
-      var line = self.renderRelationship(rel, viewMode, fromId, toId);
-      if (line) lines.push('  ' + line);
+
+      // "Uses" edges: resolve within shared container, only render when expanded
+      if (rel.type === 'uses') {
+        if (!fromComp || !toComp) return;
+        var sharedContainer = null;
+        for (var ci = 0; ci < data.containers.length; ci++) {
+          var cIds = data.containers[ci].componentIds || [];
+          if (cIds.indexOf(rel.from) !== -1 && cIds.indexOf(rel.to) !== -1) {
+            sharedContainer = data.containers[ci].id;
+            break;
+          }
+        }
+        if (!sharedContainer || containerState[sharedContainer] !== 'expanded') return;
+        var uFromId = fromComp.containers.length > 1 ? sharedContainer + '_' + rel.from : rel.from;
+        var uToId = toComp.containers.length > 1 ? sharedContainer + '_' + rel.to : rel.to;
+        var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
+        if (uLine) lines.push('  ' + uLine);
+      } else {
+        var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
+        var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+        var line = self.renderRelationship(rel, viewMode, fromId, toId);
+        if (line) lines.push('  ' + line);
+      }
     });
     lines.push('');
 
@@ -154,18 +203,20 @@
     });
     lines.push('');
 
-    // ClassDefs
+    // ClassDefs — three component types
     lines.push('  classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
-    lines.push('  classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c');
-    lines.push('  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef process fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c');
     lines.push('  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef domain fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
+    lines.push('  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c');
     lines.push('');
 
     // Class assignments (prefixed IDs for multi-container, skip hidden)
     var personIds = data.actors.map(function(a) { return a.id; });
     var externalIds = data.external.map(function(e) { return e.id; });
-    var domainIds = [];
+    var processIds = [];
     var reusableIds = [];
+    var domainIds = [];
     data.containers.forEach(function(container) {
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
@@ -173,14 +224,16 @@
         var viewConf = (comp.views && comp.views[viewMode]) || {};
         if (viewConf.visible === false) return;
         var nodeId = comp.containers.length > 1 ? container.id + '_' + comp.id : comp.id;
-        if (comp.reusable === true) reusableIds.push(nodeId);
-        else domainIds.push(nodeId);
+        if (comp.type === 'process') processIds.push(nodeId);
+        else if (comp.type === 'reusable') reusableIds.push(nodeId);
+        else if (comp.type === 'domain') domainIds.push(nodeId);
       });
     });
 
     if (personIds.length) lines.push('  class ' + personIds.join(',') + ' person');
-    if (domainIds.length) lines.push('  class ' + domainIds.join(',') + ' domain');
+    if (processIds.length) lines.push('  class ' + processIds.join(',') + ' process');
     if (reusableIds.length) lines.push('  class ' + reusableIds.join(',') + ' reusable');
+    if (domainIds.length) lines.push('  class ' + domainIds.join(',') + ' domain');
     if (externalIds.length) lines.push('  class ' + externalIds.join(',') + ' external');
     lines.push('');
 
@@ -189,6 +242,11 @@
     lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
     data.containers.forEach(function(container) {
       lines.push('  style ' + container.id + ' fill:#fafafa,stroke:#b1b4b6,stroke-width:1px');
+    });
+
+    // Subcontainer styling — lighter than containers
+    renderedSubcontainers.forEach(function(subId) {
+      lines.push('  style ' + subId + ' fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3');
     });
 
     return lines.join('\n');
@@ -212,6 +270,9 @@
       } else if (rel.type === 'external') {
         style = 'dashed';
         label = rel.label || '';
+      } else if (rel.type === 'uses') {
+        style = 'dashed';
+        label = '';
       } else {
         return null;
       }
@@ -306,8 +367,17 @@
     }
 
     // Classification tag
-    var tagClass = comp.reusable === true ? 'govuk-tag--green' : 'govuk-tag--yellow';
-    var tagText = comp.reusable === true ? 'Reusable' : 'Domain-specific';
+    var tagClass, tagText;
+    if (comp.type === 'reusable') {
+      tagClass = 'govuk-tag--green';
+      tagText = 'Reusable capability';
+    } else if (comp.type === 'domain') {
+      tagClass = 'govuk-tag--yellow';
+      tagText = 'Domain capability';
+    } else {
+      tagClass = 'govuk-tag--grey';
+      tagText = 'Process step';
+    }
     html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
 
     // LGAM domain link using lgam-domain-link component
@@ -461,16 +531,11 @@
 
   DiagramRenderer.prototype.generateLegend = function(viewMode) {
     var items = [];
-    if (viewMode === 'process') {
-      items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Process flow</span>');
-      items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px dashed #505a5f;vertical-align:middle;margin-right:4px;"></span> Data / external dependency</span>');
-    } else {
-      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Domain-specific</span>');
-      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Potentially reusable</span>');
-      items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#f3f2f1;border:2px solid #505a5f;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> External</span>');
-    }
-    items.push('<span><span style="display:inline-block;width:12px;height:3px;border-top:3px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> System boundary</span>');
-    items.push('<span><span style="display:inline-block;width:12px;height:3px;border-top:1px solid #b1b4b6;vertical-align:middle;margin-right:4px;"></span> Container</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fff;border:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;border-radius:1px;"></span> Process step</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#e6f3ec;border:2px solid #00703c;vertical-align:middle;margin-right:4px;border-radius:6px;"></span> Reusable capability</span>');
+    items.push('<span><span style="display:inline-block;width:12px;height:12px;background:#fef7e5;border:2px solid #f47738;vertical-align:middle;margin-right:4px;border-radius:10px;"></span> Domain capability</span>');
+    items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px solid #0b0c0c;vertical-align:middle;margin-right:4px;"></span> Process flow</span>');
+    items.push('<span><span style="display:inline-block;width:20px;height:0;border-top:2px dashed #505a5f;vertical-align:middle;margin-right:4px;"></span> Uses / data</span>');
     return '<p class="govuk-body govuk-!-font-size-14" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">' + items.join('\n') + '</p>';
   };
 
@@ -609,7 +674,10 @@
   DiagramRenderer.prototype.getContainerIdFromNode = function(nodeId) {
     for (var i = 0; i < this.containers.length; i++) {
       var cid = this.containers[i];
-      if (nodeId.indexOf('-' + cid) !== -1) {
+      // Exact suffix match: '-CID' followed by '-' (counter) or end-of-string,
+      // but NOT '_' (which indicates a subcontainer suffix like CMS_PROC)
+      var pattern = new RegExp('-' + cid + '(?:-|$)');
+      if (pattern.test(nodeId)) {
         return cid;
       }
     }
