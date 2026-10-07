@@ -40,10 +40,7 @@ window.DM_DATA = {
     {
       "id": "portal_intake",
       "label": "Application Intake",
-      "type": [
-        "process"
-      ],
-      "reusable": null,
+      "type": "process",
       "containers": [
         "PORTAL"
       ],
@@ -103,11 +100,7 @@ window.DM_DATA = {
     {
       "id": "portal_fees",
       "label": "Fee Calculation",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": true,
+      "type": "process",
       "containers": [
         "PORTAL"
       ],
@@ -162,11 +155,7 @@ window.DM_DATA = {
     {
       "id": "portal_spatial",
       "label": "Constraint Lookup",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": true,
+      "type": "process",
       "containers": [
         "PORTAL"
       ],
@@ -221,11 +210,7 @@ window.DM_DATA = {
     {
       "id": "rules_check",
       "label": "Completeness Check",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "PORTAL"
       ],
@@ -286,10 +271,7 @@ window.DM_DATA = {
     {
       "id": "rules_engine",
       "label": "Rules Engine",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
         "PORTAL"
       ],
@@ -342,10 +324,7 @@ window.DM_DATA = {
     {
       "id": "cms_reg",
       "label": "Registration",
-      "type": [
-        "process"
-      ],
-      "reusable": null,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -409,11 +388,7 @@ window.DM_DATA = {
     {
       "id": "cms_alloc",
       "label": "Officer Allocation",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": true,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -472,10 +447,7 @@ window.DM_DATA = {
     {
       "id": "cms_assess",
       "label": "Policy Assessment",
-      "type": [
-        "process"
-      ],
-      "reusable": null,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -534,10 +506,7 @@ window.DM_DATA = {
     {
       "id": "cms_determ",
       "label": "Determination",
-      "type": [
-        "process"
-      ],
-      "reusable": null,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -598,12 +567,10 @@ window.DM_DATA = {
     {
       "id": "cms_payment",
       "label": "Payment Processing",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
-        "CMS"
+        "CMS",
+        "PORTAL"
       ],
       "detail": {
         "purpose": {
@@ -660,10 +627,7 @@ window.DM_DATA = {
     {
       "id": "cms_workflow",
       "label": "Workflow Engine",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
         "CMS"
       ],
@@ -723,12 +687,11 @@ window.DM_DATA = {
     {
       "id": "gis",
       "label": "Spatial Services",
-      "type": [
-        "technology"
-      ],
-      "reusable": null,
+      "type": "reusable",
       "containers": [
-        "CMS"
+        "CMS",
+        "PORTAL",
+        "PUBREC"
       ],
       "detail": {
         "purpose": {
@@ -785,11 +748,7 @@ window.DM_DATA = {
     {
       "id": "cms_conditions",
       "label": "Condition Management",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -834,7 +793,7 @@ window.DM_DATA = {
           "showTags": true
         },
         "process": {
-          "label": "Manage conditions",
+          "label": "Track conditions",
           "showTags": false
         }
       },
@@ -846,11 +805,7 @@ window.DM_DATA = {
     {
       "id": "cms_reporting",
       "label": "Reporting and Statistics",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": true,
+      "type": "process",
       "containers": [
         "CMS"
       ],
@@ -907,11 +862,7 @@ window.DM_DATA = {
     {
       "id": "consult_public",
       "label": "Public Comments",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "CONSULT"
       ],
@@ -971,11 +922,7 @@ window.DM_DATA = {
     {
       "id": "consult_statutory",
       "label": "Consultee Management",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "CONSULT"
       ],
@@ -1037,10 +984,7 @@ window.DM_DATA = {
     {
       "id": "enforce_investigate",
       "label": "Breach Investigation",
-      "type": [
-        "process"
-      ],
-      "reusable": null,
+      "type": "process",
       "containers": [
         "ENFORCE"
       ],
@@ -1097,11 +1041,7 @@ window.DM_DATA = {
     {
       "id": "enforce_action",
       "label": "Enforcement Action",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "ENFORCE"
       ],
@@ -1147,7 +1087,7 @@ window.DM_DATA = {
           "showTags": true
         },
         "process": {
-          "label": "Issue enforcement notice",
+          "label": "Take enforcement action",
           "showTags": false
         }
       },
@@ -1159,11 +1099,7 @@ window.DM_DATA = {
     {
       "id": "pubrec_register",
       "label": "Planning Register",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "PUBREC"
       ],
@@ -1211,7 +1147,7 @@ window.DM_DATA = {
           "showTags": true
         },
         "process": {
-          "label": "Update planning register",
+          "label": "Update register",
           "showTags": false
         }
       },
@@ -1223,11 +1159,7 @@ window.DM_DATA = {
     {
       "id": "pubrec_data",
       "label": "Data Publication",
-      "type": [
-        "process",
-        "technology"
-      ],
-      "reusable": false,
+      "type": "process",
       "containers": [
         "PUBREC"
       ],
@@ -1284,10 +1216,7 @@ window.DM_DATA = {
     {
       "id": "pubrec_spatial",
       "label": "Spatial Data Updates",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
         "PUBREC"
       ],
@@ -1342,12 +1271,11 @@ window.DM_DATA = {
     {
       "id": "portal_forms",
       "label": "Forms",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
-        "PORTAL"
+        "PORTAL",
+        "CONSULT",
+        "ENFORCE"
       ],
       "detail": {
         "purpose": {
@@ -1401,10 +1329,7 @@ window.DM_DATA = {
     {
       "id": "notify_dispatch",
       "label": "Notification Dispatch",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
         "CMS",
         "CONSULT",
@@ -1518,10 +1443,7 @@ window.DM_DATA = {
     {
       "id": "doc_mgmt",
       "label": "Document Management",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
+      "type": "reusable",
       "containers": [
         "CMS",
         "ENFORCE",
@@ -1609,6 +1531,562 @@ window.DM_DATA = {
           }
         }
       }
+    },
+    {
+      "id": "portal_fee_rules",
+      "label": "Planning fee schedule",
+      "type": "domain",
+      "containers": [
+        "PORTAL"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Planning fee schedule",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Statutory fee calculation rules for planning applications",
+          "content": [
+            "Encodes the fee schedule from the Town and Country Planning (Fees) Regulations",
+            "Calculates fees based on application type, floor area, site area, and other parameters",
+            "Handles exemptions, concessions, and fee variations"
+          ]
+        },
+        "functions": {
+          "summary": "Fee lookup, calculation, exemption handling",
+          "items": [
+            "Application type to fee category mapping",
+            "Floor area and site area calculations",
+            "Exemption and concession rules",
+            "Fee variation for amendments and renewals"
+          ]
+        },
+        "landscape": {
+          "summary": "Embedded in case management or submission portal",
+          "content": [
+            "Fee schedules may be hard-coded, configurable, or dynamically queried",
+            "The national fee schedule is updated periodically by regulation"
+          ]
+        },
+        "reusability": {
+          "summary": "Fee schedule structure is planning-specific",
+          "content": [
+            "The fee calculation pattern (apply a schedule of rates to application parameters) exists in other services",
+            "The specific planning fee regulations are unique to this domain"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "portal_validation_checklist",
+      "label": "Planning validation checklist",
+      "type": "domain",
+      "containers": [
+        "PORTAL"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Planning validation checklist",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Local and national validation requirements for planning applications",
+          "content": [
+            "Defines what documents, data, and certificates are required for each application type",
+            "Combines the national validation checklist with local authority requirements",
+            "Provides the ruleset that the Rules Engine executes against"
+          ]
+        },
+        "functions": {
+          "summary": "Document requirements, data requirements, local additions",
+          "items": [
+            "National validation checklist requirements per application type",
+            "Local authority additional requirements",
+            "Conditional requirements based on site constraints",
+            "Required certificate and ownership declaration rules"
+          ]
+        },
+        "landscape": {
+          "summary": "Maintained per authority; partially standardised nationally",
+          "content": [
+            "Each LPA maintains its own local validation checklist",
+            "MHCLG publishes national information requirements",
+            "ODP aims to standardise and encode these as machine-readable rules"
+          ]
+        },
+        "reusability": {
+          "summary": "Checklist content is planning-specific; checklist pattern is generic",
+          "content": [
+            "The concept of a validation checklist exists in building control, licensing, and other regulatory submissions",
+            "The specific requirements are unique to planning"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "consult_consultee_rules",
+      "label": "Statutory consultee rules",
+      "type": "domain",
+      "containers": [
+        "CONSULT"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Statutory consultee rules",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Rules determining which statutory bodies must be consulted",
+          "content": [
+            "Encodes the requirements from DMPO 2015 Schedule 4",
+            "Determines which consultees are triggered by application type, location, and constraints",
+            "Defines consultation timescales and standing advice applicability"
+          ]
+        },
+        "functions": {
+          "summary": "Consultee identification, timescale rules, standing advice",
+          "items": [
+            "Application type to consultee mapping",
+            "Spatial trigger rules (flood zone \u2192 EA, listed building \u2192 Historic England)",
+            "Consultation period timescale management",
+            "Standing advice identification (when a full consultation is not required)"
+          ]
+        },
+        "landscape": {
+          "summary": "Encoded in case management systems or as configurable rules",
+          "content": [
+            "Most CMS platforms have consultee configuration modules",
+            "The rules are nationally defined but LPAs may add voluntary consultees"
+          ]
+        },
+        "reusability": {
+          "summary": "Consultation rules pattern exists in other regulatory services",
+          "content": [
+            "Building control, licensing, and environmental health all have statutory consultation requirements",
+            "The specific consultee list and trigger rules are planning-specific"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "portal_constraint_rules",
+      "label": "Planning constraint rules",
+      "type": "domain",
+      "containers": [
+        "PORTAL"
+      ],
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
+      },
+      "views": {
+        "container": {
+          "label": "Planning constraint rules",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Rules mapping spatial constraints to application requirements",
+          "content": [
+            "Defines how each constraint type (conservation area, TPO, flood zone, listed building) affects the application",
+            "Maps constraints to additional document requirements, consultation triggers, and policy considerations",
+            "Provides the domain logic that the spatial query results are evaluated against"
+          ]
+        },
+        "functions": {
+          "summary": "Constraint-to-requirement mapping, policy triggers",
+          "items": [
+            "Conservation area \u2192 heritage statement required",
+            "Flood zone \u2192 EA consultation triggered, flood risk assessment required",
+            "TPO \u2192 arboricultural impact assessment may be required",
+            "Listed building \u2192 listed building consent application required"
+          ]
+        },
+        "landscape": {
+          "summary": "Encoded in submission portals or case management rules",
+          "content": [
+            "PlanX encodes these as rules-as-code in the submission flow",
+            "Legacy systems often rely on officers identifying constraints manually post-submission"
+          ]
+        },
+        "reusability": {
+          "summary": "Constraint mapping is planning-specific; spatial rule pattern is generic",
+          "content": [
+            "The pattern of querying spatial data and applying rules based on results is reusable",
+            "The specific planning constraints and their consequences are unique to this domain"
+          ],
+          "confidence": "medium"
+        }
+      }
+    },
+    {
+      "id": "identity_access",
+      "label": "Identity and access",
+      "type": "reusable",
+      "containers": [
+        "PORTAL",
+        "CMS",
+        "ENFORCE"
+      ],
+      "lgam": {
+        "layer": "Security",
+        "domain": "Identity and access management"
+      },
+      "views": {
+        "container": {
+          "label": "Identity and access",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Authentication and authorisation for users and systems",
+          "content": [
+            "Authenticates applicants, agents, officers, and external system connections",
+            "Manages role-based access control (public vs officer vs admin)",
+            "Supports agent SSO for high-frequency planning agents"
+          ]
+        },
+        "functions": {
+          "summary": "Authentication, authorisation, SSO, role management",
+          "items": [
+            "User authentication (applicant, agent, officer)",
+            "Role-based access control",
+            "Agent single sign-on (OIDC/SAML)",
+            "API authentication for system integrations"
+          ]
+        },
+        "landscape": {
+          "summary": "Council-wide IAM or built into individual systems",
+          "content": [
+            "Some councils have corporate identity platforms",
+            "Others rely on per-system authentication",
+            "Agent SSO is an emerging requirement driven by high-volume agents"
+          ]
+        },
+        "reusability": {
+          "summary": "Corporate capability shared across all council services",
+          "content": [
+            "Identity and access management is a Security layer capability",
+            "Authentication infrastructure is shared; authorisation rules are per-service"
+          ],
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "api_gateway",
+      "label": "API gateway",
+      "type": "reusable",
+      "containers": [
+        "PORTAL",
+        "CMS",
+        "CONSULT",
+        "PUBREC"
+      ],
+      "lgam": {
+        "layer": "Integration",
+        "domain": "API management"
+      },
+      "views": {
+        "container": {
+          "label": "API gateway",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Manages API traffic between internal and external systems",
+          "content": [
+            "Routes data between submission portals, case management, and external services",
+            "Provides a single auditable egress/ingress point for all API traffic",
+            "Enforces rate limits, authentication, and schema validation"
+          ]
+        },
+        "functions": {
+          "summary": "API routing, authentication, rate limiting, schema validation",
+          "items": [
+            "Inbound API routing from national portals",
+            "Outbound API calls to statutory consultees and data platforms",
+            "Rate limiting and throttling",
+            "Request/response logging and audit"
+          ]
+        },
+        "landscape": {
+          "summary": "Corporate API gateway or per-system integration",
+          "content": [
+            "May be a corporate API management platform",
+            "Or implemented as integration middleware within the case management system"
+          ]
+        },
+        "reusability": {
+          "summary": "Corporate integration infrastructure",
+          "content": [
+            "API gateway is an Integration layer capability shared across all council services"
+          ],
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "public_engagement",
+      "label": "Public engagement platform",
+      "type": "reusable",
+      "containers": [
+        "CONSULT"
+      ],
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Forms"
+      },
+      "views": {
+        "container": {
+          "label": "Public engagement platform",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Enables public participation in consultation processes",
+          "content": [
+            "Provides the platform for publishing items for public comment",
+            "Manages comment submission, moderation, and display",
+            "Not planning-specific \u2014 any service needing public input can use this pattern"
+          ]
+        },
+        "functions": {
+          "summary": "Comment collection, moderation, display, notification",
+          "items": [
+            "Publish consultation items with supporting documents",
+            "Accept and store public comments",
+            "Moderate comments before publication",
+            "Display comments for officer review"
+          ]
+        },
+        "landscape": {
+          "summary": "Built into planning public access or standalone consultation tools",
+          "content": [
+            "Most planning back-office systems include a public access comment module",
+            "Some councils use dedicated consultation platforms (e.g., Citizen Space)"
+          ]
+        },
+        "reusability": {
+          "summary": "Public consultation pattern reusable across many services",
+          "content": [
+            "Local plans, licensing, traffic orders, and other services all need public consultation",
+            "The consultation pattern is generic; the statutory requirements differ per service"
+          ],
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "inbound_messaging",
+      "label": "Inbound message handling",
+      "type": "reusable",
+      "containers": [
+        "CONSULT"
+      ],
+      "lgam": {
+        "layer": "Integration",
+        "domain": "Asynchronous messaging"
+      },
+      "views": {
+        "container": {
+          "label": "Inbound message handling",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Receives and routes inbound messages from external parties",
+          "content": [
+            "Receives consultation responses from statutory bodies via API, email, or letter",
+            "Routes inbound messages to the correct case for officer review",
+            "Tracks receipt against consultation deadlines"
+          ]
+        },
+        "functions": {
+          "summary": "Message receipt, routing, deadline tracking",
+          "items": [
+            "API response ingestion from statutory consultees",
+            "Email parsing and attachment extraction",
+            "Case matching and routing",
+            "Receipt confirmation and deadline tracking"
+          ]
+        },
+        "landscape": {
+          "summary": "Moving from email to API-based exchange",
+          "content": [
+            "Legacy: consultation responses arrive by email or letter and are manually indexed",
+            "Emerging: API-based exchange with automatic case matching"
+          ]
+        },
+        "reusability": {
+          "summary": "Inbound message handling is a generic integration pattern",
+          "content": [
+            "Any service receiving external responses needs inbound message handling",
+            "The routing rules and case matching are service-specific"
+          ],
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "bi_reporting",
+      "label": "BI and reporting platform",
+      "type": "reusable",
+      "containers": [
+        "CMS"
+      ],
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Business intelligence and analytics"
+      },
+      "views": {
+        "container": {
+          "label": "BI and reporting platform",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Dashboards, reports, and analytics for performance and statutory returns",
+          "content": [
+            "Provides the reporting infrastructure for management dashboards and statutory returns",
+            "Aggregates case data for performance monitoring and trend analysis",
+            "Supports PS1/PS2 statutory return generation"
+          ]
+        },
+        "functions": {
+          "summary": "Dashboards, KPI tracking, statutory returns, data export",
+          "items": [
+            "Performance dashboards (speed of determination, caseload)",
+            "Statutory return generation (PS1/PS2)",
+            "Trend analysis and benchmarking",
+            "Data export for external analytics tools"
+          ]
+        },
+        "landscape": {
+          "summary": "CMS built-in reporting or external BI tools",
+          "content": [
+            "Most case management systems include basic reporting modules",
+            "Many councils supplement with external BI platforms (Power BI, Tableau)"
+          ]
+        },
+        "reusability": {
+          "summary": "BI infrastructure is corporate; metrics are domain-specific",
+          "content": [
+            "Reporting and dashboard infrastructure is shared across all council services",
+            "The specific KPIs, statutory return formats, and data models are planning-specific"
+          ],
+          "confidence": "high"
+        }
+      }
+    },
+    {
+      "id": "search_public_access",
+      "label": "Search and public access",
+      "type": "reusable",
+      "containers": [
+        "PUBREC"
+      ],
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Enterprise search and data indexing"
+      },
+      "views": {
+        "container": {
+          "label": "Search and public access",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Public search interface for the planning register and documents",
+          "content": [
+            "Provides search and browse functionality for the statutory planning register",
+            "Indexes applications, decisions, and documents for public discovery",
+            "Supports advanced search by location, application type, status, and date"
+          ]
+        },
+        "functions": {
+          "summary": "Full-text search, spatial search, filtering, indexing",
+          "items": [
+            "Application search by reference, address, or postcode",
+            "Spatial search (map-based application discovery)",
+            "Status filtering and date range queries",
+            "Document indexing and retrieval"
+          ]
+        },
+        "landscape": {
+          "summary": "Built into public access module or standalone search",
+          "content": [
+            "Most planning back-office systems include a public access search interface",
+            "Some councils use dedicated search platforms for improved user experience"
+          ]
+        },
+        "reusability": {
+          "summary": "Search infrastructure is corporate; index schema is domain-specific",
+          "content": [
+            "Enterprise search is shared across council services",
+            "The specific index schema, facets, and spatial search configuration are planning-specific"
+          ],
+          "confidence": "high"
+        }
+      }
     }
   ],
   "containers": [
@@ -1621,7 +2099,14 @@ window.DM_DATA = {
         "portal_spatial",
         "portal_forms",
         "rules_check",
-        "rules_engine"
+        "rules_engine",
+        "portal_fee_rules",
+        "portal_validation_checklist",
+        "portal_constraint_rules",
+        "identity_access",
+        "api_gateway",
+        "cms_payment",
+        "gis"
       ]
     },
     {
@@ -1638,7 +2123,10 @@ window.DM_DATA = {
         "gis",
         "doc_mgmt",
         "cms_conditions",
-        "cms_reporting"
+        "cms_reporting",
+        "identity_access",
+        "api_gateway",
+        "bi_reporting"
       ]
     },
     {
@@ -1647,7 +2135,12 @@ window.DM_DATA = {
       "componentIds": [
         "consult_public",
         "consult_statutory",
-        "notify_dispatch"
+        "notify_dispatch",
+        "consult_consultee_rules",
+        "public_engagement",
+        "inbound_messaging",
+        "api_gateway",
+        "portal_forms"
       ]
     },
     {
@@ -1657,7 +2150,9 @@ window.DM_DATA = {
         "enforce_investigate",
         "enforce_action",
         "notify_dispatch",
-        "doc_mgmt"
+        "doc_mgmt",
+        "identity_access",
+        "portal_forms"
       ]
     },
     {
@@ -1667,7 +2162,10 @@ window.DM_DATA = {
         "pubrec_register",
         "doc_mgmt",
         "pubrec_data",
-        "pubrec_spatial"
+        "pubrec_spatial",
+        "api_gateway",
+        "search_public_access",
+        "gis"
       ]
     }
   ],
@@ -1738,19 +2236,9 @@ window.DM_DATA = {
       "processOrder": 6
     },
     {
-      "from": "cms_assess",
-      "to": "gis",
-      "type": "data"
-    },
-    {
       "from": "gis",
       "to": "mapping",
       "type": "external"
-    },
-    {
-      "from": "cms_assess",
-      "to": "doc_mgmt",
-      "type": "data"
     },
     {
       "from": "cms_assess",
@@ -1769,11 +2257,6 @@ window.DM_DATA = {
       "to": "cms_conditions",
       "type": "primary",
       "processOrder": 8
-    },
-    {
-      "from": "cms_determ",
-      "to": "doc_mgmt",
-      "type": "data"
     },
     {
       "from": "pubrec_register",
@@ -1796,6 +2279,166 @@ window.DM_DATA = {
       "to": "cms_assess",
       "type": "primary",
       "label": "Public comments"
+    },
+    {
+      "from": "portal_fees",
+      "to": "portal_fee_rules",
+      "type": "uses"
+    },
+    {
+      "from": "portal_fees",
+      "to": "cms_payment",
+      "type": "uses"
+    },
+    {
+      "from": "portal_spatial",
+      "to": "portal_constraint_rules",
+      "type": "uses"
+    },
+    {
+      "from": "portal_spatial",
+      "to": "gis",
+      "type": "uses"
+    },
+    {
+      "from": "rules_check",
+      "to": "portal_validation_checklist",
+      "type": "uses"
+    },
+    {
+      "from": "rules_check",
+      "to": "portal_forms",
+      "type": "uses"
+    },
+    {
+      "from": "rules_check",
+      "to": "rules_engine",
+      "type": "uses"
+    },
+    {
+      "from": "portal_intake",
+      "to": "portal_forms",
+      "type": "uses"
+    },
+    {
+      "from": "portal_intake",
+      "to": "identity_access",
+      "type": "uses"
+    },
+    {
+      "from": "cms_reg",
+      "to": "cms_workflow",
+      "type": "uses"
+    },
+    {
+      "from": "cms_alloc",
+      "to": "cms_workflow",
+      "type": "uses"
+    },
+    {
+      "from": "cms_assess",
+      "to": "gis",
+      "type": "uses"
+    },
+    {
+      "from": "cms_assess",
+      "to": "doc_mgmt",
+      "type": "uses"
+    },
+    {
+      "from": "cms_determ",
+      "to": "cms_workflow",
+      "type": "uses"
+    },
+    {
+      "from": "cms_determ",
+      "to": "notify_dispatch",
+      "type": "uses"
+    },
+    {
+      "from": "cms_determ",
+      "to": "doc_mgmt",
+      "type": "uses"
+    },
+    {
+      "from": "cms_conditions",
+      "to": "cms_workflow",
+      "type": "uses"
+    },
+    {
+      "from": "cms_conditions",
+      "to": "notify_dispatch",
+      "type": "uses"
+    },
+    {
+      "from": "cms_reporting",
+      "to": "bi_reporting",
+      "type": "uses"
+    },
+    {
+      "from": "consult_public",
+      "to": "public_engagement",
+      "type": "uses"
+    },
+    {
+      "from": "consult_public",
+      "to": "portal_forms",
+      "type": "uses"
+    },
+    {
+      "from": "consult_statutory",
+      "to": "notify_dispatch",
+      "type": "uses"
+    },
+    {
+      "from": "consult_statutory",
+      "to": "inbound_messaging",
+      "type": "uses"
+    },
+    {
+      "from": "consult_statutory",
+      "to": "consult_consultee_rules",
+      "type": "uses"
+    },
+    {
+      "from": "enforce_investigate",
+      "to": "portal_forms",
+      "type": "uses"
+    },
+    {
+      "from": "enforce_investigate",
+      "to": "doc_mgmt",
+      "type": "uses"
+    },
+    {
+      "from": "enforce_action",
+      "to": "notify_dispatch",
+      "type": "uses"
+    },
+    {
+      "from": "enforce_action",
+      "to": "doc_mgmt",
+      "type": "uses"
+    },
+    {
+      "from": "pubrec_register",
+      "to": "doc_mgmt",
+      "type": "uses"
+    },
+    {
+      "from": "pubrec_register",
+      "to": "search_public_access",
+      "type": "uses"
+    },
+    {
+      "from": "pubrec_data",
+      "to": "api_gateway",
+      "type": "uses"
+    },
+    {
+      "from": "pubrec_spatial",
+      "to": "gis",
+      "type": "uses"
     }
   ]
 };
