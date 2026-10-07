@@ -310,7 +310,7 @@
     var tagText = comp.reusable === true ? 'Reusable' : 'Domain-specific';
     html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
 
-    // LGAM layer tag
+    // LGAM domain link
     if (comp.lgam) {
       var layerAnchors = {
         'Capabilities': 'capabilities',
@@ -324,7 +324,7 @@
         'Corporate Areas': 'corporate-areas'
       };
       var anchor = layerAnchors[comp.lgam.layer] || '';
-      html.push('  <a class="govuk-link" href="../../../../index.html#' + anchor + '"><span class="govuk-tag govuk-tag--blue govuk-!-margin-left-1">' + self.escapeHtml(comp.lgam.layer) + ': ' + self.escapeHtml(comp.lgam.domain) + '</span></a>');
+      html.push('  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-top-2 govuk-!-margin-bottom-0" style="color:#505a5f;">LGAM: <a class="govuk-link" href="../../../../index.html#' + anchor + '">' + self.escapeHtml(comp.lgam.domain) + ' &rsaquo;</a></p>');
     }
 
     if (comp.detail) {
