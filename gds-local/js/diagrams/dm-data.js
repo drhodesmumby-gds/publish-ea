@@ -94,6 +94,10 @@ window.DM_DATA = {
           "label": "Submit application",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -149,6 +153,10 @@ window.DM_DATA = {
           "label": "Calculate fee",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Payments"
       }
     },
     {
@@ -204,6 +212,10 @@ window.DM_DATA = {
           "label": "Check constraints",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Geospatial data"
       }
     },
     {
@@ -265,6 +277,10 @@ window.DM_DATA = {
           "label": "Validate application",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -317,6 +333,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Forms"
       }
     },
     {
@@ -380,6 +400,10 @@ window.DM_DATA = {
           "label": "Register application",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -439,6 +463,10 @@ window.DM_DATA = {
           "label": "Allocate to officer",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Workflow"
       }
     },
     {
@@ -497,6 +525,10 @@ window.DM_DATA = {
           "label": "Assess against policy",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -557,6 +589,10 @@ window.DM_DATA = {
           "label": "Determine application",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -615,6 +651,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Payments"
       }
     },
     {
@@ -674,6 +714,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Workflow"
       }
     },
     {
@@ -732,66 +776,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
-      }
-    },
-    {
-      "id": "cms_docmgmt",
-      "label": "Document Management",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
-      "containers": [
-        "CMS"
-      ],
-      "detail": {
-        "purpose": {
-          "summary": "Stores and indexes the large volume of planning documents",
-          "content": [
-            "A single major planning application can generate hundreds of documents: architectural drawings, design and access statements, environmental impact assessments, arboricultural surveys, consultation responses, officer reports, committee minutes, and the decision notice with conditions",
-            "Each document must be indexed with metadata (document type, application reference, date received, version) and made publicly accessible via the planning register &mdash; with PII redacted from financial data, personal addresses, and signatures",
-            "Under legacy systems, Technical Support Officers manually open, read, name, classify, and file each uploaded PDF &mdash; a process that consumes a significant proportion of administrative time and is highly error-prone",
-            "This component uses the corporate <a class=\"govuk-link\" href=\"../../../../index.html#capabilities\">Document Management</a> infrastructure but applies planning-specific indexing taxonomy and statutory retention rules (planning documents must be retained for the lifetime of the building)"
-          ]
-        },
-        "functions": {
-          "summary": "Upload, indexing, versioning, redaction, and retention",
-          "items": [
-            "<strong>Upload and storage</strong> &mdash; ingests documents from the submission portal, officer uploads, and consultation responses. Must handle large files (architectural plans can exceed 50MB) and diverse formats (PDF, DWG, TIFF, JPEG)",
-            "<strong>Metadata indexing</strong> &mdash; classifies each document by type (e.g. &ldquo;Flood Risk Assessment&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Consultation Response &mdash; EA&rdquo;) and links it to the correct application reference, enabling search and retrieval across the register",
-            "<strong>Version control</strong> &mdash; tracks amended plans and resubmissions, ensuring officers assess the correct version and the public register shows the latest approved drawings",
-            "<strong>PII redaction</strong> &mdash; removes personal data (signatures, financial details, personal addresses) before documents are published on the public access website",
-            "<strong>Statutory retention</strong> &mdash; planning documents must be retained indefinitely (for the lifetime of the development) per records management guidance, unlike many other council documents with fixed retention periods"
-          ]
-        },
-        "landscape": {
-          "summary": "Built into back-office or corporate EDM; AI classification emerging",
-          "content": [
-            "Legacy back-office systems (Idox, NEC) include an integrated document store, but it typically operates as a file repository with minimal metadata &mdash; officers must manually name and classify every uploaded file",
-            "Some authorities use a separate corporate Electronic Document Management (EDM) system (e.g. OpenText, SharePoint) with the back-office linking to documents via reference IDs",
-            "Manual indexing is consistently cited as one of the most time-consuming administrative tasks in user research &mdash; officers report spending hours per day naming and filing PDFs",
-            "<strong>Emerging:</strong> MHCLG&rsquo;s Extract tool uses ML to automatically classify planning documents by type. AI-driven parsing can extract structured data (floor areas, unit counts, materials) from unstructured PDFs, potentially eliminating the need for manual data re-entry"
-          ]
-        },
-        "reusability": {
-          "summary": "Storage infrastructure shared; taxonomy and retention are DM-specific",
-          "content": [
-            "The storage, retrieval, and version control infrastructure is a corporate capability used across the entire council &mdash; legal, finance, housing, and social care all rely on the same underlying EDM platform",
-            "What is DM-specific is the document type taxonomy (the classification scheme for planning documents: &ldquo;Location Plan&rdquo;, &ldquo;Block Plan&rdquo;, &ldquo;Design and Access Statement&rdquo;, etc.) and the statutory retention rules",
-            "Building control shares some document types (structural calculations, building regulations compliance certificates) but uses a different classification scheme and retention schedule",
-            "AI-powered document classification is potentially reusable across any service that receives large volumes of unstructured documents, though the training data and classification model would need to be service-specific"
-          ],
-          "confidence": "high"
-        }
       },
-      "views": {
-        "container": {
-          "label": "Document Management",
-          "showTags": true
-        },
-        "process": {
-          "visible": false
-        }
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Geospatial data"
       }
     },
     {
@@ -849,6 +837,10 @@ window.DM_DATA = {
           "label": "Manage conditions",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -906,6 +898,10 @@ window.DM_DATA = {
           "label": "Generate reports",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Business intelligence and analytics"
       }
     },
     {
@@ -966,6 +962,10 @@ window.DM_DATA = {
           "label": "Collect public comments",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -1028,6 +1028,10 @@ window.DM_DATA = {
           "label": "Consult statutory bodies",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -1084,6 +1088,10 @@ window.DM_DATA = {
           "label": "Investigate breach",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -1142,6 +1150,10 @@ window.DM_DATA = {
           "label": "Issue enforcement notice",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Business Areas",
+        "domain": "Planning and development"
       }
     },
     {
@@ -1202,61 +1214,10 @@ window.DM_DATA = {
           "label": "Update planning register",
           "showTags": false
         }
-      }
-    },
-    {
-      "id": "pubrec_archive",
-      "label": "Document Archive",
-      "type": [
-        "technology"
-      ],
-      "reusable": true,
-      "containers": [
-        "PUBREC"
-      ],
-      "detail": {
-        "purpose": {
-          "summary": "Archives decision documents and application records",
-          "content": [
-            "Long-term storage of decision notices, officer reports, and application documents",
-            "Meets statutory retention requirements",
-            "Supports land charges searches and FOI requests"
-          ]
-        },
-        "functions": {
-          "summary": "Archival, retention, retrieval for searches",
-          "items": [
-            "Decision document archival",
-            "Statutory retention management",
-            "Document retrieval for land charges searches",
-            "FOI request support"
-          ]
-        },
-        "landscape": {
-          "summary": "Corporate document management or dedicated records system",
-          "content": [
-            "May use the same document management platform as CMS",
-            "Some councils have dedicated records management systems",
-            "Retention policies are council-wide but planning has specific statutory requirements"
-          ]
-        },
-        "reusability": {
-          "summary": "Document archival is a corporate capability",
-          "content": [
-            "Archival and retention management is shared across all council services",
-            "The specific retention schedules and retrieval patterns are domain-specific"
-          ],
-          "confidence": "high"
-        }
       },
-      "views": {
-        "container": {
-          "label": "Document Archive",
-          "showTags": true
-        },
-        "process": {
-          "visible": false
-        }
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Document and records management"
       }
     },
     {
@@ -1314,6 +1275,10 @@ window.DM_DATA = {
           "label": "Publish data",
           "showTags": false
         }
+      },
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Data governance and quality"
       }
     },
     {
@@ -1368,6 +1333,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Geospatial data"
       }
     },
     {
@@ -1423,6 +1392,10 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Forms"
       }
     },
     {
@@ -1536,6 +1509,105 @@ window.DM_DATA = {
         "process": {
           "visible": false
         }
+      },
+      "lgam": {
+        "layer": "Capabilities",
+        "domain": "Notifications"
+      }
+    },
+    {
+      "id": "doc_mgmt",
+      "label": "Document Management",
+      "type": [
+        "technology"
+      ],
+      "reusable": true,
+      "containers": [
+        "CMS",
+        "ENFORCE",
+        "PUBREC"
+      ],
+      "lgam": {
+        "layer": "Data and Information",
+        "domain": "Document and records management"
+      },
+      "views": {
+        "container": {
+          "label": "Document Management",
+          "showTags": true
+        },
+        "process": {
+          "visible": false
+        }
+      },
+      "detail": {
+        "purpose": {
+          "summary": "Stores, indexes, and manages documents throughout their lifecycle",
+          "content": [
+            "Storage, indexing, versioning, and retrieval of documents",
+            "Supports both active operational use and long-term archival",
+            "May be a corporate EDRMS or built into the case management platform"
+          ]
+        },
+        "functions": {
+          "summary": "Upload, indexing, versioning, retention, retrieval",
+          "items": [
+            "Document upload and storage",
+            "Metadata indexing and classification",
+            "Version control",
+            "Statutory retention management",
+            "Retrieval for land charges searches and FOI requests"
+          ]
+        },
+        "landscape": {
+          "summary": "Corporate EDM system or CMS-integrated; AI classification emerging",
+          "content": [
+            "Typically integrated within the case management system or via a corporate EDM",
+            "Manual indexing of documents is a major pain point identified in user research",
+            "Emerging: ML-powered document classification and parsing (MHCLG Extract tool)"
+          ]
+        },
+        "reusability": {
+          "summary": "Corporate capability; indexing taxonomy is domain-specific",
+          "content": [
+            "Document management is a corporate capability shared across all council services",
+            "The specific indexing taxonomy, retention schedules, and retrieval patterns differ per business area",
+            "The underlying storage and retrieval infrastructure is shared"
+          ],
+          "confidence": "high"
+        },
+        "containerOverrides": {
+          "CMS": {
+            "purpose": {
+              "summary": "Stores application documents during active processing",
+              "content": [
+                "Architectural plans, supporting statements, environmental reports",
+                "Consultation responses and officer reports",
+                "Decision notices and condition discharge documents"
+              ]
+            }
+          },
+          "ENFORCE": {
+            "purpose": {
+              "summary": "Stores enforcement evidence and legal correspondence",
+              "content": [
+                "Site visit photographs and evidence documentation",
+                "Enforcement notices and legal correspondence",
+                "Appeal documentation and prosecution case files"
+              ]
+            }
+          },
+          "PUBREC": {
+            "purpose": {
+              "summary": "Archives decision records for long-term retention",
+              "content": [
+                "Long-term storage of decision notices and officer reports",
+                "Meets statutory retention requirements",
+                "Supports land charges searches and FOI requests"
+              ]
+            }
+          }
+        }
       }
     }
   ],
@@ -1564,7 +1636,7 @@ window.DM_DATA = {
         "notify_dispatch",
         "cms_workflow",
         "gis",
-        "cms_docmgmt",
+        "doc_mgmt",
         "cms_conditions",
         "cms_reporting"
       ]
@@ -1584,7 +1656,8 @@ window.DM_DATA = {
       "componentIds": [
         "enforce_investigate",
         "enforce_action",
-        "notify_dispatch"
+        "notify_dispatch",
+        "doc_mgmt"
       ]
     },
     {
@@ -1592,7 +1665,7 @@ window.DM_DATA = {
       "label": "Publication and Records",
       "componentIds": [
         "pubrec_register",
-        "pubrec_archive",
+        "doc_mgmt",
         "pubrec_data",
         "pubrec_spatial"
       ]
@@ -1670,18 +1743,13 @@ window.DM_DATA = {
       "type": "data"
     },
     {
-      "from": "portal_spatial",
-      "to": "gis",
-      "type": "data"
-    },
-    {
       "from": "gis",
       "to": "mapping",
       "type": "external"
     },
     {
       "from": "cms_assess",
-      "to": "cms_docmgmt",
+      "to": "doc_mgmt",
       "type": "data"
     },
     {
@@ -1704,7 +1772,7 @@ window.DM_DATA = {
     },
     {
       "from": "cms_determ",
-      "to": "pubrec_archive",
+      "to": "doc_mgmt",
       "type": "data"
     },
     {

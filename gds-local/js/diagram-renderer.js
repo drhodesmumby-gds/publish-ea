@@ -310,6 +310,23 @@
     var tagText = comp.reusable === true ? 'Reusable' : 'Domain-specific';
     html.push('  <span class="govuk-tag ' + tagClass + '">' + tagText + '</span>');
 
+    // LGAM layer tag
+    if (comp.lgam) {
+      var layerAnchors = {
+        'Capabilities': 'capabilities',
+        'Business Areas': 'business-areas',
+        'Data and Information': 'data-information',
+        'Integration': 'integration',
+        'Security': 'security',
+        'Foundational Technology': 'foundational-technology',
+        'Public Channels': 'public-channels',
+        'Council Interfaces': 'council-interfaces',
+        'Corporate Areas': 'corporate-areas'
+      };
+      var anchor = layerAnchors[comp.lgam.layer] || '';
+      html.push('  <a class="govuk-link" href="../../../../index.html#' + anchor + '"><span class="govuk-tag govuk-tag--blue govuk-!-margin-left-1">' + self.escapeHtml(comp.lgam.layer) + ': ' + self.escapeHtml(comp.lgam.domain) + '</span></a>');
+    }
+
     if (comp.detail) {
       html.push('  <div class="govuk-accordion govuk-!-margin-top-3" data-module="govuk-accordion" id="' + accId + '">');
 
