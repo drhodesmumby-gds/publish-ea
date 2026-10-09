@@ -212,12 +212,66 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
  * Arranges Core containers on Tier 0 (topological spine)
  * Arranges Branch containers on Tier 1+ using 1D greedy interval scheduling.
  */
-export function computeMacroLayout(containers, interContainerEdges, { originX = 0, originY = 0 } = {}) {
-  const containerMap = new Map(containers.map(c => [c.id, { ...c }]));
+export function computeMacroLayout(containers, interContainerEdges = [], { originX = 0, originY = 0 } = {}) {
+  const containerMap = new Map(containers.map(c => [
+    c.id,
+    {
+      ...c,
+      width: c.width || 400,
+      height: c.height || 300,
+    }
+  ]));
 
   // 1. Separate Core and Branch/Satellite
   const coreContainers = Array.from(containerMap.values()).filter(c => c.role === 'core');
   const branchContainers = Array.from(containerMap.values()).filter(c => c.role !== 'core');
+
+  // Handle case with 0 core containers: treat branch containers as primary horizontal tier (Tier 0)
+  if (coreContainers.length === 0) {
+    const branchGraph = new Map(branchContainers.map(c => [c.id, []]));
+    const branchInDegree = new Map(branchContainers.map(c => [c.id, 0]));
+
+    for (const edge of interContainerEdges) {
+      if (branchGraph.has(edge.start) && branchGraph.has(edge.end)) {
+        branchGraph.get(edge.start).push(edge.end);
+        branchInDegree.set(edge.end, (branchInDegree.get(edge.end) || 0) + 1);
+      }
+    }
+
+    const queue = branchContainers.filter(c => branchInDegree.get(c.id) === 0).map(c => c.id);
+    const orderedBranchIds = [];
+    while (queue.length > 0) {
+      const currId = queue.shift();
+      orderedBranchIds.push(currId);
+      for (const nextId of (branchGraph.get(currId) || [])) {
+        branchInDegree.set(nextId, branchInDegree.get(nextId) - 1);
+        if (branchInDegree.get(nextId) === 0) queue.push(nextId);
+      }
+    }
+    for (const c of branchContainers) {
+      if (!orderedBranchIds.includes(c.id)) orderedBranchIds.push(c.id);
+    }
+
+    let maxBranchHeight = 0;
+    for (const c of branchContainers) maxBranchHeight = Math.max(maxBranchHeight, c.height || 300);
+
+    let currentBranchX = originX;
+    const tier0Y = originY + maxBranchHeight / 2;
+
+    for (const id of orderedBranchIds) {
+      const c = containerMap.get(id);
+      const w = c.width || 400;
+      const h = c.height || 300;
+      c.width = w;
+      c.height = h;
+      c.x = currentBranchX + w / 2;
+      c.y = tier0Y;
+      c.tier = 0;
+      currentBranchX += w + CONFIG.coreSpineGapX;
+    }
+
+    return Array.from(containerMap.values());
+  }
 
   // 2. Order Core containers via topological sort on inter-container edges
   const coreGraph = new Map(coreContainers.map(c => [c.id, []]));
@@ -246,18 +300,24 @@ export function computeMacroLayout(containers, interContainerEdges, { originX = 
 
   // 3. Position Tier 0 (Core Spine)
   let maxCoreHeight = 0;
-  for (const c of coreContainers) maxCoreHeight = Math.max(maxCoreHeight, c.height);
+  for (const c of coreContainers) maxCoreHeight = Math.max(maxCoreHeight, c.height || 300);
 
   let currentCoreX = originX;
   const tier0Y = originY + maxCoreHeight / 2;
 
   for (const id of orderedCoreIds) {
     const c = containerMap.get(id);
-    c.x = currentCoreX + c.width / 2;
+    const w = c.width || 400;
+    const h = c.height || 300;
+    c.width = w;
+    c.height = h;
+    c.x = currentCoreX + w / 2;
     c.y = tier0Y;
     c.tier = 0;
-    currentCoreX += c.width + CONFIG.coreSpineGapX;
+    currentCoreX += w + CONFIG.coreSpineGapX;
   }
+
+  const coreSpineCenterX = originX + (currentCoreX - CONFIG.coreSpineGapX - originX) / 2;
 
   // 4. Calculate Anchors for Branch Containers
   const branchAnchors = new Map();
@@ -268,7 +328,7 @@ export function computeMacroLayout(containers, interContainerEdges, { originX = 
       if (edge.end === b.id && containerMap.get(edge.start)?.role === 'core') connectedCoreIds.add(edge.start);
     }
 
-    let anchorX = currentCoreX / 2; // fallback center
+    let anchorX = coreSpineCenterX; // fallback center
     if (connectedCoreIds.size > 0) {
       let sumX = 0;
       for (const coreId of connectedCoreIds) {
@@ -287,7 +347,11 @@ export function computeMacroLayout(containers, interContainerEdges, { originX = 
 
   for (const b of sortedBranches) {
     const anchorX = branchAnchors.get(b.id);
-    const halfW = b.width / 2;
+    const w = b.width || 400;
+    const h = b.height || 300;
+    b.width = w;
+    b.height = h;
+    const halfW = w / 2;
     const desiredStart = anchorX - halfW;
     const desiredEnd = anchorX + halfW;
 
@@ -296,12 +360,12 @@ export function computeMacroLayout(containers, interContainerEdges, { originX = 
 
     while (!placedInTier) {
       const intervals = tierIntervals[assignedTier] || [];
-      const hasCollision = intervals.some(inv => !(desiredEnd + CONFIG.coreSpineGapX < inv.start || desiredStart - CONFIG.coreSpineGapX > inv.end));
+      const hasCollision = intervals.some(inv => !(desiredEnd + CONFIG.coreSpineGapX <= inv.start || desiredStart - CONFIG.coreSpineGapX >= inv.end));
 
       if (!hasCollision) {
         if (!tierIntervals[assignedTier]) tierIntervals[assignedTier] = [];
         tierIntervals[assignedTier].push({ start: desiredStart, end: desiredEnd });
-        tierMaxHeights[assignedTier] = Math.max(tierMaxHeights[assignedTier] || 0, b.height);
+        tierMaxHeights[assignedTier] = Math.max(tierMaxHeights[assignedTier] || 0, h);
         b.tier = assignedTier;
         b.x = anchorX;
         placedInTier = true;

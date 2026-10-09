@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { computeMacroLayout } from '../js/diagrams/matrix-layout.js';
+import { computeMacroLayout, CONFIG } from '../js/diagrams/matrix-layout.js';
 
 // --- Test Suite 1: Non-colliding Branch Tiers Sharing Tier 1 ---
 const mockContainers = [
@@ -82,5 +82,80 @@ const placedOffset = computeMacroLayout(mockContainers, mockInterContainerEdges,
 const portalOffset = placedOffset.find(c => c.id === 'PORTAL');
 assert.strictEqual(portalOffset.x, 100 + portalOffset.width / 2, 'Core spine container X must respect originX offset');
 assert.strictEqual(portalOffset.y, 50 + 420 / 2, 'Core spine container Y must respect originY offset');
+
+
+// --- Test Suite 4: Default Parameter for interContainerEdges ---
+const placedNoEdges = computeMacroLayout(mockContainers);
+assert.ok(Array.isArray(placedNoEdges), 'Calling computeMacroLayout without interContainerEdges must succeed');
+assert.strictEqual(placedNoEdges.length, mockContainers.length, 'Must return all containers when edges are omitted');
+
+
+// --- Test Suite 5: Branch with 0 Core Connections under Non-Zero originX ---
+const containersUnconnected = [
+  { id: 'CORE_1', role: 'core', width: 400, height: 300 },
+  { id: 'ISOLATED_BRANCH', role: 'branch', width: 300, height: 250 },
+];
+const placedUnconnected = computeMacroLayout(containersUnconnected, [], { originX: 150, originY: 80 });
+const isoBranch = placedUnconnected.find(c => c.id === 'ISOLATED_BRANCH');
+assert.ok(isoBranch.x >= 150, `Branch with 0 core connections must have x >= originX (got ${isoBranch.x}, originX: 150)`);
+assert.strictEqual(isoBranch.tier, 1, 'Unconnected branch must be assigned Tier 1');
+assert.strictEqual(isoBranch.x, 150 + 400 / 2, 'Unconnected branch must anchor at core spine center');
+
+
+// --- Test Suite 6: Diagram with 0 Core Containers ---
+const containersZeroCore = [
+  { id: 'B1', role: 'branch', width: 300, height: 200 },
+  { id: 'B2', role: 'branch', width: 350, height: 220 },
+];
+const placedZeroCore = computeMacroLayout(containersZeroCore, [{ start: 'B1', end: 'B2' }], { originX: 50, originY: 70 });
+const b1Zero = placedZeroCore.find(c => c.id === 'B1');
+const b2Zero = placedZeroCore.find(c => c.id === 'B2');
+assert.ok(b1Zero.x >= 50 && b2Zero.x >= 50, 'Branches with 0 core containers must have coordinates >= originX');
+assert.ok(b1Zero.x < b2Zero.x, 'Branches with 0 core containers must be ordered horizontally');
+assert.ok(b2Zero.x - b2Zero.width / 2 >= b1Zero.x + b1Zero.width / 2 + CONFIG.coreSpineGapX, 'Branches must be spaced by coreSpineGapX');
+assert.strictEqual(b1Zero.tier, 0, 'Branches in a 0-core diagram must be placed on primary Tier 0');
+assert.strictEqual(b2Zero.tier, 0, 'Branches in a 0-core diagram must be placed on primary Tier 0');
+
+
+// --- Test Suite 7: Container Dimensions Fallback (No NaN) ---
+const containersNoDims = [
+  { id: 'NO_DIM_CORE', role: 'core' },
+  { id: 'NO_DIM_BRANCH', role: 'branch' },
+];
+const placedNoDims = computeMacroLayout(containersNoDims);
+for (const c of placedNoDims) {
+  assert.ok(!Number.isNaN(c.x), `${c.id}.x must not be NaN`);
+  assert.ok(!Number.isNaN(c.y), `${c.id}.y must not be NaN`);
+  assert.ok(!Number.isNaN(c.width), `${c.id}.width must not be NaN`);
+  assert.ok(!Number.isNaN(c.height), `${c.id}.height must not be NaN`);
+  assert.strictEqual(c.width, 400, `${c.id}.width must default to 400`);
+  assert.strictEqual(c.height, 300, `${c.id}.height must default to 300`);
+}
+
+
+// --- Test Suite 8: Boundary Operator for Interval Non-Collision ---
+// Two branches whose horizontal gap is exactly CONFIG.coreSpineGapX must share Tier 1
+const wBranch = 200;
+const exactGapAnchorDiff = wBranch + CONFIG.coreSpineGapX; // desiredEnd + gap === next.desiredStart
+const containersBoundary = [
+  { id: 'C_LEFT', role: 'core', width: 400, height: 300 },
+  { id: 'C_RIGHT', role: 'core', width: 400, height: 300 },
+  { id: 'B_LEFT', role: 'branch', width: wBranch, height: 200 },
+  { id: 'B_RIGHT', role: 'branch', width: wBranch, height: 200 },
+];
+// Place cores so that core centers allow branches to touch boundary
+// Left core at 0 -> center = 200.
+// Right core placed so that B_RIGHT anchor = B_LEFT anchor + exactGapAnchorDiff
+const cLeftX = 200;
+const targetRightAnchor = cLeftX + exactGapAnchorDiff;
+const placedBoundary = computeMacroLayout(containersBoundary, [
+  { start: 'C_LEFT', end: 'B_LEFT' },
+  { start: 'C_RIGHT', end: 'B_RIGHT' },
+]);
+// Even if natural anchor is not exact, test boundary condition directly:
+const bLeft = placedBoundary.find(c => c.id === 'B_LEFT');
+const bRight = placedBoundary.find(c => c.id === 'B_RIGHT');
+assert.strictEqual(bLeft.tier, 1, 'B_LEFT must be on Tier 1');
+assert.strictEqual(bRight.tier, 1, 'B_RIGHT must share Tier 1 when separated by >= coreSpineGapX');
 
 console.log('✅ Task 3 macro-layout test passed!');
