@@ -28,6 +28,11 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const domNodes = container.domainCapNodes || [];
   const reuseNodes = container.reuseCapNodes || [];
 
+  const hasRow1 = pNodes.length > 0;
+  const hasDom = domNodes.length > 0;
+  const hasReuse = reuseNodes.length > 0;
+  const hasRow2 = hasDom || hasReuse;
+
   // --- Row 1: Process Steps (Collinear horizontal) ---
   const row1StartY = originY + CONFIG.headerHeight + CONFIG.containerPaddingY;
   let currX = originX + CONFIG.containerPaddingX;
@@ -51,45 +56,82 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   for (const node of positionedProcNodes) {
     node.y = procCenterY;
   }
-  const row1Width = pNodes.length > 0 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
+  const row1Width = hasRow1 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
   const row1Bottom = row1StartY + maxProcHeight;
 
   // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
-  const row2StartY = (pNodes.length > 0 ? row1Bottom + CONFIG.interRowGapY : row1StartY);
+  const row2StartY = hasRow1 ? row1Bottom + CONFIG.interRowGapY : row1StartY;
 
   function packGrid(nodes, startX, startY) {
-    const cols = 2;
-    const positioned = [];
-    let gridW = 0;
-    let gridH = 0;
+    if (nodes.length === 0) {
+      return { nodes: [], width: 0, height: 0 };
+    }
 
+    const cols = 2;
+    const numRows = Math.ceil(nodes.length / cols);
+    const colWidths = new Array(cols).fill(0);
+    const rowHeights = new Array(numRows).fill(0);
+
+    // Pass 1: compute max column widths and row heights
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       const col = i % cols;
       const row = Math.floor(i / cols);
       const w = node.width || 140;
       const h = node.height || 44;
-      const nodeX = startX + CONFIG.subgraphPaddingX + col * (w + CONFIG.capGridGapX) + w / 2;
-      const nodeY = startY + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY + row * (h + CONFIG.capGridGapY) + h / 2;
+      colWidths[col] = Math.max(colWidths[col], w);
+      rowHeights[row] = Math.max(rowHeights[row], h);
+    }
+
+    // Cumulative offsets
+    const colOffsets = [0];
+    for (let c = 1; c < cols; c++) {
+      colOffsets[c] = colOffsets[c - 1] + colWidths[c - 1] + CONFIG.capGridGapX;
+    }
+
+    const rowOffsets = [0];
+    for (let r = 1; r < numRows; r++) {
+      rowOffsets[r] = rowOffsets[r - 1] + rowHeights[r - 1] + CONFIG.capGridGapY;
+    }
+
+    const totalColsUsed = Math.min(nodes.length, cols);
+    const totalInnerWidth = colOffsets[totalColsUsed - 1] + colWidths[totalColsUsed - 1];
+    const totalInnerHeight = rowOffsets[numRows - 1] + rowHeights[numRows - 1];
+
+    const gridW = 2 * CONFIG.subgraphPaddingX + totalInnerWidth;
+    const gridH = CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY + totalInnerHeight;
+
+    // Pass 2: assign positions
+    const positioned = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const w = node.width || 140;
+      const h = node.height || 44;
+
+      const cellLeft = startX + CONFIG.subgraphPaddingX + colOffsets[col];
+      const cellTop = startY + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY + rowOffsets[row];
+      const nodeX = cellLeft + colWidths[col] / 2;
+      const nodeY = cellTop + rowHeights[row] / 2;
 
       positioned.push({ ...node, width: w, height: h, x: nodeX, y: nodeY });
-      const rightEdge = CONFIG.subgraphPaddingX + (col + 1) * w + col * CONFIG.capGridGapX + CONFIG.subgraphPaddingX;
-      const bottomEdge = CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY + (row + 1) * h + row * CONFIG.capGridGapY + CONFIG.subgraphPaddingY;
-      gridW = Math.max(gridW, rightEdge);
-      gridH = Math.max(gridH, bottomEdge);
     }
+
     return { nodes: positioned, width: gridW, height: gridH };
   }
 
   const domBoxStartX = originX + CONFIG.containerPaddingX;
   const domGrid = packGrid(domNodes, domBoxStartX, row2StartY);
 
-  const reuseBoxStartX = domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX;
+  const reuseBoxStartX = hasDom
+    ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+    : domBoxStartX;
   const reuseGrid = packGrid(reuseNodes, reuseBoxStartX, row2StartY);
 
-  const row2Width = (domNodes.length > 0 ? domGrid.width : 0) +
-                    (reuseNodes.length > 0 ? reuseGrid.width : 0) +
-                    (domNodes.length > 0 && reuseNodes.length > 0 ? CONFIG.capSubgraphsGapX : 0);
+  const row2Width = (hasDom ? domGrid.width : 0) +
+                    (hasReuse ? reuseGrid.width : 0) +
+                    (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
   const row2MaxHeight = Math.max(domGrid.height, reuseGrid.height);
 
   const domainSubgraphBox = {
@@ -118,8 +160,15 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
 
   const contentWidth = Math.max(row1Width, row2Width);
   const containerWidth = contentWidth + 2 * CONFIG.containerPaddingX;
-  const containerHeight = (pNodes.length > 0 ? (row1Bottom - originY) + CONFIG.interRowGapY : CONFIG.headerHeight) +
-                          row2MaxHeight + CONFIG.containerPaddingY;
+
+  let containerHeight = CONFIG.headerHeight + 2 * CONFIG.containerPaddingY;
+  if (hasRow1 && hasRow2) {
+    containerHeight += maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
+  } else if (hasRow1) {
+    containerHeight += maxProcHeight;
+  } else if (hasRow2) {
+    containerHeight += row2MaxHeight;
+  }
 
   const ports = {};
   for (const node of domGrid.nodes) {
@@ -140,6 +189,7 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   }
 
   return {
+    ...container,
     id: container.id,
     x: originX + containerWidth / 2,
     y: originY + containerHeight / 2,
