@@ -1,0 +1,175 @@
+import assert from 'node:assert';
+import { routeMatrixEdges } from '../js/diagrams/matrix-layout.js';
+
+// =========================================================================
+// Suite 1: Core Plan Tests (Collinear intra-process & confluent capability)
+// =========================================================================
+const mockNodes = {
+  // Row 1 Process Steps
+  cms_reg: { id: 'cms_reg', x: 100, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+  cms_alloc: { id: 'cms_alloc', x: 260, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+  cms_assess: { id: 'cms_assess', x: 420, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+  // Row 2 Capabilities
+  cms_workflow: { id: 'cms_workflow', x: 100, y: 300, width: 120, height: 44, containerId: 'CMS', type: 'capability' },
+  notify_dispatch: { id: 'notify_dispatch', x: 300, y: 300, width: 120, height: 44, containerId: 'CMS', type: 'capability' },
+};
+
+const mockPorts = {
+  cms_workflow: { x: 100, y: 240, nodeId: 'cms_workflow' },
+  notify_dispatch: { x: 300, y: 240, nodeId: 'notify_dispatch' },
+};
+
+const mockEdges = [
+  // Class 1: Intra-Process (Collinear)
+  { id: 'e1', start: 'cms_reg', end: 'cms_alloc', type: 'intra_process' },
+  // Class 2: Out-Degree Fork (cms_alloc uses both workflow and notify)
+  { id: 'e2', start: 'cms_alloc', end: 'cms_workflow', type: 'capability_use' },
+  { id: 'e3', start: 'cms_alloc', end: 'notify_dispatch', type: 'capability_use' },
+  // Class 2: In-Degree Merge (both alloc and assess use notify)
+  { id: 'e4', start: 'cms_assess', end: 'notify_dispatch', type: 'capability_use' },
+];
+
+const routed = routeMatrixEdges(mockEdges, mockNodes, mockPorts);
+
+// 1. Intra-process edge must be direct horizontal line
+const e1Points = routed.find(e => e.id === 'e1').points;
+assert.strictEqual(e1Points.length, 2, 'Collinear process edge should have exactly 2 points');
+assert.strictEqual(e1Points[0].y, e1Points[1].y, 'Collinear process edge must be strictly horizontal');
+assert.strictEqual(e1Points[0].x, 100 + 120 / 2, 'Collinear start X should be source East anchor');
+assert.strictEqual(e1Points[1].x, 260 - 120 / 2, 'Collinear end X should be destination West anchor');
+
+// 2. Capability edges must be non-directional (indicated by style or metadata)
+const capEdges = routed.filter(e => e.type === 'capability_use');
+assert.ok(capEdges.every(e => e.isNonDirectional === true), 'Capability use edges must be flagged as non-directional');
+
+// 3. Out-degree fork: e2 and e3 share the source stem leaving cms_alloc
+const e2Points = routed.find(e => e.id === 'e2').points;
+const e3Points = routed.find(e => e.id === 'e3').points;
+assert.strictEqual(e2Points[0].x, e3Points[0].x, 'e2 and e3 must share source X stem');
+assert.strictEqual(e2Points[1].x, e3Points[1].x, 'e2 and e3 must descend together from source');
+
+// 4. In-degree merge: e3 and e4 enter notify_dispatch via the same boundary port
+const e4Points = routed.find(e => e.id === 'e4').points;
+const lastE3Point = e3Points[e3Points.length - 1];
+const lastE4Point = e4Points[e4Points.length - 1];
+assert.strictEqual(lastE3Point.x, lastE4Point.x, 'e3 and e4 must merge into the same destination port X');
+assert.strictEqual(e3Points[3].x, mockPorts.notify_dispatch.x, 'e3 point 3 must transit through boundary port X');
+assert.strictEqual(e4Points[3].x, mockPorts.notify_dispatch.x, 'e4 point 3 must transit through boundary port X');
+
+// 5. Orthogonality check: every segment in routed capability edges must be orthogonal
+for (const e of capEdges) {
+  for (let i = 0; i < e.points.length - 1; i++) {
+    const pA = e.points[i];
+    const pB = e.points[i + 1];
+    const isOrthogonal = (pA.x === pB.x) || (pA.y === pB.y);
+    assert.ok(isOrthogonal, `Segment ${i}->${i + 1} of ${e.id} must be orthogonal (horizontal or vertical)`);
+  }
+}
+
+// =========================================================================
+// Suite 2: Inter-Container Orthogonal Edges
+// =========================================================================
+const interContainerNodes = {
+  cms_determ: { id: 'cms_determ', x: 500, y: 100, width: 140, height: 48, containerId: 'CMS', type: 'process' },
+  pubrec_reg: { id: 'pubrec_reg', x: 800, y: 350, width: 140, height: 48, containerId: 'PUBREC', type: 'process' },
+};
+
+const interContainerEdges = [
+  // Explicit type
+  { id: 'inter1', start: 'cms_determ', end: 'pubrec_reg', type: 'inter_container' },
+  // Implicit type across different containers
+  { id: 'inter2', start: 'cms_determ', end: 'pubrec_reg' },
+];
+
+const routedInter = routeMatrixEdges(interContainerEdges, interContainerNodes, {});
+
+for (const edge of routedInter) {
+  assert.strictEqual(edge.points.length, 4, `Inter-container edge ${edge.id} must have 4 orthogonal step points`);
+  const [p0, p1, p2, p3] = edge.points;
+
+  // Expected endpoints
+  assert.strictEqual(p0.x, 500 + 140 / 2, 'p0.x should be East anchor of source');
+  assert.strictEqual(p0.y, 100, 'p0.y should be Y center of source');
+  assert.strictEqual(p3.x, 800 - 140 / 2, 'p3.x should be West anchor of destination');
+  assert.strictEqual(p3.y, 350, 'p3.y should be Y center of destination');
+
+  // Intermediate step
+  const expectedMidX = (p0.x + p3.x) / 2;
+  assert.strictEqual(p1.x, expectedMidX, 'p1.x should be midX');
+  assert.strictEqual(p1.y, p0.y, 'p1.y should match p0.y (horizontal step)');
+  assert.strictEqual(p2.x, expectedMidX, 'p2.x should be midX');
+  assert.strictEqual(p2.y, p3.y, 'p2.y should match p3.y (vertical step)');
+
+  // Strictly orthogonal segments
+  assert.strictEqual(p0.y, p1.y, 'Segment 0-1 is strictly horizontal');
+  assert.strictEqual(p1.x, p2.x, 'Segment 1-2 is strictly vertical');
+  assert.strictEqual(p2.y, p3.y, 'Segment 2-3 is strictly horizontal');
+}
+
+// =========================================================================
+// Suite 3: Degraded & Missing Nodes
+// =========================================================================
+const degradedEdges = [
+  { id: 'deg1', start: 'missing_source', end: 'cms_reg' },
+  { id: 'deg2', start: 'cms_reg', end: 'missing_dest' },
+  { id: 'deg3', start: 'unknown_src', end: 'unknown_dst' },
+  { id: 'deg4', start: 'node_no_coords', end: 'cms_reg' },
+];
+
+const nodesWithMissingCoords = {
+  ...mockNodes,
+  node_no_coords: { id: 'node_no_coords' }, // x and y undefined
+};
+
+const routedDegraded = routeMatrixEdges(degradedEdges, nodesWithMissingCoords, mockPorts);
+assert.strictEqual(routedDegraded.length, degradedEdges.length, 'All degraded edges must be returned');
+for (const e of routedDegraded) {
+  assert.deepStrictEqual(e.points, [], `Degraded edge ${e.id} must gracefully have empty points array`);
+}
+
+// Default parameters and edge cases without errors
+assert.deepStrictEqual(routeMatrixEdges(), [], 'Default call should return empty array');
+assert.deepStrictEqual(routeMatrixEdges(null), [], 'Null edges should return empty array');
+assert.deepStrictEqual(routeMatrixEdges([]), [], 'Empty edges should return empty array');
+assert.deepStrictEqual(routeMatrixEdges([{ id: 'x', start: 'a', end: 'b' }]), [{ id: 'x', start: 'a', end: 'b', points: [] }], 'Missing nodeMap/portMap handled cleanly');
+assert.deepStrictEqual(routeMatrixEdges([null, undefined, 123]), [], 'Non-object edge items safely skipped');
+
+// =========================================================================
+// Suite 4: Non-Standard Ports Fallback
+// =========================================================================
+const fallbackEdges = [
+  { id: 'fb1', start: 'cms_alloc', end: 'notify_dispatch', type: 'capability_use' },
+];
+
+// Empty port map -> should calculate fallback boundary port
+const routedFallback = routeMatrixEdges(fallbackEdges, mockNodes, {});
+assert.strictEqual(routedFallback.length, 1);
+const fbEdge = routedFallback[0];
+assert.strictEqual(fbEdge.points.length, 5, 'Fallback routing should still produce 5 points');
+
+const dstNode = mockNodes.notify_dispatch;
+const expectedFallbackPortY = dstNode.y - dstNode.height / 2 - 16;
+assert.strictEqual(fbEdge.points[3].x, dstNode.x, 'Fallback port X must align with destination X');
+assert.strictEqual(fbEdge.points[3].y, expectedFallbackPortY, 'Fallback port Y must sit 16px above destination top');
+assert.strictEqual(fbEdge.points[4].y, dstNode.y - dstNode.height / 2, 'Final point connects to capability top');
+
+// =========================================================================
+// Suite 5: Inferred Edge Types (auto-classification)
+// =========================================================================
+const untypedEdges = [
+  // Same container, both process -> intra_process
+  { id: 'untyped_proc', start: 'cms_reg', end: 'cms_alloc' },
+  // Target is capability -> capability_use
+  { id: 'untyped_cap', start: 'cms_alloc', end: 'cms_workflow' },
+];
+
+const routedUntyped = routeMatrixEdges(untypedEdges, mockNodes, mockPorts);
+const procRouted = routedUntyped.find(e => e.id === 'untyped_proc');
+const capRouted = routedUntyped.find(e => e.id === 'untyped_cap');
+
+assert.strictEqual(procRouted.points.length, 2, 'Untyped process edge inferred as collinear intra-process');
+assert.strictEqual(procRouted.points[0].y, procRouted.points[1].y, 'Untyped process edge is horizontal');
+assert.strictEqual(capRouted.isNonDirectional, true, 'Untyped capability edge inferred as capability_use (non-directional)');
+assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 confluent routing points');
+
+console.log('✅ Task 4 edge routing test passed (all suites)!');

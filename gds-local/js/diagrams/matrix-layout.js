@@ -392,3 +392,114 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
   return Array.from(containerMap.values());
 }
 
+/**
+ * Confluent Orthogonal Edge Routing
+ * Routes intra-process collinear edges, capability uses with source-fork and dest-merge,
+ * and inter-container highway corridors.
+ */
+export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
+  if (!Array.isArray(edges)) return [];
+
+  const safeNodeMap = nodeMap || {};
+  const safePortMap = portMap || {};
+  const routedEdges = [];
+
+  for (const edge of edges) {
+    if (!edge || typeof edge !== 'object') continue;
+
+    const src = safeNodeMap[edge.start];
+    const dst = safeNodeMap[edge.end];
+
+    if (!src || !dst || src.x === undefined || src.y === undefined || dst.x === undefined || dst.y === undefined) {
+      routedEdges.push({ ...edge, points: [] });
+      continue;
+    }
+
+    const srcW = src.width ?? 140;
+    const srcH = src.height ?? 48;
+    const dstW = dst.width ?? 140;
+    const dstH = dst.height ?? 44;
+
+    // Classify edge type if not explicitly provided
+    let edgeType = edge.type;
+    if (!edgeType) {
+      if (dst.type && (dst.type === 'capability' || dst.type.startsWith('capability_'))) {
+        edgeType = 'capability_use';
+      } else if (
+        src.containerId &&
+        dst.containerId &&
+        src.containerId === dst.containerId &&
+        (src.type === 'process' || !src.type) &&
+        (dst.type === 'process' || !dst.type)
+      ) {
+        edgeType = 'intra_process';
+      } else {
+        edgeType = 'inter_container';
+      }
+    }
+
+    if (edgeType === 'intra_process') {
+      // Direct collinear East -> West
+      const startX = src.x + srcW / 2;
+      const startY = src.y;
+      const endX = dst.x - dstW / 2;
+      const endY = dst.y;
+      routedEdges.push({
+        ...edge,
+        points: [
+          { x: startX, y: startY },
+          { x: endX, y: endY },
+        ],
+      });
+    } else if (edgeType === 'capability_use') {
+      // South port of source process step
+      const srcSouthX = src.x;
+      const srcSouthY = src.y + srcH / 2;
+
+      // Destination boundary port and top port of capability node
+      const port = safePortMap[dst.id] || { x: dst.x, y: dst.y - dstH / 2 - 16 };
+      const dstNorthX = dst.x;
+      const dstNorthY = dst.y - dstH / 2;
+
+      // Inter-row gutter Y channel
+      const baseChannelY = (srcSouthY + port.y) / 2;
+      // Stagger channels slightly by source X to prevent false confluence across distinct sources
+      const channelOffset = (Math.abs(Math.round(src.x)) % 3) * 6;
+      const channelY = baseChannelY + channelOffset;
+
+      const points = [
+        { x: srcSouthX, y: srcSouthY },             // 1. Exit process node bottom
+        { x: srcSouthX, y: channelY },              // 2. Descend to gutter channel (shared source stem)
+        { x: port.x, y: channelY },                 // 3. Horizontal bus to boundary port X
+        { x: port.x, y: port.y },                   // 4. Enter capability subgraph boundary port
+        { x: dstNorthX, y: dstNorthY },             // 5. Connect to capability node top
+      ];
+
+      routedEdges.push({
+        ...edge,
+        isNonDirectional: true,
+        points,
+      });
+    } else {
+      // Inter-container or generic orthogonal routing
+      const startX = src.x + srcW / 2;
+      const startY = src.y;
+      const endX = dst.x - dstW / 2;
+      const endY = dst.y;
+      const midX = (startX + endX) / 2;
+
+      routedEdges.push({
+        ...edge,
+        points: [
+          { x: startX, y: startY },
+          { x: midX, y: startY },
+          { x: midX, y: endY },
+          { x: endX, y: endY },
+        ],
+      });
+    }
+  }
+
+  return routedEdges;
+}
+
