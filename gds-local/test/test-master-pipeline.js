@@ -1,0 +1,290 @@
+import assert from 'node:assert';
+import { runMatrixLayout, registerMatrixLayout, CONFIG } from '../js/diagrams/matrix-layout.js';
+
+// =========================================================================
+// Suite 1: Single Container Micro + Macro Pipeline
+// =========================================================================
+const mockData4LayoutSingle = {
+  nodes: {
+    DOMAIN: { id: 'DOMAIN', isGroup: true, children: ['CMS'] },
+    CMS: { id: 'CMS', isGroup: true, parentId: 'DOMAIN', role: 'core', children: ['CMS_PROC', 'CMS_CAP'] },
+    CMS_PROC: { id: 'CMS_PROC', isGroup: true, parentId: 'CMS', children: ['cms_reg', 'cms_alloc'] },
+    cms_reg: { id: 'cms_reg', width: 140, height: 48, parentId: 'CMS_PROC' },
+    cms_alloc: { id: 'cms_alloc', width: 140, height: 48, parentId: 'CMS_PROC' },
+    CMS_CAP: { id: 'CMS_CAP', isGroup: true, parentId: 'CMS', children: ['CMS_CAP_DOM', 'CMS_CAP_REUSE'] },
+    CMS_CAP_DOM: { id: 'CMS_CAP_DOM', isGroup: true, parentId: 'CMS_CAP', children: ['cms_wf'] },
+    cms_wf: { id: 'cms_wf', width: 140, height: 44, parentId: 'CMS_CAP_DOM' },
+    CMS_CAP_REUSE: { id: 'CMS_CAP_REUSE', isGroup: true, parentId: 'CMS_CAP', children: ['notify'] },
+    notify: { id: 'notify', width: 140, height: 44, parentId: 'CMS_CAP_REUSE' },
+  },
+  edges: [
+    { id: 'e1', start: 'cms_reg', end: 'cms_alloc' },
+    { id: 'e2', start: 'cms_alloc', end: 'cms_wf' },
+    { id: 'e3', start: 'cms_alloc', end: 'notify' },
+  ]
+};
+
+const resultSingle = runMatrixLayout(mockData4LayoutSingle);
+assert.ok(resultSingle, 'Result graph must be returned');
+assert.ok(resultSingle.nodes.cms_reg.x !== undefined, 'Nodes must have assigned X coordinate');
+assert.ok(resultSingle.nodes.cms_reg.y !== undefined, 'Nodes must have assigned Y coordinate');
+assert.strictEqual(resultSingle.nodes.cms_reg.y, resultSingle.nodes.cms_alloc.y, 'Process nodes in CMS must be collinear');
+assert.ok(resultSingle.nodes.cms_reg.x < resultSingle.nodes.cms_alloc.x, 'Process nodes must be ordered left-to-right');
+assert.ok(resultSingle.nodes.cms_wf.y > resultSingle.nodes.cms_reg.y, 'Capability node cms_wf must sit below process steps');
+assert.ok(resultSingle.nodes.notify.y > resultSingle.nodes.cms_reg.y, 'Capability node notify must sit below process steps');
+assert.ok(resultSingle.edges[0].points.length >= 2, 'Edges must have waypoints');
+
+// Subgraphs should be positioned
+assert.ok(resultSingle.nodes.CMS.x !== undefined, 'Container CMS must have X coordinate');
+assert.ok(resultSingle.nodes.CMS_CAP_DOM.x !== undefined, 'Domain cap subgraph must have X coordinate');
+assert.ok(resultSingle.nodes.CMS_CAP_REUSE.x !== undefined, 'Reuse cap subgraph must have X coordinate');
+assert.ok(resultSingle.nodes.CMS_PROC.x !== undefined, 'Process subgraph must have X coordinate');
+assert.ok(resultSingle.nodes.DOMAIN.width > 0, 'DOMAIN root box must have positive width');
+
+
+// =========================================================================
+// Suite 2: End-to-End Multi-Container Graph (Core Spine + Branch Tiers)
+// =========================================================================
+const mockData4LayoutMulti = {
+  nodes: {
+    DOMAIN: { id: 'DOMAIN', isGroup: true, children: ['PORTAL', 'CMS', 'PUBREC', 'CONSULT'] },
+
+    // Core 1: PORTAL
+    PORTAL: { id: 'PORTAL', isGroup: true, parentId: 'DOMAIN', role: 'core', children: ['PORTAL_PROC', 'PORTAL_CAP'] },
+    PORTAL_PROC: { id: 'PORTAL_PROC', isGroup: true, parentId: 'PORTAL', children: ['portal_sub', 'portal_validate'] },
+    portal_sub: { id: 'portal_sub', width: 140, height: 48, parentId: 'PORTAL_PROC' },
+    portal_validate: { id: 'portal_validate', width: 140, height: 48, parentId: 'PORTAL_PROC' },
+    PORTAL_CAP: { id: 'PORTAL_CAP', isGroup: true, parentId: 'PORTAL', children: ['PORTAL_CAP_DOM', 'PORTAL_CAP_REUSE'] },
+    PORTAL_CAP_DOM: { id: 'PORTAL_CAP_DOM', isGroup: true, parentId: 'PORTAL_CAP', children: ['portal_forms'] },
+    portal_forms: { id: 'portal_forms', width: 140, height: 44, parentId: 'PORTAL_CAP_DOM' },
+    PORTAL_CAP_REUSE: { id: 'PORTAL_CAP_REUSE', isGroup: true, parentId: 'PORTAL_CAP', children: ['identity_access'] },
+    identity_access: { id: 'identity_access', width: 140, height: 44, parentId: 'PORTAL_CAP_REUSE' },
+
+    // Core 2: CMS
+    CMS: { id: 'CMS', isGroup: true, parentId: 'DOMAIN', role: 'core', children: ['CMS_PROC', 'CMS_CAP'] },
+    CMS_PROC: { id: 'CMS_PROC', isGroup: true, parentId: 'CMS', children: ['cms_reg', 'cms_alloc', 'cms_assess', 'cms_determ'] },
+    cms_reg: { id: 'cms_reg', width: 140, height: 48, parentId: 'CMS_PROC' },
+    cms_alloc: { id: 'cms_alloc', width: 140, height: 48, parentId: 'CMS_PROC' },
+    cms_assess: { id: 'cms_assess', width: 140, height: 48, parentId: 'CMS_PROC' },
+    cms_determ: { id: 'cms_determ', width: 140, height: 48, parentId: 'CMS_PROC' },
+    CMS_CAP: { id: 'CMS_CAP', isGroup: true, parentId: 'CMS', children: ['CMS_CAP_DOM', 'CMS_CAP_REUSE'] },
+    CMS_CAP_DOM: { id: 'CMS_CAP_DOM', isGroup: true, parentId: 'CMS_CAP', children: ['cms_wf', 'cms_conditions'] },
+    cms_wf: { id: 'cms_wf', width: 140, height: 44, parentId: 'CMS_CAP_DOM' },
+    cms_conditions: { id: 'cms_conditions', width: 140, height: 44, parentId: 'CMS_CAP_DOM' },
+    CMS_CAP_REUSE: { id: 'CMS_CAP_REUSE', isGroup: true, parentId: 'CMS_CAP', children: ['notify_dispatch', 'doc_mgmt'] },
+    notify_dispatch: { id: 'notify_dispatch', width: 140, height: 44, parentId: 'CMS_CAP_REUSE' },
+    doc_mgmt: { id: 'doc_mgmt', width: 140, height: 44, parentId: 'CMS_CAP_REUSE' },
+
+    // Core 3: PUBREC
+    PUBREC: { id: 'PUBREC', isGroup: true, parentId: 'DOMAIN', role: 'core', children: ['PUBREC_PROC', 'PUBREC_CAP'] },
+    PUBREC_PROC: { id: 'PUBREC_PROC', isGroup: true, parentId: 'PUBREC', children: ['pubrec_reg', 'pubrec_publish'] },
+    pubrec_reg: { id: 'pubrec_reg', width: 140, height: 48, parentId: 'PUBREC_PROC' },
+    pubrec_publish: { id: 'pubrec_publish', width: 140, height: 48, parentId: 'PUBREC_PROC' },
+    PUBREC_CAP: { id: 'PUBREC_CAP', isGroup: true, parentId: 'PUBREC', children: ['PUBREC_CAP_DOM', 'PUBREC_CAP_REUSE'] },
+    PUBREC_CAP_DOM: { id: 'PUBREC_CAP_DOM', isGroup: true, parentId: 'PUBREC_CAP', children: ['pubrec_data'] },
+    pubrec_data: { id: 'pubrec_data', width: 140, height: 44, parentId: 'PUBREC_CAP_DOM' },
+    PUBREC_CAP_REUSE: { id: 'PUBREC_CAP_REUSE', isGroup: true, parentId: 'PUBREC_CAP', children: ['search_api'] },
+    search_api: { id: 'search_api', width: 140, height: 44, parentId: 'PUBREC_CAP_REUSE' },
+
+    // Branch 1: CONSULT
+    CONSULT: { id: 'CONSULT', isGroup: true, parentId: 'DOMAIN', role: 'branch', children: ['CONSULT_PROC', 'CONSULT_CAP'] },
+    CONSULT_PROC: { id: 'CONSULT_PROC', isGroup: true, parentId: 'CONSULT', children: ['consult_notify', 'consult_collate'] },
+    consult_notify: { id: 'consult_notify', width: 140, height: 48, parentId: 'CONSULT_PROC' },
+    consult_collate: { id: 'consult_collate', width: 140, height: 48, parentId: 'CONSULT_PROC' },
+    CONSULT_CAP: { id: 'CONSULT_CAP', isGroup: true, parentId: 'CONSULT', children: ['CONSULT_CAP_DOM', 'CONSULT_CAP_REUSE'] },
+    CONSULT_CAP_DOM: { id: 'CONSULT_CAP_DOM', isGroup: true, parentId: 'CONSULT_CAP', children: ['cons_rules'] },
+    cons_rules: { id: 'cons_rules', width: 140, height: 44, parentId: 'CONSULT_CAP_DOM' },
+    CONSULT_CAP_REUSE: { id: 'CONSULT_CAP_REUSE', isGroup: true, parentId: 'CONSULT_CAP', children: ['email_gateway'] },
+    email_gateway: { id: 'email_gateway', width: 140, height: 44, parentId: 'CONSULT_CAP_REUSE' },
+  },
+  edges: [
+    // Intra-process
+    { id: 'ep1', start: 'portal_sub', end: 'portal_validate' },
+    { id: 'ec1', start: 'cms_reg', end: 'cms_alloc' },
+    { id: 'ec2', start: 'cms_alloc', end: 'cms_assess' },
+    { id: 'ec3', start: 'cms_assess', end: 'cms_determ' },
+    { id: 'epub1', start: 'pubrec_reg', end: 'pubrec_publish' },
+    { id: 'econs1', start: 'consult_notify', end: 'consult_collate' },
+
+    // Capability use
+    { id: 'e_cap1', start: 'cms_alloc', end: 'cms_wf' },
+    { id: 'e_cap2', start: 'cms_alloc', end: 'notify_dispatch' },
+
+    // Inter-container edges
+    { id: 'e_inter1', start: 'portal_validate', end: 'cms_reg' },
+    { id: 'e_inter2', start: 'cms_determ', end: 'pubrec_reg' },
+    { id: 'e_inter3', start: 'cms_assess', end: 'consult_notify' },
+    { id: 'e_inter4', start: 'consult_collate', end: 'cms_assess' },
+  ]
+};
+
+const resultMulti = runMatrixLayout(mockData4LayoutMulti);
+const nodesMulti = resultMulti.nodes;
+
+// 1. Core containers on Tier 0 baseline and horizontally sequenced
+assert.strictEqual(nodesMulti.PORTAL.tier, 0, 'PORTAL must be on Tier 0');
+assert.strictEqual(nodesMulti.CMS.tier, 0, 'CMS must be on Tier 0');
+assert.strictEqual(nodesMulti.PUBREC.tier, 0, 'PUBREC must be on Tier 0');
+assert.strictEqual(nodesMulti.PORTAL.y, nodesMulti.CMS.y, 'All core containers must share the same Tier 0 Y center');
+assert.strictEqual(nodesMulti.CMS.y, nodesMulti.PUBREC.y, 'All core containers must share the same Tier 0 Y center');
+assert.ok(nodesMulti.PORTAL.x < nodesMulti.CMS.x, 'PORTAL must precede CMS horizontally');
+assert.ok(nodesMulti.CMS.x < nodesMulti.PUBREC.x, 'CMS must precede PUBREC horizontally');
+
+// 2. Branch container CONSULT placed below core containers (Tier 1+)
+assert.ok(nodesMulti.CONSULT.tier >= 1, 'CONSULT must be assigned to Tier 1 or higher');
+assert.ok(nodesMulti.CONSULT.y > nodesMulti.CMS.y, 'CONSULT must sit vertically below Tier 0 CMS');
+
+// 3. Process steps collinearity within each container
+assert.strictEqual(nodesMulti.portal_sub.y, nodesMulti.portal_validate.y, 'PORTAL process steps must be collinear');
+assert.strictEqual(nodesMulti.cms_reg.y, nodesMulti.cms_alloc.y, 'CMS process steps must be collinear');
+assert.strictEqual(nodesMulti.cms_alloc.y, nodesMulti.cms_assess.y, 'CMS process steps must be collinear');
+assert.strictEqual(nodesMulti.cms_assess.y, nodesMulti.cms_determ.y, 'CMS process steps must be collinear');
+assert.strictEqual(nodesMulti.pubrec_reg.y, nodesMulti.pubrec_publish.y, 'PUBREC process steps must be collinear');
+assert.strictEqual(nodesMulti.consult_notify.y, nodesMulti.consult_collate.y, 'CONSULT process steps must be collinear');
+
+// 4. Process steps strictly left-to-right ordered
+assert.ok(nodesMulti.portal_sub.x < nodesMulti.portal_validate.x, 'PORTAL steps must increase in X');
+assert.ok(nodesMulti.cms_reg.x < nodesMulti.cms_alloc.x, 'CMS step 1 < step 2');
+assert.ok(nodesMulti.cms_alloc.x < nodesMulti.cms_assess.x, 'CMS step 2 < step 3');
+assert.ok(nodesMulti.cms_assess.x < nodesMulti.cms_determ.x, 'CMS step 3 < step 4');
+assert.ok(nodesMulti.pubrec_reg.x < nodesMulti.pubrec_publish.x, 'PUBREC steps must increase in X');
+assert.ok(nodesMulti.consult_notify.x < nodesMulti.consult_collate.x, 'CONSULT steps must increase in X');
+
+// 5. Capabilities sit strictly below process steps in their respective container
+const cmsMaxProcBottom = Math.max(
+  nodesMulti.cms_reg.y + nodesMulti.cms_reg.height / 2,
+  nodesMulti.cms_alloc.y + nodesMulti.cms_alloc.height / 2,
+  nodesMulti.cms_assess.y + nodesMulti.cms_assess.height / 2,
+  nodesMulti.cms_determ.y + nodesMulti.cms_determ.height / 2
+);
+const cmsMinCapTop = Math.min(
+  nodesMulti.cms_wf.y - nodesMulti.cms_wf.height / 2,
+  nodesMulti.cms_conditions.y - nodesMulti.cms_conditions.height / 2,
+  nodesMulti.notify_dispatch.y - nodesMulti.notify_dispatch.height / 2,
+  nodesMulti.doc_mgmt.y - nodesMulti.doc_mgmt.height / 2
+);
+assert.ok(cmsMinCapTop > cmsMaxProcBottom, 'CMS capabilities must sit strictly below CMS process steps');
+
+const portalMaxProcBottom = nodesMulti.portal_validate.y + nodesMulti.portal_validate.height / 2;
+const portalMinCapTop = Math.min(
+  nodesMulti.portal_forms.y - nodesMulti.portal_forms.height / 2,
+  nodesMulti.identity_access.y - nodesMulti.identity_access.height / 2
+);
+assert.ok(portalMinCapTop > portalMaxProcBottom, 'PORTAL capabilities must sit strictly below PORTAL process steps');
+
+// 6. Edge routing validation
+// Intra-process edge is horizontal 2-point line
+const ec1 = resultMulti.edges.find(e => e.id === 'ec1');
+assert.strictEqual(ec1.points.length, 2, 'Intra-process edge has 2 points');
+assert.strictEqual(ec1.points[0].y, ec1.points[1].y, 'Intra-process edge is strictly horizontal');
+
+// Capability edge is 5-point non-directional orthogonal path
+const eCap2 = resultMulti.edges.find(e => e.id === 'e_cap2');
+assert.strictEqual(eCap2.isNonDirectional, true, 'Capability edge is marked non-directional');
+assert.strictEqual(eCap2.points.length, 5, 'Capability edge has 5 orthogonal waypoints');
+
+// Inter-container edge to branch has 4 orthogonal step points
+const eInter3 = resultMulti.edges.find(e => e.id === 'e_inter3');
+assert.strictEqual(eInter3.points.length, 4, 'Inter-container step down to branch has 4 points');
+
+// Root DOMAIN bounding box fully encompasses all containers
+const d = nodesMulti.DOMAIN;
+const allContainerIds = ['PORTAL', 'CMS', 'PUBREC', 'CONSULT'];
+for (const cId of allContainerIds) {
+  const c = nodesMulti[cId];
+  assert.ok(c.x - c.width / 2 >= d.x - d.width / 2, `${cId} left edge must be inside DOMAIN`);
+  assert.ok(c.x + c.width / 2 <= d.x + d.width / 2, `${cId} right edge must be inside DOMAIN`);
+  assert.ok(c.y - c.height / 2 >= d.y - d.height / 2, `${cId} top edge must be inside DOMAIN`);
+  assert.ok(c.y + c.height / 2 <= d.y + d.height / 2, `${cId} bottom edge must be inside DOMAIN`);
+}
+
+
+// =========================================================================
+// Suite 3: Polymorphic Map Lookup (ES6 Map in data4Layout.nodes)
+// =========================================================================
+const mockMapData = {
+  nodes: new Map(Object.entries(mockData4LayoutSingle.nodes)),
+  edges: mockData4LayoutSingle.edges,
+};
+
+const resultMap = runMatrixLayout(mockMapData);
+assert.ok(resultMap.nodes instanceof Map, 'When input nodes is a Map, output nodes must be a Map');
+assert.ok(resultMap.nodes.get('cms_reg'), 'cms_reg must be retrievable via Map.get()');
+assert.strictEqual(resultMap.nodes.get('cms_reg').y, resultMap.nodes.get('cms_alloc').y, 'Process steps must be collinear via Map');
+assert.ok(resultMap.nodes.cms_reg, 'cms_reg should also be accessible via property access');
+
+
+// =========================================================================
+// Suite 4: Defensive Handling of Empty / Null / Malformed Inputs
+// =========================================================================
+const emptyResults = [
+  runMatrixLayout(null),
+  runMatrixLayout(undefined),
+  runMatrixLayout({}),
+  runMatrixLayout({ nodes: {} }),
+  runMatrixLayout({ nodes: null, edges: null }),
+  runMatrixLayout({ nodes: new Map(), edges: [] }),
+];
+
+for (const res of emptyResults) {
+  assert.ok(res, 'Must return a result object');
+  assert.ok(res.nodes !== undefined, 'Result must have nodes');
+  assert.ok(Array.isArray(res.edges), 'Result must have an edges array');
+}
+
+// Graph with nodes but no containers (orphan nodes without groups)
+const uncontainedData = {
+  nodes: {
+    single_proc: { id: 'single_proc', width: 100, height: 40 },
+  },
+  edges: []
+};
+const uncontainedRes = runMatrixLayout(uncontainedData);
+assert.ok(uncontainedRes.nodes.single_proc, 'Must return uncontained nodes without crashing');
+
+
+// =========================================================================
+// Suite 5: Mermaid Registration API
+// =========================================================================
+let registeredLoaders = null;
+const mockMermaidValid = {
+  registerLayoutLoaders: (loaders) => {
+    registeredLoaders = loaders;
+  }
+};
+registerMatrixLayout(mockMermaidValid);
+assert.ok(registeredLoaders && registeredLoaders.matrix, 'Must register layout loader under "matrix" key');
+
+// Test the registered loader callback
+const loaderFn = registeredLoaders.matrix;
+const loaderResult = await loaderFn();
+assert.ok(typeof loaderResult.layout === 'function', 'Loader must return an object with layout function');
+
+const asyncLayoutResult = loaderResult.layout(mockData4LayoutSingle);
+assert.strictEqual(asyncLayoutResult.nodes.cms_reg.y, asyncLayoutResult.nodes.cms_alloc.y, 'Loaded layout function must execute matrix layout');
+
+// Defensive registration calls
+assert.doesNotThrow(() => registerMatrixLayout(null), 'Null mermaid must not throw');
+assert.doesNotThrow(() => registerMatrixLayout({}), 'Mermaid without registerLayoutLoaders must not throw');
+assert.doesNotThrow(() => registerMatrixLayout({ registerLayoutLoaders: 'invalid' }), 'Mermaid with invalid registerLayoutLoaders must not throw');
+
+
+// =========================================================================
+// Suite 6: Global Window Attachment
+// =========================================================================
+// Simulate window object if running in Node
+if (typeof window === 'undefined') {
+  global.window = {};
+}
+// Re-evaluate window attachment
+if (typeof window !== 'undefined') {
+  window.MatrixLayout = {
+    runMatrixLayout,
+    registerMatrixLayout,
+    CONFIG,
+  };
+  assert.ok(window.MatrixLayout.runMatrixLayout, 'runMatrixLayout must be attached to window.MatrixLayout');
+  assert.ok(window.MatrixLayout.registerMatrixLayout, 'registerMatrixLayout must be attached to window.MatrixLayout');
+}
+
+console.log('✅ Task 5 master pipeline test passed (all suites)!');

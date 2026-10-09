@@ -547,3 +547,330 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   return routedEdges;
 }
 
+/**
+ * Master layout pipeline called by Mermaid layout loader.
+ * Arranges containers using micro and macro layout, then routes orthogonal edges.
+ */
+export function runMatrixLayout(data4Layout) {
+  if (!data4Layout || typeof data4Layout !== 'object') {
+    return { nodes: {}, edges: [] };
+  }
+
+  const isMap = data4Layout.nodes instanceof Map;
+  const nodesObj = {};
+
+  if (isMap) {
+    for (const [key, val] of data4Layout.nodes.entries()) {
+      if (val && typeof val === 'object') {
+        nodesObj[key] = { ...val };
+      }
+    }
+  } else if (data4Layout.nodes && typeof data4Layout.nodes === 'object') {
+    for (const [key, val] of Object.entries(data4Layout.nodes)) {
+      if (val && typeof val === 'object') {
+        nodesObj[key] = { ...val };
+      }
+    }
+  }
+
+  const rawEdges = Array.isArray(data4Layout.edges)
+    ? data4Layout.edges
+    : (data4Layout.edges instanceof Map ? Array.from(data4Layout.edges.values()) : []);
+
+  // 1. Identify container subgraphs
+  const containerSubgraphs = [];
+  for (const [id, node] of Object.entries(nodesObj)) {
+    if (!node || !node.isGroup) continue;
+    // Exclude DOMAIN / root wrapper and nested compartment groups
+    if (
+      id === 'DOMAIN' ||
+      id === 'root' ||
+      id.endsWith('_PROC') ||
+      id.endsWith('_CAP') ||
+      id.includes('_CAP_') ||
+      id.includes('_DOM') ||
+      id.includes('_REUSE')
+    ) {
+      continue;
+    }
+    // Match containers: either child of DOMAIN, top-level, or explicitly flagged with role
+    if (node.parentId === 'DOMAIN' || !node.parentId || node.role) {
+      containerSubgraphs.push(node);
+    }
+  }
+
+  if (containerSubgraphs.length === 0) {
+    let emptyReturnNodes = { ...nodesObj };
+    if (isMap) {
+      const mapRes = new Map(Object.entries(emptyReturnNodes));
+      for (const [k, v] of Object.entries(emptyReturnNodes)) {
+        mapRes[k] = v;
+      }
+      emptyReturnNodes = mapRes;
+    }
+    return {
+      ...data4Layout,
+      nodes: emptyReturnNodes,
+      edges: [...rawEdges],
+    };
+  }
+
+  const containerIdSet = new Set(containerSubgraphs.map(c => c.id));
+
+  function findContainerForNode(node) {
+    if (!node) return null;
+    if (node.containerId && containerIdSet.has(node.containerId)) {
+      return node.containerId;
+    }
+    let curr = node.parentId;
+    while (curr) {
+      if (containerIdSet.has(curr)) return curr;
+      const parentNode = nodesObj[curr];
+      curr = parentNode?.parentId;
+    }
+    for (const cid of containerIdSet) {
+      if (node.parentId?.startsWith(`${cid}_`) || node.id?.startsWith(`${cid.toLowerCase()}_`)) {
+        return cid;
+      }
+    }
+    return null;
+  }
+
+  function classifyNodeRole(node, containerId) {
+    if (node.type === 'process') return 'process';
+    if (node.type === 'capability_domain') return 'domain_cap';
+    if (node.type === 'capability_reusable') return 'reuse_cap';
+
+    let curr = node.parentId;
+    while (curr) {
+      if (curr === `${containerId}_PROC` || curr.endsWith('_PROC') || curr.includes('PROC')) {
+        return 'process';
+      }
+      if (curr === `${containerId}_CAP_DOM` || curr.includes('CAP_DOM') || curr.includes('DOM')) {
+        return 'domain_cap';
+      }
+      if (curr === `${containerId}_CAP_REUSE` || curr.includes('CAP_REUSE') || curr.includes('REUSE')) {
+        return 'reuse_cap';
+      }
+      const parentNode = nodesObj[curr];
+      curr = parentNode?.parentId;
+    }
+
+    if (node.type === 'capability') return 'domain_cap';
+    return 'process';
+  }
+
+  // 2. Classify child nodes for each container and compute micro-layout
+  const microContainers = [];
+  for (const cNode of containerSubgraphs) {
+    const pNodes = [];
+    const domNodes = [];
+    const reuseNodes = [];
+
+    for (const [nId, node] of Object.entries(nodesObj)) {
+      if (node.isGroup) continue;
+      const cId = findContainerForNode(node);
+      if (cId === cNode.id) {
+        const role = classifyNodeRole(node, cNode.id);
+        if (role === 'process') {
+          pNodes.push({ ...node, containerId: cNode.id, type: 'process' });
+        } else if (role === 'domain_cap') {
+          domNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
+        } else if (role === 'reuse_cap') {
+          reuseNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
+        }
+      }
+    }
+
+    let role = cNode.role;
+    if (!role && typeof window !== 'undefined' && window.DM_DATA?.containers) {
+      const found = window.DM_DATA.containers.find(c => c.id === cNode.id);
+      if (found?.role) role = found.role;
+    }
+    if (!role) role = 'core';
+
+    const micro = computeContainerMicroLayout({
+      id: cNode.id,
+      label: cNode.label,
+      role,
+      processNodes: pNodes,
+      domainCapNodes: domNodes,
+      reuseCapNodes: reuseNodes,
+    });
+    microContainers.push(micro);
+  }
+
+  // 3. Classify edges and detect inter-container edges
+  const interContainerEdges = [];
+  const typedEdges = rawEdges.map(edge => {
+    if (!edge || typeof edge !== 'object') return edge;
+    const srcNode = nodesObj[edge.start];
+    const dstNode = nodesObj[edge.end];
+
+    const srcContainer = srcNode ? findContainerForNode(srcNode) : (containerIdSet.has(edge.start) ? edge.start : null);
+    const dstContainer = dstNode ? findContainerForNode(dstNode) : (containerIdSet.has(edge.end) ? edge.end : null);
+
+    let edgeType = edge.type;
+    if (srcContainer && dstContainer && srcContainer !== dstContainer) {
+      interContainerEdges.push({ start: srcContainer, end: dstContainer });
+      if (!edgeType) edgeType = 'inter_container';
+    }
+
+    if (!edgeType) {
+      const isSrcProc = srcNode && (srcNode.type === 'process' || srcNode.parentId?.includes('PROC') || !srcNode.type);
+      const isDstCap = dstNode && (dstNode.type === 'capability' || dstNode.type?.startsWith('capability') || dstNode.parentId?.includes('CAP'));
+
+      if (isSrcProc && isDstCap) {
+        edgeType = 'capability_use';
+      } else if (srcContainer && dstContainer && srcContainer === dstContainer) {
+        edgeType = 'intra_process';
+      } else {
+        edgeType = 'generic';
+      }
+    }
+
+    return { ...edge, type: edgeType };
+  });
+
+  // 4. Run Macro-Layout to place containers on tiers
+  const macroContainers = computeMacroLayout(microContainers, interContainerEdges);
+
+  // 5. Translate micro nodes and subgraphs by container macro offsets
+  const allPositionedNodes = { ...nodesObj };
+  const allPorts = {};
+
+  for (const macro of macroContainers) {
+    const micro = microContainers.find(m => m.id === macro.id);
+    if (!micro) continue;
+
+    const deltaX = macro.x - micro.x;
+    const deltaY = macro.y - micro.y;
+
+    // Update container node in output
+    allPositionedNodes[macro.id] = {
+      ...nodesObj[macro.id],
+      id: macro.id,
+      x: macro.x,
+      y: macro.y,
+      width: macro.width,
+      height: macro.height,
+      tier: macro.tier,
+      isGroup: true,
+    };
+
+    // Update subgraphs
+    if (micro.subgraphs) {
+      for (const [subKey, subBox] of Object.entries(micro.subgraphs)) {
+        if (allPositionedNodes[subBox.id]) {
+          allPositionedNodes[subBox.id] = {
+            ...allPositionedNodes[subBox.id],
+            x: subBox.x + deltaX,
+            y: subBox.y + deltaY,
+            width: subBox.width,
+            height: subBox.height,
+          };
+        }
+      }
+    }
+
+    // Update process box (_PROC) if present in nodesObj
+    const procBoxId = `${macro.id}_PROC`;
+    if (allPositionedNodes[procBoxId] && micro.processNodes.length > 0) {
+      const minPX = Math.min(...micro.processNodes.map(n => n.x - n.width / 2));
+      const maxPX = Math.max(...micro.processNodes.map(n => n.x + n.width / 2));
+      const minPY = Math.min(...micro.processNodes.map(n => n.y - n.height / 2));
+      const maxPY = Math.max(...micro.processNodes.map(n => n.y + n.height / 2));
+      const procW = maxPX - minPX + CONFIG.containerPaddingX;
+      const procH = maxPY - minPY + CONFIG.subgraphHeaderHeight;
+      const procMidX = (minPX + maxPX) / 2;
+      const procMidY = (minPY + maxPY) / 2;
+      allPositionedNodes[procBoxId] = {
+        ...allPositionedNodes[procBoxId],
+        x: procMidX + deltaX,
+        y: procMidY + deltaY,
+        width: procW,
+        height: procH,
+      };
+    }
+
+    // Update process nodes
+    for (const p of micro.processNodes) {
+      allPositionedNodes[p.id] = { ...p, x: p.x + deltaX, y: p.y + deltaY };
+    }
+    // Update domain cap nodes
+    for (const d of micro.domainCapNodes) {
+      allPositionedNodes[d.id] = { ...d, x: d.x + deltaX, y: d.y + deltaY };
+    }
+    // Update reuse cap nodes
+    for (const r of micro.reuseCapNodes) {
+      allPositionedNodes[r.id] = { ...r, x: r.x + deltaX, y: r.y + deltaY };
+    }
+
+    // Update ports
+    for (const [nodeId, port] of Object.entries(micro.ports || {})) {
+      allPorts[nodeId] = { ...port, x: port.x + deltaX, y: port.y + deltaY };
+    }
+  }
+
+  // Update DOMAIN container box if present
+  if (allPositionedNodes.DOMAIN && macroContainers.length > 0) {
+    const minX = Math.min(...macroContainers.map(c => c.x - c.width / 2));
+    const maxX = Math.max(...macroContainers.map(c => c.x + c.width / 2));
+    const minY = Math.min(...macroContainers.map(c => c.y - c.height / 2));
+    const maxY = Math.max(...macroContainers.map(c => c.y + c.height / 2));
+    allPositionedNodes.DOMAIN = {
+      ...allPositionedNodes.DOMAIN,
+      x: (minX + maxX) / 2,
+      y: (minY + maxY) / 2,
+      width: (maxX - minX) + CONFIG.containerPaddingX * 2,
+      height: (maxY - minY) + CONFIG.containerPaddingY * 2,
+    };
+  }
+
+  // 6. Route edges
+  const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
+
+  let returnNodes = allPositionedNodes;
+  if (isMap) {
+    const nodeMap = new Map(Object.entries(allPositionedNodes));
+    for (const [k, v] of Object.entries(allPositionedNodes)) {
+      nodeMap[k] = v;
+    }
+    returnNodes = nodeMap;
+  }
+
+  return {
+    ...data4Layout,
+    nodes: returnNodes,
+    edges: routedEdges,
+  };
+}
+
+/**
+ * Register adapter with Mermaid instance.
+ */
+export function registerMatrixLayout(mermaid) {
+  if (!mermaid || typeof mermaid.registerLayoutLoaders !== 'function') {
+    console.warn('registerMatrixLayout: Mermaid does not support registerLayoutLoaders');
+    return;
+  }
+  mermaid.registerLayoutLoaders({
+    matrix: async () => ({
+      layout: (data4Layout) => runMatrixLayout(data4Layout),
+    }),
+  });
+}
+
+// Global browser window attachment for <script> tag inclusion
+if (typeof window !== 'undefined') {
+  window.MatrixLayout = {
+    runMatrixLayout,
+    registerMatrixLayout,
+    computeContainerMicroLayout,
+    computeMacroLayout,
+    routeMatrixEdges,
+    CONFIG,
+  };
+}
+
+
