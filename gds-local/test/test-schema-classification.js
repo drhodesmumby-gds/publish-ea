@@ -2,7 +2,8 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const code = fs.readFileSync('gds-local/js/diagrams/dm-data.js', 'utf8');
+const dataUrl = new URL('../js/diagrams/dm-data.js', import.meta.url);
+const code = fs.readFileSync(dataUrl, 'utf8');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox);
@@ -25,6 +26,12 @@ const cms = dmData.containers.find(c => c.id === 'CMS');
 const consult = dmData.containers.find(c => c.id === 'CONSULT');
 const enforce = dmData.containers.find(c => c.id === 'ENFORCE');
 const pubrec = dmData.containers.find(c => c.id === 'PUBREC');
+
+assert.ok(portal, 'PORTAL container must be present');
+assert.ok(cms, 'CMS container must be present');
+assert.ok(consult, 'CONSULT container must be present');
+assert.ok(enforce, 'ENFORCE container must be present');
+assert.ok(pubrec, 'PUBREC container must be present');
 
 assert.strictEqual(portal.role, 'core');
 assert.strictEqual(cms.role, 'core');
