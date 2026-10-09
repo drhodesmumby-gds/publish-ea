@@ -2383,6 +2383,7 @@ window.DM_DATA = {
     {
       "id": "PORTAL",
       "label": "Submission Portal",
+      "role": "core",
       "componentIds": [
         "portal_intake",
         "portal_fees",
@@ -2402,6 +2403,7 @@ window.DM_DATA = {
     {
       "id": "CMS",
       "label": "Case Management",
+      "role": "core",
       "componentIds": [
         "cms_reg",
         "cms_alloc",
@@ -2425,6 +2427,7 @@ window.DM_DATA = {
     {
       "id": "CONSULT",
       "label": "Consultation",
+      "role": "branch",
       "componentIds": [
         "consult_public",
         "consult_statutory",
@@ -2439,6 +2442,7 @@ window.DM_DATA = {
     {
       "id": "ENFORCE",
       "label": "Enforcement",
+      "role": "branch",
       "componentIds": [
         "enforce_investigate",
         "enforce_action",
@@ -2452,6 +2456,7 @@ window.DM_DATA = {
     {
       "id": "PUBREC",
       "label": "Publication and Records",
+      "role": "core",
       "componentIds": [
         "pubrec_register",
         "doc_mgmt",
