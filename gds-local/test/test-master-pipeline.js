@@ -270,21 +270,126 @@ assert.doesNotThrow(() => registerMatrixLayout({ registerLayoutLoaders: 'invalid
 
 
 // =========================================================================
-// Suite 6: Global Window Attachment
+// Suite 6: Universal Environment Attachment (globalThis.MatrixLayout)
 // =========================================================================
-// Simulate window object if running in Node
-if (typeof window === 'undefined') {
-  global.window = {};
-}
-// Re-evaluate window attachment
-if (typeof window !== 'undefined') {
-  window.MatrixLayout = {
-    runMatrixLayout,
-    registerMatrixLayout,
-    CONFIG,
-  };
-  assert.ok(window.MatrixLayout.runMatrixLayout, 'runMatrixLayout must be attached to window.MatrixLayout');
-  assert.ok(window.MatrixLayout.registerMatrixLayout, 'registerMatrixLayout must be attached to window.MatrixLayout');
-}
+assert.ok(globalThis.MatrixLayout, 'globalThis.MatrixLayout must be defined on module load');
+assert.strictEqual(typeof globalThis.MatrixLayout.runMatrixLayout, 'function');
+assert.strictEqual(typeof globalThis.MatrixLayout.registerMatrixLayout, 'function');
+assert.strictEqual(typeof globalThis.MatrixLayout.computeContainerMicroLayout, 'function');
+assert.strictEqual(typeof globalThis.MatrixLayout.computeMacroLayout, 'function');
+assert.strictEqual(typeof globalThis.MatrixLayout.routeMatrixEdges, 'function');
+assert.ok(globalThis.MatrixLayout.CONFIG, 'CONFIG must be attached to MatrixLayout');
 
-console.log('✅ Task 5 master pipeline test passed (all suites)!');
+
+// =========================================================================
+// Suite 7: Real Diagram Schema (SYSTEM wrapper, _CAPS, _DOMAIN, _REUSE, External Actors)
+// =========================================================================
+const realDiagramData = {
+  nodes: {
+    // Uncontained external actors
+    applicant: { id: 'applicant', width: 120, height: 44 },
+    public: { id: 'public', width: 120, height: 44 },
+
+    // External systems subgraph
+    EXT: { id: 'EXT', isGroup: true, children: ['natportal', 'mapping'] },
+    natportal: { id: 'natportal', width: 160, height: 44, parentId: 'EXT' },
+    mapping: { id: 'mapping', width: 160, height: 44, parentId: 'EXT' },
+
+    // Root wrapper
+    SYSTEM: { id: 'SYSTEM', isGroup: true, children: ['PORTAL', 'CMS'] },
+
+    // Container 1: PORTAL
+    PORTAL: { id: 'PORTAL', isGroup: true, parentId: 'SYSTEM', role: 'core', children: ['PORTAL_PROC', 'PORTAL_CAPS'] },
+    PORTAL_PROC: { id: 'PORTAL_PROC', isGroup: true, parentId: 'PORTAL', children: ['portal_intake', 'portal_fees'] },
+    portal_intake: { id: 'portal_intake', width: 140, height: 48, parentId: 'PORTAL_PROC' },
+    portal_fees: { id: 'portal_fees', width: 140, height: 48, parentId: 'PORTAL_PROC' },
+
+    PORTAL_CAPS: { id: 'PORTAL_CAPS', isGroup: true, parentId: 'PORTAL', children: ['PORTAL_DOMAIN', 'PORTAL_REUSE'] },
+    PORTAL_DOMAIN: { id: 'PORTAL_DOMAIN', isGroup: true, parentId: 'PORTAL_CAPS', children: ['portal_fee_rules'] },
+    portal_fee_rules: { id: 'portal_fee_rules', width: 140, height: 44, parentId: 'PORTAL_DOMAIN' },
+    PORTAL_REUSE: { id: 'PORTAL_REUSE', isGroup: true, parentId: 'PORTAL_CAPS', children: ['identity_access'] },
+    identity_access: { id: 'identity_access', width: 140, height: 44, parentId: 'PORTAL_REUSE' },
+
+    // Container 2: CMS
+    CMS: { id: 'CMS', isGroup: true, parentId: 'SYSTEM', role: 'core', children: ['CMS_PROC', 'CMS_CAPS'] },
+    CMS_PROC: { id: 'CMS_PROC', isGroup: true, parentId: 'CMS', children: ['cms_reg', 'cms_alloc'] },
+    cms_reg: { id: 'cms_reg', width: 140, height: 48, parentId: 'CMS_PROC' },
+    cms_alloc: { id: 'cms_alloc', width: 140, height: 48, parentId: 'CMS_PROC' },
+
+    CMS_CAPS: { id: 'CMS_CAPS', isGroup: true, parentId: 'CMS', children: ['CMS_DOMAIN', 'CMS_REUSE'] },
+    CMS_DOMAIN: { id: 'CMS_DOMAIN', isGroup: true, parentId: 'CMS_CAPS', children: ['cms_wf'] },
+    cms_wf: { id: 'cms_wf', width: 140, height: 44, parentId: 'CMS_DOMAIN' },
+    CMS_REUSE: { id: 'CMS_REUSE', isGroup: true, parentId: 'CMS_CAPS', children: ['notify_dispatch'] },
+    notify_dispatch: { id: 'notify_dispatch', width: 140, height: 44, parentId: 'CMS_REUSE' },
+  },
+  edges: [
+    { id: 'e_ext1', start: 'applicant', end: 'portal_intake' },
+    { id: 'e_proc1', start: 'portal_intake', end: 'portal_fees' },
+    { id: 'e_cap1', start: 'portal_fees', end: 'portal_fee_rules' },
+    { id: 'e_cap_to_cap', start: 'portal_fee_rules', end: 'identity_access' },
+    { id: 'e_inter_core', start: 'portal_fees', end: 'cms_reg' },
+  ]
+};
+
+const realResult = runMatrixLayout(realDiagramData);
+const rNodes = realResult.nodes;
+
+// SYSTEM wrapper not treated as a container, but has valid bounding box
+assert.ok(rNodes.SYSTEM.width > 0, 'SYSTEM root wrapper must have positive width');
+assert.ok(rNodes.SYSTEM.height > 0, 'SYSTEM root wrapper must have positive height');
+
+// Containers PORTAL and CMS properly positioned on Tier 0
+assert.strictEqual(rNodes.PORTAL.tier, 0);
+assert.strictEqual(rNodes.CMS.tier, 0);
+assert.strictEqual(rNodes.PORTAL.y, rNodes.CMS.y);
+assert.ok(rNodes.PORTAL.x < rNodes.CMS.x);
+
+// Compartment alias subgraphs positioned
+assert.ok(rNodes.PORTAL_PROC.x !== undefined, 'PORTAL_PROC must have coordinates');
+assert.ok(rNodes.PORTAL_CAPS.x !== undefined, 'PORTAL_CAPS alias must have coordinates');
+assert.ok(rNodes.PORTAL_DOMAIN.x !== undefined, 'PORTAL_DOMAIN alias must have coordinates');
+assert.ok(rNodes.PORTAL_REUSE.x !== undefined, 'PORTAL_REUSE alias must have coordinates');
+
+// Process clearance: _PROC height includes header and padding
+const pIntake = rNodes.portal_intake;
+const procTop = pIntake.y - pIntake.height / 2 - CONFIG.subgraphHeaderHeight - CONFIG.subgraphPaddingY;
+const procBottom = pIntake.y + pIntake.height / 2 + CONFIG.subgraphPaddingY;
+assert.strictEqual(rNodes.PORTAL_PROC.height, procBottom - procTop, 'PORTAL_PROC must include header and padding clearance');
+
+// External uncontained nodes have valid coordinates
+assert.ok(Number.isFinite(rNodes.applicant.x), 'applicant.x must be a finite number');
+assert.ok(Number.isFinite(rNodes.applicant.y), 'applicant.y must be a finite number');
+assert.ok(rNodes.applicant.x < rNodes.PORTAL.x - rNodes.PORTAL.width / 2, 'External applicant must sit to the left of PORTAL');
+
+// Edge classifications
+const edgeCapToCap = realResult.edges.find(e => e.id === 'e_cap_to_cap');
+assert.strictEqual(edgeCapToCap.type, 'generic', 'Intra-container cap-to-cap edge must be classified as generic, not capability_use');
+
+const edgeProc1 = realResult.edges.find(e => e.id === 'e_proc1');
+assert.strictEqual(edgeProc1.type, 'intra_process', 'Process-to-process edge must be intra_process');
+
+const edgeCap1 = realResult.edges.find(e => e.id === 'e_cap1');
+assert.strictEqual(edgeCap1.type, 'capability_use', 'Process-to-cap edge must be capability_use');
+
+const edgeInter = realResult.edges.find(e => e.id === 'e_inter_core');
+assert.strictEqual(edgeInter.type, 'inter_container', 'Portal to CMS edge must be inter_container');
+
+
+// =========================================================================
+// Suite 8: Cyclic Parent Reference Guard
+// =========================================================================
+const cyclicData = {
+  nodes: {
+    c1: { id: 'c1', isGroup: true, parentId: 'c2' },
+    c2: { id: 'c2', isGroup: true, parentId: 'c1' },
+    node_a: { id: 'node_a', parentId: 'c1' },
+  },
+  edges: []
+};
+
+assert.doesNotThrow(() => {
+  runMatrixLayout(cyclicData);
+}, 'runMatrixLayout must not crash or infinite-loop on cyclic parent references');
+
+console.log('✅ Task 5 master pipeline test passed (all suites, including quality review suites)!');
+

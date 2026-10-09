@@ -577,24 +577,43 @@ export function runMatrixLayout(data4Layout) {
     ? data4Layout.edges
     : (data4Layout.edges instanceof Map ? Array.from(data4Layout.edges.values()) : []);
 
+  function isExcludedRoot(id) {
+    if (!id) return false;
+    const upper = id.toUpperCase();
+    return upper === 'DOMAIN' || upper === 'SYSTEM' || upper === 'ROOT' || upper === 'EXT';
+  }
+
+  function isCompartment(id) {
+    if (!id) return false;
+    return (
+      id.endsWith('_PROC') ||
+      id.endsWith('_CAP') ||
+      id.endsWith('_CAPS') ||
+      id.includes('_CAP_') ||
+      id.endsWith('_DOMAIN') ||
+      id.endsWith('_REUSE')
+    );
+  }
+
   // 1. Identify container subgraphs
+  const dmContainers = (typeof window !== 'undefined' && window.DM_DATA?.containers)
+    ? new Set(window.DM_DATA.containers.map(c => c.id))
+    : ((typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers)
+      ? new Set(globalThis.DM_DATA.containers.map(c => c.id))
+      : new Set());
+
   const containerSubgraphs = [];
   for (const [id, node] of Object.entries(nodesObj)) {
     if (!node || !node.isGroup) continue;
-    // Exclude DOMAIN / root wrapper and nested compartment groups
-    if (
-      id === 'DOMAIN' ||
-      id === 'root' ||
-      id.endsWith('_PROC') ||
-      id.endsWith('_CAP') ||
-      id.includes('_CAP_') ||
-      id.includes('_DOM') ||
-      id.includes('_REUSE')
-    ) {
-      continue;
-    }
-    // Match containers: either child of DOMAIN, top-level, or explicitly flagged with role
-    if (node.parentId === 'DOMAIN' || !node.parentId || node.role) {
+    if (isExcludedRoot(id)) continue;
+    if (isCompartment(id)) continue;
+
+    const matchesParent = node.parentId === 'DOMAIN' || node.parentId === 'SYSTEM';
+    const matchesKnown = dmContainers.has(id);
+    const matchesRole = Boolean(node.role);
+    const isTopLevel = !node.parentId;
+
+    if (matchesParent || matchesKnown || matchesRole || isTopLevel) {
       containerSubgraphs.push(node);
     }
   }
@@ -623,13 +642,19 @@ export function runMatrixLayout(data4Layout) {
       return node.containerId;
     }
     let curr = node.parentId;
-    while (curr) {
+    const visited = new Set();
+    while (curr && !visited.has(curr)) {
+      visited.add(curr);
       if (containerIdSet.has(curr)) return curr;
       const parentNode = nodesObj[curr];
       curr = parentNode?.parentId;
     }
     for (const cid of containerIdSet) {
-      if (node.parentId?.startsWith(`${cid}_`) || node.id?.startsWith(`${cid.toLowerCase()}_`)) {
+      if (
+        node.parentId?.startsWith(`${cid}_`) ||
+        node.id?.startsWith(`${cid.toLowerCase()}_`) ||
+        node.id?.startsWith(`${cid}_`)
+      ) {
         return cid;
       }
     }
@@ -637,26 +662,47 @@ export function runMatrixLayout(data4Layout) {
   }
 
   function classifyNodeRole(node, containerId) {
+    if (!node) return 'unknown';
     if (node.type === 'process') return 'process';
-    if (node.type === 'capability_domain') return 'domain_cap';
-    if (node.type === 'capability_reusable') return 'reuse_cap';
+    if (node.type === 'capability_domain' || node.type === 'capability') return 'capability_domain';
+    if (node.type === 'capability_reusable') return 'capability_reusable';
 
     let curr = node.parentId;
-    while (curr) {
-      if (curr === `${containerId}_PROC` || curr.endsWith('_PROC') || curr.includes('PROC')) {
+    const visited = new Set();
+    while (curr && !visited.has(curr)) {
+      visited.add(curr);
+      if (
+        curr === `${containerId}_PROC` ||
+        curr.endsWith('_PROC') ||
+        curr.includes('PROC')
+      ) {
         return 'process';
       }
-      if (curr === `${containerId}_CAP_DOM` || curr.includes('CAP_DOM') || curr.includes('DOM')) {
-        return 'domain_cap';
+      if (
+        curr === `${containerId}_CAP_DOM` ||
+        curr === `${containerId}_DOMAIN` ||
+        curr.endsWith('_CAP_DOM') ||
+        curr.endsWith('_DOMAIN') ||
+        curr.includes('CAP_DOM') ||
+        curr.includes('DOMAIN')
+      ) {
+        return 'capability_domain';
       }
-      if (curr === `${containerId}_CAP_REUSE` || curr.includes('CAP_REUSE') || curr.includes('REUSE')) {
-        return 'reuse_cap';
+      if (
+        curr === `${containerId}_CAP_REUSE` ||
+        curr === `${containerId}_REUSE` ||
+        curr.endsWith('_CAP_REUSE') ||
+        curr.endsWith('_REUSE') ||
+        curr.includes('CAP_REUSE') ||
+        curr.includes('REUSE')
+      ) {
+        return 'capability_reusable';
       }
       const parentNode = nodesObj[curr];
       curr = parentNode?.parentId;
     }
 
-    if (node.type === 'capability') return 'domain_cap';
+    if (node.type?.startsWith('capability')) return 'capability_domain';
     return 'process';
   }
 
@@ -674,18 +720,22 @@ export function runMatrixLayout(data4Layout) {
         const role = classifyNodeRole(node, cNode.id);
         if (role === 'process') {
           pNodes.push({ ...node, containerId: cNode.id, type: 'process' });
-        } else if (role === 'domain_cap') {
+        } else if (role === 'capability_domain') {
           domNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
-        } else if (role === 'reuse_cap') {
+        } else if (role === 'capability_reusable') {
           reuseNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
         }
       }
     }
 
     let role = cNode.role;
-    if (!role && typeof window !== 'undefined' && window.DM_DATA?.containers) {
-      const found = window.DM_DATA.containers.find(c => c.id === cNode.id);
-      if (found?.role) role = found.role;
+    if (!role) {
+      const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
+                     (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
+      if (dmList) {
+        const found = dmList.find(c => c.id === cNode.id);
+        if (found?.role) role = found.role;
+      }
     }
     if (!role) role = 'core';
 
@@ -717,13 +767,21 @@ export function runMatrixLayout(data4Layout) {
     }
 
     if (!edgeType) {
-      const isSrcProc = srcNode && (srcNode.type === 'process' || srcNode.parentId?.includes('PROC') || !srcNode.type);
-      const isDstCap = dstNode && (dstNode.type === 'capability' || dstNode.type?.startsWith('capability') || dstNode.parentId?.includes('CAP'));
+      const srcRole = srcNode ? classifyNodeRole(srcNode, srcContainer) : null;
+      const dstRole = dstNode ? classifyNodeRole(dstNode, dstContainer) : null;
+
+      const isSrcProc = srcRole === 'process';
+      const isDstCap = dstRole && dstRole.startsWith('capability');
 
       if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
       } else if (srcContainer && dstContainer && srcContainer === dstContainer) {
-        edgeType = 'intra_process';
+        if (isSrcProc && dstRole === 'process') {
+          edgeType = 'intra_process';
+        } else {
+          // Intra-container capability-to-capability or internal connection
+          edgeType = 'generic';
+        }
       } else {
         edgeType = 'generic';
       }
@@ -758,32 +816,21 @@ export function runMatrixLayout(data4Layout) {
       isGroup: true,
     };
 
-    // Update subgraphs
-    if (micro.subgraphs) {
-      for (const [subKey, subBox] of Object.entries(micro.subgraphs)) {
-        if (allPositionedNodes[subBox.id]) {
-          allPositionedNodes[subBox.id] = {
-            ...allPositionedNodes[subBox.id],
-            x: subBox.x + deltaX,
-            y: subBox.y + deltaY,
-            width: subBox.width,
-            height: subBox.height,
-          };
-        }
-      }
-    }
-
-    // Update process box (_PROC) if present in nodesObj
+    // Update process box (_PROC) with full header and padding clearance
     const procBoxId = `${macro.id}_PROC`;
     if (allPositionedNodes[procBoxId] && micro.processNodes.length > 0) {
       const minPX = Math.min(...micro.processNodes.map(n => n.x - n.width / 2));
       const maxPX = Math.max(...micro.processNodes.map(n => n.x + n.width / 2));
       const minPY = Math.min(...micro.processNodes.map(n => n.y - n.height / 2));
       const maxPY = Math.max(...micro.processNodes.map(n => n.y + n.height / 2));
-      const procW = maxPX - minPX + CONFIG.containerPaddingX;
-      const procH = maxPY - minPY + CONFIG.subgraphHeaderHeight;
+
+      const procTop = minPY - CONFIG.subgraphHeaderHeight - CONFIG.subgraphPaddingY;
+      const procBottom = maxPY + CONFIG.subgraphPaddingY;
+      const procH = procBottom - procTop;
+      const procMidY = (procTop + procBottom) / 2;
+      const procW = maxPX - minPX + CONFIG.subgraphPaddingX * 2;
       const procMidX = (minPX + maxPX) / 2;
-      const procMidY = (minPY + maxPY) / 2;
+
       allPositionedNodes[procBoxId] = {
         ...allPositionedNodes[procBoxId],
         x: procMidX + deltaX,
@@ -791,6 +838,54 @@ export function runMatrixLayout(data4Layout) {
         width: procW,
         height: procH,
       };
+    }
+
+    // Update capability parent subgraphs (_CAP or _CAPS)
+    const capBox = micro.subgraphs?.cap;
+    if (capBox) {
+      for (const capId of [`${macro.id}_CAP`, `${macro.id}_CAPS`]) {
+        if (allPositionedNodes[capId]) {
+          allPositionedNodes[capId] = {
+            ...allPositionedNodes[capId],
+            x: capBox.x + deltaX,
+            y: capBox.y + deltaY,
+            width: capBox.width,
+            height: capBox.height,
+          };
+        }
+      }
+    }
+
+    // Update domain capability subgraphs (_CAP_DOM or _DOMAIN)
+    const domBox = micro.subgraphs?.dom;
+    if (domBox) {
+      for (const domId of [`${macro.id}_CAP_DOM`, `${macro.id}_DOMAIN`]) {
+        if (allPositionedNodes[domId]) {
+          allPositionedNodes[domId] = {
+            ...allPositionedNodes[domId],
+            x: domBox.x + deltaX,
+            y: domBox.y + deltaY,
+            width: domBox.width,
+            height: domBox.height,
+          };
+        }
+      }
+    }
+
+    // Update reusable capability subgraphs (_CAP_REUSE or _REUSE)
+    const reuseBox = micro.subgraphs?.reuse;
+    if (reuseBox) {
+      for (const reuseId of [`${macro.id}_CAP_REUSE`, `${macro.id}_REUSE`]) {
+        if (allPositionedNodes[reuseId]) {
+          allPositionedNodes[reuseId] = {
+            ...allPositionedNodes[reuseId],
+            x: reuseBox.x + deltaX,
+            y: reuseBox.y + deltaY,
+            width: reuseBox.width,
+            height: reuseBox.height,
+          };
+        }
+      }
     }
 
     // Update process nodes
@@ -812,22 +907,85 @@ export function runMatrixLayout(data4Layout) {
     }
   }
 
-  // Update DOMAIN container box if present
-  if (allPositionedNodes.DOMAIN && macroContainers.length > 0) {
-    const minX = Math.min(...macroContainers.map(c => c.x - c.width / 2));
-    const maxX = Math.max(...macroContainers.map(c => c.x + c.width / 2));
-    const minY = Math.min(...macroContainers.map(c => c.y - c.height / 2));
-    const maxY = Math.max(...macroContainers.map(c => c.y + c.height / 2));
-    allPositionedNodes.DOMAIN = {
-      ...allPositionedNodes.DOMAIN,
-      x: (minX + maxX) / 2,
-      y: (minY + maxY) / 2,
-      width: (maxX - minX) + CONFIG.containerPaddingX * 2,
-      height: (maxY - minY) + CONFIG.containerPaddingY * 2,
-    };
+  // 6. Fallback coordinates for uncontained / external nodes
+  const minMacroX = macroContainers.length > 0
+    ? Math.min(...macroContainers.map(c => c.x - c.width / 2))
+    : 100;
+  const tier0Y = macroContainers.length > 0
+    ? macroContainers[0].y
+    : 100;
+
+  const uncontainedLeafNodes = Object.values(allPositionedNodes).filter(
+    n => !n.isGroup && (n.x === undefined || n.y === undefined)
+  );
+
+  let extColX = minMacroX - CONFIG.coreSpineGapX - 100;
+  let extCurrY = tier0Y - ((uncontainedLeafNodes.length - 1) * 60) / 2;
+
+  for (const n of uncontainedLeafNodes) {
+    const w = n.width || 140;
+    const h = n.height || 48;
+    n.width = w;
+    n.height = h;
+    n.x = extColX;
+    n.y = extCurrY;
+    allPositionedNodes[n.id] = { ...n };
+    extCurrY += h + 20;
   }
 
-  // 6. Route edges
+  // Position any uncontained external groups (e.g. EXT)
+  for (const [id, node] of Object.entries(allPositionedNodes)) {
+    if (node.isGroup && !isExcludedRoot(id) && !containerIdSet.has(id) && (node.x === undefined || node.y === undefined)) {
+      const childNodes = (node.children || [])
+        .map(cid => allPositionedNodes[cid])
+        .filter(cn => cn && cn.x !== undefined && cn.y !== undefined);
+      if (childNodes.length > 0) {
+        const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
+        const maxCX = Math.max(...childNodes.map(cn => cn.x + cn.width / 2));
+        const minCY = Math.min(...childNodes.map(cn => cn.y - cn.height / 2));
+        const maxCY = Math.max(...childNodes.map(cn => cn.y + cn.height / 2));
+        allPositionedNodes[id] = {
+          ...node,
+          x: (minCX + maxCX) / 2,
+          y: (minCY + maxCY) / 2,
+          width: maxCX - minCX + CONFIG.containerPaddingX * 2,
+          height: maxCY - minCY + CONFIG.containerPaddingY * 2,
+        };
+      } else {
+        allPositionedNodes[id] = {
+          ...node,
+          x: extColX,
+          y: tier0Y,
+          width: 200,
+          height: 100,
+        };
+      }
+    }
+  }
+
+  // 7. Update root DOMAIN and SYSTEM container boxes
+  for (const rootId of ['DOMAIN', 'SYSTEM']) {
+    if (allPositionedNodes[rootId]) {
+      const placedList = Object.values(allPositionedNodes).filter(
+        n => n.id !== rootId && n.x !== undefined && n.y !== undefined && (n.isGroup || !n.parentId || n.parentId === rootId)
+      );
+      if (placedList.length > 0) {
+        const minX = Math.min(...placedList.map(n => n.x - (n.width || 140) / 2));
+        const maxX = Math.max(...placedList.map(n => n.x + (n.width || 140) / 2));
+        const minY = Math.min(...placedList.map(n => n.y - (n.height || 48) / 2));
+        const maxY = Math.max(...placedList.map(n => n.y + (n.height || 48) / 2));
+        allPositionedNodes[rootId] = {
+          ...allPositionedNodes[rootId],
+          x: (minX + maxX) / 2,
+          y: (minY + maxY) / 2,
+          width: (maxX - minX) + CONFIG.containerPaddingX * 2,
+          height: (maxY - minY) + CONFIG.containerPaddingY * 2 + CONFIG.headerHeight,
+        };
+      }
+    }
+  }
+
+  // 8. Route edges
   const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
 
   let returnNodes = allPositionedNodes;
@@ -861,9 +1019,10 @@ export function registerMatrixLayout(mermaid) {
   });
 }
 
-// Global browser window attachment for <script> tag inclusion
-if (typeof window !== 'undefined') {
-  window.MatrixLayout = {
+// Universal environment attachment (window in browser, globalThis in worker/Node)
+const globalObj = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+if (globalObj) {
+  globalObj.MatrixLayout = {
     runMatrixLayout,
     registerMatrixLayout,
     computeContainerMicroLayout,
@@ -872,5 +1031,6 @@ if (typeof window !== 'undefined') {
     CONFIG,
   };
 }
+
 
 
