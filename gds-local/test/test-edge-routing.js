@@ -67,58 +67,95 @@ for (const e of capEdges) {
 }
 
 // =========================================================================
-// Suite 2: Inter-Container Orthogonal Edges
+// Suite 2: Inter-Container Orthogonal Edges & Direction Awareness
 // =========================================================================
 const interContainerNodes = {
   cms_determ: { id: 'cms_determ', x: 500, y: 100, width: 140, height: 48, containerId: 'CMS', type: 'process' },
   pubrec_reg: { id: 'pubrec_reg', x: 800, y: 350, width: 140, height: 48, containerId: 'PUBREC', type: 'process' },
+  consult_feedback: { id: 'consult_feedback', x: 800, y: 350, width: 140, height: 48, containerId: 'CONSULT', type: 'process' },
+  cms_assess: { id: 'cms_assess', x: 420, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+  tier0_a: { id: 'tier0_a', x: 200, y: 100, width: 100, height: 40, containerId: 'A' },
+  tier0_b: { id: 'tier0_b', x: 600, y: 100, width: 100, height: 40, containerId: 'B' },
 };
 
 const interContainerEdges = [
-  // Explicit type
+  // Forward explicit
   { id: 'inter1', start: 'cms_determ', end: 'pubrec_reg', type: 'inter_container' },
-  // Implicit type across different containers
+  // Forward implicit
   { id: 'inter2', start: 'cms_determ', end: 'pubrec_reg' },
+  // Reverse (Right-to-Left: src.x > dst.x)
+  { id: 'inter_rev', start: 'consult_feedback', end: 'cms_assess', type: 'inter_container' },
+  // Same-tier collinear (startY === endY)
+  { id: 'inter_same_tier', start: 'tier0_a', end: 'tier0_b', type: 'inter_container' },
 ];
 
 const routedInter = routeMatrixEdges(interContainerEdges, interContainerNodes, {});
 
-for (const edge of routedInter) {
+// Forward edges check
+for (const id of ['inter1', 'inter2']) {
+  const edge = routedInter.find(e => e.id === id);
   assert.strictEqual(edge.points.length, 4, `Inter-container edge ${edge.id} must have 4 orthogonal step points`);
   const [p0, p1, p2, p3] = edge.points;
 
-  // Expected endpoints
   assert.strictEqual(p0.x, 500 + 140 / 2, 'p0.x should be East anchor of source');
   assert.strictEqual(p0.y, 100, 'p0.y should be Y center of source');
   assert.strictEqual(p3.x, 800 - 140 / 2, 'p3.x should be West anchor of destination');
   assert.strictEqual(p3.y, 350, 'p3.y should be Y center of destination');
 
-  // Intermediate step
   const expectedMidX = (p0.x + p3.x) / 2;
   assert.strictEqual(p1.x, expectedMidX, 'p1.x should be midX');
   assert.strictEqual(p1.y, p0.y, 'p1.y should match p0.y (horizontal step)');
   assert.strictEqual(p2.x, expectedMidX, 'p2.x should be midX');
   assert.strictEqual(p2.y, p3.y, 'p2.y should match p3.y (vertical step)');
-
-  // Strictly orthogonal segments
-  assert.strictEqual(p0.y, p1.y, 'Segment 0-1 is strictly horizontal');
-  assert.strictEqual(p1.x, p2.x, 'Segment 1-2 is strictly vertical');
-  assert.strictEqual(p2.y, p3.y, 'Segment 2-3 is strictly horizontal');
 }
 
+// Reverse (right-to-left) check: exits West, enters East
+const revEdge = routedInter.find(e => e.id === 'inter_rev');
+assert.strictEqual(revEdge.points.length, 4, 'Reverse inter-container edge has 4 points');
+assert.strictEqual(revEdge.points[0].x, 800 - 140 / 2, 'Reverse edge must exit West anchor of source');
+assert.strictEqual(revEdge.points[0].y, 350);
+assert.strictEqual(revEdge.points[3].x, 420 + 120 / 2, 'Reverse edge must enter East anchor of destination');
+assert.strictEqual(revEdge.points[3].y, 100);
+
+// Same-tier check: direct collinear 2 points without redundant midpoints
+const sameTierEdge = routedInter.find(e => e.id === 'inter_same_tier');
+assert.strictEqual(sameTierEdge.points.length, 2, 'Same-tier inter-container edge must be direct collinear 2 points');
+assert.strictEqual(sameTierEdge.points[0].x, 200 + 100 / 2, 'Exits East anchor');
+assert.strictEqual(sameTierEdge.points[0].y, 100);
+assert.strictEqual(sameTierEdge.points[1].x, 600 - 100 / 2, 'Enters West anchor');
+assert.strictEqual(sameTierEdge.points[1].y, 100);
+
 // =========================================================================
-// Suite 3: Degraded & Missing Nodes
+// Suite 3: Polymorphic Map Lookup (ES6 Map support)
+// =========================================================================
+const es6NodeMap = new Map(Object.entries(mockNodes));
+const es6PortMap = new Map(Object.entries(mockPorts));
+const routedES6 = routeMatrixEdges(mockEdges, es6NodeMap, es6PortMap);
+assert.strictEqual(routedES6.length, mockEdges.length, 'routeMatrixEdges must support ES6 Map for nodeMap & portMap');
+const es6E1 = routedES6.find(e => e.id === 'e1');
+assert.strictEqual(es6E1.points.length, 2);
+assert.strictEqual(es6E1.points[0].x, e1Points[0].x);
+assert.strictEqual(es6E1.points[1].x, e1Points[1].x);
+
+const es6E3 = routedES6.find(e => e.id === 'e3');
+assert.strictEqual(es6E3.points.length, 5);
+assert.strictEqual(es6E3.points[3].x, mockPorts.notify_dispatch.x);
+
+// =========================================================================
+// Suite 4: Degraded & Missing Nodes
 // =========================================================================
 const degradedEdges = [
   { id: 'deg1', start: 'missing_source', end: 'cms_reg' },
   { id: 'deg2', start: 'cms_reg', end: 'missing_dest' },
   { id: 'deg3', start: 'unknown_src', end: 'unknown_dst' },
   { id: 'deg4', start: 'node_no_coords', end: 'cms_reg' },
+  { id: 'deg5', start: 'node_nan_coords', end: 'cms_reg' },
 ];
 
 const nodesWithMissingCoords = {
   ...mockNodes,
   node_no_coords: { id: 'node_no_coords' }, // x and y undefined
+  node_nan_coords: { id: 'node_nan_coords', x: NaN, y: 100 },
 };
 
 const routedDegraded = routeMatrixEdges(degradedEdges, nodesWithMissingCoords, mockPorts);
@@ -135,26 +172,39 @@ assert.deepStrictEqual(routeMatrixEdges([{ id: 'x', start: 'a', end: 'b' }]), [{
 assert.deepStrictEqual(routeMatrixEdges([null, undefined, 123]), [], 'Non-object edge items safely skipped');
 
 // =========================================================================
-// Suite 4: Non-Standard Ports Fallback
+// Suite 5: Non-Standard & Incomplete Ports Fallback
 // =========================================================================
 const fallbackEdges = [
   { id: 'fb1', start: 'cms_alloc', end: 'notify_dispatch', type: 'capability_use' },
 ];
 
-// Empty port map -> should calculate fallback boundary port
+const dstNode = mockNodes.notify_dispatch;
+const expectedFallbackPortY = dstNode.y - dstNode.height / 2 - 16;
+
+// 1. Empty port map -> should calculate fallback boundary port
 const routedFallback = routeMatrixEdges(fallbackEdges, mockNodes, {});
 assert.strictEqual(routedFallback.length, 1);
 const fbEdge = routedFallback[0];
 assert.strictEqual(fbEdge.points.length, 5, 'Fallback routing should still produce 5 points');
-
-const dstNode = mockNodes.notify_dispatch;
-const expectedFallbackPortY = dstNode.y - dstNode.height / 2 - 16;
 assert.strictEqual(fbEdge.points[3].x, dstNode.x, 'Fallback port X must align with destination X');
 assert.strictEqual(fbEdge.points[3].y, expectedFallbackPortY, 'Fallback port Y must sit 16px above destination top');
 assert.strictEqual(fbEdge.points[4].y, dstNode.y - dstNode.height / 2, 'Final point connects to capability top');
 
+// 2. Incomplete port map object (e.g. { nodeId: 'notify_dispatch' } with no x/y or NaN)
+const incompletePortMap = {
+  notify_dispatch: { nodeId: 'notify_dispatch' }, // Missing x and y
+};
+const routedIncompletePort = routeMatrixEdges(fallbackEdges, mockNodes, incompletePortMap);
+assert.strictEqual(routedIncompletePort.length, 1);
+const incEdge = routedIncompletePort[0];
+assert.strictEqual(incEdge.points.length, 5);
+assert.ok(Number.isFinite(incEdge.points[3].x), 'Port X must be a finite number, never NaN');
+assert.ok(Number.isFinite(incEdge.points[3].y), 'Port Y must be a finite number, never NaN');
+assert.strictEqual(incEdge.points[3].x, dstNode.x);
+assert.strictEqual(incEdge.points[3].y, expectedFallbackPortY);
+
 // =========================================================================
-// Suite 5: Inferred Edge Types (auto-classification)
+// Suite 6: Inferred Edge Types (auto-classification)
 // =========================================================================
 const untypedEdges = [
   // Same container, both process -> intra_process
@@ -172,4 +222,4 @@ assert.strictEqual(procRouted.points[0].y, procRouted.points[1].y, 'Untyped proc
 assert.strictEqual(capRouted.isNonDirectional, true, 'Untyped capability edge inferred as capability_use (non-directional)');
 assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 confluent routing points');
 
-console.log('✅ Task 4 edge routing test passed (all suites)!');
+console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');

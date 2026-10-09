@@ -393,6 +393,30 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
 }
 
 /**
+ * Helper to retrieve item from Map or Object polymorphically.
+ */
+function getItem(map, key) {
+  if (!map || !key) return undefined;
+  return map instanceof Map ? map.get(key) : map[key];
+}
+
+/**
+ * Filters out consecutive duplicate points.
+ */
+function filterDuplicatePoints(points) {
+  if (!points || points.length === 0) return [];
+  const filtered = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const prev = filtered[filtered.length - 1];
+    const curr = points[i];
+    if (prev.x !== curr.x || prev.y !== curr.y) {
+      filtered.push(curr);
+    }
+  }
+  return filtered;
+}
+
+/**
  * Confluent Orthogonal Edge Routing
  * Routes intra-process collinear edges, capability uses with source-fork and dest-merge,
  * and inter-container highway corridors.
@@ -400,17 +424,22 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
 export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   if (!Array.isArray(edges)) return [];
 
-  const safeNodeMap = nodeMap || {};
-  const safePortMap = portMap || {};
   const routedEdges = [];
 
   for (const edge of edges) {
     if (!edge || typeof edge !== 'object') continue;
 
-    const src = safeNodeMap[edge.start];
-    const dst = safeNodeMap[edge.end];
+    const src = getItem(nodeMap, edge.start);
+    const dst = getItem(nodeMap, edge.end);
 
-    if (!src || !dst || src.x === undefined || src.y === undefined || dst.x === undefined || dst.y === undefined) {
+    if (
+      !src ||
+      !dst ||
+      !Number.isFinite(src.x) ||
+      !Number.isFinite(src.y) ||
+      !Number.isFinite(dst.x) ||
+      !Number.isFinite(dst.y)
+    ) {
       routedEdges.push({ ...edge, points: [] });
       continue;
     }
@@ -446,10 +475,10 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endY = dst.y;
       routedEdges.push({
         ...edge,
-        points: [
+        points: filterDuplicatePoints([
           { x: startX, y: startY },
           { x: endX, y: endY },
-        ],
+        ]),
       });
     } else if (edgeType === 'capability_use') {
       // South port of source process step
@@ -457,7 +486,10 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const srcSouthY = src.y + srcH / 2;
 
       // Destination boundary port and top port of capability node
-      const port = safePortMap[dst.id] || { x: dst.x, y: dst.y - dstH / 2 - 16 };
+      const rawPort = getItem(portMap, dst.id);
+      const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
+        ? rawPort
+        : { x: dst.x, y: dst.y - dstH / 2 - 16 };
       const dstNorthX = dst.x;
       const dstNorthY = dst.y - dstH / 2;
 
@@ -478,24 +510,36 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       routedEdges.push({
         ...edge,
         isNonDirectional: true,
-        points,
+        points: filterDuplicatePoints(points),
       });
     } else {
       // Inter-container or generic orthogonal routing
-      const startX = src.x + srcW / 2;
+      const isForward = src.x <= dst.x;
+      const startX = isForward ? src.x + srcW / 2 : src.x - srcW / 2;
+      const endX = isForward ? dst.x - dstW / 2 : dst.x + dstW / 2;
       const startY = src.y;
-      const endX = dst.x - dstW / 2;
       const endY = dst.y;
-      const midX = (startX + endX) / 2;
 
-      routedEdges.push({
-        ...edge,
-        points: [
+      let points;
+      if (startY === endY) {
+        // Direct collinear horizontal line when on same horizontal baseline
+        points = [
+          { x: startX, y: startY },
+          { x: endX, y: endY },
+        ];
+      } else {
+        const midX = (startX + endX) / 2;
+        points = [
           { x: startX, y: startY },
           { x: midX, y: startY },
           { x: midX, y: endY },
           { x: endX, y: endY },
-        ],
+        ];
+      }
+
+      routedEdges.push({
+        ...edge,
+        points: filterDuplicatePoints(points),
       });
     }
   }
