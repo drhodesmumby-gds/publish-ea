@@ -206,3 +206,125 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
     ports,
   };
 }
+
+/**
+ * Macro Layout Engine
+ * Arranges Core containers on Tier 0 (topological spine)
+ * Arranges Branch containers on Tier 1+ using 1D greedy interval scheduling.
+ */
+export function computeMacroLayout(containers, interContainerEdges, { originX = 0, originY = 0 } = {}) {
+  const containerMap = new Map(containers.map(c => [c.id, { ...c }]));
+
+  // 1. Separate Core and Branch/Satellite
+  const coreContainers = Array.from(containerMap.values()).filter(c => c.role === 'core');
+  const branchContainers = Array.from(containerMap.values()).filter(c => c.role !== 'core');
+
+  // 2. Order Core containers via topological sort on inter-container edges
+  const coreGraph = new Map(coreContainers.map(c => [c.id, []]));
+  const coreInDegree = new Map(coreContainers.map(c => [c.id, 0]));
+
+  for (const edge of interContainerEdges) {
+    if (coreGraph.has(edge.start) && coreGraph.has(edge.end)) {
+      coreGraph.get(edge.start).push(edge.end);
+      coreInDegree.set(edge.end, (coreInDegree.get(edge.end) || 0) + 1);
+    }
+  }
+
+  const queue = coreContainers.filter(c => coreInDegree.get(c.id) === 0).map(c => c.id);
+  const orderedCoreIds = [];
+  while (queue.length > 0) {
+    const currId = queue.shift();
+    orderedCoreIds.push(currId);
+    for (const nextId of (coreGraph.get(currId) || [])) {
+      coreInDegree.set(nextId, coreInDegree.get(nextId) - 1);
+      if (coreInDegree.get(nextId) === 0) queue.push(nextId);
+    }
+  }
+  for (const c of coreContainers) {
+    if (!orderedCoreIds.includes(c.id)) orderedCoreIds.push(c.id);
+  }
+
+  // 3. Position Tier 0 (Core Spine)
+  let maxCoreHeight = 0;
+  for (const c of coreContainers) maxCoreHeight = Math.max(maxCoreHeight, c.height);
+
+  let currentCoreX = originX;
+  const tier0Y = originY + maxCoreHeight / 2;
+
+  for (const id of orderedCoreIds) {
+    const c = containerMap.get(id);
+    c.x = currentCoreX + c.width / 2;
+    c.y = tier0Y;
+    c.tier = 0;
+    currentCoreX += c.width + CONFIG.coreSpineGapX;
+  }
+
+  // 4. Calculate Anchors for Branch Containers
+  const branchAnchors = new Map();
+  for (const b of branchContainers) {
+    const connectedCoreIds = new Set();
+    for (const edge of interContainerEdges) {
+      if (edge.start === b.id && containerMap.get(edge.end)?.role === 'core') connectedCoreIds.add(edge.end);
+      if (edge.end === b.id && containerMap.get(edge.start)?.role === 'core') connectedCoreIds.add(edge.start);
+    }
+
+    let anchorX = currentCoreX / 2; // fallback center
+    if (connectedCoreIds.size > 0) {
+      let sumX = 0;
+      for (const coreId of connectedCoreIds) {
+        sumX += containerMap.get(coreId).x;
+      }
+      anchorX = sumX / connectedCoreIds.size;
+    }
+    branchAnchors.set(b.id, anchorX);
+  }
+
+  const sortedBranches = [...branchContainers].sort((a, b) => branchAnchors.get(a.id) - branchAnchors.get(b.id));
+
+  // 5. Greedy 1D Interval Scheduling into Branch Tiers (Tier 1, Tier 2, etc.)
+  const tierIntervals = []; // tierIndex 1 -> [{ start, end }]
+  const tierMaxHeights = [maxCoreHeight];
+
+  for (const b of sortedBranches) {
+    const anchorX = branchAnchors.get(b.id);
+    const halfW = b.width / 2;
+    const desiredStart = anchorX - halfW;
+    const desiredEnd = anchorX + halfW;
+
+    let assignedTier = 1;
+    let placedInTier = false;
+
+    while (!placedInTier) {
+      const intervals = tierIntervals[assignedTier] || [];
+      const hasCollision = intervals.some(inv => !(desiredEnd + CONFIG.coreSpineGapX < inv.start || desiredStart - CONFIG.coreSpineGapX > inv.end));
+
+      if (!hasCollision) {
+        if (!tierIntervals[assignedTier]) tierIntervals[assignedTier] = [];
+        tierIntervals[assignedTier].push({ start: desiredStart, end: desiredEnd });
+        tierMaxHeights[assignedTier] = Math.max(tierMaxHeights[assignedTier] || 0, b.height);
+        b.tier = assignedTier;
+        b.x = anchorX;
+        placedInTier = true;
+      } else {
+        assignedTier++;
+      }
+    }
+  }
+
+  // Assign Y positions to branch tiers
+  let accumulatedY = originY + maxCoreHeight;
+  for (let t = 1; t < tierMaxHeights.length; t++) {
+    const tierH = tierMaxHeights[t] || 300;
+    accumulatedY += CONFIG.tierGapY;
+    const tierCenterY = accumulatedY + tierH / 2;
+    for (const b of sortedBranches) {
+      if (b.tier === t) {
+        b.y = tierCenterY;
+      }
+    }
+    accumulatedY += tierH;
+  }
+
+  return Array.from(containerMap.values());
+}
+
