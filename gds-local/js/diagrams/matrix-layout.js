@@ -556,19 +556,28 @@ export function runMatrixLayout(data4Layout) {
     return { nodes: {}, edges: [] };
   }
 
-  const isMap = data4Layout.nodes instanceof Map;
+  const isArray = Array.isArray(data4Layout.nodes);
+  const isMap = !isArray && data4Layout.nodes instanceof Map;
   const nodesObj = {};
 
-  if (isMap) {
+  if (isArray) {
+    for (const val of data4Layout.nodes) {
+      if (val && typeof val === 'object' && val.id) {
+        nodesObj[val.id] = { ...val };
+      }
+    }
+  } else if (isMap) {
     for (const [key, val] of data4Layout.nodes.entries()) {
       if (val && typeof val === 'object') {
-        nodesObj[key] = { ...val };
+        const id = val.id || key;
+        nodesObj[id] = { ...val, id };
       }
     }
   } else if (data4Layout.nodes && typeof data4Layout.nodes === 'object') {
     for (const [key, val] of Object.entries(data4Layout.nodes)) {
       if (val && typeof val === 'object') {
-        nodesObj[key] = { ...val };
+        const id = val.id || key;
+        nodesObj[id] = { ...val, id };
       }
     }
   }
@@ -989,7 +998,9 @@ export function runMatrixLayout(data4Layout) {
   const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
 
   let returnNodes = allPositionedNodes;
-  if (isMap) {
+  if (isArray) {
+    returnNodes = Object.values(allPositionedNodes);
+  } else if (isMap) {
     const nodeMap = new Map(Object.entries(allPositionedNodes));
     for (const [k, v] of Object.entries(allPositionedNodes)) {
       nodeMap[k] = v;
@@ -1005,6 +1016,118 @@ export function runMatrixLayout(data4Layout) {
 }
 
 /**
+ * Render matrix layout directly inside Mermaid SVG container.
+ */
+export async function renderMatrixDiagram(data, svg, helpers, options) {
+  const g = svg.select('g');
+
+  // 1. Insert markers (arrowheads)
+  if (helpers?.insertMarkers) {
+    helpers.insertMarkers(g, data.markers, data.type, data.diagramId);
+  }
+
+  // 2. Measure / assign default dimensions for unmeasured nodes
+  const rawNodes = Array.isArray(data.nodes)
+    ? data.nodes
+    : (data.nodes instanceof Map ? Array.from(data.nodes.values()) : Object.values(data.nodes || {}));
+
+  for (const n of rawNodes) {
+    if (!n.width) n.width = n.isGroup ? 400 : 140;
+    if (!n.height) n.height = n.isGroup ? 300 : 44;
+  }
+
+  // 3. Run Matrix Layout Adapter
+  const layoutResult = runMatrixLayout(data);
+
+  // 4. Create SVG sub-groups in standard Mermaid order
+  const clustersG = g.append('g').attr('class', 'clusters');
+  const edgePathsG = g.append('g').attr('class', 'edgePaths');
+  const edgeLabelsG = g.append('g').attr('class', 'edgeLabels');
+  const nodesG = g.append('g').attr('class', 'nodes');
+
+  const positionedNodes = Array.isArray(layoutResult.nodes)
+    ? layoutResult.nodes
+    : (layoutResult.nodes instanceof Map ? Array.from(layoutResult.nodes.values()) : Object.values(layoutResult.nodes || {}));
+
+  const nodeMap = new Map(positionedNodes.map(n => [n.id, n]));
+
+  // 5. Paint clusters (containers and subgraphs)
+  for (const n of positionedNodes) {
+    if (n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      try {
+        await helpers?.insertCluster?.(clustersG, n);
+      } catch (err) {}
+    }
+  }
+
+  // 6. Paint leaf nodes
+  for (const n of positionedNodes) {
+    if (!n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      try {
+        const nodeElem = await helpers?.insertNode?.(nodesG, n, { config: data.config });
+        if (nodeElem && typeof nodeElem.attr === 'function') {
+          nodeElem.attr('transform', `translate(${n.x}, ${n.y})`);
+        }
+      } catch (err) {}
+    }
+  }
+
+  // 7. Paint edges
+  const clusterDb = new Map();
+  for (const e of layoutResult.edges || []) {
+    if (
+      e.stroke === 'none' ||
+      e.isLayoutOnly ||
+      e.type === 'invisible' ||
+      e.strokeType === 'invisible' ||
+      e.classes?.includes('invisible')
+    ) {
+      continue;
+    }
+    if (e.points && e.points.length >= 2) {
+      const srcNode = nodeMap.get(e.start);
+      const dstNode = nodeMap.get(e.end);
+      try {
+        await helpers?.insertEdge?.(
+          edgePathsG,
+          e,
+          clusterDb,
+          data.type,
+          srcNode,
+          dstNode,
+          data.diagramId,
+          true // skipIntersect
+        );
+      } catch (err) {}
+    }
+  }
+
+  // 8. Compute total bounding box and set viewBox
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of positionedNodes) {
+    if (Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      const hw = (n.width || 140) / 2;
+      const hh = (n.height || 44) / 2;
+      minX = Math.min(minX, n.x - hw);
+      minY = Math.min(minY, n.y - hh);
+      maxX = Math.max(maxX, n.x + hw);
+      maxY = Math.max(maxY, n.y + hh);
+    }
+  }
+
+  if (minX !== Infinity) {
+    const pad = 40;
+    const w = maxX - minX + pad * 2;
+    const h = maxY - minY + pad * 2;
+    svg.attr('viewBox', `${minX - pad} ${minY - pad} ${w} ${h}`)
+       .attr('width', '100%')
+       .attr('height', '100%');
+  }
+
+  return layoutResult;
+}
+
+/**
  * Register adapter with Mermaid instance.
  */
 export function registerMatrixLayout(mermaid) {
@@ -1012,11 +1135,21 @@ export function registerMatrixLayout(mermaid) {
     console.warn('registerMatrixLayout: Mermaid does not support registerLayoutLoaders');
     return;
   }
-  mermaid.registerLayoutLoaders({
-    matrix: async () => ({
-      layout: (data4Layout) => runMatrixLayout(data4Layout),
-    }),
+  const loaderFn = async () => ({
+    render: async (data, svg, helpers, options) => renderMatrixDiagram(data, svg, helpers, options),
+    layout: (data4Layout) => runMatrixLayout(data4Layout),
   });
+
+  const loadersArray = [{ name: 'matrix', loader: loaderFn }];
+  loadersArray.matrix = loaderFn;
+
+  try {
+    mermaid.registerLayoutLoaders(loadersArray);
+  } catch (err) {
+    mermaid.registerLayoutLoaders({
+      matrix: loaderFn,
+    });
+  }
 }
 
 // Universal environment attachment (window in browser, globalThis in worker/Node)
@@ -1024,6 +1157,7 @@ const globalObj = typeof window !== 'undefined' ? window : (typeof globalThis !=
 if (globalObj) {
   globalObj.MatrixLayout = {
     runMatrixLayout,
+    renderMatrixDiagram,
     registerMatrixLayout,
     computeContainerMicroLayout,
     computeMacroLayout,

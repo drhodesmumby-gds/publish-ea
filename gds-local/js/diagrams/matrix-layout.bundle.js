@@ -1,0 +1,1173 @@
+(function() {
+/**
+ * Matrix Layout Adapter for Local Government Architecture Diagrams
+ * Pure geometric layout resolving hierarchical compound mixed graphs.
+ */
+
+const CONFIG = {
+  containerPaddingX: 24,
+  containerPaddingY: 28,
+  headerHeight: 40,
+  subgraphHeaderHeight: 32,
+  subgraphPaddingX: 16,
+  subgraphPaddingY: 16,
+  processGapX: 32,
+  capGridGapX: 16,
+  capGridGapY: 12,
+  interRowGapY: 48,
+  capSubgraphsGapX: 32,
+  coreSpineGapX: 48,
+  tierGapY: 64,
+};
+
+/**
+ * Computes micro-layout for a single functional container.
+ * Arranges Row 1 (collinear process steps) and Row 2 (domain & reusable capability grids).
+ */
+function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {}) {
+  const pNodes = container.processNodes || [];
+  const domNodes = container.domainCapNodes || [];
+  const reuseNodes = container.reuseCapNodes || [];
+
+  const hasRow1 = pNodes.length > 0;
+  const hasDom = domNodes.length > 0;
+  const hasReuse = reuseNodes.length > 0;
+  const hasRow2 = hasDom || hasReuse;
+
+  // --- Row 1: Process Steps (Collinear horizontal) ---
+  const row1StartY = originY + CONFIG.headerHeight + CONFIG.containerPaddingY;
+  let currX = originX + CONFIG.containerPaddingX;
+  const positionedProcNodes = [];
+  let maxProcHeight = 0;
+
+  for (const node of pNodes) {
+    const w = node.width || 140;
+    const h = node.height || 48;
+    maxProcHeight = Math.max(maxProcHeight, h);
+    positionedProcNodes.push({
+      ...node,
+      width: w,
+      height: h,
+      x: currX + w / 2,
+    });
+    currX += w + CONFIG.processGapX;
+  }
+
+  const procCenterY = row1StartY + maxProcHeight / 2;
+  for (const node of positionedProcNodes) {
+    node.y = procCenterY;
+  }
+  const row1Width = hasRow1 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
+  const row1Bottom = row1StartY + maxProcHeight;
+
+  // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
+  const row2StartY = hasRow1 ? row1Bottom + CONFIG.interRowGapY : row1StartY;
+
+  function packGrid(nodes, startX, startY) {
+    if (nodes.length === 0) {
+      return { nodes: [], width: 0, height: 0 };
+    }
+
+    const cols = 2;
+    const numRows = Math.ceil(nodes.length / cols);
+    const colWidths = new Array(cols).fill(0);
+    const rowHeights = new Array(numRows).fill(0);
+
+    // Pass 1: compute max column widths and row heights
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const w = node.width || 140;
+      const h = node.height || 44;
+      colWidths[col] = Math.max(colWidths[col], w);
+      rowHeights[row] = Math.max(rowHeights[row], h);
+    }
+
+    // Cumulative offsets
+    const colOffsets = [0];
+    for (let c = 1; c < cols; c++) {
+      colOffsets[c] = colOffsets[c - 1] + colWidths[c - 1] + CONFIG.capGridGapX;
+    }
+
+    const rowOffsets = [0];
+    for (let r = 1; r < numRows; r++) {
+      rowOffsets[r] = rowOffsets[r - 1] + rowHeights[r - 1] + CONFIG.capGridGapY;
+    }
+
+    const totalColsUsed = Math.min(nodes.length, cols);
+    const totalInnerWidth = colOffsets[totalColsUsed - 1] + colWidths[totalColsUsed - 1];
+    const totalInnerHeight = rowOffsets[numRows - 1] + rowHeights[numRows - 1];
+
+    const gridW = 2 * CONFIG.subgraphPaddingX + totalInnerWidth;
+    const gridH = CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY + totalInnerHeight;
+
+    // Pass 2: assign positions
+    const positioned = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const w = node.width || 140;
+      const h = node.height || 44;
+
+      const cellLeft = startX + CONFIG.subgraphPaddingX + colOffsets[col];
+      const cellTop = startY + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY + rowOffsets[row];
+      const nodeX = cellLeft + colWidths[col] / 2;
+      const nodeY = cellTop + rowHeights[row] / 2;
+
+      positioned.push({ ...node, width: w, height: h, x: nodeX, y: nodeY });
+    }
+
+    return { nodes: positioned, width: gridW, height: gridH };
+  }
+
+  const domBoxStartX = originX + CONFIG.containerPaddingX;
+  const domGrid = packGrid(domNodes, domBoxStartX, row2StartY);
+
+  const reuseBoxStartX = hasDom
+    ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+    : domBoxStartX;
+  const reuseGrid = packGrid(reuseNodes, reuseBoxStartX, row2StartY);
+
+  const row2Width = (hasDom ? domGrid.width : 0) +
+                    (hasReuse ? reuseGrid.width : 0) +
+                    (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
+  const row2MaxHeight = Math.max(domGrid.height, reuseGrid.height);
+
+  const domainSubgraphBox = {
+    id: `${container.id}_CAP_DOM`,
+    x: domBoxStartX + domGrid.width / 2,
+    y: row2StartY + domGrid.height / 2,
+    width: domGrid.width,
+    height: domGrid.height,
+  };
+
+  const reuseSubgraphBox = {
+    id: `${container.id}_CAP_REUSE`,
+    x: reuseBoxStartX + reuseGrid.width / 2,
+    y: row2StartY + reuseGrid.height / 2,
+    width: reuseGrid.width,
+    height: reuseGrid.height,
+  };
+
+  const capabilitiesSubgraphBox = {
+    id: `${container.id}_CAP`,
+    x: domBoxStartX + row2Width / 2,
+    y: row2StartY + row2MaxHeight / 2,
+    width: row2Width,
+    height: row2MaxHeight,
+  };
+
+  const contentWidth = Math.max(row1Width, row2Width);
+  const containerWidth = contentWidth + 2 * CONFIG.containerPaddingX;
+
+  let containerHeight = CONFIG.headerHeight + 2 * CONFIG.containerPaddingY;
+  if (hasRow1 && hasRow2) {
+    containerHeight += maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
+  } else if (hasRow1) {
+    containerHeight += maxProcHeight;
+  } else if (hasRow2) {
+    containerHeight += row2MaxHeight;
+  }
+
+  const ports = {};
+  for (const node of domGrid.nodes) {
+    ports[node.id] = {
+      x: node.x,
+      y: row2StartY,
+      subgraphId: domainSubgraphBox.id,
+      nodeId: node.id,
+    };
+  }
+  for (const node of reuseGrid.nodes) {
+    ports[node.id] = {
+      x: node.x,
+      y: row2StartY,
+      subgraphId: reuseSubgraphBox.id,
+      nodeId: node.id,
+    };
+  }
+
+  return {
+    ...container,
+    id: container.id,
+    x: originX + containerWidth / 2,
+    y: originY + containerHeight / 2,
+    width: containerWidth,
+    height: containerHeight,
+    processNodes: positionedProcNodes,
+    domainCapNodes: domGrid.nodes,
+    reuseCapNodes: reuseGrid.nodes,
+    subgraphs: {
+      cap: capabilitiesSubgraphBox,
+      dom: domainSubgraphBox,
+      reuse: reuseSubgraphBox,
+    },
+    ports,
+  };
+}
+
+/**
+ * Macro Layout Engine
+ * Arranges Core containers on Tier 0 (topological spine)
+ * Arranges Branch containers on Tier 1+ using 1D greedy interval scheduling.
+ */
+function computeMacroLayout(containers, interContainerEdges = [], { originX = 0, originY = 0 } = {}) {
+  const containerMap = new Map(containers.map(c => [
+    c.id,
+    {
+      ...c,
+      width: c.width || 400,
+      height: c.height || 300,
+    }
+  ]));
+
+  // 1. Separate Core and Branch/Satellite
+  const coreContainers = Array.from(containerMap.values()).filter(c => c.role === 'core');
+  const branchContainers = Array.from(containerMap.values()).filter(c => c.role !== 'core');
+
+  // Handle case with 0 core containers: treat branch containers as primary horizontal tier (Tier 0)
+  if (coreContainers.length === 0) {
+    const branchGraph = new Map(branchContainers.map(c => [c.id, []]));
+    const branchInDegree = new Map(branchContainers.map(c => [c.id, 0]));
+
+    for (const edge of interContainerEdges) {
+      if (branchGraph.has(edge.start) && branchGraph.has(edge.end)) {
+        branchGraph.get(edge.start).push(edge.end);
+        branchInDegree.set(edge.end, (branchInDegree.get(edge.end) || 0) + 1);
+      }
+    }
+
+    const queue = branchContainers.filter(c => branchInDegree.get(c.id) === 0).map(c => c.id);
+    const orderedBranchIds = [];
+    while (queue.length > 0) {
+      const currId = queue.shift();
+      orderedBranchIds.push(currId);
+      for (const nextId of (branchGraph.get(currId) || [])) {
+        branchInDegree.set(nextId, branchInDegree.get(nextId) - 1);
+        if (branchInDegree.get(nextId) === 0) queue.push(nextId);
+      }
+    }
+    for (const c of branchContainers) {
+      if (!orderedBranchIds.includes(c.id)) orderedBranchIds.push(c.id);
+    }
+
+    let maxBranchHeight = 0;
+    for (const c of branchContainers) maxBranchHeight = Math.max(maxBranchHeight, c.height || 300);
+
+    let currentBranchX = originX;
+    const tier0Y = originY + maxBranchHeight / 2;
+
+    for (const id of orderedBranchIds) {
+      const c = containerMap.get(id);
+      const w = c.width || 400;
+      const h = c.height || 300;
+      c.width = w;
+      c.height = h;
+      c.x = currentBranchX + w / 2;
+      c.y = tier0Y;
+      c.tier = 0;
+      currentBranchX += w + CONFIG.coreSpineGapX;
+    }
+
+    return Array.from(containerMap.values());
+  }
+
+  // 2. Order Core containers via topological sort on inter-container edges
+  const coreGraph = new Map(coreContainers.map(c => [c.id, []]));
+  const coreInDegree = new Map(coreContainers.map(c => [c.id, 0]));
+
+  for (const edge of interContainerEdges) {
+    if (coreGraph.has(edge.start) && coreGraph.has(edge.end)) {
+      coreGraph.get(edge.start).push(edge.end);
+      coreInDegree.set(edge.end, (coreInDegree.get(edge.end) || 0) + 1);
+    }
+  }
+
+  const queue = coreContainers.filter(c => coreInDegree.get(c.id) === 0).map(c => c.id);
+  const orderedCoreIds = [];
+  while (queue.length > 0) {
+    const currId = queue.shift();
+    orderedCoreIds.push(currId);
+    for (const nextId of (coreGraph.get(currId) || [])) {
+      coreInDegree.set(nextId, coreInDegree.get(nextId) - 1);
+      if (coreInDegree.get(nextId) === 0) queue.push(nextId);
+    }
+  }
+  for (const c of coreContainers) {
+    if (!orderedCoreIds.includes(c.id)) orderedCoreIds.push(c.id);
+  }
+
+  // 3. Position Tier 0 (Core Spine)
+  let maxCoreHeight = 0;
+  for (const c of coreContainers) maxCoreHeight = Math.max(maxCoreHeight, c.height || 300);
+
+  let currentCoreX = originX;
+  const tier0Y = originY + maxCoreHeight / 2;
+
+  for (const id of orderedCoreIds) {
+    const c = containerMap.get(id);
+    const w = c.width || 400;
+    const h = c.height || 300;
+    c.width = w;
+    c.height = h;
+    c.x = currentCoreX + w / 2;
+    c.y = tier0Y;
+    c.tier = 0;
+    currentCoreX += w + CONFIG.coreSpineGapX;
+  }
+
+  const coreSpineCenterX = originX + (currentCoreX - CONFIG.coreSpineGapX - originX) / 2;
+
+  // 4. Calculate Anchors for Branch Containers
+  const branchAnchors = new Map();
+  for (const b of branchContainers) {
+    const connectedCoreIds = new Set();
+    for (const edge of interContainerEdges) {
+      if (edge.start === b.id && containerMap.get(edge.end)?.role === 'core') connectedCoreIds.add(edge.end);
+      if (edge.end === b.id && containerMap.get(edge.start)?.role === 'core') connectedCoreIds.add(edge.start);
+    }
+
+    let anchorX = coreSpineCenterX; // fallback center
+    if (connectedCoreIds.size > 0) {
+      let sumX = 0;
+      for (const coreId of connectedCoreIds) {
+        sumX += containerMap.get(coreId).x;
+      }
+      anchorX = sumX / connectedCoreIds.size;
+    }
+    branchAnchors.set(b.id, anchorX);
+  }
+
+  const sortedBranches = [...branchContainers].sort((a, b) => branchAnchors.get(a.id) - branchAnchors.get(b.id));
+
+  // 5. Greedy 1D Interval Scheduling into Branch Tiers (Tier 1, Tier 2, etc.)
+  const tierIntervals = []; // tierIndex 1 -> [{ start, end }]
+  const tierMaxHeights = [maxCoreHeight];
+
+  for (const b of sortedBranches) {
+    const anchorX = branchAnchors.get(b.id);
+    const w = b.width || 400;
+    const h = b.height || 300;
+    b.width = w;
+    b.height = h;
+    const halfW = w / 2;
+    const desiredStart = anchorX - halfW;
+    const desiredEnd = anchorX + halfW;
+
+    let assignedTier = 1;
+    let placedInTier = false;
+
+    while (!placedInTier) {
+      const intervals = tierIntervals[assignedTier] || [];
+      const hasCollision = intervals.some(inv => !(desiredEnd + CONFIG.coreSpineGapX <= inv.start || desiredStart - CONFIG.coreSpineGapX >= inv.end));
+
+      if (!hasCollision) {
+        if (!tierIntervals[assignedTier]) tierIntervals[assignedTier] = [];
+        tierIntervals[assignedTier].push({ start: desiredStart, end: desiredEnd });
+        tierMaxHeights[assignedTier] = Math.max(tierMaxHeights[assignedTier] || 0, h);
+        b.tier = assignedTier;
+        b.x = anchorX;
+        placedInTier = true;
+      } else {
+        assignedTier++;
+      }
+    }
+  }
+
+  // Assign Y positions to branch tiers
+  let accumulatedY = originY + maxCoreHeight;
+  for (let t = 1; t < tierMaxHeights.length; t++) {
+    const tierH = tierMaxHeights[t] || 300;
+    accumulatedY += CONFIG.tierGapY;
+    const tierCenterY = accumulatedY + tierH / 2;
+    for (const b of sortedBranches) {
+      if (b.tier === t) {
+        b.y = tierCenterY;
+      }
+    }
+    accumulatedY += tierH;
+  }
+
+  return Array.from(containerMap.values());
+}
+
+/**
+ * Helper to retrieve item from Map or Object polymorphically.
+ */
+function getItem(map, key) {
+  if (!map || !key) return undefined;
+  return map instanceof Map ? map.get(key) : map[key];
+}
+
+/**
+ * Filters out consecutive duplicate points.
+ */
+function filterDuplicatePoints(points) {
+  if (!points || points.length === 0) return [];
+  const filtered = [points[0]];
+  for (let i = 1; i < points.length; i++) {
+    const prev = filtered[filtered.length - 1];
+    const curr = points[i];
+    if (prev.x !== curr.x || prev.y !== curr.y) {
+      filtered.push(curr);
+    }
+  }
+  return filtered;
+}
+
+/**
+ * Confluent Orthogonal Edge Routing
+ * Routes intra-process collinear edges, capability uses with source-fork and dest-merge,
+ * and inter-container highway corridors.
+ */
+function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
+  if (!Array.isArray(edges)) return [];
+
+  const routedEdges = [];
+
+  for (const edge of edges) {
+    if (!edge || typeof edge !== 'object') continue;
+
+    const src = getItem(nodeMap, edge.start);
+    const dst = getItem(nodeMap, edge.end);
+
+    if (
+      !src ||
+      !dst ||
+      !Number.isFinite(src.x) ||
+      !Number.isFinite(src.y) ||
+      !Number.isFinite(dst.x) ||
+      !Number.isFinite(dst.y)
+    ) {
+      routedEdges.push({ ...edge, points: [] });
+      continue;
+    }
+
+    const srcW = src.width ?? 140;
+    const srcH = src.height ?? 48;
+    const dstW = dst.width ?? 140;
+    const dstH = dst.height ?? 44;
+
+    // Classify edge type if not explicitly provided
+    let edgeType = edge.type;
+    if (!edgeType) {
+      if (dst.type && (dst.type === 'capability' || dst.type.startsWith('capability_'))) {
+        edgeType = 'capability_use';
+      } else if (
+        src.containerId &&
+        dst.containerId &&
+        src.containerId === dst.containerId &&
+        (src.type === 'process' || !src.type) &&
+        (dst.type === 'process' || !dst.type)
+      ) {
+        edgeType = 'intra_process';
+      } else {
+        edgeType = 'inter_container';
+      }
+    }
+
+    if (edgeType === 'intra_process') {
+      // Direct collinear East -> West
+      const startX = src.x + srcW / 2;
+      const startY = src.y;
+      const endX = dst.x - dstW / 2;
+      const endY = dst.y;
+      routedEdges.push({
+        ...edge,
+        points: filterDuplicatePoints([
+          { x: startX, y: startY },
+          { x: endX, y: endY },
+        ]),
+      });
+    } else if (edgeType === 'capability_use') {
+      // South port of source process step
+      const srcSouthX = src.x;
+      const srcSouthY = src.y + srcH / 2;
+
+      // Destination boundary port and top port of capability node
+      const rawPort = getItem(portMap, dst.id);
+      const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
+        ? rawPort
+        : { x: dst.x, y: dst.y - dstH / 2 - 16 };
+      const dstNorthX = dst.x;
+      const dstNorthY = dst.y - dstH / 2;
+
+      // Inter-row gutter Y channel
+      const baseChannelY = (srcSouthY + port.y) / 2;
+      // Stagger channels slightly by source X to prevent false confluence across distinct sources
+      const channelOffset = (Math.abs(Math.round(src.x)) % 3) * 6;
+      const channelY = baseChannelY + channelOffset;
+
+      const points = [
+        { x: srcSouthX, y: srcSouthY },             // 1. Exit process node bottom
+        { x: srcSouthX, y: channelY },              // 2. Descend to gutter channel (shared source stem)
+        { x: port.x, y: channelY },                 // 3. Horizontal bus to boundary port X
+        { x: port.x, y: port.y },                   // 4. Enter capability subgraph boundary port
+        { x: dstNorthX, y: dstNorthY },             // 5. Connect to capability node top
+      ];
+
+      routedEdges.push({
+        ...edge,
+        isNonDirectional: true,
+        points: filterDuplicatePoints(points),
+      });
+    } else {
+      // Inter-container or generic orthogonal routing
+      const isForward = src.x <= dst.x;
+      const startX = isForward ? src.x + srcW / 2 : src.x - srcW / 2;
+      const endX = isForward ? dst.x - dstW / 2 : dst.x + dstW / 2;
+      const startY = src.y;
+      const endY = dst.y;
+
+      let points;
+      if (startY === endY) {
+        // Direct collinear horizontal line when on same horizontal baseline
+        points = [
+          { x: startX, y: startY },
+          { x: endX, y: endY },
+        ];
+      } else {
+        const midX = (startX + endX) / 2;
+        points = [
+          { x: startX, y: startY },
+          { x: midX, y: startY },
+          { x: midX, y: endY },
+          { x: endX, y: endY },
+        ];
+      }
+
+      routedEdges.push({
+        ...edge,
+        points: filterDuplicatePoints(points),
+      });
+    }
+  }
+
+  return routedEdges;
+}
+
+/**
+ * Master layout pipeline called by Mermaid layout loader.
+ * Arranges containers using micro and macro layout, then routes orthogonal edges.
+ */
+function runMatrixLayout(data4Layout) {
+  if (!data4Layout || typeof data4Layout !== 'object') {
+    return { nodes: {}, edges: [] };
+  }
+
+  const isArray = Array.isArray(data4Layout.nodes);
+  const isMap = !isArray && data4Layout.nodes instanceof Map;
+  const nodesObj = {};
+
+  if (isArray) {
+    for (const val of data4Layout.nodes) {
+      if (val && typeof val === 'object' && val.id) {
+        nodesObj[val.id] = { ...val };
+      }
+    }
+  } else if (isMap) {
+    for (const [key, val] of data4Layout.nodes.entries()) {
+      if (val && typeof val === 'object') {
+        const id = val.id || key;
+        nodesObj[id] = { ...val, id };
+      }
+    }
+  } else if (data4Layout.nodes && typeof data4Layout.nodes === 'object') {
+    for (const [key, val] of Object.entries(data4Layout.nodes)) {
+      if (val && typeof val === 'object') {
+        const id = val.id || key;
+        nodesObj[id] = { ...val, id };
+      }
+    }
+  }
+
+  const rawEdges = Array.isArray(data4Layout.edges)
+    ? data4Layout.edges
+    : (data4Layout.edges instanceof Map ? Array.from(data4Layout.edges.values()) : []);
+
+  function isExcludedRoot(id) {
+    if (!id) return false;
+    const upper = id.toUpperCase();
+    return upper === 'DOMAIN' || upper === 'SYSTEM' || upper === 'ROOT' || upper === 'EXT';
+  }
+
+  function isCompartment(id) {
+    if (!id) return false;
+    return (
+      id.endsWith('_PROC') ||
+      id.endsWith('_CAP') ||
+      id.endsWith('_CAPS') ||
+      id.includes('_CAP_') ||
+      id.endsWith('_DOMAIN') ||
+      id.endsWith('_REUSE')
+    );
+  }
+
+  // 1. Identify container subgraphs
+  const dmContainers = (typeof window !== 'undefined' && window.DM_DATA?.containers)
+    ? new Set(window.DM_DATA.containers.map(c => c.id))
+    : ((typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers)
+      ? new Set(globalThis.DM_DATA.containers.map(c => c.id))
+      : new Set());
+
+  const containerSubgraphs = [];
+  for (const [id, node] of Object.entries(nodesObj)) {
+    if (!node || !node.isGroup) continue;
+    if (isExcludedRoot(id)) continue;
+    if (isCompartment(id)) continue;
+
+    const matchesParent = node.parentId === 'DOMAIN' || node.parentId === 'SYSTEM';
+    const matchesKnown = dmContainers.has(id);
+    const matchesRole = Boolean(node.role);
+    const isTopLevel = !node.parentId;
+
+    if (matchesParent || matchesKnown || matchesRole || isTopLevel) {
+      containerSubgraphs.push(node);
+    }
+  }
+
+  if (containerSubgraphs.length === 0) {
+    let emptyReturnNodes = { ...nodesObj };
+    if (isMap) {
+      const mapRes = new Map(Object.entries(emptyReturnNodes));
+      for (const [k, v] of Object.entries(emptyReturnNodes)) {
+        mapRes[k] = v;
+      }
+      emptyReturnNodes = mapRes;
+    }
+    return {
+      ...data4Layout,
+      nodes: emptyReturnNodes,
+      edges: [...rawEdges],
+    };
+  }
+
+  const containerIdSet = new Set(containerSubgraphs.map(c => c.id));
+
+  function findContainerForNode(node) {
+    if (!node) return null;
+    if (node.containerId && containerIdSet.has(node.containerId)) {
+      return node.containerId;
+    }
+    let curr = node.parentId;
+    const visited = new Set();
+    while (curr && !visited.has(curr)) {
+      visited.add(curr);
+      if (containerIdSet.has(curr)) return curr;
+      const parentNode = nodesObj[curr];
+      curr = parentNode?.parentId;
+    }
+    for (const cid of containerIdSet) {
+      if (
+        node.parentId?.startsWith(`${cid}_`) ||
+        node.id?.startsWith(`${cid.toLowerCase()}_`) ||
+        node.id?.startsWith(`${cid}_`)
+      ) {
+        return cid;
+      }
+    }
+    return null;
+  }
+
+  function classifyNodeRole(node, containerId) {
+    if (!node) return 'unknown';
+    if (node.type === 'process') return 'process';
+    if (node.type === 'capability_domain' || node.type === 'capability') return 'capability_domain';
+    if (node.type === 'capability_reusable') return 'capability_reusable';
+
+    let curr = node.parentId;
+    const visited = new Set();
+    while (curr && !visited.has(curr)) {
+      visited.add(curr);
+      if (
+        curr === `${containerId}_PROC` ||
+        curr.endsWith('_PROC') ||
+        curr.includes('PROC')
+      ) {
+        return 'process';
+      }
+      if (
+        curr === `${containerId}_CAP_DOM` ||
+        curr === `${containerId}_DOMAIN` ||
+        curr.endsWith('_CAP_DOM') ||
+        curr.endsWith('_DOMAIN') ||
+        curr.includes('CAP_DOM') ||
+        curr.includes('DOMAIN')
+      ) {
+        return 'capability_domain';
+      }
+      if (
+        curr === `${containerId}_CAP_REUSE` ||
+        curr === `${containerId}_REUSE` ||
+        curr.endsWith('_CAP_REUSE') ||
+        curr.endsWith('_REUSE') ||
+        curr.includes('CAP_REUSE') ||
+        curr.includes('REUSE')
+      ) {
+        return 'capability_reusable';
+      }
+      const parentNode = nodesObj[curr];
+      curr = parentNode?.parentId;
+    }
+
+    if (node.type?.startsWith('capability')) return 'capability_domain';
+    return 'process';
+  }
+
+  // 2. Classify child nodes for each container and compute micro-layout
+  const microContainers = [];
+  for (const cNode of containerSubgraphs) {
+    const pNodes = [];
+    const domNodes = [];
+    const reuseNodes = [];
+
+    for (const [nId, node] of Object.entries(nodesObj)) {
+      if (node.isGroup) continue;
+      const cId = findContainerForNode(node);
+      if (cId === cNode.id) {
+        const role = classifyNodeRole(node, cNode.id);
+        if (role === 'process') {
+          pNodes.push({ ...node, containerId: cNode.id, type: 'process' });
+        } else if (role === 'capability_domain') {
+          domNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
+        } else if (role === 'capability_reusable') {
+          reuseNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
+        }
+      }
+    }
+
+    let role = cNode.role;
+    if (!role) {
+      const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
+                     (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
+      if (dmList) {
+        const found = dmList.find(c => c.id === cNode.id);
+        if (found?.role) role = found.role;
+      }
+    }
+    if (!role) role = 'core';
+
+    const micro = computeContainerMicroLayout({
+      id: cNode.id,
+      label: cNode.label,
+      role,
+      processNodes: pNodes,
+      domainCapNodes: domNodes,
+      reuseCapNodes: reuseNodes,
+    });
+    microContainers.push(micro);
+  }
+
+  // 3. Classify edges and detect inter-container edges
+  const interContainerEdges = [];
+  const typedEdges = rawEdges.map(edge => {
+    if (!edge || typeof edge !== 'object') return edge;
+    const srcNode = nodesObj[edge.start];
+    const dstNode = nodesObj[edge.end];
+
+    const srcContainer = srcNode ? findContainerForNode(srcNode) : (containerIdSet.has(edge.start) ? edge.start : null);
+    const dstContainer = dstNode ? findContainerForNode(dstNode) : (containerIdSet.has(edge.end) ? edge.end : null);
+
+    let edgeType = edge.type;
+    if (srcContainer && dstContainer && srcContainer !== dstContainer) {
+      interContainerEdges.push({ start: srcContainer, end: dstContainer });
+      if (!edgeType) edgeType = 'inter_container';
+    }
+
+    if (!edgeType) {
+      const srcRole = srcNode ? classifyNodeRole(srcNode, srcContainer) : null;
+      const dstRole = dstNode ? classifyNodeRole(dstNode, dstContainer) : null;
+
+      const isSrcProc = srcRole === 'process';
+      const isDstCap = dstRole && dstRole.startsWith('capability');
+
+      if (isSrcProc && isDstCap) {
+        edgeType = 'capability_use';
+      } else if (srcContainer && dstContainer && srcContainer === dstContainer) {
+        if (isSrcProc && dstRole === 'process') {
+          edgeType = 'intra_process';
+        } else {
+          // Intra-container capability-to-capability or internal connection
+          edgeType = 'generic';
+        }
+      } else {
+        edgeType = 'generic';
+      }
+    }
+
+    return { ...edge, type: edgeType };
+  });
+
+  // 4. Run Macro-Layout to place containers on tiers
+  const macroContainers = computeMacroLayout(microContainers, interContainerEdges);
+
+  // 5. Translate micro nodes and subgraphs by container macro offsets
+  const allPositionedNodes = { ...nodesObj };
+  const allPorts = {};
+
+  for (const macro of macroContainers) {
+    const micro = microContainers.find(m => m.id === macro.id);
+    if (!micro) continue;
+
+    const deltaX = macro.x - micro.x;
+    const deltaY = macro.y - micro.y;
+
+    // Update container node in output
+    allPositionedNodes[macro.id] = {
+      ...nodesObj[macro.id],
+      id: macro.id,
+      x: macro.x,
+      y: macro.y,
+      width: macro.width,
+      height: macro.height,
+      tier: macro.tier,
+      isGroup: true,
+    };
+
+    // Update process box (_PROC) with full header and padding clearance
+    const procBoxId = `${macro.id}_PROC`;
+    if (allPositionedNodes[procBoxId] && micro.processNodes.length > 0) {
+      const minPX = Math.min(...micro.processNodes.map(n => n.x - n.width / 2));
+      const maxPX = Math.max(...micro.processNodes.map(n => n.x + n.width / 2));
+      const minPY = Math.min(...micro.processNodes.map(n => n.y - n.height / 2));
+      const maxPY = Math.max(...micro.processNodes.map(n => n.y + n.height / 2));
+
+      const procTop = minPY - CONFIG.subgraphHeaderHeight - CONFIG.subgraphPaddingY;
+      const procBottom = maxPY + CONFIG.subgraphPaddingY;
+      const procH = procBottom - procTop;
+      const procMidY = (procTop + procBottom) / 2;
+      const procW = maxPX - minPX + CONFIG.subgraphPaddingX * 2;
+      const procMidX = (minPX + maxPX) / 2;
+
+      allPositionedNodes[procBoxId] = {
+        ...allPositionedNodes[procBoxId],
+        x: procMidX + deltaX,
+        y: procMidY + deltaY,
+        width: procW,
+        height: procH,
+      };
+    }
+
+    // Update capability parent subgraphs (_CAP or _CAPS)
+    const capBox = micro.subgraphs?.cap;
+    if (capBox) {
+      for (const capId of [`${macro.id}_CAP`, `${macro.id}_CAPS`]) {
+        if (allPositionedNodes[capId]) {
+          allPositionedNodes[capId] = {
+            ...allPositionedNodes[capId],
+            x: capBox.x + deltaX,
+            y: capBox.y + deltaY,
+            width: capBox.width,
+            height: capBox.height,
+          };
+        }
+      }
+    }
+
+    // Update domain capability subgraphs (_CAP_DOM or _DOMAIN)
+    const domBox = micro.subgraphs?.dom;
+    if (domBox) {
+      for (const domId of [`${macro.id}_CAP_DOM`, `${macro.id}_DOMAIN`]) {
+        if (allPositionedNodes[domId]) {
+          allPositionedNodes[domId] = {
+            ...allPositionedNodes[domId],
+            x: domBox.x + deltaX,
+            y: domBox.y + deltaY,
+            width: domBox.width,
+            height: domBox.height,
+          };
+        }
+      }
+    }
+
+    // Update reusable capability subgraphs (_CAP_REUSE or _REUSE)
+    const reuseBox = micro.subgraphs?.reuse;
+    if (reuseBox) {
+      for (const reuseId of [`${macro.id}_CAP_REUSE`, `${macro.id}_REUSE`]) {
+        if (allPositionedNodes[reuseId]) {
+          allPositionedNodes[reuseId] = {
+            ...allPositionedNodes[reuseId],
+            x: reuseBox.x + deltaX,
+            y: reuseBox.y + deltaY,
+            width: reuseBox.width,
+            height: reuseBox.height,
+          };
+        }
+      }
+    }
+
+    // Update process nodes
+    for (const p of micro.processNodes) {
+      allPositionedNodes[p.id] = { ...p, x: p.x + deltaX, y: p.y + deltaY };
+    }
+    // Update domain cap nodes
+    for (const d of micro.domainCapNodes) {
+      allPositionedNodes[d.id] = { ...d, x: d.x + deltaX, y: d.y + deltaY };
+    }
+    // Update reuse cap nodes
+    for (const r of micro.reuseCapNodes) {
+      allPositionedNodes[r.id] = { ...r, x: r.x + deltaX, y: r.y + deltaY };
+    }
+
+    // Update ports
+    for (const [nodeId, port] of Object.entries(micro.ports || {})) {
+      allPorts[nodeId] = { ...port, x: port.x + deltaX, y: port.y + deltaY };
+    }
+  }
+
+  // 6. Fallback coordinates for uncontained / external nodes
+  const minMacroX = macroContainers.length > 0
+    ? Math.min(...macroContainers.map(c => c.x - c.width / 2))
+    : 100;
+  const tier0Y = macroContainers.length > 0
+    ? macroContainers[0].y
+    : 100;
+
+  const uncontainedLeafNodes = Object.values(allPositionedNodes).filter(
+    n => !n.isGroup && (n.x === undefined || n.y === undefined)
+  );
+
+  let extColX = minMacroX - CONFIG.coreSpineGapX - 100;
+  let extCurrY = tier0Y - ((uncontainedLeafNodes.length - 1) * 60) / 2;
+
+  for (const n of uncontainedLeafNodes) {
+    const w = n.width || 140;
+    const h = n.height || 48;
+    n.width = w;
+    n.height = h;
+    n.x = extColX;
+    n.y = extCurrY;
+    allPositionedNodes[n.id] = { ...n };
+    extCurrY += h + 20;
+  }
+
+  // Position any uncontained external groups (e.g. EXT)
+  for (const [id, node] of Object.entries(allPositionedNodes)) {
+    if (node.isGroup && !isExcludedRoot(id) && !containerIdSet.has(id) && (node.x === undefined || node.y === undefined)) {
+      const childNodes = (node.children || [])
+        .map(cid => allPositionedNodes[cid])
+        .filter(cn => cn && cn.x !== undefined && cn.y !== undefined);
+      if (childNodes.length > 0) {
+        const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
+        const maxCX = Math.max(...childNodes.map(cn => cn.x + cn.width / 2));
+        const minCY = Math.min(...childNodes.map(cn => cn.y - cn.height / 2));
+        const maxCY = Math.max(...childNodes.map(cn => cn.y + cn.height / 2));
+        allPositionedNodes[id] = {
+          ...node,
+          x: (minCX + maxCX) / 2,
+          y: (minCY + maxCY) / 2,
+          width: maxCX - minCX + CONFIG.containerPaddingX * 2,
+          height: maxCY - minCY + CONFIG.containerPaddingY * 2,
+        };
+      } else {
+        allPositionedNodes[id] = {
+          ...node,
+          x: extColX,
+          y: tier0Y,
+          width: 200,
+          height: 100,
+        };
+      }
+    }
+  }
+
+  // 7. Update root DOMAIN and SYSTEM container boxes
+  for (const rootId of ['DOMAIN', 'SYSTEM']) {
+    if (allPositionedNodes[rootId]) {
+      const placedList = Object.values(allPositionedNodes).filter(
+        n => n.id !== rootId && n.x !== undefined && n.y !== undefined && (n.isGroup || !n.parentId || n.parentId === rootId)
+      );
+      if (placedList.length > 0) {
+        const minX = Math.min(...placedList.map(n => n.x - (n.width || 140) / 2));
+        const maxX = Math.max(...placedList.map(n => n.x + (n.width || 140) / 2));
+        const minY = Math.min(...placedList.map(n => n.y - (n.height || 48) / 2));
+        const maxY = Math.max(...placedList.map(n => n.y + (n.height || 48) / 2));
+        allPositionedNodes[rootId] = {
+          ...allPositionedNodes[rootId],
+          x: (minX + maxX) / 2,
+          y: (minY + maxY) / 2,
+          width: (maxX - minX) + CONFIG.containerPaddingX * 2,
+          height: (maxY - minY) + CONFIG.containerPaddingY * 2 + CONFIG.headerHeight,
+        };
+      }
+    }
+  }
+
+  // 8. Route edges
+  const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
+
+  let returnNodes = allPositionedNodes;
+  if (isArray) {
+    returnNodes = Object.values(allPositionedNodes);
+  } else if (isMap) {
+    const nodeMap = new Map(Object.entries(allPositionedNodes));
+    for (const [k, v] of Object.entries(allPositionedNodes)) {
+      nodeMap[k] = v;
+    }
+    returnNodes = nodeMap;
+  }
+
+  return {
+    ...data4Layout,
+    nodes: returnNodes,
+    edges: routedEdges,
+  };
+}
+
+/**
+ * Render matrix layout directly inside Mermaid SVG container.
+ */
+async function renderMatrixDiagram(data, svg, helpers, options) {
+  const g = svg.select('g');
+
+  // 1. Insert markers (arrowheads)
+  if (helpers?.insertMarkers) {
+    helpers.insertMarkers(g, data.markers, data.type, data.diagramId);
+  }
+
+  // 2. Measure / assign default dimensions for unmeasured nodes
+  const rawNodes = Array.isArray(data.nodes)
+    ? data.nodes
+    : (data.nodes instanceof Map ? Array.from(data.nodes.values()) : Object.values(data.nodes || {}));
+
+  for (const n of rawNodes) {
+    if (!n.width) n.width = n.isGroup ? 400 : 140;
+    if (!n.height) n.height = n.isGroup ? 300 : 44;
+  }
+
+  // 3. Run Matrix Layout Adapter
+  const layoutResult = runMatrixLayout(data);
+
+  // 4. Create SVG sub-groups in standard Mermaid order
+  const clustersG = g.append('g').attr('class', 'clusters');
+  const edgePathsG = g.append('g').attr('class', 'edgePaths');
+  const edgeLabelsG = g.append('g').attr('class', 'edgeLabels');
+  const nodesG = g.append('g').attr('class', 'nodes');
+
+  const positionedNodes = Array.isArray(layoutResult.nodes)
+    ? layoutResult.nodes
+    : (layoutResult.nodes instanceof Map ? Array.from(layoutResult.nodes.values()) : Object.values(layoutResult.nodes || {}));
+
+  const nodeMap = new Map(positionedNodes.map(n => [n.id, n]));
+
+  // 5. Paint clusters (containers and subgraphs)
+  for (const n of positionedNodes) {
+    if (n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      try {
+        await helpers?.insertCluster?.(clustersG, n);
+      } catch (err) {}
+    }
+  }
+
+  // 6. Paint leaf nodes
+  for (const n of positionedNodes) {
+    if (!n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      try {
+        const nodeElem = await helpers?.insertNode?.(nodesG, n, { config: data.config });
+        if (nodeElem && typeof nodeElem.attr === 'function') {
+          nodeElem.attr('transform', `translate(${n.x}, ${n.y})`);
+        }
+      } catch (err) {}
+    }
+  }
+
+  // 7. Paint edges
+  const clusterDb = new Map();
+  for (const e of layoutResult.edges || []) {
+    if (
+      e.stroke === 'none' ||
+      e.isLayoutOnly ||
+      e.type === 'invisible' ||
+      e.strokeType === 'invisible' ||
+      e.classes?.includes('invisible')
+    ) {
+      continue;
+    }
+    if (e.points && e.points.length >= 2) {
+      const srcNode = nodeMap.get(e.start);
+      const dstNode = nodeMap.get(e.end);
+      try {
+        await helpers?.insertEdge?.(
+          edgePathsG,
+          e,
+          clusterDb,
+          data.type,
+          srcNode,
+          dstNode,
+          data.diagramId,
+          true // skipIntersect
+        );
+      } catch (err) {}
+    }
+  }
+
+  // 8. Compute total bounding box and set viewBox
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of positionedNodes) {
+    if (Number.isFinite(n.x) && Number.isFinite(n.y)) {
+      const hw = (n.width || 140) / 2;
+      const hh = (n.height || 44) / 2;
+      minX = Math.min(minX, n.x - hw);
+      minY = Math.min(minY, n.y - hh);
+      maxX = Math.max(maxX, n.x + hw);
+      maxY = Math.max(maxY, n.y + hh);
+    }
+  }
+
+  if (minX !== Infinity) {
+    const pad = 40;
+    const w = maxX - minX + pad * 2;
+    const h = maxY - minY + pad * 2;
+    svg.attr('viewBox', `${minX - pad} ${minY - pad} ${w} ${h}`)
+       .attr('width', '100%')
+       .attr('height', '100%');
+  }
+
+  return layoutResult;
+}
+
+/**
+ * Register adapter with Mermaid instance.
+ */
+function registerMatrixLayout(mermaid) {
+  if (!mermaid || typeof mermaid.registerLayoutLoaders !== 'function') {
+    console.warn('registerMatrixLayout: Mermaid does not support registerLayoutLoaders');
+    return;
+  }
+  const loaderFn = async () => ({
+    render: async (data, svg, helpers, options) => renderMatrixDiagram(data, svg, helpers, options),
+    layout: (data4Layout) => runMatrixLayout(data4Layout),
+  });
+
+  const loadersArray = [{ name: 'matrix', loader: loaderFn }];
+  loadersArray.matrix = loaderFn;
+
+  try {
+    mermaid.registerLayoutLoaders(loadersArray);
+  } catch (err) {
+    mermaid.registerLayoutLoaders({
+      matrix: loaderFn,
+    });
+  }
+}
+
+// Universal environment attachment (window in browser, globalThis in worker/Node)
+const globalObj = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+if (globalObj) {
+  globalObj.MatrixLayout = {
+    runMatrixLayout,
+    renderMatrixDiagram,
+    registerMatrixLayout,
+    computeContainerMicroLayout,
+    computeMacroLayout,
+    routeMatrixEdges,
+    CONFIG,
+  };
+}
+
+
+
+
+})();
