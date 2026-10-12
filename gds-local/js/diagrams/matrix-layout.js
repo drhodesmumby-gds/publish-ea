@@ -1004,14 +1004,15 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       if (isHorizontalBlocked(startY, startX, endX, excludePair)) {
         // Intermediate sibling nodes exist: arch above the process row to avoid piercing them
         const archY = src.y - srcH / 2 - 14;
+        const dx = startX <= endX ? 8 : -8;
         routedEdges.push({
           ...edge,
           points: filterDuplicatePoints([
             { x: startX, y: startY },
-            { x: startX + 8, y: startY },
-            { x: startX + 8, y: archY },
-            { x: endX - 8, y: archY },
-            { x: endX - 8, y: endY },
+            { x: startX + dx, y: startY },
+            { x: startX + dx, y: archY },
+            { x: endX - dx, y: archY },
+            { x: endX - dx, y: endY },
             { x: endX, y: endY },
           ]),
         });
@@ -1088,12 +1089,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         if (src.containerId && dst.containerId && src.containerId === dst.containerId && isHorizontalBlocked(startY, startX, endX, excludePair)) {
           // Intermediate sibling nodes exist within container: arch above to avoid piercing them
           const archY = src.y - srcH / 2 - 14;
+          const dx = isForward ? 8 : -8;
           points = [
             { x: startX, y: startY },
-            { x: startX + 8, y: startY },
-            { x: startX + 8, y: archY },
-            { x: endX - 8, y: archY },
-            { x: endX - 8, y: endY },
+            { x: startX + dx, y: startY },
+            { x: startX + dx, y: archY },
+            { x: endX - dx, y: archY },
+            { x: endX - dx, y: endY },
             { x: endX, y: endY },
           ];
         } else {
