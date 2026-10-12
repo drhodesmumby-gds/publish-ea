@@ -1,55 +1,132 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
-import vm from 'node:vm';
 import { runMatrixLayout } from '../js/diagrams/matrix-layout.js';
 
-// Load DM_DATA from dm-data.js to test on full production schema
-const dmCode = fs.readFileSync('gds-local/js/diagrams/dm-data.js', 'utf8');
-const sandbox = { window: {} };
-vm.createContext(sandbox);
-vm.runInContext(dmCode, sandbox);
-const dmData = sandbox.window.DM_DATA;
-assert.ok(dmData, 'DM_DATA must exist');
+// =========================================================================
+// Load Full Production Diagram Schema from matrix-layout-preview.html (MMD)
+// =========================================================================
+const html = fs.readFileSync('gds-local/preview/matrix-layout-preview.html', 'utf8');
+const mmdMatch = html.match(/const CMS_EXPANDED_MMD = `([\s\S]*?)`;/);
+assert.ok(mmdMatch, 'MMD diagram must exist in preview HTML');
+const mmd = mmdMatch[1];
 
-if (!dmData.edges && dmData.relationships) {
-  dmData.edges = dmData.relationships;
-}
-for (const comp of dmData.components) {
-  if (!comp.containerId && comp.containers?.length > 0) {
-    comp.containerId = comp.containers[0];
+const lines = mmd.split('\n');
+const nodesObj = {};
+const edgesList = [];
+let currentContainer = null;
+let currentSub = null;
+
+const containers = ['PORTAL', 'CMS', 'CONSULT', 'ENFORCE', 'PUBREC'];
+const coreContainers = new Set(['PORTAL', 'CMS', 'PUBREC']);
+
+for (const line of lines) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('subgraph ')) {
+    const match = trimmed.match(/subgraph\s+([A-Za-z0-9_]+)/);
+    if (match) {
+      const id = match[1];
+      if (containers.includes(id)) {
+        currentContainer = id;
+        nodesObj[id] = { id, isGroup: true, role: coreContainers.has(id) ? 'core' : 'branch' };
+      } else if (id.endsWith('_PROC') || id.endsWith('_CAPS') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE')) {
+        nodesObj[id] = { id, isGroup: true, parentId: currentContainer };
+        if (id.endsWith('_PROC') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE')) {
+          currentSub = id;
+        }
+      }
+    }
+  } else if (trimmed === 'end') {
+    if (currentSub) currentSub = null;
+    else if (currentContainer) currentContainer = null;
+  } else if (trimmed.includes('-->') || trimmed.includes('-.->')) {
+    const isDotted = trimmed.includes('-.->');
+    const sep = isDotted ? '-.->' : '-->';
+    const parts = trimmed.split(sep);
+    let src = parts[0].trim();
+    let dst = parts[1].trim();
+    if (dst.startsWith('|')) {
+      const idx = dst.indexOf('|', 1);
+      if (idx !== -1) dst = dst.slice(idx + 1).trim();
+    }
+    src = src.replace(/\[.*\]|\(.*\)/, '').trim();
+    dst = dst.replace(/\[.*\]|\(.*\)/, '').trim();
+    if (src && dst) {
+      edgesList.push({ id: `e_${src}_${dst}`, start: src, end: dst, type: isDotted ? 'dotted' : 'normal' });
+    }
+  } else {
+    const match = trimmed.match(/^([A-Za-z0-9_]+)(\(\[|\(|\{\{|\(\(|\"|\[)/);
+    if (match) {
+      const id = match[1];
+      if (currentContainer) {
+        const isProc = currentSub && currentSub.endsWith('_PROC');
+        const isCapDom = currentSub && currentSub.endsWith('_DOMAIN');
+        const isCapReuse = currentSub && currentSub.endsWith('_REUSE');
+        let type = 'process';
+        if (isCapDom) type = 'domain';
+        else if (isCapReuse) type = 'reusable';
+        nodesObj[id] = {
+          id,
+          width: 140,
+          height: isProc ? 48 : 44,
+          type,
+          containerId: currentContainer,
+          parentId: currentSub || currentContainer,
+        };
+      }
+    }
   }
 }
-
-// Build data4Layout for the full expanded diagram
-const nodesObj = {};
-for (const c of dmData.containers) {
-  nodesObj[c.id] = { id: c.id, isGroup: true, role: c.role, label: c.label };
-}
-
-// Add components
-for (const comp of dmData.components) {
-  nodesObj[comp.id] = {
-    id: comp.id,
-    width: 140,
-    height: comp.type === 'process' ? 48 : 44,
-    type: comp.type,
-    containerId: comp.containerId,
-    parentId: `${comp.containerId}_${comp.type === 'process' ? 'PROC' : 'CAP'}`,
-  };
-}
-
-const edgesList = dmData.edges.map(e => ({
-  id: e.id,
-  start: e.from,
-  end: e.to,
-  type: e.type,
-}));
 
 const layoutResult = runMatrixLayout({ nodes: nodesObj, edges: edgesList });
 assert.ok(layoutResult, 'Master pipeline must succeed');
 
-// Line segment vs Axis-Aligned Bounding Box (AABB) intersection
-// Returns true if segment (p1, p2) pierces box [left, right, top, bottom]
+// =========================================================================
+// Verification 1: Inter-Row Gutter & Workflow Engine Confluence
+// =========================================================================
+const wfEdges = [
+  layoutResult.edges.find(e => e.start === 'cms_reg' && e.end === 'cms_workflow'),
+  layoutResult.edges.find(e => e.start === 'cms_alloc' && e.end === 'cms_workflow'),
+  layoutResult.edges.find(e => e.start === 'cms_determ' && e.end === 'cms_workflow'),
+  layoutResult.edges.find(e => e.start === 'cms_conditions' && e.end === 'cms_workflow'),
+];
+
+assert.strictEqual(wfEdges.length, 4, 'All 4 edges to cms_workflow must exist');
+for (const e of wfEdges) {
+  assert.ok(e, 'Edge to workflow must be found');
+  assert.ok(e.points && e.points.length >= 3, 'Edge must have waypoints');
+  // Confirm none arch over the North Highway (y < 0)
+  for (const pt of e.points) {
+    assert.ok(pt.y > 0, `Workflow edge ${e.id} point y=${pt.y} must not use North Highway (y < 0)`);
+  }
+  // Confirm horizontal segment routes in Inter-Row gutter (between process bottom ~121px and capability top ~245px)
+  const gutterY = e.points[1].y;
+  assert.ok(gutterY >= 120 && gutterY <= 220, `Workflow edge ${e.id} gutterY=${gutterY} must route in Inter-Row gutter (120-220px)`);
+  // Confirm confluent merge into destination x
+  const lastPt = e.points[e.points.length - 1];
+  assert.strictEqual(Math.round(lastPt.x), Math.round(layoutResult.nodes.cms_workflow.x), 'Workflow edge must enter cms_workflow anchor');
+}
+
+// Distinct gutter tracks for overlapping spans
+const gutterYs = new Set(wfEdges.map(e => Math.round(e.points[1].y)));
+assert.strictEqual(gutterYs.size, 4, 'All 4 workflow edges must receive distinct parallel tracks in the gutter');
+
+// =========================================================================
+// Verification 2: Balanced Capability Columns (Aspect Ratio)
+// =========================================================================
+// CMS Reusable has 8 nodes -> balanced cols = 4 (2 rows x 4 cols)
+const cmsCapReuseBox = layoutResult.nodes.CMS_REUSE || layoutResult.nodes.CMS_CAP_REUSE;
+assert.ok(cmsCapReuseBox, 'CMS reusable capabilities box must exist');
+const cmsProcBox = layoutResult.nodes.CMS_PROC;
+assert.ok(cmsProcBox, 'CMS_PROC box must exist');
+// Combined capability width should closely match process row width
+const cmsCapsBox = layoutResult.nodes.CMS_CAPS || layoutResult.nodes.CMS_CAP;
+assert.ok(cmsCapsBox, 'CMS capabilities container box must exist');
+const widthDiff = Math.abs(cmsCapsBox.width - cmsProcBox.width);
+assert.ok(widthDiff <= 40, `Capability width (${cmsCapsBox.width}) must closely match process row width (${cmsProcBox.width}), diff=${widthDiff}`);
+
+// =========================================================================
+// Verification 3: Ray-Box Axis-Aligned Bounding Box (AABB) Collision Audit
+// =========================================================================
 function segmentIntersectsBox(p1, p2, box, margin = 4) {
   const minX = Math.min(p1.x, p2.x);
   const maxX = Math.max(p1.x, p2.x);
@@ -84,9 +161,8 @@ function segmentIntersectsBox(p1, p2, box, margin = 4) {
   return false;
 }
 
-// Ray-box intersection audit across all edges
+const nonGroupNodes = Object.values(layoutResult.nodes).filter(n => n && !n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y));
 const collisions = [];
-const nonGroupNodes = Object.values(layoutResult.nodes).filter(n => n && !n.isGroup && Number.isFinite(n.x));
 
 for (const edge of layoutResult.edges) {
   if (!edge.points || edge.points.length < 2) continue;

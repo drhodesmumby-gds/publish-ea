@@ -21,6 +21,21 @@ const CONFIG = {
 };
 
 /**
+ * Compute balanced column count for capability grid compartments.
+ * Balances aspect ratio based on node count, avoiding tall 4+ row towers.
+ */
+function computeBalancedCols(nodeCount, maxCols = 4) {
+  if (nodeCount <= 0) return 0;
+  if (nodeCount === 1) return 1;
+  if (nodeCount === 2) return 2;
+  if (nodeCount === 3) return 2; // 2 rows (2 and 1) - compact width
+  if (nodeCount === 4) return 2; // 2 rows of 2
+  if (nodeCount <= 6) return Math.min(3, maxCols); // 2 rows of 3 (or 3+2)
+  if (nodeCount <= 8) return Math.min(4, maxCols); // 2 rows of 4
+  return Math.min(Math.ceil(nodeCount / 2), maxCols);
+}
+
+/**
  * Computes micro-layout for a single functional container.
  * Arranges Row 1 (collinear process steps) and Row 2 (domain & reusable capability grids).
  */
@@ -63,12 +78,12 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
   const row2StartY = hasRow1 ? row1Bottom + CONFIG.interRowGapY : row1StartY;
 
-  function packGrid(nodes, startX, startY) {
+  function packGrid(nodes, startX, startY, customCols = null) {
     if (nodes.length === 0) {
-      return { nodes: [], width: 0, height: 0 };
+      return { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
     }
 
-    const cols = 2;
+    const cols = customCols || computeBalancedCols(nodes.length);
     const numRows = Math.ceil(nodes.length / cols);
     const colWidths = new Array(cols).fill(0);
     const rowHeights = new Array(numRows).fill(0);
@@ -119,7 +134,7 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
       positioned.push({ ...node, width: w, height: h, x: nodeX, y: nodeY, col, row });
     }
 
-    return { nodes: positioned, width: gridW, height: gridH, colWidths, startX, startY };
+    return { nodes: positioned, width: gridW, height: gridH, colWidths, numCols: cols, numRows, startX, startY };
   }
 
   const domBoxStartX = originX + CONFIG.containerPaddingX;
@@ -172,38 +187,52 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   }
 
   const ports = {};
-  for (const node of domGrid.nodes) {
-    const isMultiRow = (node.row || 0) > 0;
-    const domCol0W = domGrid.colWidths?.[0] || 140;
-    const domAisleX = domBoxStartX + CONFIG.subgraphPaddingX + domCol0W + CONFIG.capGridGapX / 2;
-    ports[node.id] = {
-      x: node.x,
-      y: row2StartY,
-      subgraphId: domainSubgraphBox.id,
-      nodeId: node.id,
-      row: node.row || 0,
-      col: node.col || 0,
-      entryType: isMultiRow ? 'aisle' : 'top',
-      aisleX: domAisleX,
-      targetX: (node.col === 0 ? node.x + (node.width || 140) / 2 : node.x - (node.width || 140) / 2),
-    };
+
+  function computeGridPorts(grid, subgraphBox, startX) {
+    const cols = grid.numCols || 1;
+    for (const node of grid.nodes) {
+      const isMultiRow = (node.row || 0) > 0;
+      const c = node.col || 0;
+      let aisleX;
+      let targetX;
+
+      if (cols <= 1) {
+        aisleX = node.x + (node.width || 140) / 2 + CONFIG.capGridGapX / 2;
+        targetX = node.x + (node.width || 140) / 2;
+      } else {
+        if (c % 2 === 0) {
+          if (c + 1 < cols) {
+            const colRight = node.x + (node.width || 140) / 2;
+            aisleX = colRight + CONFIG.capGridGapX / 2;
+            targetX = colRight;
+          } else {
+            const colLeft = node.x - (node.width || 140) / 2;
+            aisleX = colLeft - CONFIG.capGridGapX / 2;
+            targetX = colLeft;
+          }
+        } else {
+          const colLeft = node.x - (node.width || 140) / 2;
+          aisleX = colLeft - CONFIG.capGridGapX / 2;
+          targetX = colLeft;
+        }
+      }
+
+      ports[node.id] = {
+        x: node.x,
+        y: row2StartY,
+        subgraphId: subgraphBox.id,
+        nodeId: node.id,
+        row: node.row || 0,
+        col: node.col || 0,
+        entryType: isMultiRow ? 'aisle' : 'top',
+        aisleX,
+        targetX,
+      };
+    }
   }
-  for (const node of reuseGrid.nodes) {
-    const isMultiRow = (node.row || 0) > 0;
-    const reuseCol0W = reuseGrid.colWidths?.[0] || 140;
-    const reuseAisleX = reuseBoxStartX + CONFIG.subgraphPaddingX + reuseCol0W + CONFIG.capGridGapX / 2;
-    ports[node.id] = {
-      x: node.x,
-      y: row2StartY,
-      subgraphId: reuseSubgraphBox.id,
-      nodeId: node.id,
-      row: node.row || 0,
-      col: node.col || 0,
-      entryType: isMultiRow ? 'aisle' : 'top',
-      aisleX: reuseAisleX,
-      targetX: (node.col === 0 ? node.x + (node.width || 140) / 2 : node.x - (node.width || 140) / 2),
-    };
-  }
+
+  computeGridPorts(domGrid, domainSubgraphBox, domBoxStartX);
+  computeGridPorts(reuseGrid, reuseSubgraphBox, reuseBoxStartX);
 
   return {
     ...container,
@@ -556,11 +585,22 @@ function createDiagramCorridors(containers = [], allNodes = []) {
     const interRowMgr = new CorridorLaneManager({ direction: 'horizontal', name: `InterRow_${c.id}` });
     interRowCorridors.set(c.id, interRowMgr);
 
+    const cNodes = nodeList.filter(n => n && !n.isGroup && (n.containerId === c.id || n.parentId?.startsWith(`${c.id}_`)));
+    const cProcNodes = cNodes.filter(n => n.type === 'process' || n.parentId?.includes('PROC'));
+    const cCapNodes = cNodes.filter(n => n.type === 'capability' || n.type === 'reusable' || n.type === 'domain' || n.parentId?.includes('CAP') || n.parentId?.includes('DOMAIN') || n.parentId?.includes('REUSE'));
+
+    let centerY = null;
     const cProc = nodeList.find(n => n && n.id === `${c.id}_PROC`);
     const cCap = nodeList.find(n => n && (n.id === `${c.id}_CAP` || n.id === `${c.id}_CAPS`));
-    let centerY = null;
     if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
       centerY = (cProc.y + (cProc.height || 48) / 2 + cCap.y - (cCap.height || 200) / 2) / 2;
+    } else if (cProcNodes.length > 0 && cCapNodes.length > 0) {
+      const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
+      const capTop = Math.min(...cCapNodes.map(n => n.y - (n.height || 44) / 2));
+      centerY = (procBottom + capTop) / 2;
+    } else if (cProcNodes.length > 0) {
+      const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
+      centerY = procBottom + 28;
     } else if (Number.isFinite(c.y)) {
       centerY = c.y - (c.height || 300) / 6;
     }
@@ -635,6 +675,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   if (!Array.isArray(edges)) return [];
 
   const routedEdges = [];
+  const KNOWN_ARCH_TYPES = new Set(['intra_process', 'capability_use', 'inter_container', 'external']);
 
   const allNodes = nodeMap instanceof Map ? Array.from(nodeMap.values()) : Object.values(nodeMap || {});
   const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE'].includes(n.id)));
@@ -752,27 +793,37 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const dstW = dst.width ?? 140;
     const dstH = dst.height ?? 44;
 
-    let edgeType = edge.type;
+    const isInterContainer = (src.containerId && dst.containerId && src.containerId !== dst.containerId);
+    let edgeType = KNOWN_ARCH_TYPES.has(edge.type) ? edge.type : null;
+    if (isInterContainer) {
+      edgeType = 'inter_container';
+    } else if (edge.type === 'uses') {
+      edgeType = 'capability_use';
+    }
     if (!edgeType) {
-      if (dst.type && (dst.type === 'capability' || dst.type.startsWith('capability_'))) {
+      const isSrcProc = (src.type === 'process' || !src.type);
+      const isDstCap = (dst.type && (dst.type === 'capability' || dst.type === 'reusable' || dst.type === 'domain' || dst.type.startsWith('capability_'))) || Boolean(portMap[dst.id]);
+      if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
       } else if (
         src.containerId &&
         dst.containerId &&
         src.containerId === dst.containerId &&
-        (src.type === 'process' || !src.type) &&
+        isSrcProc &&
         (dst.type === 'process' || !dst.type)
       ) {
         edgeType = 'intra_process';
-      } else {
+      } else if (isInterContainer) {
         edgeType = 'inter_container';
+      } else {
+        edgeType = 'generic';
       }
     }
 
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
 
     if (edgeType === 'capability_use') {
-      const containerId = src.containerId || 'CMS';
+      const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
       let interRow = corridors.interRowCorridors.get(containerId);
       if (!interRow) {
         interRow = new CorridorLaneManager({ direction: 'horizontal', name: `InterRow_${containerId}` });
@@ -792,13 +843,15 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           srcId: src.id,
           dstId: dst.id,
           isFork: true,
+          isMerge: true,
         });
       }
       if (port.entryType === 'aisle' && port.subgraphId) {
-        let aisleMgr = corridors.centralAisles.get(port.subgraphId);
+        const aisleKey = `${port.subgraphId}_${Math.round(port.aisleX)}`;
+        let aisleMgr = corridors.centralAisles.get(aisleKey) || corridors.centralAisles.get(port.subgraphId);
         if (!aisleMgr) {
-          aisleMgr = new CorridorLaneManager({ direction: 'vertical', name: `Aisle_${port.subgraphId}` });
-          corridors.centralAisles.set(port.subgraphId, aisleMgr);
+          aisleMgr = new CorridorLaneManager({ direction: 'vertical', name: `Aisle_${aisleKey}` });
+          corridors.centralAisles.set(aisleKey, aisleMgr);
         }
         aisleMgr.registerSegment({
           id: edgeKey,
@@ -816,7 +869,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endY = dst.y;
       const excludePair = new Set([src.id, dst.id]);
 
-      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
+      if (hasTiers && src.x >= minContainerX - 20 && dst.x >= minContainerX - 20 && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         corridors.northHighway.registerSegment({
           id: edgeKey,
           start: src.x,
@@ -835,6 +888,13 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           id: edgeKey,
           start: corridors.westGutterCenterX,
           end: dst.x,
+        });
+      } else if (hasTiers && src.x < minContainerX - 20) {
+        // External actor incoming -> Tier 0 Core (e.g. applicant -> portal_intake, natportal -> portal_intake)
+        corridors.westGutter.registerSegment({
+          id: edgeKey,
+          start: src.y,
+          end: dst.y,
         });
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system
@@ -977,20 +1037,30 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const dstH = dst.height ?? 44;
 
     // Classify edge type if not explicitly provided
-    let edgeType = edge.type;
+    const isInterContainer = (src.containerId && dst.containerId && src.containerId !== dst.containerId);
+    let edgeType = KNOWN_ARCH_TYPES.has(edge.type) ? edge.type : null;
+    if (isInterContainer) {
+      edgeType = 'inter_container';
+    } else if (edge.type === 'uses') {
+      edgeType = 'capability_use';
+    }
     if (!edgeType) {
-      if (dst.type && (dst.type === 'capability' || dst.type.startsWith('capability_'))) {
+      const isSrcProc = (src.type === 'process' || !src.type);
+      const isDstCap = (dst.type && (dst.type === 'capability' || dst.type === 'reusable' || dst.type === 'domain' || dst.type.startsWith('capability_'))) || Boolean(portMap[dst.id]);
+      if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
       } else if (
         src.containerId &&
         dst.containerId &&
         src.containerId === dst.containerId &&
-        (src.type === 'process' || !src.type) &&
+        isSrcProc &&
         (dst.type === 'process' || !dst.type)
       ) {
         edgeType = 'intra_process';
-      } else {
+      } else if (isInterContainer) {
         edgeType = 'inter_container';
+      } else {
+        edgeType = 'generic';
       }
     }
 
@@ -1028,7 +1098,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         });
       }
     } else if (edgeType === 'capability_use') {
-      const containerId = src.containerId || 'CMS';
+      const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
       const interRow = corridors.interRowCorridors.get(containerId);
       const rawPort = getItem(portMap, dst.id);
       const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
@@ -1041,7 +1111,9 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       let points;
       if (port.entryType === 'aisle' && Number.isFinite(port.targetX) && Number.isFinite(port.aisleX)) {
         // Multi-row capability grid: route via central aisle to avoid piercing row 0 nodes!
-        const aisleMgr = port.subgraphId ? corridors.centralAisles.get(port.subgraphId) : null;
+        const aisleKey = `${port.subgraphId}_${Math.round(port.aisleX)}`;
+        const aisleMgr = (port.subgraphId && corridors.centralAisles.get(aisleKey)) ||
+                         (port.subgraphId && corridors.centralAisles.get(port.subgraphId));
         const aisleX = aisleMgr ? aisleMgr.getCoordinate(edgeKey, port.aisleX) : port.aisleX;
         points = [
           { x: src.x, y: src.y + srcH / 2 },
@@ -1076,7 +1148,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endY = dst.y;
 
       let points;
-      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
+      if (hasTiers && src.x >= minContainerX - 20 && dst.x >= minContainerX - 20 && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
         // Route via top highway over intermediate nodes
         const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
@@ -1117,6 +1189,15 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           { x: gutterX, y: highwayY },
           { x: dst.x, y: highwayY },
           { x: dst.x, y: dst.y - dstH / 2 },
+        ];
+      } else if (hasTiers && src.x < minContainerX - 20) {
+        // External actor on left -> Tier 0 Core (e.g. applicant -> portal_intake, natportal -> portal_intake)
+        const gutterX = corridors.westGutter.getCoordinate(edgeKey, corridors.westGutterCenterX);
+        points = [
+          { x: src.x + srcW / 2, y: src.y },
+          { x: gutterX, y: src.y },
+          { x: gutterX, y: dst.y },
+          { x: dst.x - dstW / 2, y: dst.y },
         ];
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
@@ -1349,8 +1430,9 @@ function runMatrixLayout(data4Layout) {
   function classifyNodeRole(node, containerId) {
     if (!node) return 'unknown';
     if (node.type === 'process') return 'process';
-    if (node.type === 'capability_domain' || node.type === 'capability') return 'capability_domain';
-    if (node.type === 'capability_reusable') return 'capability_reusable';
+    if (node.type === 'capability_domain' || node.type === 'domain') return 'capability_domain';
+    if (node.type === 'capability_reusable' || node.type === 'reusable') return 'capability_reusable';
+    if (node.type === 'capability') return 'capability_domain';
 
     let curr = node.parentId;
     const visited = new Set();
@@ -1383,11 +1465,21 @@ function runMatrixLayout(data4Layout) {
       ) {
         return 'capability_reusable';
       }
+      if (
+        curr === `${containerId}_CAP` ||
+        curr === `${containerId}_CAPS` ||
+        curr.endsWith('_CAP') ||
+        curr.endsWith('_CAPS')
+      ) {
+        if (node.type === 'reusable' || node.type === 'capability_reusable') return 'capability_reusable';
+        return 'capability_domain';
+      }
       const parentNode = nodesObj[curr];
       curr = parentNode?.parentId;
     }
 
-    if (node.type?.startsWith('capability')) return 'capability_domain';
+    if (node.type === 'reusable') return 'capability_reusable';
+    if (node.type === 'domain' || node.type?.startsWith('capability')) return 'capability_domain';
     return 'process';
   }
 
@@ -1445,7 +1537,9 @@ function runMatrixLayout(data4Layout) {
     const srcContainer = srcNode ? findContainerForNode(srcNode) : (containerIdSet.has(edge.start) ? edge.start : null);
     const dstContainer = dstNode ? findContainerForNode(dstNode) : (containerIdSet.has(edge.end) ? edge.end : null);
 
-    let edgeType = edge.type;
+    const KNOWN_ARCH_TYPES = new Set(['intra_process', 'capability_use', 'inter_container', 'external']);
+    let edgeType = KNOWN_ARCH_TYPES.has(edge.type) ? edge.type : null;
+
     if (srcContainer && dstContainer && srcContainer !== dstContainer) {
       interContainerEdges.push({
         start: srcContainer,
@@ -1453,7 +1547,7 @@ function runMatrixLayout(data4Layout) {
         srcNodeId: edge.start,
         dstNodeId: edge.end,
       });
-      if (!edgeType) edgeType = 'inter_container';
+      edgeType = 'inter_container';
     } else if (srcContainer !== dstContainer && (srcContainer || dstContainer)) {
       interContainerEdges.push({
         start: srcContainer || edge.start,
@@ -1461,6 +1555,9 @@ function runMatrixLayout(data4Layout) {
         srcNodeId: edge.start,
         dstNodeId: edge.end,
       });
+      edgeType = 'inter_container';
+    } else if (!edgeType && edge.type === 'uses') {
+      edgeType = 'capability_use';
     }
 
     if (!edgeType) {
@@ -1468,7 +1565,8 @@ function runMatrixLayout(data4Layout) {
       const dstRole = dstNode ? classifyNodeRole(dstNode, dstContainer) : null;
 
       const isSrcProc = srcRole === 'process';
-      const isDstCap = dstRole && dstRole.startsWith('capability');
+      const isDstCap = (dstRole && dstRole.startsWith('capability')) ||
+                       (dstNode && (dstNode.type === 'capability' || dstNode.type === 'reusable' || dstNode.type === 'domain' || dstNode.type?.startsWith('capability_')));
 
       if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
@@ -2017,6 +2115,7 @@ if (globalObj) {
     renderMatrixDiagram,
     registerMatrixLayout,
     computeContainerMicroLayout,
+    computeBalancedCols,
     computeMacroLayout,
     routeMatrixEdges,
     createDiagramCorridors,
