@@ -12,8 +12,8 @@ const CONFIG = {
   subgraphPaddingX: 24,
   subgraphPaddingY: 24,
   processGapX: 32,
-  capGridGapX: 16,
-  capGridGapY: 12,
+  capGridGapX: 28,
+  capGridGapY: 24,
   interRowGapY: 96,
   capSubgraphsGapX: 48,
   coreSpineGapX: 96,
@@ -194,26 +194,34 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
       const isMultiRow = (node.row || 0) > 0;
       const c = node.col || 0;
       let aisleX;
-      let targetX;
+      let targetX = node.x;
 
       if (cols <= 1) {
         aisleX = node.x + (node.width || 140) / 2 + CONFIG.capGridGapX / 2;
-        targetX = node.x + (node.width || 140) / 2;
       } else {
         if (c % 2 === 0) {
           if (c + 1 < cols) {
             const colRight = node.x + (node.width || 140) / 2;
             aisleX = colRight + CONFIG.capGridGapX / 2;
-            targetX = colRight;
           } else {
             const colLeft = node.x - (node.width || 140) / 2;
             aisleX = colLeft - CONFIG.capGridGapX / 2;
-            targetX = colLeft;
           }
         } else {
           const colLeft = node.x - (node.width || 140) / 2;
           aisleX = colLeft - CONFIG.capGridGapX / 2;
-          targetX = colLeft;
+        }
+      }
+
+      let intraRowGapY;
+      if (isMultiRow) {
+        const aboveNode = grid.nodes.find(n => n.col === node.col && n.row === node.row - 1);
+        if (aboveNode) {
+          const aboveBottom = aboveNode.y + (aboveNode.height || 44) / 2;
+          const currentTop = node.y - (node.height || 44) / 2;
+          intraRowGapY = (aboveBottom + currentTop) / 2;
+        } else {
+          intraRowGapY = node.y - (node.height || 44) / 2 - CONFIG.capGridGapY / 2;
         }
       }
 
@@ -227,6 +235,7 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
         entryType: isMultiRow ? 'aisle' : 'top',
         aisleX,
         targetX,
+        intraRowGapY,
       };
     }
   }
@@ -853,10 +862,13 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           aisleMgr = new CorridorLaneManager({ direction: 'vertical', name: `Aisle_${aisleKey}` });
           corridors.centralAisles.set(aisleKey, aisleMgr);
         }
+        const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
+          ? port.intraRowGapY
+          : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
         aisleMgr.registerSegment({
           id: edgeKey,
           start: port.y,
-          end: dst.y,
+          end: intraRowY,
           dstId: dst.id,
           isMerge: true,
         });
@@ -1110,18 +1122,21 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
 
       let points;
       if (port.entryType === 'aisle' && Number.isFinite(port.targetX) && Number.isFinite(port.aisleX)) {
-        // Multi-row capability grid: route via central aisle to avoid piercing row 0 nodes!
+        // Multi-row capability grid: route via central aisle, turn in intra-row gap, into North port
         const aisleKey = `${port.subgraphId}_${Math.round(port.aisleX)}`;
         const aisleMgr = (port.subgraphId && corridors.centralAisles.get(aisleKey)) ||
                          (port.subgraphId && corridors.centralAisles.get(port.subgraphId));
         const aisleX = aisleMgr ? aisleMgr.getCoordinate(edgeKey, port.aisleX) : port.aisleX;
+        const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
+          ? port.intraRowGapY
+          : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
         points = [
           { x: src.x, y: src.y + srcH / 2 },
           { x: src.x, y: interRowY },
           { x: aisleX, y: interRowY },
-          { x: aisleX, y: port.y },
-          { x: aisleX, y: dst.y },
-          { x: port.targetX, y: dst.y },
+          { x: aisleX, y: intraRowY },
+          { x: dst.x, y: intraRowY },
+          { x: dst.x, y: dst.y - dstH / 2 },
         ];
       } else {
         // Top-row capability: direct vertical entry from boundary port into North port
@@ -1704,6 +1719,7 @@ function runMatrixLayout(data4Layout) {
         y: port.y + deltaY,
         aisleX: port.aisleX !== undefined ? port.aisleX + deltaX : undefined,
         targetX: port.targetX !== undefined ? port.targetX + deltaX : undefined,
+        intraRowGapY: port.intraRowGapY !== undefined ? port.intraRowGapY + deltaY : undefined,
       };
     }
   }
@@ -1790,10 +1806,12 @@ function runMatrixLayout(data4Layout) {
   const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
 
   // 9. Precompute orthogonal hop paths for all edges
+  const dedupRenderPoints = deduplicateTrunksAndTaps(routedEdges);
   const allVerticalSegments = extractVerticalSegments(routedEdges);
   for (const edge of routedEdges) {
     if (edge && edge.points) {
-      edge.d = buildOrthogonalPathWithHops(edge, allVerticalSegments);
+      const pts = dedupRenderPoints.get(edge.id) || edge.points;
+      edge.d = buildOrthogonalPathWithHops({ ...edge, points: pts }, allVerticalSegments);
     }
   }
 
@@ -2130,6 +2148,109 @@ function extractVerticalSegments(edges = []) {
 }
 
 /**
+ * Collapses consecutive collinear points along the same horizontal or vertical line.
+ */
+function collapseCollinearPoints(points) {
+  if (!points || points.length <= 2) return points ? [...points] : [];
+  const res = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const prev = res[res.length - 1];
+    const curr = points[i];
+    const next = points[i + 1];
+    const isVert = Math.abs(prev.x - curr.x) < 0.5 && Math.abs(curr.x - next.x) < 0.5;
+    const isHoriz = Math.abs(prev.y - curr.y) < 0.5 && Math.abs(curr.y - next.y) < 0.5;
+    if (!isVert && !isHoriz) {
+      res.push(curr);
+    }
+  }
+  res.push(points[points.length - 1]);
+  return res;
+}
+
+/**
+ * Deduplicates shared vertical departure stems and arrival drops into a trunk-and-tap bus network.
+ * Avoids stroke-dasharray collisions and the optical illusion of solid black lines.
+ */
+function deduplicateTrunksAndTaps(edges = []) {
+  const edgeList = Array.isArray(edges) ? edges : [];
+  const renderPoints = new Map();
+  for (const edge of edgeList) {
+    if (edge && edge.points && edge.points.length >= 2) {
+      const collapsed = collapseCollinearPoints(edge.points);
+      if (edge.id) renderPoints.set(edge.id, collapsed);
+      if (edge.start && edge.end) renderPoints.set(`${edge.start}->${edge.end}`, collapsed);
+    }
+  }
+
+  // 1. Group departure stems by (startNode, roundedStartX)
+  const departureGroups = new Map();
+  for (const edge of edgeList) {
+    if (!edge) continue;
+    const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+    const pts = renderPoints.get(edgeKey);
+    if (!pts || pts.length < 3) continue;
+    const p0 = pts[0];
+    const p1 = pts[1];
+    if (Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p0.y - p1.y) >= 4) {
+      const key = `${edge.start}_${Math.round(p0.x)}`;
+      if (!departureGroups.has(key)) departureGroups.set(key, []);
+      departureGroups.get(key).push({
+        edgeKey,
+        span: Math.abs(p1.y - p0.y),
+      });
+    }
+  }
+
+  for (const group of departureGroups.values()) {
+    if (group.length <= 1) continue;
+    // Edge with longest vertical departure span is the trunk carrier
+    group.sort((a, b) => b.span - a.span);
+    for (let i = 1; i < group.length; i++) {
+      const tapKey = group[i].edgeKey;
+      const pts = renderPoints.get(tapKey);
+      if (pts && pts.length >= 3) {
+        pts.shift(); // Remove p0, starts at tap p1
+      }
+    }
+  }
+
+  // 2. Group arrival drops by (endNode, roundedEndX)
+  const arrivalGroups = new Map();
+  for (const edge of edgeList) {
+    if (!edge) continue;
+    const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+    const pts = renderPoints.get(edgeKey);
+    if (!pts || pts.length < 3) continue;
+    const N = pts.length;
+    const pLast = pts[N - 1];
+    const pPrev = pts[N - 2];
+    if (Math.abs(pLast.x - pPrev.x) < 0.5 && Math.abs(pLast.y - pPrev.y) >= 4) {
+      const key = `${edge.end}_${Math.round(pLast.x)}`;
+      if (!arrivalGroups.has(key)) arrivalGroups.set(key, []);
+      arrivalGroups.get(key).push({
+        edgeKey,
+        span: Math.abs(pLast.y - pPrev.y),
+      });
+    }
+  }
+
+  for (const group of arrivalGroups.values()) {
+    if (group.length <= 1) continue;
+    // Edge with longest vertical arrival span is the trunk carrier
+    group.sort((a, b) => b.span - a.span);
+    for (let i = 1; i < group.length; i++) {
+      const tapKey = group[i].edgeKey;
+      const pts = renderPoints.get(tapKey);
+      if (pts && pts.length >= 3) {
+        pts.pop(); // Remove pLast, ends at tap pPrev
+      }
+    }
+  }
+
+  return renderPoints;
+}
+
+/**
  * Builds an SVG path string for an edge with true orthogonal polylines
  * and semicircular bridge hops (radius R) over crossing vertical segments.
  */
@@ -2219,7 +2340,8 @@ function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], opti
 
 /**
  * Post-processes rendered Mermaid SVG to replace B-spline edge paths
- * with true orthogonal paths containing semicircular bridge hops.
+ * with true orthogonal paths containing semicircular bridge hops
+ * and deduplicating collinear trunks & taps.
  */
 function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
   if (!svgElem) return { updatedCount: 0, totalEdges: 0 };
@@ -2232,6 +2354,7 @@ function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
     return { updatedCount: 0, totalEdges: 0 };
   }
 
+  const dedupRenderPoints = deduplicateTrunksAndTaps(res.edges);
   const verticalSegments = extractVerticalSegments(res.edges);
   const allPaths = Array.from(svgElem.querySelectorAll('g.edgePaths path, path.flowchart-link'));
   let updatedCount = 0;
@@ -2240,7 +2363,9 @@ function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
     const edge = res.edges[idx];
     if (!edge || !edge.points || edge.points.length < 2) continue;
 
-    const pathD = buildOrthogonalPathWithHops(edge, verticalSegments, options);
+    const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+    const pts = dedupRenderPoints.get(edge.id) || dedupRenderPoints.get(edgeKey) || edge.points;
+    const pathD = buildOrthogonalPathWithHops({ ...edge, points: pts }, verticalSegments, options);
     edge.d = pathD;
 
     // Find matching path element in SVG
@@ -2263,6 +2388,18 @@ function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
       pathElem.setAttribute('d', pathD);
       pathElem.setAttribute('stroke-linejoin', 'round');
       pathElem.setAttribute('stroke-linecap', 'round');
+
+      // Strip arrow markers for non-directional capability uses
+      if (edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses') {
+        pathElem.removeAttribute('marker-end');
+        pathElem.removeAttribute('marker-start');
+        const parentGroup = pathElem.closest('g.edgePath') || pathElem.parentElement;
+        if (parentGroup && typeof parentGroup.removeAttribute === 'function') {
+          parentGroup.removeAttribute('marker-end');
+          parentGroup.removeAttribute('marker-start');
+        }
+      }
+
       updatedCount++;
     }
   }
@@ -2309,6 +2446,8 @@ if (globalObj) {
     createDiagramCorridors,
     CorridorLaneManager,
     extractVerticalSegments,
+    collapseCollinearPoints,
+    deduplicateTrunksAndTaps,
     buildOrthogonalPathWithHops,
     applyOrthogonalHops,
     CONFIG,

@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { routeMatrixEdges, createDiagramCorridors, extractVerticalSegments, buildOrthogonalPathWithHops, applyOrthogonalHops } from '../js/diagrams/matrix-layout.js';
+import { routeMatrixEdges, createDiagramCorridors, extractVerticalSegments, buildOrthogonalPathWithHops, applyOrthogonalHops, deduplicateTrunksAndTaps, collapseCollinearPoints } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
 // Suite 1: Core Plan Tests (Collinear intra-process & confluent capability)
@@ -474,6 +474,87 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.strictEqual(hopResult.updatedCount, 1, 'Must update 1 mock SVG path');
   assert.strictEqual(mockPathElem.attributes['d'], pathFwd, 'SVG path d attribute must match computed orthogonal hop path');
   assert.strictEqual(mockPathElem.attributes['stroke-linejoin'], 'round');
+}
+
+// =========================================================================
+// Suite 11: Multi-Row Top Entry, Trunk Deduplication, and Arrow Stripping
+// =========================================================================
+{
+  // 1. Multi-Row Capability North Top Entry
+  const testCapNodes = {
+    proc_alloc: { id: 'proc_alloc', x: 300, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    cap_row0: { id: 'cap_row0', x: 200, y: 300, width: 120, height: 44, containerId: 'CMS', type: 'capability', row: 0, col: 0 },
+    cap_row1: { id: 'cap_row1', x: 200, y: 380, width: 120, height: 44, containerId: 'CMS', type: 'capability', row: 1, col: 0 },
+    CMS: { id: 'CMS', isGroup: true, x: 300, y: 250, width: 400, height: 400, role: 'core', tier: 0 },
+  };
+  const testCapPorts = {
+    cap_row0: { x: 200, y: 250, nodeId: 'cap_row0', entryType: 'top', targetX: 200 },
+    cap_row1: { x: 200, y: 250, nodeId: 'cap_row1', entryType: 'aisle', aisleX: 280, targetX: 200, intraRowGapY: 340, subgraphId: 'CMS_CAP_DOM' },
+  };
+  const capEdges = [
+    { id: 'edge_to_row1', start: 'proc_alloc', end: 'cap_row1', type: 'capability_use' },
+  ];
+  const routed = routeMatrixEdges(capEdges, testCapNodes, testCapPorts);
+  assert.strictEqual(routed.length, 1);
+  const rPts = routed[0].points;
+  const lastPt = rPts[rPts.length - 1];
+  const prevPt = rPts[rPts.length - 2];
+
+  // Must enter North top center: x = dst.x (200), y = dst.y - dstH/2 (380 - 22 = 358)
+  assert.strictEqual(lastPt.x, 200, 'Destination point X must align with card horizontal center');
+  assert.strictEqual(lastPt.y, 358, 'Destination point Y must be top edge of row 1 card');
+  assert.strictEqual(prevPt.x, 200, 'Preceding point must align horizontally with card center');
+  assert.strictEqual(prevPt.y, 340, 'Preceding point must be at intra-row gap Y');
+
+  // 2. Trunk & Tap Deduplication
+  const branchEdges = [
+    {
+      id: 'branch1',
+      start: 'node_src',
+      end: 'node_dst1',
+      points: [{ x: 500, y: 100 }, { x: 500, y: 200 }, { x: 600, y: 200 }, { x: 600, y: 300 }],
+    },
+    {
+      id: 'branch2',
+      start: 'node_src',
+      end: 'node_dst2',
+      points: [{ x: 500, y: 100 }, { x: 500, y: 200 }, { x: 400, y: 200 }, { x: 400, y: 300 }],
+    },
+  ];
+  const dedupMap = deduplicateTrunksAndTaps(branchEdges);
+  const pts1 = dedupMap.get('branch1');
+  const pts2 = dedupMap.get('branch2');
+  assert.ok(pts1 && pts2);
+
+  // Exactly one edge draws the stem from (500, 100) to (500, 200); the other starts at (500, 200)
+  const startsAtTop = (pts1[0].y === 100 ? 1 : 0) + (pts2[0].y === 100 ? 1 : 0);
+  const startsAtTap = (pts1[0].y === 200 ? 1 : 0) + (pts2[0].y === 200 ? 1 : 0);
+  assert.strictEqual(startsAtTop, 1, 'Exactly one edge must carry the vertical stem from top pin');
+  assert.strictEqual(startsAtTap, 1, 'The other edge must tap off at the corridor Y');
+
+  // 3. Arrow Marker Stripping for capability uses
+  const mockCapPath = {
+    id: 'svg_cap_use',
+    attributes: { 'marker-end': 'url(#flowchart-pointEnd)', 'marker-start': 'url(#flowchart-pointStart)' },
+    parentElement: {
+      attributes: { 'marker-end': 'url(#flowchart-pointEnd)' },
+      removeAttribute(k) { delete this.attributes[k]; },
+    },
+    closest() { return this.parentElement; },
+    setAttribute(k, v) { this.attributes[k] = v; },
+    removeAttribute(k) { delete this.attributes[k]; },
+  };
+  const mockCapSvg = {
+    querySelectorAll() { return [mockCapPath]; },
+    querySelector() { return mockCapPath; },
+  };
+  const mockCapLayout = {
+    edges: [{ id: 'svg_cap_use', start: 'p1', end: 'c1', type: 'capability_use', isNonDirectional: true, points: [{ x: 10, y: 10 }, { x: 20, y: 20 }] }],
+  };
+  applyOrthogonalHops(mockCapSvg, mockCapLayout);
+  assert.strictEqual(mockCapPath.attributes['marker-end'], undefined, 'marker-end must be stripped for capability edges');
+  assert.strictEqual(mockCapPath.attributes['marker-start'], undefined, 'marker-start must be stripped for capability edges');
+  assert.strictEqual(mockCapPath.parentElement.attributes['marker-end'], undefined, 'Parent group marker-end must be stripped');
 }
 
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
