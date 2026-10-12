@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { routeMatrixEdges } from '../js/diagrams/matrix-layout.js';
+import { routeMatrixEdges, createDiagramCorridors } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
 // Suite 1: Core Plan Tests (Collinear intra-process & confluent capability)
@@ -254,6 +254,41 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   const highwayY2 = p2[1].y;
   assert.notStrictEqual(highwayY1, highwayY2, 'Parallel highway edges must be assigned distinct parallel tracks, not stacked');
   assert.ok(Math.abs(highwayY1 - highwayY2) >= 14, 'Highway lanes must have at least 14px daylight spacing');
+
+  // Also verify that parallel edges missing explicit 'id' synthesize keys and allocate distinct lanes
+  const unkeyedEdges = [
+    { start: 'cms_reg', end: 'pubrec_reg', type: 'inter_container' },
+    { start: 'cms_alloc', end: 'pubrec_reg', type: 'inter_container' },
+  ];
+  const routedUnkeyed = routeMatrixEdges(unkeyedEdges, testNodes, {});
+  assert.strictEqual(routedUnkeyed.length, 2);
+  const up1 = routedUnkeyed[0].points;
+  const up2 = routedUnkeyed[1].points;
+  assert.notStrictEqual(up1[1].y, up2[1].y, 'Unkeyed parallel edges must also receive distinct parallel tracks');
+}
+
+// =========================================================================
+// Suite 8: createDiagramCorridors Defensive Inputs & Robustness
+// =========================================================================
+{
+  // 1. Empty and null container calls
+  const emptyC = createDiagramCorridors();
+  assert.ok(emptyC, 'createDiagramCorridors() should return object');
+  assert.strictEqual(emptyC.hasTiers, false);
+  assert.ok(Number.isFinite(emptyC.northHighwayCenterY));
+
+  // 2. Contains null/falsy/non-object items
+  const dirtyC = createDiagramCorridors([null, undefined, { id: 'CMS', tier: 0, x: 200, y: 100, width: 200, height: 100 }]);
+  assert.ok(Number.isFinite(dirtyC.tier0Top));
+  assert.ok(Number.isFinite(dirtyC.northHighwayCenterY));
+
+  // 3. Unpositioned containers with NaN
+  const nanC = createDiagramCorridors([
+    { id: 'CMS', tier: 0, x: NaN, y: 100 },
+    { id: 'PUBREC', tier: 0, x: 500, y: 100, width: 200, height: 100 },
+  ]);
+  assert.ok(Number.isFinite(nanC.minContainerX), 'minContainerX must be finite even when some containers have NaN');
+  assert.ok(Number.isFinite(nanC.westGutterCenterX));
 }
 
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');

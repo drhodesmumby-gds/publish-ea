@@ -503,23 +503,26 @@ function filterDuplicatePoints(points) {
  * Computes spatial corridors across the diagram canvas based on container bounding boxes.
  */
 export function createDiagramCorridors(containers = [], allNodes = []) {
-  const containerList = Array.isArray(containers)
+  const containerList = (Array.isArray(containers)
     ? containers
-    : (containers instanceof Map ? Array.from(containers.values()) : Object.values(containers || {}));
-  const nodeList = Array.isArray(allNodes)
+    : (containers instanceof Map ? Array.from(containers.values()) : Object.values(containers || {}))
+  ).filter(c => c && typeof c === 'object');
+  const nodeList = (Array.isArray(allNodes)
     ? allNodes
-    : (allNodes instanceof Map ? Array.from(allNodes.values()) : Object.values(allNodes || {}));
+    : (allNodes instanceof Map ? Array.from(allNodes.values()) : Object.values(allNodes || {}))
+  ).filter(n => n && typeof n === 'object');
 
-  const tier0Containers = containerList.filter(c => c && (c.tier === 0 || c.role === 'core'));
-  const tier1Containers = containerList.filter(c => c && (c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined)));
+  const positionedContainers = containerList.filter(c => Number.isFinite(c.x) && Number.isFinite(c.y));
+  const tier0Containers = positionedContainers.filter(c => c.tier === 0 || c.role === 'core');
+  const tier1Containers = positionedContainers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
 
   const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
   const tier0Top = tier0Containers.length > 0
     ? Math.min(...tier0Containers.map(c => c.y - (c.height || 300) / 2))
-    : (containerList.length > 0 ? Math.min(...containerList.map(c => c.y - (c.height || 300) / 2)) : 0);
+    : (positionedContainers.length > 0 ? Math.min(...positionedContainers.map(c => c.y - (c.height || 300) / 2)) : 0);
   const tier0Bottom = tier0Containers.length > 0
     ? Math.max(...tier0Containers.map(c => c.y + (c.height || 300) / 2))
-    : (containerList.length > 0 ? Math.max(...containerList.map(c => c.y + (c.height || 300) / 2)) : 300);
+    : (positionedContainers.length > 0 ? Math.max(...positionedContainers.map(c => c.y + (c.height || 300) / 2)) : 300);
   const tier1Top = tier1Containers.length > 0
     ? Math.min(...tier1Containers.map(c => c.y - (c.height || 300) / 2))
     : tier0Bottom + 64;
@@ -527,11 +530,11 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
     ? Math.max(...tier1Containers.map(c => c.y + (c.height || 300) / 2))
     : tier0Bottom + 364;
 
-  const minContainerX = containerList.length > 0
-    ? Math.min(...containerList.map(c => c.x - (c.width || 400) / 2))
+  const minContainerX = positionedContainers.length > 0
+    ? Math.min(...positionedContainers.map(c => c.x - (c.width || 400) / 2))
     : 0;
-  const maxContainerX = containerList.length > 0
-    ? Math.max(...containerList.map(c => c.x + (c.width || 400) / 2))
+  const maxContainerX = positionedContainers.length > 0
+    ? Math.max(...positionedContainers.map(c => c.x + (c.width || 400) / 2))
     : 1000;
 
   // Horizontal corridors
@@ -554,8 +557,9 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
 
     const cProc = nodeList.find(n => n && n.id === `${c.id}_PROC`);
     const cCap = nodeList.find(n => n && (n.id === `${c.id}_CAP` || n.id === `${c.id}_CAPS`));
-    let centerY = c.y - (c.height || 300) / 6;
-    if (cProc && cCap) {
+    const defaultCenterY = Number.isFinite(c.y) ? c.y - (c.height || 300) / 6 : 100;
+    let centerY = defaultCenterY;
+    if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
       centerY = (cProc.y + (cProc.height || 48) / 2 + cCap.y - (cCap.height || 200) / 2) / 2;
     }
     interRowCenters.set(c.id, centerY);
@@ -739,8 +743,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const excludePair = new Set([src.id, dst.id]);
 
       if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
+        const edgeKey = edge.id || `${edge.start}->${edge.end}`;
         corridors.northHighway.registerSegment({
-          id: edge.id,
+          id: edgeKey,
           start: src.x,
           end: dst.x,
         });
@@ -882,7 +887,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
         // Route via top highway over intermediate nodes
-        const highwayY = corridors.northHighway.getCoordinate(edge.id, corridors.northHighwayCenterY);
+        const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+        const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
         points = [
           { x: src.x, y: src.y - srcH / 2 },
           { x: src.x, y: highwayY },
