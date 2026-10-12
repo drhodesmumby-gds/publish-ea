@@ -753,7 +753,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
         ? rawPort
         : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
-      const targetEntryX = (port.entryType === 'aisle' && Number.isFinite(port.aisleX)) ? port.aisleX : port.x;
+      const hasAisle = port.entryType === 'aisle' && Number.isFinite(port.aisleX) && Number.isFinite(port.targetX);
+      const targetEntryX = hasAisle ? port.aisleX : port.x;
       if (interRow) {
         interRow.registerSegment({
           id: edgeKey,
@@ -762,7 +763,6 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           srcId: src.id,
           dstId: dst.id,
           isFork: true,
-          isMerge: true,
         });
       }
       if (port.entryType === 'aisle' && port.subgraphId) {
@@ -886,11 +886,11 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         ? rawPort
         : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
 
-      const interRowCenter = corridors.interRowCenters.get(containerId) || ((src.y + srcH / 2 + port.y) / 2);
+      const interRowCenter = corridors.interRowCenters.get(containerId) ?? ((src.y + srcH / 2 + port.y) / 2);
       const interRowY = interRow ? interRow.getCoordinate(edgeKey, interRowCenter) : interRowCenter;
 
       let points;
-      if (port.entryType === 'aisle' && port.targetX !== undefined && port.aisleX !== undefined) {
+      if (port.entryType === 'aisle' && Number.isFinite(port.targetX) && Number.isFinite(port.aisleX)) {
         // Multi-row capability grid: route via central aisle to avoid piercing row 0 nodes!
         const aisleMgr = port.subgraphId ? corridors.centralAisles.get(port.subgraphId) : null;
         const aisleX = aisleMgr ? aisleMgr.getCoordinate(edgeKey, port.aisleX) : port.aisleX;

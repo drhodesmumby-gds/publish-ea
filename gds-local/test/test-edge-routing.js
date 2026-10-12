@@ -328,6 +328,7 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   const e2 = routed.find(e => e.id === 'c_edge2');
   assert.strictEqual(e1.points[0].x, e2.points[0].x, 'e1 and e2 must share source departure stem');
   assert.strictEqual(e1.points[1].x, e2.points[1].x);
+  assert.strictEqual(e1.points[1].y, e2.points[1].y, 'Forking edges e1 and e2 must share the same InterRow Y track');
 
   // 2. Shared in-degree destination merge for cms_wf (e1 and e3)
   const e3 = routed.find(e => e.id === 'c_edge3');
