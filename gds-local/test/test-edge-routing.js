@@ -343,7 +343,8 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   // 4. InterRow lane assignment: e1 and e3 have distinct sources, so if their spans overlap they must have distinct Y tracks
   // e1 start: 260, end: 200 (span [200, 260])
   // e3 start: 420, end: 200 (span [200, 420]) -> Overlaps [200, 260]!
-  // e1 and e3 must have distinct interRow Y coordinates (or share arrival merge properly without collision)
+  assert.notStrictEqual(e1.points[1].y, e3.points[1].y, 'e1 and e3 must receive distinct InterRow Y tracks');
+  assert.strictEqual(Math.abs(e1.points[1].y - e3.points[1].y), 16, 'InterRow tracks must maintain 16px pitch spacing');
   assert.strictEqual(e1.isNonDirectional, true);
   assert.strictEqual(e2.isNonDirectional, true);
   assert.strictEqual(e3.isNonDirectional, true);
