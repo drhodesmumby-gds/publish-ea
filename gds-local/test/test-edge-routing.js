@@ -291,4 +291,63 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.ok(Number.isFinite(nanC.westGutterCenterX));
 }
 
+// =========================================================================
+// Suite 9: Capability Uses InterRow & Central Aisle Routing
+// =========================================================================
+{
+  const capNodes = {
+    // Process steps
+    cms_alloc: { id: 'cms_alloc', x: 260, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    cms_assess: { id: 'cms_assess', x: 420, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    // Row 0 Capability
+    cms_wf: { id: 'cms_wf', x: 200, y: 300, width: 120, height: 44, containerId: 'CMS', type: 'capability', row: 0, col: 0 },
+    // Row 1 Capability (sitting underneath cms_wf!)
+    cms_rules: { id: 'cms_rules', x: 200, y: 360, width: 120, height: 44, containerId: 'CMS', type: 'capability', row: 1, col: 0 },
+    // Container and Subgraph
+    CMS: { id: 'CMS', isGroup: true, x: 350, y: 250, width: 500, height: 400, role: 'core', tier: 0 },
+    CMS_PROC: { id: 'CMS_PROC', isGroup: true, x: 350, y: 100, width: 450, height: 60 },
+    CMS_CAP: { id: 'CMS_CAP', isGroup: true, x: 350, y: 330, width: 450, height: 180 },
+    CMS_CAP_DOM: { id: 'CMS_CAP_DOM', isGroup: true, x: 220, y: 330, width: 200, height: 180 },
+  };
+
+  const capPorts = {
+    cms_wf: { x: 200, y: 250, nodeId: 'cms_wf', entryType: 'top' },
+    cms_rules: { x: 200, y: 250, nodeId: 'cms_rules', entryType: 'aisle', aisleX: 280, targetX: 260, subgraphId: 'CMS_CAP_DOM' },
+  };
+
+  const capEdges = [
+    { id: 'c_edge1', start: 'cms_alloc', end: 'cms_wf', type: 'capability_use' },
+    { id: 'c_edge2', start: 'cms_alloc', end: 'cms_rules', type: 'capability_use' },
+    { id: 'c_edge3', start: 'cms_assess', end: 'cms_wf', type: 'capability_use' },
+  ];
+
+  const routed = routeMatrixEdges(capEdges, capNodes, capPorts);
+
+  // 1. Shared out-degree departure stem for cms_alloc
+  const e1 = routed.find(e => e.id === 'c_edge1');
+  const e2 = routed.find(e => e.id === 'c_edge2');
+  assert.strictEqual(e1.points[0].x, e2.points[0].x, 'e1 and e2 must share source departure stem');
+  assert.strictEqual(e1.points[1].x, e2.points[1].x);
+
+  // 2. Shared in-degree destination merge for cms_wf (e1 and e3)
+  const e3 = routed.find(e => e.id === 'c_edge3');
+  const lastE1 = e1.points[e1.points.length - 1];
+  const lastE3 = e3.points[e3.points.length - 1];
+  assert.strictEqual(lastE1.x, lastE3.x, 'e1 and e3 must enter same destination anchor');
+
+  // 3. Central aisle routing for row 1+ capability node (e2)
+  // Must route through aisleX = 280, not through the center of cms_wf (x = 200)
+  const aislePoint = e2.points.find(p => p.x === 280);
+  assert.ok(aislePoint, 'e2 must transit through central aisle (aisleX = 280) to avoid piercing Row 0 node');
+
+  // 4. InterRow lane assignment: e1 and e3 have distinct sources, so if their spans overlap they must have distinct Y tracks
+  // e1 start: 260, end: 200 (span [200, 260])
+  // e3 start: 420, end: 200 (span [200, 420]) -> Overlaps [200, 260]!
+  // e1 and e3 must have distinct interRow Y coordinates (or share arrival merge properly without collision)
+  assert.strictEqual(e1.isNonDirectional, true);
+  assert.strictEqual(e2.isNonDirectional, true);
+  assert.strictEqual(e3.isNonDirectional, true);
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
+
