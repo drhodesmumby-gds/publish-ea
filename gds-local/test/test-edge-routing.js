@@ -222,4 +222,38 @@ assert.strictEqual(procRouted.points[0].y, procRouted.points[1].y, 'Untyped proc
 assert.strictEqual(capRouted.isNonDirectional, true, 'Untyped capability edge inferred as capability_use (non-directional)');
 assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 confluent routing points');
 
+// =========================================================================
+// Suite 7: Spatial Corridor Lane Independence
+// =========================================================================
+{
+  const parallelEdges = [
+    { id: 'edge_bypass_1', start: 'cms_reg', end: 'pubrec_reg', type: 'inter_container' },
+    { id: 'edge_bypass_2', start: 'cms_alloc', end: 'pubrec_reg', type: 'inter_container' },
+  ];
+  const testNodes = {
+    cms_reg: { id: 'cms_reg', x: 200, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    cms_alloc: { id: 'cms_alloc', x: 360, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    pubrec_reg: { id: 'pubrec_reg', x: 800, y: 100, width: 120, height: 48, containerId: 'PUBREC', type: 'process' },
+    // Intermediate obstacle node to force bypass through highway
+    cms_determ: { id: 'cms_determ', x: 550, y: 100, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    CMS: { id: 'CMS', isGroup: true, x: 375, y: 200, width: 600, height: 350, role: 'core', tier: 0 },
+    PUBREC: { id: 'PUBREC', isGroup: true, x: 800, y: 200, width: 300, height: 350, role: 'core', tier: 0 },
+    CONSULT: { id: 'CONSULT', isGroup: true, x: 500, y: 600, width: 300, height: 250, role: 'branch', tier: 1 },
+  };
+
+  const routedParallel = routeMatrixEdges(parallelEdges, testNodes, {});
+  assert.strictEqual(routedParallel.length, 2);
+  const p1 = routedParallel.find(e => e.id === 'edge_bypass_1').points;
+  const p2 = routedParallel.find(e => e.id === 'edge_bypass_2').points;
+
+  // Both should be routed via NorthHighway (points have 4 waypoints)
+  assert.ok(p1.length >= 4, 'Bypass 1 must use highway');
+  assert.ok(p2.length >= 4, 'Bypass 2 must use highway');
+  // Their horizontal highway Y segments must NOT be identical!
+  const highwayY1 = p1[1].y;
+  const highwayY2 = p2[1].y;
+  assert.notStrictEqual(highwayY1, highwayY2, 'Parallel highway edges must be assigned distinct parallel tracks, not stacked');
+  assert.ok(Math.abs(highwayY1 - highwayY2) >= 14, 'Highway lanes must have at least 14px daylight spacing');
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');

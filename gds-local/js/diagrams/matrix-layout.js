@@ -500,6 +500,125 @@ function filterDuplicatePoints(points) {
 }
 
 /**
+ * Computes spatial corridors across the diagram canvas based on container bounding boxes.
+ */
+export function createDiagramCorridors(containers = [], allNodes = []) {
+  const containerList = Array.isArray(containers)
+    ? containers
+    : (containers instanceof Map ? Array.from(containers.values()) : Object.values(containers || {}));
+  const nodeList = Array.isArray(allNodes)
+    ? allNodes
+    : (allNodes instanceof Map ? Array.from(allNodes.values()) : Object.values(allNodes || {}));
+
+  const tier0Containers = containerList.filter(c => c && (c.tier === 0 || c.role === 'core'));
+  const tier1Containers = containerList.filter(c => c && (c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined)));
+
+  const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
+  const tier0Top = tier0Containers.length > 0
+    ? Math.min(...tier0Containers.map(c => c.y - (c.height || 300) / 2))
+    : (containerList.length > 0 ? Math.min(...containerList.map(c => c.y - (c.height || 300) / 2)) : 0);
+  const tier0Bottom = tier0Containers.length > 0
+    ? Math.max(...tier0Containers.map(c => c.y + (c.height || 300) / 2))
+    : (containerList.length > 0 ? Math.max(...containerList.map(c => c.y + (c.height || 300) / 2)) : 300);
+  const tier1Top = tier1Containers.length > 0
+    ? Math.min(...tier1Containers.map(c => c.y - (c.height || 300) / 2))
+    : tier0Bottom + 64;
+  const tier1Bottom = tier1Containers.length > 0
+    ? Math.max(...tier1Containers.map(c => c.y + (c.height || 300) / 2))
+    : tier0Bottom + 364;
+
+  const minContainerX = containerList.length > 0
+    ? Math.min(...containerList.map(c => c.x - (c.width || 400) / 2))
+    : 0;
+  const maxContainerX = containerList.length > 0
+    ? Math.max(...containerList.map(c => c.x + (c.width || 400) / 2))
+    : 1000;
+
+  // Horizontal corridors
+  const northHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'NorthHighway' });
+  const northHighwayCenterY = tier0Top - 36;
+
+  const interTierHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'InterTier' });
+  const interTierCenterY = (tier0Bottom + tier1Top) / 2;
+
+  const southHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'SouthHighway' });
+  const southHighwayCenterY = tier1Bottom + 36;
+
+  // Inter-Row gutters for each container
+  const interRowCorridors = new Map();
+  const interRowCenters = new Map();
+  for (const c of containerList) {
+    if (!c || !c.id) continue;
+    const interRowMgr = new CorridorLaneManager({ direction: 'horizontal', name: `InterRow_${c.id}` });
+    interRowCorridors.set(c.id, interRowMgr);
+
+    const cProc = nodeList.find(n => n && n.id === `${c.id}_PROC`);
+    const cCap = nodeList.find(n => n && (n.id === `${c.id}_CAP` || n.id === `${c.id}_CAPS`));
+    let centerY = c.y - (c.height || 300) / 6;
+    if (cProc && cCap) {
+      centerY = (cProc.y + (cProc.height || 48) / 2 + cCap.y - (cCap.height || 200) / 2) / 2;
+    }
+    interRowCenters.set(c.id, centerY);
+  }
+
+  // Vertical corridors: West Gutter
+  const westGutter = new CorridorLaneManager({ direction: 'vertical', name: 'WestGutter' });
+  const westGutterCenterX = minContainerX - CONFIG.coreSpineGapX / 2;
+
+  // Vertical corridors: Inter-container gutters
+  const interContainerGutters = new Map();
+  const interContainerGutterCenters = new Map();
+
+  const sortedTier0 = [...tier0Containers].sort((a, b) => a.x - b.x);
+  for (let i = 0; i < sortedTier0.length - 1; i++) {
+    const cLeft = sortedTier0[i];
+    const cRight = sortedTier0[i + 1];
+    const gutterName = `Gutter_${cLeft.id}_${cRight.id}`;
+    const gutterMgr = new CorridorLaneManager({ direction: 'vertical', name: gutterName });
+    interContainerGutters.set(gutterName, gutterMgr);
+
+    const leftBoundary = cLeft.x + (cLeft.width || 400) / 2;
+    const rightBoundary = cRight.x - (cRight.width || 400) / 2;
+    interContainerGutterCenters.set(gutterName, (leftBoundary + rightBoundary) / 2);
+  }
+
+  // Vertical corridors: Central Aisles for capability subgraphs
+  const centralAisles = new Map();
+  const centralAisleCenters = new Map();
+  for (const n of nodeList) {
+    if (n && n.isGroup && typeof n.id === 'string' && (n.id.endsWith('_CAP_DOM') || n.id.endsWith('_CAP_REUSE'))) {
+      const aisleMgr = new CorridorLaneManager({ direction: 'vertical', name: `Aisle_${n.id}` });
+      centralAisles.set(n.id, aisleMgr);
+      centralAisleCenters.set(n.id, n.x);
+    }
+  }
+
+  return {
+    hasTiers,
+    tier0Top,
+    tier0Bottom,
+    tier1Top,
+    tier1Bottom,
+    minContainerX,
+    maxContainerX,
+    northHighway,
+    northHighwayCenterY,
+    interTierHighway,
+    interTierCenterY,
+    southHighway,
+    southHighwayCenterY,
+    interRowCorridors,
+    interRowCenters,
+    westGutter,
+    westGutterCenterX,
+    interContainerGutters,
+    interContainerGutterCenters,
+    centralAisles,
+    centralAisleCenters,
+  };
+}
+
+/**
  * Confluent Orthogonal Edge Routing
  * Routes intra-process collinear edges, capability uses with source-fork and dest-merge,
  * and inter-container highway corridors.
@@ -511,17 +630,14 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
 
   const allNodes = nodeMap instanceof Map ? Array.from(nodeMap.values()) : Object.values(nodeMap || {});
   const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE'].includes(n.id)));
-  const tier0Containers = containers.filter(c => c.tier === 0 || c.role === 'core');
-  const tier1Containers = containers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
+  const corridors = createDiagramCorridors(containers, allNodes);
 
-  const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
-  const tier0Top = hasTiers ? Math.min(...tier0Containers.map(c => c.y - (c.height || 300) / 2)) : 0;
-  const tier0Bottom = hasTiers ? Math.max(...tier0Containers.map(c => c.y + (c.height || 300) / 2)) : 0;
-  const tier1Top = hasTiers ? Math.min(...tier1Containers.map(c => c.y - (c.height || 300) / 2)) : 0;
-  const interTierY = hasTiers ? (tier0Bottom + tier1Top) / 2 : 0;
-  const topHighwayY = hasTiers ? tier0Top - 24 : -24;
-  const minContainerX = hasTiers ? Math.min(...tier0Containers.map(c => c.x - (c.width || 400) / 2)) : 0;
-  const leftGutterX = minContainerX - CONFIG.coreSpineGapX / 2;
+  const hasTiers = corridors.hasTiers;
+  const tier0Bottom = corridors.tier0Bottom;
+  const interTierY = corridors.interTierCenterY;
+  const topHighwayY = hasTiers ? corridors.northHighwayCenterY : -24;
+  const minContainerX = corridors.minContainerX;
+  const leftGutterX = corridors.westGutterCenterX;
 
   const cms = containers.find(c => c.id === 'CMS');
   const portal = containers.find(c => c.id === 'PORTAL');
@@ -540,6 +656,102 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     ? (cmsProc.y + (cmsProc.height || 48) / 2 + cmsCap.y - (cmsCap.height || 200) / 2) / 2
     : (cms ? cms.y - (cms.height || 400) / 4 : 0);
 
+  function isVerticalBlocked(x, y1, y2, excludePair = new Set()) {
+    const minY = Math.min(y1, y2) + 2;
+    const maxY = Math.max(y1, y2) - 2;
+    if (minY >= maxY) return false;
+    return allNodes.some(n => {
+      if (!n || n.isGroup || excludePair.has(n.id)) return false;
+      const nw = n.width || 140;
+      const nh = n.height || 44;
+      const nLeft = n.x - nw / 2;
+      const nRight = n.x + nw / 2;
+      const nTop = n.y - nh / 2;
+      const nBottom = n.y + nh / 2;
+      if (x > nLeft + 2 && x < nRight - 2) {
+        if (Math.max(minY, nTop) < Math.min(maxY, nBottom)) return true;
+      }
+      return false;
+    });
+  }
+
+  function isHorizontalBlocked(y, x1, x2, excludePair = new Set()) {
+    const minX = Math.min(x1, x2) + 2;
+    const maxX = Math.max(x1, x2) - 2;
+    if (minX >= maxX) return false;
+    return allNodes.some(n => {
+      if (!n || n.isGroup || excludePair.has(n.id)) return false;
+      const nw = n.width || 140;
+      const nh = n.height || 44;
+      const nLeft = n.x - nw / 2;
+      const nRight = n.x + nw / 2;
+      const nTop = n.y - nh / 2;
+      const nBottom = n.y + nh / 2;
+      if (y > nTop + 2 && y < nBottom - 2) {
+        if (Math.max(minX, nLeft) < Math.min(maxX, nRight)) return true;
+      }
+      return false;
+    });
+  }
+
+  // --- Phase 1: Determine path for each edge & register corridor segments ---
+  for (const edge of edges) {
+    if (!edge || typeof edge !== 'object') continue;
+
+    const src = getItem(nodeMap, edge.start);
+    const dst = getItem(nodeMap, edge.end);
+
+    if (
+      !src ||
+      !dst ||
+      !Number.isFinite(src.x) ||
+      !Number.isFinite(src.y) ||
+      !Number.isFinite(dst.x) ||
+      !Number.isFinite(dst.y)
+    ) {
+      continue;
+    }
+
+    const srcW = src.width ?? 140;
+    const dstW = dst.width ?? 140;
+
+    let edgeType = edge.type;
+    if (!edgeType) {
+      if (dst.type && (dst.type === 'capability' || dst.type.startsWith('capability_'))) {
+        edgeType = 'capability_use';
+      } else if (
+        src.containerId &&
+        dst.containerId &&
+        src.containerId === dst.containerId &&
+        (src.type === 'process' || !src.type) &&
+        (dst.type === 'process' || !dst.type)
+      ) {
+        edgeType = 'intra_process';
+      } else {
+        edgeType = 'inter_container';
+      }
+    }
+
+    if (edgeType !== 'intra_process' && edgeType !== 'capability_use') {
+      const isForward = src.x <= dst.x;
+      const startX = isForward ? src.x + srcW / 2 : src.x - srcW / 2;
+      const endX = isForward ? dst.x - dstW / 2 : dst.x + dstW / 2;
+      const excludePair = new Set([src.id, dst.id]);
+
+      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
+        corridors.northHighway.registerSegment({
+          id: edge.id,
+          start: src.x,
+          end: dst.x,
+        });
+      }
+    }
+  }
+
+  // Solve tracks for North Highway
+  corridors.northHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
+
+  // --- Phase 2: Route waypoints ---
   for (const edge of edges) {
     if (!edge || typeof edge !== 'object') continue;
 
@@ -583,50 +795,12 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
 
     const excludePair = new Set([src.id, dst.id]);
 
-    function isVerticalBlocked(x, y1, y2) {
-      const minY = Math.min(y1, y2) + 2;
-      const maxY = Math.max(y1, y2) - 2;
-      if (minY >= maxY) return false;
-      return allNodes.some(n => {
-        if (!n || n.isGroup || excludePair.has(n.id)) return false;
-        const nw = n.width || 140;
-        const nh = n.height || 44;
-        const nLeft = n.x - nw / 2;
-        const nRight = n.x + nw / 2;
-        const nTop = n.y - nh / 2;
-        const nBottom = n.y + nh / 2;
-        if (x > nLeft + 2 && x < nRight - 2) {
-          if (Math.max(minY, nTop) < Math.min(maxY, nBottom)) return true;
-        }
-        return false;
-      });
-    }
-
-    function isHorizontalBlocked(y, x1, x2) {
-      const minX = Math.min(x1, x2) + 2;
-      const maxX = Math.max(x1, x2) - 2;
-      if (minX >= maxX) return false;
-      return allNodes.some(n => {
-        if (!n || n.isGroup || excludePair.has(n.id)) return false;
-        const nw = n.width || 140;
-        const nh = n.height || 44;
-        const nLeft = n.x - nw / 2;
-        const nRight = n.x + nw / 2;
-        const nTop = n.y - nh / 2;
-        const nBottom = n.y + nh / 2;
-        if (y > nTop + 2 && y < nBottom - 2) {
-          if (Math.max(minX, nLeft) < Math.min(maxX, nRight)) return true;
-        }
-        return false;
-      });
-    }
-
     if (edgeType === 'intra_process') {
       const startX = src.x + srcW / 2;
       const startY = src.y;
       const endX = dst.x - dstW / 2;
       const endY = dst.y;
-      if (isHorizontalBlocked(startY, startX, endX)) {
+      if (isHorizontalBlocked(startY, startX, endX, excludePair)) {
         // Intermediate sibling nodes exist: arch above the process row to avoid piercing them
         const archY = src.y - srcH / 2 - 14;
         routedEdges.push({
@@ -705,13 +879,14 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endY = dst.y;
 
       let points;
-      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX) || isHorizontalBlocked(dst.y, startX, endX))) {
+      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
         // Route via top highway over intermediate nodes
+        const highwayY = corridors.northHighway.getCoordinate(edge.id, corridors.northHighwayCenterY);
         points = [
           { x: src.x, y: src.y - srcH / 2 },
-          { x: src.x, y: topHighwayY },
-          { x: dst.x, y: topHighwayY },
+          { x: src.x, y: highwayY },
+          { x: dst.x, y: highwayY },
           { x: dst.x, y: dst.y - dstH / 2 },
         ];
       } else if (startY === endY) {
@@ -732,7 +907,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         ];
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
-        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY)) {
+        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY, excludePair)) {
           // Top half (Process row): route via topHighwayY above all containers!
           points = [
             { x: src.x, y: src.y - srcH / 2 },
@@ -757,7 +932,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         }
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
         // Tier 0 Core -> Tier 1 Branch (e.g. cms_alloc -> consult_statutory, cms_conditions -> enforce_investigate)
-        if (!isVerticalBlocked(src.x, src.y + srcH / 2, interTierY)) {
+        if (!isVerticalBlocked(src.x, src.y + srcH / 2, interTierY, excludePair)) {
           // Direct vertical drop to interTierY and down to dst North port
           points = [
             { x: src.x, y: src.y + srcH / 2 },
@@ -780,7 +955,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         }
       } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
         // Tier 1 Branch -> Tier 0 Core (e.g. consult_statutory -> cms_assess, consult_public -> cms_assess)
-        if (!isVerticalBlocked(dst.x, interTierY, dst.y + dstH / 2)) {
+        if (!isVerticalBlocked(dst.x, interTierY, dst.y + dstH / 2, excludePair)) {
           // Direct vertical rise into South port
           points = [
             { x: src.x, y: src.y - srcH / 2 },
@@ -1618,6 +1793,7 @@ if (globalObj) {
     computeContainerMicroLayout,
     computeMacroLayout,
     routeMatrixEdges,
+    createDiagramCorridors,
     CorridorLaneManager,
     CONFIG,
   };
