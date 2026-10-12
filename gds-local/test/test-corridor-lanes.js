@@ -102,15 +102,28 @@ import { CorridorLaneManager } from '../js/diagrams/matrix-layout.js';
   const coordA = mgr2.getCoordinate('t0', centerCoord, { minPitch: 20 });
   const coordB = mgr2.getCoordinate('t1', centerCoord, { minPitch: 20 });
   assert.strictEqual(coordB - coordA, 20, 'Pitch must respect minPitch floor');
+
+  // 3 Tracks (odd track count symmetric centering)
+  const mgr3 = new CorridorLaneManager({ direction: 'horizontal' });
+  mgr3.registerSegment({ id: 'k0', start: 100, end: 0 }); // Reversed start > end
+  mgr3.registerSegment({ id: 'k1', start: 20, end: 120 });
+  mgr3.registerSegment({ id: 'k2', start: 40, end: 140 });
+  mgr3.solveTracks({ minPitch: 14, defaultPitch: 14 }); // Test resolved pitch 14 preserves on default getCoordinate
+  assert.strictEqual(mgr3.getTrackCount(), 3);
+  assert.strictEqual(mgr3.getCoordinate('k1', centerCoord), 100, 'Middle track (k=1) must sit exactly on center');
+  assert.strictEqual(mgr3.getCoordinate('k0', centerCoord), 86, 'Track 0 sits at center - 14px');
+  assert.strictEqual(mgr3.getCoordinate('k2', centerCoord), 114, 'Track 2 sits at center + 14px');
 }
 
 // =========================================================================
-// Test 7: Empty manager and unregistered segments
+// Test 7: Empty manager, unregistered segments, and non-finite coordinates
 // =========================================================================
 {
   const mgr = new CorridorLaneManager({ direction: 'vertical' });
+  mgr.registerSegment({ id: 'invalid_nan', start: NaN, end: 100 });
+  mgr.registerSegment({ id: 'invalid_undef', start: 50, end: undefined });
   mgr.solveTracks();
-  assert.strictEqual(mgr.getTrackCount(), 0);
+  assert.strictEqual(mgr.getTrackCount(), 0, 'Invalid non-finite segments must not be registered');
   assert.strictEqual(mgr.getCoordinate('nonexistent', 250), 250, 'Nonexistent segment should fallback to center');
 }
 

@@ -1466,7 +1466,7 @@ export class CorridorLaneManager {
   }
 
   registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false }) {
-    if (!id) return;
+    if (!id || !Number.isFinite(start) || !Number.isFinite(end)) return;
     const minCoord = Math.min(start, end);
     const maxCoord = Math.max(start, end);
     this.segments.set(id, {
@@ -1567,12 +1567,13 @@ export class CorridorLaneManager {
     return this.trackAssignments.has(segmentId) ? this.trackAssignments.get(segmentId) : 0;
   }
 
-  getCoordinate(segmentId, corridorCenter, { minPitch = 14, defaultPitch = 16 } = {}) {
+  getCoordinate(segmentId, corridorCenter, { minPitch = 14, defaultPitch = null } = {}) {
     if (!this.trackAssignments.has(segmentId) || this.trackCount <= 1) {
       return corridorCenter;
     }
 
-    const pitch = Math.max(minPitch, defaultPitch, this.resolvedPitch);
+    const basePitch = defaultPitch !== null ? defaultPitch : this.resolvedPitch;
+    const pitch = Math.max(minPitch, basePitch);
     const k = this.trackAssignments.get(segmentId);
     const K = this.trackCount;
 
