@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { routeMatrixEdges, createDiagramCorridors } from '../js/diagrams/matrix-layout.js';
+import { routeMatrixEdges, createDiagramCorridors, extractVerticalSegments, buildOrthogonalPathWithHops, applyOrthogonalHops } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
 // Suite 1: Core Plan Tests (Collinear intra-process & confluent capability)
@@ -401,6 +401,79 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   const lastRe1 = re1.points[re1.points.length - 1];
   const lastRe2 = re2.points[re2.points.length - 1];
   assert.strictEqual(lastRe1.x, lastRe2.x, 'Consultation return edges must merge into same destination anchor on cms_assess');
+}
+
+// =========================================================================
+// Suite 11: Orthogonal Bridge Hops & SVG Path Generation
+// =========================================================================
+{
+  // 1. Forward horizontal edge crossing two vertical edges
+  const edgeForward = {
+    id: 'e_fwd',
+    start: 'n1',
+    end: 'n2',
+    points: [{ x: 50, y: 100 }, { x: 250, y: 100 }, { x: 250, y: 200 }],
+  };
+  const otherEdges = [
+    { id: 'v1', points: [{ x: 100, y: 50 }, { x: 100, y: 150 }] },
+    { id: 'v2', points: [{ x: 180, y: 60 }, { x: 180, y: 140 }] },
+  ];
+
+  const vertSegs = extractVerticalSegments(otherEdges);
+  assert.strictEqual(vertSegs.length, 2, 'Must extract 2 vertical segments');
+  assert.strictEqual(vertSegs[0].x, 100);
+  assert.strictEqual(vertSegs[1].x, 180);
+
+  const pathFwd = buildOrthogonalPathWithHops(edgeForward, vertSegs, { hopRadius: 5 });
+  // Must contain two clockwise arc hops (sweep 1)
+  assert.ok(pathFwd.includes('L 95 100 A 5 5 0 0 1 105 100'), 'Must contain forward arc hop over x=100');
+  assert.ok(pathFwd.includes('L 175 100 A 5 5 0 0 1 185 100'), 'Must contain forward arc hop over x=180');
+  assert.ok(pathFwd.endsWith('L 250 100 L 250 200'), 'Must terminate with orthogonal lines');
+
+  // 2. Reverse horizontal edge crossing a vertical edge
+  const edgeRev = {
+    id: 'e_rev',
+    start: 'n3',
+    end: 'n4',
+    points: [{ x: 250, y: 100 }, { x: 50, y: 100 }],
+  };
+  const pathRev = buildOrthogonalPathWithHops(edgeRev, vertSegs, { hopRadius: 5 });
+  // Must contain counter-clockwise arc hops (sweep 0) traveling right to left
+  assert.ok(pathRev.includes('L 185 100 A 5 5 0 0 0 175 100'), 'Must contain reverse arc hop over x=180');
+  assert.ok(pathRev.includes('L 105 100 A 5 5 0 0 0 95 100'), 'Must contain reverse arc hop over x=100');
+
+  // 3. No spurious hops when crossing is outside interior range (within endMargin of 8px)
+  const edgeNearEnd = {
+    id: 'e_near',
+    points: [{ x: 96, y: 100 }, { x: 200, y: 100 }],
+  };
+  const pathNear = buildOrthogonalPathWithHops(edgeNearEnd, vertSegs, { hopRadius: 5, endMargin: 8 });
+  // x=100 is at 100 - 96 = 4px from start, so < 8px endMargin -> should NOT hop over x=100!
+  assert.ok(!pathNear.includes('A 5 5 0 0 1 105 100'), 'Must not hop when crossing is too close to start/end point');
+
+  // 4. Mock SVG DOM element updating via applyOrthogonalHops
+  const mockPathElem = {
+    id: 'svg-L_n1_n2_0',
+    attributes: {},
+    setAttribute(k, v) { this.attributes[k] = v; },
+  };
+  const mockSvg = {
+    querySelectorAll(selector) {
+      if (selector.includes('path')) return [mockPathElem];
+      return [];
+    },
+    querySelector(selector) {
+      if (selector === 'path#e_fwd') return mockPathElem;
+      return null;
+    },
+  };
+  const mockLayout = {
+    edges: [edgeForward, ...otherEdges],
+  };
+  const hopResult = applyOrthogonalHops(mockSvg, mockLayout);
+  assert.strictEqual(hopResult.updatedCount, 1, 'Must update 1 mock SVG path');
+  assert.strictEqual(mockPathElem.attributes['d'], pathFwd, 'SVG path d attribute must match computed orthogonal hop path');
+  assert.strictEqual(mockPathElem.attributes['stroke-linejoin'], 'round');
 }
 
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');

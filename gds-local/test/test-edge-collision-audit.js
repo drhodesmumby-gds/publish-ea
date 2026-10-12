@@ -197,4 +197,9 @@ if (collisions.length > 0) {
 }
 
 assert.strictEqual(collisions.length, 0, `Zero edge-node collisions required! Found ${collisions.length}`);
+
+// Verify orthogonal bridge hops generated across production edges
+const edgesWithHops = layoutResult.edges.filter(e => e.d && (e.d.includes('A 5 5 0 0 1') || e.d.includes('A 5 5 0 0 0')));
+assert.ok(edgesWithHops.length > 0, `Bridge hops must be generated on production model! Found ${edgesWithHops.length}`);
+console.log(`✅ Orthogonal bridge hops verified! ${edgesWithHops.length} edges contain circular bridge hop arcs.`);
 console.log(`✅ Ray-box collision audit passed! Verified ${layoutResult.edges.length} edges against ${nonGroupNodes.length} nodes with 0 collisions.`);

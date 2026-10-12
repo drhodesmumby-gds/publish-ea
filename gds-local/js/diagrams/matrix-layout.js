@@ -4,19 +4,19 @@
  */
 
 export const CONFIG = {
-  containerPaddingX: 24,
-  containerPaddingY: 28,
+  containerPaddingX: 32,
+  containerPaddingY: 36,
   headerHeight: 40,
   subgraphHeaderHeight: 32,
-  subgraphPaddingX: 16,
-  subgraphPaddingY: 16,
+  subgraphPaddingX: 24,
+  subgraphPaddingY: 24,
   processGapX: 32,
   capGridGapX: 16,
   capGridGapY: 12,
-  interRowGapY: 56,
-  capSubgraphsGapX: 40,
-  coreSpineGapX: 80,
-  tierGapY: 96,
+  interRowGapY: 96,
+  capSubgraphsGapX: 48,
+  coreSpineGapX: 96,
+  tierGapY: 128,
 };
 
 /**
@@ -1788,6 +1788,14 @@ export function runMatrixLayout(data4Layout) {
   // 8. Route edges
   const routedEdges = routeMatrixEdges(typedEdges, allPositionedNodes, allPorts);
 
+  // 9. Precompute orthogonal hop paths for all edges
+  const allVerticalSegments = extractVerticalSegments(routedEdges);
+  for (const edge of routedEdges) {
+    if (edge && edge.points) {
+      edge.d = buildOrthogonalPathWithHops(edge, allVerticalSegments);
+    }
+  }
+
   let returnNodes = allPositionedNodes;
   if (isArray) {
     returnNodes = Object.values(allPositionedNodes);
@@ -1799,11 +1807,20 @@ export function runMatrixLayout(data4Layout) {
     returnNodes = nodeMap;
   }
 
-  return {
+  const result = {
     ...data4Layout,
     nodes: returnNodes,
     edges: routedEdges,
   };
+
+  if (typeof globalThis !== 'undefined') globalThis.__lastMatrixLayoutResult = result;
+  if (typeof window !== 'undefined') window.__lastMatrixLayoutResult = result;
+  const targetObj = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+  if (targetObj?.MatrixLayout) {
+    targetObj.MatrixLayout.lastLayoutResult = result;
+  }
+
+  return result;
 }
 
 /**
@@ -1945,6 +1962,11 @@ export async function renderMatrixDiagram(data, svg, helpers, options) {
        .attr('height', '100%');
   }
 
+  const svgNode = typeof svg.node === 'function' ? svg.node() : svg;
+  if (svgNode) {
+    applyOrthogonalHops(svgNode, layoutResult);
+  }
+
   return layoutResult;
 }
 
@@ -2082,6 +2104,172 @@ export class CorridorLaneManager {
 }
 
 /**
+ * Extracts vertical line segments from a list of routed edges.
+ */
+export function extractVerticalSegments(edges = []) {
+  const verticalSegments = [];
+  const edgeList = Array.isArray(edges) ? edges : [];
+  for (const edge of edgeList) {
+    if (!edge || !edge.points || edge.points.length < 2) continue;
+    const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+    for (let i = 0; i < edge.points.length - 1; i++) {
+      const p1 = edge.points[i];
+      const p2 = edge.points[i + 1];
+      if (Math.abs(p1.x - p2.x) < 0.5 && Math.abs(p1.y - p2.y) >= 4) {
+        verticalSegments.push({
+          edgeId: edgeKey,
+          x: p1.x,
+          minY: Math.min(p1.y, p2.y),
+          maxY: Math.max(p1.y, p2.y),
+        });
+      }
+    }
+  }
+  return verticalSegments;
+}
+
+/**
+ * Builds an SVG path string for an edge with true orthogonal polylines
+ * and semicircular bridge hops (radius R) over crossing vertical segments.
+ */
+export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], options = {}) {
+  const {
+    hopRadius = 5,
+    minCrossDist = 12,
+    endMargin = 8,
+    vertMargin = 4,
+  } = options;
+
+  if (!edge || !edge.points || edge.points.length < 2) return '';
+
+  const verticalSegments = Array.isArray(allEdgesOrVerticalSegments) && allEdgesOrVerticalSegments.length > 0 && allEdgesOrVerticalSegments[0].minY !== undefined
+    ? allEdgesOrVerticalSegments
+    : extractVerticalSegments(allEdgesOrVerticalSegments);
+
+  const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+  const points = edge.points;
+  const round = (val) => Math.round(val * 10) / 10;
+
+  let d = `M ${round(points[0].x)} ${round(points[0].y)}`;
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const isHorizontal = Math.abs(p1.y - p2.y) < 0.5;
+
+    if (isHorizontal) {
+      const y = p1.y;
+      const x1 = p1.x;
+      const x2 = p2.x;
+      const minX = Math.min(x1, x2);
+      const maxX = Math.max(x1, x2);
+      const isForward = x1 < x2;
+
+      // Find interior crossings with vertical segments of other edges
+      const crossings = [];
+      const seenX = new Set();
+      for (const vs of verticalSegments) {
+        if (vs.edgeId === edgeKey) continue;
+        if (vs.x > minX + endMargin && vs.x < maxX - endMargin && y > vs.minY + vertMargin && y < vs.maxY - vertMargin) {
+          const roundedX = round(vs.x);
+          if (!seenX.has(roundedX)) {
+            seenX.add(roundedX);
+            crossings.push(roundedX);
+          }
+        }
+      }
+
+      // Sort crossings along the direction of travel
+      if (isForward) {
+        crossings.sort((a, b) => a - b);
+      } else {
+        crossings.sort((a, b) => b - a);
+      }
+
+      // Filter crossings that are too close to each other
+      const validCrossings = [];
+      for (const xc of crossings) {
+        if (validCrossings.length === 0) {
+          validCrossings.push(xc);
+        } else {
+          const prev = validCrossings[validCrossings.length - 1];
+          if (Math.abs(xc - prev) >= minCrossDist) {
+            validCrossings.push(xc);
+          }
+        }
+      }
+
+      // Generate orthogonal line with arc hops
+      for (const xc of validCrossings) {
+        if (isForward) {
+          d += ` L ${round(xc - hopRadius)} ${round(y)} A ${hopRadius} ${hopRadius} 0 0 1 ${round(xc + hopRadius)} ${round(y)}`;
+        } else {
+          d += ` L ${round(xc + hopRadius)} ${round(y)} A ${hopRadius} ${hopRadius} 0 0 0 ${round(xc - hopRadius)} ${round(y)}`;
+        }
+      }
+      d += ` L ${round(x2)} ${round(y)}`;
+    } else {
+      d += ` L ${round(p2.x)} ${round(p2.y)}`;
+    }
+  }
+
+  return d;
+}
+
+/**
+ * Post-processes rendered Mermaid SVG to replace B-spline edge paths
+ * with true orthogonal paths containing semicircular bridge hops.
+ */
+export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
+  if (!svgElem) return { updatedCount: 0, totalEdges: 0 };
+
+  const res = layoutResult ||
+    (typeof window !== 'undefined' ? window.__lastMatrixLayoutResult : null) ||
+    (typeof globalThis !== 'undefined' ? globalThis.__lastMatrixLayoutResult : null);
+
+  if (!res || !Array.isArray(res.edges) || res.edges.length === 0) {
+    return { updatedCount: 0, totalEdges: 0 };
+  }
+
+  const verticalSegments = extractVerticalSegments(res.edges);
+  const allPaths = Array.from(svgElem.querySelectorAll('g.edgePaths path, path.flowchart-link'));
+  let updatedCount = 0;
+
+  for (let idx = 0; idx < res.edges.length; idx++) {
+    const edge = res.edges[idx];
+    if (!edge || !edge.points || edge.points.length < 2) continue;
+
+    const pathD = buildOrthogonalPathWithHops(edge, verticalSegments, options);
+    edge.d = pathD;
+
+    // Find matching path element in SVG
+    let pathElem = null;
+    if (edge.id) {
+      pathElem = svgElem.querySelector(`path#${edge.id}`);
+    }
+    if (!pathElem && edge.start && edge.end) {
+      const pattern = `-L_${edge.start}_${edge.end}_`;
+      pathElem = allPaths.find(p => p.id && p.id.includes(pattern));
+      if (!pathElem) {
+        pathElem = allPaths.find(p => p.id && p.id.includes(`${edge.start}_${edge.end}`));
+      }
+    }
+    if (!pathElem && idx < allPaths.length) {
+      pathElem = allPaths[idx];
+    }
+
+    if (pathElem && typeof pathElem.setAttribute === 'function') {
+      pathElem.setAttribute('d', pathD);
+      pathElem.setAttribute('stroke-linejoin', 'round');
+      pathElem.setAttribute('stroke-linecap', 'round');
+      updatedCount++;
+    }
+  }
+
+  return { updatedCount, totalEdges: res.edges.length };
+}
+
+/**
  * Register adapter with Mermaid instance.
  */
 export function registerMatrixLayout(mermaid) {
@@ -2119,6 +2307,9 @@ if (globalObj) {
     routeMatrixEdges,
     createDiagramCorridors,
     CorridorLaneManager,
+    extractVerticalSegments,
+    buildOrthogonalPathWithHops,
+    applyOrthogonalHops,
     CONFIG,
   };
 }
