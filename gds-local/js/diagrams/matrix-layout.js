@@ -663,6 +663,32 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     ? (cmsProc.y + (cmsProc.height || 48) / 2 + cmsCap.y - (cmsCap.height || 200) / 2) / 2
     : (cms ? cms.y - (cms.height || 400) / 4 : 0);
 
+  function getGutter(preferredX) {
+    const prefX = Number.isFinite(preferredX) ? preferredX : 0;
+    if (corridors.interContainerGutters.size === 0) {
+      let defaultMgr = corridors.interContainerGutters.get('default_gutter');
+      if (!defaultMgr) {
+        defaultMgr = new CorridorLaneManager({ direction: 'vertical', name: 'default_gutter' });
+        corridors.interContainerGutters.set('default_gutter', defaultMgr);
+        corridors.interContainerGutterCenters.set('default_gutter', prefX);
+      }
+      return { mgr: defaultMgr, centerX: prefX };
+    }
+    let bestName = null;
+    let bestDist = Infinity;
+    let bestCenterX = prefX;
+    for (const [name] of corridors.interContainerGutters.entries()) {
+      const cx = corridors.interContainerGutterCenters.get(name) ?? prefX;
+      const dist = Math.abs(cx - prefX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestName = name;
+        bestCenterX = cx;
+      }
+    }
+    return { mgr: corridors.interContainerGutters.get(bestName), centerX: bestCenterX };
+  }
+
   function isVerticalBlocked(x, y1, y2, excludePair = new Set()) {
     const minY = Math.min(y1, y2) + 2;
     const maxY = Math.max(y1, y2) - 2;
@@ -720,6 +746,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     }
 
     const srcW = src.width ?? 140;
+    const srcH = src.height ?? 48;
     const dstW = dst.width ?? 140;
     const dstH = dst.height ?? 44;
 
@@ -783,6 +810,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const isForward = src.x <= dst.x;
       const startX = isForward ? src.x + srcW / 2 : src.x - srcW / 2;
       const endX = isForward ? dst.x - dstW / 2 : dst.x + dstW / 2;
+      const startY = src.y;
+      const endY = dst.y;
       const excludePair = new Set([src.id, dst.id]);
 
       if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
@@ -791,12 +820,129 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           start: src.x,
           end: dst.x,
         });
+      } else if (startY === endY) {
+        // Collinear horizontal
+      } else if (hasTiers && src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
+        // External actor incoming -> Tier 1 Branch
+        corridors.westGutter.registerSegment({
+          id: edgeKey,
+          start: src.y,
+          end: corridors.interTierCenterY,
+        });
+        corridors.interTierHighway.registerSegment({
+          id: edgeKey,
+          start: corridors.westGutterCenterX,
+          end: dst.x,
+        });
+      } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
+        // Tier 0 / Tier 1 -> External system
+        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY, excludePair)) {
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: corridors.westGutterCenterX,
+          });
+          corridors.westGutter.registerSegment({
+            id: edgeKey,
+            start: topHighwayY,
+            end: dst.y,
+          });
+        } else {
+          const egressY = cmsInterRowY || corridors.interTierCenterY;
+          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          if (gutterMgr) {
+            gutterMgr.registerSegment({
+              id: edgeKey,
+              start: egressY,
+              end: corridors.interTierCenterY,
+            });
+          }
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: gutCenterX,
+            end: corridors.westGutterCenterX,
+          });
+          corridors.westGutter.registerSegment({
+            id: edgeKey,
+            start: corridors.interTierCenterY,
+            end: dst.y,
+          });
+        }
+      } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
+        // Tier 0 Core -> Tier 1 Branch
+        if (!isVerticalBlocked(src.x, src.y + srcH / 2, corridors.interTierCenterY, excludePair)) {
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: dst.x,
+          });
+        } else {
+          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: gutCenterX,
+          });
+          if (gutterMgr) {
+            gutterMgr.registerSegment({
+              id: edgeKey,
+              start: topHighwayY,
+              end: corridors.interTierCenterY,
+            });
+          }
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: gutCenterX,
+            end: dst.x,
+          });
+        }
+      } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
+        // Tier 1 Branch -> Tier 0 Core
+        if (!isVerticalBlocked(dst.x, corridors.interTierCenterY, dst.y + dstH / 2, excludePair)) {
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: dst.x,
+            dstId: dst.id,
+            isMerge: true,
+          });
+        } else {
+          const defaultGutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: gutCenterX,
+          });
+          if (gutterMgr) {
+            gutterMgr.registerSegment({
+              id: edgeKey,
+              start: corridors.interTierCenterY,
+              end: topHighwayY,
+            });
+          }
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: gutCenterX,
+            end: dst.x,
+            dstId: dst.id,
+            isMerge: true,
+          });
+        }
       }
     }
   }
 
   // Solve tracks for all corridors
   corridors.northHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  corridors.interTierHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  corridors.southHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  corridors.westGutter.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  for (const g of corridors.interContainerGutters.values()) {
+    g.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  }
   for (const mgr of corridors.interRowCorridors.values()) {
     mgr.solveTracks({ minPitch: 14, defaultPitch: 16 });
   }
@@ -947,81 +1093,96 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (hasTiers && src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
         // External actor on left -> Tier 1 Branch (e.g. public -> consult_public, consultees -> consult_statutory)
         // Route via left gutter down to interTierHighwayY, across to dst.x, and down into North port
+        const gutterX = corridors.westGutter.getCoordinate(edgeKey, corridors.westGutterCenterX);
+        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
         points = [
           { x: src.x + srcW / 2, y: src.y },
-          { x: leftGutterX, y: src.y },
-          { x: leftGutterX, y: interTierY },
-          { x: dst.x, y: interTierY },
+          { x: gutterX, y: src.y },
+          { x: gutterX, y: highwayY },
+          { x: dst.x, y: highwayY },
           { x: dst.x, y: dst.y - dstH / 2 },
         ];
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
+        const westGutterX = corridors.westGutter.getCoordinate(edgeKey, corridors.westGutterCenterX);
         if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY, excludePair)) {
           // Top half (Process row): route via topHighwayY above all containers!
+          const highwayY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
           points = [
             { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: topHighwayY },
-            { x: leftGutterX, y: topHighwayY },
-            { x: leftGutterX, y: dst.y },
+            { x: src.x, y: highwayY },
+            { x: westGutterX, y: highwayY },
+            { x: westGutterX, y: dst.y },
             { x: dst.x + dstW / 2, y: dst.y },
           ];
         } else {
           // Lower capability (e.g. CMS_gis): route via inter-row channel to container gutter, down to interTierY!
-          const egressY = cmsInterRowY || interTierY;
-          const gutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const egressY = cmsInterRowY || corridors.interTierCenterY;
+          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
+          const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
           points = [
             { x: src.x, y: src.y - srcH / 2 },
             { x: src.x, y: egressY },
             { x: gutterX, y: egressY },
-            { x: gutterX, y: interTierY },
-            { x: leftGutterX, y: interTierY },
-            { x: leftGutterX, y: dst.y },
+            { x: gutterX, y: highwayY },
+            { x: westGutterX, y: highwayY },
+            { x: westGutterX, y: dst.y },
             { x: dst.x + dstW / 2, y: dst.y },
           ];
         }
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
         // Tier 0 Core -> Tier 1 Branch (e.g. cms_alloc -> consult_statutory, cms_conditions -> enforce_investigate)
-        if (!isVerticalBlocked(src.x, src.y + srcH / 2, interTierY, excludePair)) {
+        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
+        if (!isVerticalBlocked(src.x, src.y + srcH / 2, corridors.interTierCenterY, excludePair)) {
           // Direct vertical drop to interTierY and down to dst North port
           points = [
             { x: src.x, y: src.y + srcH / 2 },
-            { x: src.x, y: interTierY },
-            { x: dst.x, y: interTierY },
+            { x: src.x, y: highwayY },
+            { x: dst.x, y: highwayY },
             { x: dst.x, y: dst.y - dstH / 2 },
           ];
         } else {
           // Blocked by Row 2 capabilities below (e.g. cms_alloc has delegation_scheme below it)!
           // Route via topHighwayY, inter-container gutter, and interTierY
-          const gutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
+          const northY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
           points = [
             { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: topHighwayY },
-            { x: gutterX, y: topHighwayY },
-            { x: gutterX, y: interTierY },
-            { x: dst.x, y: interTierY },
+            { x: src.x, y: northY },
+            { x: gutterX, y: northY },
+            { x: gutterX, y: highwayY },
+            { x: dst.x, y: highwayY },
             { x: dst.x, y: dst.y - dstH / 2 },
           ];
         }
       } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
         // Tier 1 Branch -> Tier 0 Core (e.g. consult_statutory -> cms_assess, consult_public -> cms_assess)
-        if (!isVerticalBlocked(dst.x, interTierY, dst.y + dstH / 2, excludePair)) {
+        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
+        if (!isVerticalBlocked(dst.x, corridors.interTierCenterY, dst.y + dstH / 2, excludePair)) {
           // Direct vertical rise into South port
           points = [
             { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: interTierY },
-            { x: dst.x, y: interTierY },
+            { x: src.x, y: highwayY },
+            { x: dst.x, y: highwayY },
             { x: dst.x, y: dst.y + dstH / 2 },
           ];
         } else {
           // Blocked by Row 2 capabilities below dst (e.g. cms_assess has cms_workflow below it)!
           // Route via interTierY, inter-container gutter, topHighwayY, and into dst North port
-          const gutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const defaultGutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
+          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
+          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
+          const northY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
           points = [
             { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: interTierY },
-            { x: gutterX, y: interTierY },
-            { x: gutterX, y: topHighwayY },
-            { x: dst.x, y: topHighwayY },
+            { x: src.x, y: highwayY },
+            { x: gutterX, y: highwayY },
+            { x: gutterX, y: northY },
+            { x: dst.x, y: northY },
             { x: dst.x, y: dst.y - dstH / 2 },
           ];
         }

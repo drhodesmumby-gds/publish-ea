@@ -351,5 +351,56 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.strictEqual(e3.isNonDirectional, true);
 }
 
+// =========================================================================
+// Suite 10: Cross-Tier & External Flows via Elastic Gutters
+// =========================================================================
+{
+  const testNodes = {
+    // External actors
+    ext_public: { id: 'ext_public', x: 50, y: 100, width: 80, height: 40, type: 'actor' },
+    ext_consultees: { id: 'ext_consultees', x: 50, y: 200, width: 80, height: 40, type: 'actor' },
+    // Tier 0 Core CMS
+    cms_alloc: { id: 'cms_alloc', x: 400, y: 150, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    cms_assess: { id: 'cms_assess', x: 560, y: 150, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    // Tier 1 Branches
+    consult_public: { id: 'consult_public', x: 380, y: 550, width: 120, height: 48, containerId: 'CONSULT', type: 'process' },
+    consult_statutory: { id: 'consult_statutory', x: 540, y: 550, width: 120, height: 48, containerId: 'CONSULT', type: 'process' },
+    // Containers
+    PORTAL: { id: 'PORTAL', isGroup: true, x: 200, y: 200, width: 200, height: 300, role: 'core', tier: 0 },
+    CMS: { id: 'CMS', isGroup: true, x: 500, y: 200, width: 350, height: 300, role: 'core', tier: 0 },
+    CONSULT: { id: 'CONSULT', isGroup: true, x: 460, y: 550, width: 350, height: 250, role: 'branch', tier: 1 },
+  };
+
+  const crossTierEdges = [
+    // External -> Tier 1
+    { id: 'ext_e1', start: 'ext_public', end: 'consult_public', type: 'inter_container' },
+    { id: 'ext_e2', start: 'ext_consultees', end: 'consult_statutory', type: 'inter_container' },
+    // Tier 1 -> Tier 0 (consultations return to cms_assess)
+    { id: 'ret_e1', start: 'consult_public', end: 'cms_assess', type: 'inter_container' },
+    { id: 'ret_e2', start: 'consult_statutory', end: 'cms_assess', type: 'inter_container' },
+  ];
+
+  const routed = routeMatrixEdges(crossTierEdges, testNodes, {});
+
+  // 1. External edges must use WestGutter down to InterTier highway
+  const ee1 = routed.find(e => e.id === 'ext_e1');
+  const ee2 = routed.find(e => e.id === 'ext_e2');
+  assert.ok(ee1.points.length >= 4, 'ext_e1 has at least 4 waypoints');
+  assert.ok(ee2.points.length >= 4, 'ext_e2 has at least 4 waypoints');
+
+  // Parallel segments in WestGutter must have distinct X coordinates (or share track if disjoint)
+  const ee1GutterX = ee1.points[1].x;
+  const ee2GutterX = ee2.points[1].x;
+  assert.notStrictEqual(ee1GutterX, ee2GutterX, 'External flows sharing WestGutter longitudinally must be on parallel tracks');
+  assert.ok(Math.abs(ee1GutterX - ee2GutterX) >= 14, 'WestGutter lanes must have >= 14px pitch');
+
+  // 2. Consultation return edges entering cms_assess share destination merge track!
+  const re1 = routed.find(e => e.id === 'ret_e1');
+  const re2 = routed.find(e => e.id === 'ret_e2');
+  const lastRe1 = re1.points[re1.points.length - 1];
+  const lastRe2 = re2.points[re2.points.length - 1];
+  assert.strictEqual(lastRe1.x, lastRe2.x, 'Consultation return edges must merge into same destination anchor on cms_assess');
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
 
