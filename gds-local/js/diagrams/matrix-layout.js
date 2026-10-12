@@ -1451,6 +1451,138 @@ export async function renderMatrixDiagram(data, svg, helpers, options) {
 }
 
 /**
+ * Elastic Corridor Lane Manager
+ * Packs 1D intervals onto parallel tracks using greedy interval scheduling,
+ * respecting confluence groups (forks/merges) and centering tracks elastically.
+ */
+export class CorridorLaneManager {
+  constructor({ direction = 'horizontal', name = 'unnamed' } = {}) {
+    this.direction = direction; // 'horizontal' (lanes along Y) or 'vertical' (lanes along X)
+    this.name = name;
+    this.segments = new Map(); // id -> segment
+    this.trackAssignments = new Map(); // id -> trackIndex
+    this.trackCount = 0;
+    this.resolvedPitch = 16;
+  }
+
+  registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false }) {
+    if (!id) return;
+    const minCoord = Math.min(start, end);
+    const maxCoord = Math.max(start, end);
+    this.segments.set(id, {
+      id,
+      minCoord,
+      maxCoord,
+      srcId,
+      dstId,
+      isFork: Boolean(isFork && srcId),
+      isMerge: Boolean(isMerge && dstId),
+    });
+  }
+
+  solveTracks({ minPitch = 14, defaultPitch = 16, longitudinalGap = 16 } = {}) {
+    this.trackAssignments.clear();
+    const segList = Array.from(this.segments.values());
+    if (segList.length === 0) {
+      this.trackCount = 0;
+      this.resolvedPitch = Math.max(minPitch, defaultPitch);
+      return;
+    }
+
+    // 1. Group segments by Confluence Keys
+    // Segments that legitimately share a fork (same srcId) or merge (same dstId)
+    const confluenceGroups = [];
+    const visited = new Set();
+
+    for (const seg of segList) {
+      if (visited.has(seg.id)) continue;
+      const group = [seg];
+      visited.add(seg.id);
+
+      if (seg.isFork) {
+        for (const other of segList) {
+          if (!visited.has(other.id) && other.isFork && other.srcId === seg.srcId) {
+            group.push(other);
+            visited.add(other.id);
+          }
+        }
+      } else if (seg.isMerge) {
+        for (const other of segList) {
+          if (!visited.has(other.id) && other.isMerge && other.dstId === seg.dstId) {
+            group.push(other);
+            visited.add(other.id);
+          }
+        }
+      }
+      confluenceGroups.push(group);
+    }
+
+    // Compute bounding interval for each confluence group
+    const bundleList = confluenceGroups.map(group => {
+      const minCoord = Math.min(...group.map(s => s.minCoord));
+      const maxCoord = Math.max(...group.map(s => s.maxCoord));
+      return { group, minCoord, maxCoord };
+    });
+
+    // 2. Sort bundles by starting coordinate ascending
+    bundleList.sort((a, b) => a.minCoord - b.minCoord);
+
+    // 3. Greedy 1D Interval Packing into Tracks
+    const tracks = []; // trackIndex -> [{ minCoord, maxCoord }]
+
+    for (const bundle of bundleList) {
+      let placedTrack = -1;
+      for (let t = 0; t < tracks.length; t++) {
+        const intervals = tracks[t];
+        const collides = intervals.some(inv => {
+          return !(bundle.maxCoord + longitudinalGap <= inv.minCoord || bundle.minCoord - longitudinalGap >= inv.maxCoord);
+        });
+        if (!collides) {
+          intervals.push({ minCoord: bundle.minCoord, maxCoord: bundle.maxCoord });
+          placedTrack = t;
+          break;
+        }
+      }
+
+      if (placedTrack === -1) {
+        placedTrack = tracks.length;
+        tracks.push([{ minCoord: bundle.minCoord, maxCoord: bundle.maxCoord }]);
+      }
+
+      // Assign all segments in the confluence group to this track
+      for (const seg of bundle.group) {
+        this.trackAssignments.set(seg.id, placedTrack);
+      }
+    }
+
+    this.trackCount = tracks.length;
+    this.resolvedPitch = Math.max(minPitch, defaultPitch);
+  }
+
+  getTrackCount() {
+    return this.trackCount;
+  }
+
+  getTrackIndex(segmentId) {
+    return this.trackAssignments.has(segmentId) ? this.trackAssignments.get(segmentId) : 0;
+  }
+
+  getCoordinate(segmentId, corridorCenter, { minPitch = 14, defaultPitch = 16 } = {}) {
+    if (!this.trackAssignments.has(segmentId) || this.trackCount <= 1) {
+      return corridorCenter;
+    }
+
+    const pitch = Math.max(minPitch, defaultPitch, this.resolvedPitch);
+    const k = this.trackAssignments.get(segmentId);
+    const K = this.trackCount;
+
+    // Elastic centering formula:
+    // Coord(k) = corridorCenter - ((K - 1) * pitch) / 2 + k * pitch
+    return corridorCenter - ((K - 1) * pitch) / 2 + k * pitch;
+  }
+}
+
+/**
  * Register adapter with Mermaid instance.
  */
 export function registerMatrixLayout(mermaid) {
@@ -1485,6 +1617,7 @@ if (globalObj) {
     computeContainerMicroLayout,
     computeMacroLayout,
     routeMatrixEdges,
+    CorridorLaneManager,
     CONFIG,
   };
 }
