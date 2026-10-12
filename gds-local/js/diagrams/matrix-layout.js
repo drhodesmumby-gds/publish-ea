@@ -1085,11 +1085,24 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           { x: dst.x, y: dst.y - dstH / 2 },
         ];
       } else if (startY === endY) {
-        // Direct collinear horizontal line when on same horizontal baseline without obstacles
-        points = [
-          { x: startX, y: startY },
-          { x: endX, y: endY },
-        ];
+        if (src.containerId && dst.containerId && src.containerId === dst.containerId && isHorizontalBlocked(startY, startX, endX, excludePair)) {
+          // Intermediate sibling nodes exist within container: arch above to avoid piercing them
+          const archY = src.y - srcH / 2 - 14;
+          points = [
+            { x: startX, y: startY },
+            { x: startX + 8, y: startY },
+            { x: startX + 8, y: archY },
+            { x: endX - 8, y: archY },
+            { x: endX - 8, y: endY },
+            { x: endX, y: endY },
+          ];
+        } else {
+          // Direct collinear horizontal line when on same horizontal baseline
+          points = [
+            { x: startX, y: startY },
+            { x: endX, y: endY },
+          ];
+        }
       } else if (hasTiers && src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
         // External actor on left -> Tier 1 Branch (e.g. public -> consult_public, consultees -> consult_statutory)
         // Route via left gutter down to interTierHighwayY, across to dst.x, and down into North port
