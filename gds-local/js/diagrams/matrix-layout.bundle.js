@@ -324,13 +324,62 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
   const branchAnchors = new Map();
   for (const b of branchContainers) {
     const connectedCoreIds = new Set();
+    const connectionPoints = [];
+
     for (const edge of interContainerEdges) {
-      if (edge.start === b.id && containerMap.get(edge.end)?.role === 'core') connectedCoreIds.add(edge.end);
-      if (edge.end === b.id && containerMap.get(edge.start)?.role === 'core') connectedCoreIds.add(edge.start);
+      if (!edge) continue;
+      if (edge.end === b.id) {
+        if (edge.connectionX !== undefined) {
+          connectionPoints.push(edge.connectionX);
+        } else if (edge.srcX !== undefined) {
+          connectionPoints.push(edge.srcX);
+        } else {
+          const core = containerMap.get(edge.start);
+          if (core?.role === 'core') {
+            connectedCoreIds.add(edge.start);
+            const srcNodeId = edge.srcNodeId || edge.startNodeId;
+            let foundNode = null;
+            if (srcNodeId && core.processNodes) {
+              foundNode = core.processNodes.find(n => n.id === srcNodeId) ||
+                          core.domainCapNodes?.find(n => n.id === srcNodeId) ||
+                          core.reuseCapNodes?.find(n => n.id === srcNodeId);
+            }
+            if (foundNode && Number.isFinite(foundNode.x)) {
+              const coreLeft = core.x - (core.width || 400) / 2;
+              connectionPoints.push(coreLeft + foundNode.x);
+            }
+          }
+        }
+      }
+      if (edge.start === b.id) {
+        if (edge.connectionX !== undefined) {
+          connectionPoints.push(edge.connectionX);
+        } else if (edge.dstX !== undefined) {
+          connectionPoints.push(edge.dstX);
+        } else {
+          const core = containerMap.get(edge.end);
+          if (core?.role === 'core') {
+            connectedCoreIds.add(edge.end);
+            const dstNodeId = edge.dstNodeId || edge.endNodeId;
+            let foundNode = null;
+            if (dstNodeId && core.processNodes) {
+              foundNode = core.processNodes.find(n => n.id === dstNodeId) ||
+                          core.domainCapNodes?.find(n => n.id === dstNodeId) ||
+                          core.reuseCapNodes?.find(n => n.id === dstNodeId);
+            }
+            if (foundNode && Number.isFinite(foundNode.x)) {
+              const coreLeft = core.x - (core.width || 400) / 2;
+              connectionPoints.push(coreLeft + foundNode.x);
+            }
+          }
+        }
+      }
     }
 
     let anchorX = coreSpineCenterX; // fallback center
-    if (connectedCoreIds.size > 0) {
+    if (connectionPoints.length > 0) {
+      anchorX = connectionPoints.reduce((sum, x) => sum + x, 0) / connectionPoints.length;
+    } else if (connectedCoreIds.size > 0) {
       let sumX = 0;
       for (const coreId of connectedCoreIds) {
         sumX += containerMap.get(coreId).x;
@@ -353,25 +402,43 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
     b.width = w;
     b.height = h;
     const halfW = w / 2;
-    const desiredStart = anchorX - halfW;
-    const desiredEnd = anchorX + halfW;
+    let desiredStart = anchorX - halfW;
+    let desiredEnd = anchorX + halfW;
+    let placedX = anchorX;
 
     let assignedTier = 1;
     let placedInTier = false;
 
     while (!placedInTier) {
       const intervals = tierIntervals[assignedTier] || [];
-      const hasCollision = intervals.some(inv => !(desiredEnd + CONFIG.coreSpineGapX <= inv.start || desiredStart - CONFIG.coreSpineGapX >= inv.end));
+      const collisionIndex = intervals.findIndex(inv => !(desiredEnd + CONFIG.coreSpineGapX <= inv.start || desiredStart - CONFIG.coreSpineGapX >= inv.end));
 
-      if (!hasCollision) {
+      if (collisionIndex === -1) {
         if (!tierIntervals[assignedTier]) tierIntervals[assignedTier] = [];
         tierIntervals[assignedTier].push({ start: desiredStart, end: desiredEnd });
         tierMaxHeights[assignedTier] = Math.max(tierMaxHeights[assignedTier] || 0, h);
         b.tier = assignedTier;
-        b.x = anchorX;
+        b.x = placedX;
         placedInTier = true;
       } else {
+        const collidingInv = intervals[collisionIndex];
+        const shiftRightX = collidingInv.end + CONFIG.coreSpineGapX + halfW;
+        const shiftAmount = Math.abs(shiftRightX - anchorX);
+        if (assignedTier === 1 && shiftAmount <= w * 0.45) {
+          const testStart = shiftRightX - halfW;
+          const testEnd = shiftRightX + halfW;
+          const hasSecondary = intervals.some(inv => !(testEnd + CONFIG.coreSpineGapX <= inv.start || testStart - CONFIG.coreSpineGapX >= inv.end));
+          if (!hasSecondary) {
+            desiredStart = testStart;
+            desiredEnd = testEnd;
+            placedX = shiftRightX;
+            continue;
+          }
+        }
         assignedTier++;
+        desiredStart = anchorX - halfW;
+        desiredEnd = anchorX + halfW;
+        placedX = anchorX;
       }
     }
   }
@@ -426,6 +493,35 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   if (!Array.isArray(edges)) return [];
 
   const routedEdges = [];
+
+  const allNodes = nodeMap instanceof Map ? Array.from(nodeMap.values()) : Object.values(nodeMap || {});
+  const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE'].includes(n.id)));
+  const tier0Containers = containers.filter(c => c.tier === 0 || c.role === 'core');
+  const tier1Containers = containers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
+
+  const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
+  const tier0Bottom = hasTiers ? Math.max(...tier0Containers.map(c => c.y + (c.height || 300) / 2)) : 0;
+  const tier1Top = hasTiers ? Math.min(...tier1Containers.map(c => c.y - (c.height || 300) / 2)) : 0;
+  const interTierY = hasTiers ? (tier0Bottom + tier1Top) / 2 : 0;
+  const minContainerX = hasTiers ? Math.min(...tier0Containers.map(c => c.x - (c.width || 400) / 2)) : 0;
+  const leftGutterX = minContainerX - CONFIG.coreSpineGapX / 2;
+
+  const cms = containers.find(c => c.id === 'CMS');
+  const portal = containers.find(c => c.id === 'PORTAL');
+  const pubrec = containers.find(c => c.id === 'PUBREC');
+
+  const gutterWestOfCms = cms && portal
+    ? (portal.x + (portal.width || 400) / 2 + cms.x - (cms.width || 700) / 2) / 2
+    : (cms ? cms.x - (cms.width || 700) / 2 - 24 : 0);
+  const gutterEastOfCms = cms && pubrec
+    ? (cms.x + (cms.width || 700) / 2 + pubrec.x - (pubrec.width || 450) / 2) / 2
+    : (cms ? cms.x + (cms.width || 700) / 2 + 24 : 0);
+
+  const cmsProc = getItem(nodeMap, 'CMS_PROC');
+  const cmsCap = getItem(nodeMap, 'CMS_CAP') || getItem(nodeMap, 'CMS_CAPS');
+  const cmsInterRowY = (cmsProc && cmsCap)
+    ? (cmsProc.y + (cmsProc.height || 48) / 2 + cmsCap.y - (cmsCap.height || 200) / 2) / 2
+    : (cms ? cms.y - (cms.height || 400) / 4 : 0);
 
   for (const edge of edges) {
     if (!edge || typeof edge !== 'object') continue;
@@ -529,7 +625,22 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           { x: endX, y: endY },
         ];
       } else {
-        const midX = (startX + endX) / 2;
+        // Intelligent corridor selection for midX:
+        let midX = (startX + endX) / 2;
+
+        if (hasTiers) {
+          if (src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
+            // External actor on left -> Tier 1+: route vertical leg down left exterior gutter
+            midX = leftGutterX;
+          } else if (src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
+            // Tier 0 Core -> Tier 1 Branch: route vertical leg through inter-container gutter
+            midX = dst.x < src.x ? gutterWestOfCms : gutterEastOfCms;
+          } else if (src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
+            // Tier 1 Branch -> Tier 0 Core: route vertical leg through inter-container gutter
+            midX = gutterWestOfCms;
+          }
+        }
+
         points = [
           { x: startX, y: startY },
           { x: midX, y: startY },
@@ -772,8 +883,20 @@ function runMatrixLayout(data4Layout) {
 
     let edgeType = edge.type;
     if (srcContainer && dstContainer && srcContainer !== dstContainer) {
-      interContainerEdges.push({ start: srcContainer, end: dstContainer });
+      interContainerEdges.push({
+        start: srcContainer,
+        end: dstContainer,
+        srcNodeId: edge.start,
+        dstNodeId: edge.end,
+      });
       if (!edgeType) edgeType = 'inter_container';
+    } else if (srcContainer !== dstContainer && (srcContainer || dstContainer)) {
+      interContainerEdges.push({
+        start: srcContainer || edge.start,
+        end: dstContainer || edge.end,
+        srcNodeId: edge.start,
+        dstNodeId: edge.end,
+      });
     }
 
     if (!edgeType) {
@@ -1027,24 +1150,49 @@ async function renderMatrixDiagram(data, svg, helpers, options) {
     helpers.insertMarkers(g, data.markers, data.type, data.diagramId);
   }
 
-  // 2. Measure / assign default dimensions for unmeasured nodes
-  const rawNodes = Array.isArray(data.nodes)
-    ? data.nodes
-    : (data.nodes instanceof Map ? Array.from(data.nodes.values()) : Object.values(data.nodes || {}));
-
-  for (const n of rawNodes) {
-    if (!n.width) n.width = n.isGroup ? 400 : 140;
-    if (!n.height) n.height = n.isGroup ? 300 : 44;
-  }
-
-  // 3. Run Matrix Layout Adapter
-  const layoutResult = runMatrixLayout(data);
-
-  // 4. Create SVG sub-groups in standard Mermaid order
+  // 2. Create SVG sub-groups in standard Mermaid order
   const clustersG = g.append('g').attr('class', 'clusters');
   const edgePathsG = g.append('g').attr('class', 'edgePaths');
   const edgeLabelsG = g.append('g').attr('class', 'edgeLabels');
   const nodesG = g.append('g').attr('class', 'nodes');
+
+  // 3. STAGE 2: Measure leaf nodes using helpers.insertNode (Mermaid Layout Contract)
+  // Leaf sizes arrive already measured, or if not, are measured once via DOM getBBox()
+  // and treated as fixed/read-only inputs by the layout engine.
+  const rawNodes = Array.isArray(data.nodes)
+    ? data.nodes
+    : (data.nodes instanceof Map ? Array.from(data.nodes.values()) : Object.values(data.nodes || {}));
+
+  const leafNodes = rawNodes.filter(n => !n.isGroup);
+  const nodeElements = new Map();
+
+  for (const n of leafNodes) {
+    if (helpers?.insertNode) {
+      try {
+        const elem = await helpers.insertNode(nodesG, n, { config: data.config });
+        const bbox = elem?.node?.()?.getBBox?.();
+        if (bbox && bbox.width > 0 && bbox.height > 0) {
+          n.width = bbox.width;
+          n.height = bbox.height;
+        } else {
+          if (!n.width) n.width = 140;
+          if (!n.height) n.height = 44;
+        }
+        if (elem) {
+          nodeElements.set(n.id, elem);
+        }
+      } catch (err) {
+        if (!n.width) n.width = 140;
+        if (!n.height) n.height = 44;
+      }
+    } else {
+      if (!n.width) n.width = 140;
+      if (!n.height) n.height = 44;
+    }
+  }
+
+  // 4. STAGE 3: Run Matrix Layout Adapter (pure geometry)
+  const layoutResult = runMatrixLayout(data);
 
   const positionedNodes = Array.isArray(layoutResult.nodes)
     ? layoutResult.nodes
@@ -1061,15 +1209,20 @@ async function renderMatrixDiagram(data, svg, helpers, options) {
     }
   }
 
-  // 6. Paint leaf nodes
+  // 6. Paint / position leaf nodes: translate already-inserted leaf node elements!
   for (const n of positionedNodes) {
     if (!n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
-      try {
-        const nodeElem = await helpers?.insertNode?.(nodesG, n, { config: data.config });
-        if (nodeElem && typeof nodeElem.attr === 'function') {
-          nodeElem.attr('transform', `translate(${n.x}, ${n.y})`);
-        }
-      } catch (err) {}
+      const elem = nodeElements.get(n.id);
+      if (elem && typeof elem.attr === 'function') {
+        elem.attr('transform', `translate(${n.x}, ${n.y})`);
+      } else if (helpers?.insertNode) {
+        try {
+          const newElem = await helpers.insertNode(nodesG, n, { config: data.config });
+          if (newElem && typeof newElem.attr === 'function') {
+            newElem.attr('transform', `translate(${n.x}, ${n.y})`);
+          }
+        } catch (err) {}
+      }
     }
   }
 
