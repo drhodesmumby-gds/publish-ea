@@ -14,10 +14,10 @@ const CONFIG = {
   processGapX: 32,
   capGridGapX: 16,
   capGridGapY: 12,
-  interRowGapY: 48,
-  capSubgraphsGapX: 32,
-  coreSpineGapX: 48,
-  tierGapY: 64,
+  interRowGapY: 56,
+  capSubgraphsGapX: 40,
+  coreSpineGapX: 80,
+  tierGapY: 96,
 };
 
 /**
@@ -116,10 +116,10 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
       const nodeX = cellLeft + colWidths[col] / 2;
       const nodeY = cellTop + rowHeights[row] / 2;
 
-      positioned.push({ ...node, width: w, height: h, x: nodeX, y: nodeY });
+      positioned.push({ ...node, width: w, height: h, x: nodeX, y: nodeY, col, row });
     }
 
-    return { nodes: positioned, width: gridW, height: gridH };
+    return { nodes: positioned, width: gridW, height: gridH, colWidths, startX, startY };
   }
 
   const domBoxStartX = originX + CONFIG.containerPaddingX;
@@ -173,19 +173,35 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
 
   const ports = {};
   for (const node of domGrid.nodes) {
+    const isMultiRow = (node.row || 0) > 0;
+    const domCol0W = domGrid.colWidths?.[0] || 140;
+    const domAisleX = domBoxStartX + CONFIG.subgraphPaddingX + domCol0W + CONFIG.capGridGapX / 2;
     ports[node.id] = {
       x: node.x,
       y: row2StartY,
       subgraphId: domainSubgraphBox.id,
       nodeId: node.id,
+      row: node.row || 0,
+      col: node.col || 0,
+      entryType: isMultiRow ? 'aisle' : 'top',
+      aisleX: domAisleX,
+      targetX: (node.col === 0 ? node.x + (node.width || 140) / 2 : node.x - (node.width || 140) / 2),
     };
   }
   for (const node of reuseGrid.nodes) {
+    const isMultiRow = (node.row || 0) > 0;
+    const reuseCol0W = reuseGrid.colWidths?.[0] || 140;
+    const reuseAisleX = reuseBoxStartX + CONFIG.subgraphPaddingX + reuseCol0W + CONFIG.capGridGapX / 2;
     ports[node.id] = {
       x: node.x,
       y: row2StartY,
       subgraphId: reuseSubgraphBox.id,
       nodeId: node.id,
+      row: node.row || 0,
+      col: node.col || 0,
+      entryType: isMultiRow ? 'aisle' : 'top',
+      aisleX: reuseAisleX,
+      targetX: (node.col === 0 ? node.x + (node.width || 140) / 2 : node.x - (node.width || 140) / 2),
     };
   }
 
@@ -424,7 +440,7 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
         const collidingInv = intervals[collisionIndex];
         const shiftRightX = collidingInv.end + CONFIG.coreSpineGapX + halfW;
         const shiftAmount = Math.abs(shiftRightX - anchorX);
-        if (assignedTier === 1 && shiftAmount <= w * 0.45) {
+        if (shiftAmount <= w * 0.75) {
           const testStart = shiftRightX - halfW;
           const testEnd = shiftRightX + halfW;
           const hasSecondary = intervals.some(inv => !(testEnd + CONFIG.coreSpineGapX <= inv.start || testStart - CONFIG.coreSpineGapX >= inv.end));
@@ -500,9 +516,11 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const tier1Containers = containers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
 
   const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
+  const tier0Top = hasTiers ? Math.min(...tier0Containers.map(c => c.y - (c.height || 300) / 2)) : 0;
   const tier0Bottom = hasTiers ? Math.max(...tier0Containers.map(c => c.y + (c.height || 300) / 2)) : 0;
   const tier1Top = hasTiers ? Math.min(...tier1Containers.map(c => c.y - (c.height || 300) / 2)) : 0;
   const interTierY = hasTiers ? (tier0Bottom + tier1Top) / 2 : 0;
+  const topHighwayY = hasTiers ? tier0Top - 24 : -24;
   const minContainerX = hasTiers ? Math.min(...tier0Containers.map(c => c.x - (c.width || 400) / 2)) : 0;
   const leftGutterX = minContainerX - CONFIG.coreSpineGapX / 2;
 
@@ -564,19 +582,75 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       }
     }
 
+    const excludePair = new Set([src.id, dst.id]);
+
+    function isVerticalBlocked(x, y1, y2) {
+      const minY = Math.min(y1, y2) + 2;
+      const maxY = Math.max(y1, y2) - 2;
+      if (minY >= maxY) return false;
+      return allNodes.some(n => {
+        if (!n || n.isGroup || excludePair.has(n.id)) return false;
+        const nw = n.width || 140;
+        const nh = n.height || 44;
+        const nLeft = n.x - nw / 2;
+        const nRight = n.x + nw / 2;
+        const nTop = n.y - nh / 2;
+        const nBottom = n.y + nh / 2;
+        if (x > nLeft + 2 && x < nRight - 2) {
+          if (Math.max(minY, nTop) < Math.min(maxY, nBottom)) return true;
+        }
+        return false;
+      });
+    }
+
+    function isHorizontalBlocked(y, x1, x2) {
+      const minX = Math.min(x1, x2) + 2;
+      const maxX = Math.max(x1, x2) - 2;
+      if (minX >= maxX) return false;
+      return allNodes.some(n => {
+        if (!n || n.isGroup || excludePair.has(n.id)) return false;
+        const nw = n.width || 140;
+        const nh = n.height || 44;
+        const nLeft = n.x - nw / 2;
+        const nRight = n.x + nw / 2;
+        const nTop = n.y - nh / 2;
+        const nBottom = n.y + nh / 2;
+        if (y > nTop + 2 && y < nBottom - 2) {
+          if (Math.max(minX, nLeft) < Math.min(maxX, nRight)) return true;
+        }
+        return false;
+      });
+    }
+
     if (edgeType === 'intra_process') {
-      // Direct collinear East -> West
       const startX = src.x + srcW / 2;
       const startY = src.y;
       const endX = dst.x - dstW / 2;
       const endY = dst.y;
-      routedEdges.push({
-        ...edge,
-        points: filterDuplicatePoints([
-          { x: startX, y: startY },
-          { x: endX, y: endY },
-        ]),
-      });
+      if (isHorizontalBlocked(startY, startX, endX)) {
+        // Intermediate sibling nodes exist: arch above the process row to avoid piercing them
+        const archY = src.y - srcH / 2 - 14;
+        routedEdges.push({
+          ...edge,
+          points: filterDuplicatePoints([
+            { x: startX, y: startY },
+            { x: startX + 8, y: startY },
+            { x: startX + 8, archY },
+            { x: endX - 8, archY },
+            { x: endX - 8, y: endY },
+            { x: endX, y: endY },
+          ]),
+        });
+      } else {
+        // Direct collinear East -> West
+        routedEdges.push({
+          ...edge,
+          points: filterDuplicatePoints([
+            { x: startX, y: startY },
+            { x: endX, y: endY },
+          ]),
+        });
+      }
     } else if (edgeType === 'capability_use') {
       // South port of source process step
       const srcSouthX = src.x;
@@ -586,7 +660,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const rawPort = getItem(portMap, dst.id);
       const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
         ? rawPort
-        : { x: dst.x, y: dst.y - dstH / 2 - 16 };
+        : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
       const dstNorthX = dst.x;
       const dstNorthY = dst.y - dstH / 2;
 
@@ -596,13 +670,27 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const channelOffset = (Math.abs(Math.round(src.x)) % 3) * 6;
       const channelY = baseChannelY + channelOffset;
 
-      const points = [
-        { x: srcSouthX, y: srcSouthY },             // 1. Exit process node bottom
-        { x: srcSouthX, y: channelY },              // 2. Descend to gutter channel (shared source stem)
-        { x: port.x, y: channelY },                 // 3. Horizontal bus to boundary port X
-        { x: port.x, y: port.y },                   // 4. Enter capability subgraph boundary port
-        { x: dstNorthX, y: dstNorthY },             // 5. Connect to capability node top
-      ];
+      let points;
+      if (port.entryType === 'aisle' && port.targetX !== undefined && port.aisleX !== undefined) {
+        // Multi-row capability grid: route via central aisle to avoid piercing row 0 nodes!
+        points = [
+          { x: srcSouthX, y: srcSouthY },
+          { x: srcSouthX, y: channelY },
+          { x: port.aisleX, y: channelY },
+          { x: port.aisleX, y: port.y },
+          { x: port.aisleX, y: dst.y },
+          { x: port.targetX, y: dst.y },
+        ];
+      } else {
+        // Top-row capability: direct vertical entry from boundary port into North port
+        points = [
+          { x: srcSouthX, y: srcSouthY },
+          { x: srcSouthX, y: channelY },
+          { x: port.x, y: channelY },
+          { x: port.x, y: port.y },
+          { x: dstNorthX, y: dstNorthY },
+        ];
+      }
 
       routedEdges.push({
         ...edge,
@@ -618,29 +706,105 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endY = dst.y;
 
       let points;
-      if (startY === endY) {
-        // Direct collinear horizontal line when on same horizontal baseline
+      if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX) || isHorizontalBlocked(dst.y, startX, endX))) {
+        // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
+        // Route via top highway over intermediate nodes
+        points = [
+          { x: src.x, y: src.y - srcH / 2 },
+          { x: src.x, y: topHighwayY },
+          { x: dst.x, y: topHighwayY },
+          { x: dst.x, y: dst.y - dstH / 2 },
+        ];
+      } else if (startY === endY) {
+        // Direct collinear horizontal line when on same horizontal baseline without obstacles
         points = [
           { x: startX, y: startY },
           { x: endX, y: endY },
         ];
-      } else {
-        // Intelligent corridor selection for midX:
-        let midX = (startX + endX) / 2;
-
-        if (hasTiers) {
-          if (src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
-            // External actor on left -> Tier 1+: route vertical leg down left exterior gutter
-            midX = leftGutterX;
-          } else if (src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
-            // Tier 0 Core -> Tier 1 Branch: route vertical leg through inter-container gutter
-            midX = dst.x < src.x ? gutterWestOfCms : gutterEastOfCms;
-          } else if (src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
-            // Tier 1 Branch -> Tier 0 Core: route vertical leg through inter-container gutter
-            midX = gutterWestOfCms;
-          }
+      } else if (hasTiers && src.x < minContainerX - 20 && dst.y > tier0Bottom - 20) {
+        // External actor on left -> Tier 1 Branch (e.g. public -> consult_public, consultees -> consult_statutory)
+        // Route via left gutter down to interTierHighwayY, across to dst.x, and down into North port
+        points = [
+          { x: src.x + srcW / 2, y: src.y },
+          { x: leftGutterX, y: src.y },
+          { x: leftGutterX, y: interTierY },
+          { x: dst.x, y: interTierY },
+          { x: dst.x, y: dst.y - dstH / 2 },
+        ];
+      } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
+        // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
+        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY)) {
+          // Top half (Process row): route via topHighwayY above all containers!
+          points = [
+            { x: src.x, y: src.y - srcH / 2 },
+            { x: src.x, y: topHighwayY },
+            { x: leftGutterX, y: topHighwayY },
+            { x: leftGutterX, y: dst.y },
+            { x: dst.x + dstW / 2, y: dst.y },
+          ];
+        } else {
+          // Lower capability (e.g. CMS_gis): route via inter-row channel to container gutter, down to interTierY!
+          const egressY = cmsInterRowY || interTierY;
+          const gutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          points = [
+            { x: src.x, y: src.y - srcH / 2 },
+            { x: src.x, y: egressY },
+            { x: gutterX, y: egressY },
+            { x: gutterX, y: interTierY },
+            { x: leftGutterX, y: interTierY },
+            { x: leftGutterX, y: dst.y },
+            { x: dst.x + dstW / 2, y: dst.y },
+          ];
         }
-
+      } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
+        // Tier 0 Core -> Tier 1 Branch (e.g. cms_alloc -> consult_statutory, cms_conditions -> enforce_investigate)
+        if (!isVerticalBlocked(src.x, src.y + srcH / 2, interTierY)) {
+          // Direct vertical drop to interTierY and down to dst North port
+          points = [
+            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: interTierY },
+            { x: dst.x, y: interTierY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        } else {
+          // Blocked by Row 2 capabilities below (e.g. cms_alloc has delegation_scheme below it)!
+          // Route via topHighwayY, inter-container gutter, and interTierY
+          const gutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
+          points = [
+            { x: src.x, y: src.y - srcH / 2 },
+            { x: src.x, y: topHighwayY },
+            { x: gutterX, y: topHighwayY },
+            { x: gutterX, y: interTierY },
+            { x: dst.x, y: interTierY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        }
+      } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
+        // Tier 1 Branch -> Tier 0 Core (e.g. consult_statutory -> cms_assess, consult_public -> cms_assess)
+        if (!isVerticalBlocked(dst.x, interTierY, dst.y + dstH / 2)) {
+          // Direct vertical rise into South port
+          points = [
+            { x: src.x, y: src.y - srcH / 2 },
+            { x: src.x, y: interTierY },
+            { x: dst.x, y: interTierY },
+            { x: dst.x, y: dst.y + dstH / 2 },
+          ];
+        } else {
+          // Blocked by Row 2 capabilities below dst (e.g. cms_assess has cms_workflow below it)!
+          // Route via interTierY, inter-container gutter, topHighwayY, and into dst North port
+          const gutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
+          points = [
+            { x: src.x, y: src.y - srcH / 2 },
+            { x: src.x, y: interTierY },
+            { x: gutterX, y: interTierY },
+            { x: gutterX, y: topHighwayY },
+            { x: dst.x, y: topHighwayY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        }
+      } else {
+        // Standard 4-point dogleg
+        const midX = (startX + endX) / 2;
         points = [
           { x: startX, y: startY },
           { x: midX, y: startY },
@@ -1036,7 +1200,13 @@ function runMatrixLayout(data4Layout) {
 
     // Update ports
     for (const [nodeId, port] of Object.entries(micro.ports || {})) {
-      allPorts[nodeId] = { ...port, x: port.x + deltaX, y: port.y + deltaY };
+      allPorts[nodeId] = {
+        ...port,
+        x: port.x + deltaX,
+        y: port.y + deltaY,
+        aisleX: port.aisleX !== undefined ? port.aisleX + deltaX : undefined,
+        targetX: port.targetX !== undefined ? port.targetX + deltaX : undefined,
+      };
     }
   }
 
