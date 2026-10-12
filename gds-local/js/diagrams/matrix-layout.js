@@ -666,11 +666,12 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   function getGutter(preferredX) {
     const prefX = Number.isFinite(preferredX) ? preferredX : 0;
     if (corridors.interContainerGutters.size === 0) {
-      let defaultMgr = corridors.interContainerGutters.get('default_gutter');
+      const gutterKey = `gutter_${Math.round(prefX)}`;
+      let defaultMgr = corridors.interContainerGutters.get(gutterKey);
       if (!defaultMgr) {
-        defaultMgr = new CorridorLaneManager({ direction: 'vertical', name: 'default_gutter' });
-        corridors.interContainerGutters.set('default_gutter', defaultMgr);
-        corridors.interContainerGutterCenters.set('default_gutter', prefX);
+        defaultMgr = new CorridorLaneManager({ direction: 'vertical', name: gutterKey });
+        corridors.interContainerGutters.set(gutterKey, defaultMgr);
+        corridors.interContainerGutterCenters.set(gutterKey, prefX);
       }
       return { mgr: defaultMgr, centerX: prefX };
     }
@@ -1076,7 +1077,6 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       if (hasTiers && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
         // Route via top highway over intermediate nodes
-        const edgeKey = edge.id || `${edge.start}->${edge.end}`;
         const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
         points = [
           { x: src.x, y: src.y - srcH / 2 },

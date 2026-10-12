@@ -397,6 +397,7 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   // 2. Consultation return edges entering cms_assess share destination merge track!
   const re1 = routed.find(e => e.id === 'ret_e1');
   const re2 = routed.find(e => e.id === 'ret_e2');
+  assert.strictEqual(re1.points[1].y, re2.points[1].y, 'Consultation return edges must share the exact same InterTier highway Y track');
   const lastRe1 = re1.points[re1.points.length - 1];
   const lastRe2 = re2.points[re2.points.length - 1];
   assert.strictEqual(lastRe1.x, lastRe2.x, 'Consultation return edges must merge into same destination anchor on cms_assess');
