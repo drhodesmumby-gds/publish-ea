@@ -112,20 +112,85 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const topCompartmentY = originY + containerHeaderClearance;
   const domBoxStartX = originX + CONFIG.containerPaddingX;
 
-  let positionedProcNodes = [];
+  let currX = originX + CONFIG.containerPaddingX;
+  const positionedProcNodes = [];
+  let maxProcHeight = 0;
+
+  for (const node of pNodes) {
+    const w = node.width || 140;
+    const h = node.height || 48;
+    maxProcHeight = Math.max(maxProcHeight, h);
+    positionedProcNodes.push({
+      ...node,
+      width: w,
+      height: h,
+      x: currX + w / 2,
+    });
+    currX += w + CONFIG.processGapX;
+  }
+  const procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
+
+  // Barycentric capability alignment (minimize edge crossings)
+  const edges = Array.isArray(container.edges)
+    ? container.edges
+    : (Array.isArray(container.relationships)
+      ? container.relationships
+      : ((typeof window !== 'undefined' && window.DM_DATA?.relationships) ||
+         (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.relationships) || []));
+
+  const procXMap = new Map(positionedProcNodes.map(p => [p.id, p.x]));
+
+  function getBarycentricX(capNode, defaultIdx) {
+    const capId = capNode.id;
+    const callerXs = [];
+    for (const e of edges) {
+      if (!e) continue;
+      const srcId = e.start || e.from;
+      const dstId = e.end || e.to;
+      if (dstId === capId || dstId === `${container.id}_${capId}` || (typeof capId === 'string' && capId.endsWith(`_${dstId}`))) {
+        if (procXMap.has(srcId)) {
+          callerXs.push(procXMap.get(srcId));
+        }
+      }
+    }
+    if (callerXs.length > 0) {
+      const sum = callerXs.reduce((a, b) => a + b, 0);
+      return sum / callerXs.length;
+    }
+    return originX + 10000 + defaultIdx;
+  }
+
+  const sortedDomNodes = [...domNodes].map((node, idx) => ({
+    node,
+    idx,
+    bx: getBarycentricX(node, idx)
+  })).sort((a, b) => {
+    if (Math.abs(a.bx - b.bx) > 0.001) return a.bx - b.bx;
+    return a.idx - b.idx;
+  }).map(item => item.node);
+
+  const sortedReuseNodes = [...reuseNodes].map((node, idx) => ({
+    node,
+    idx,
+    bx: getBarycentricX(node, idx)
+  })).sort((a, b) => {
+    if (Math.abs(a.bx - b.bx) > 0.001) return a.bx - b.bx;
+    return a.idx - b.idx;
+  }).map(item => item.node);
+
   let domGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
   let reuseGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
-  let procBoxTop = 0, procBoxBottom = 0, procContentWidth = 0, maxProcHeight = 0;
+  let procBoxTop = 0, procBoxBottom = 0;
   let capBoxTop = 0, capBoxBottom = 0, capContentWidth = 0, capMaxHeight = 0, reuseBoxStartX = domBoxStartX;
 
   if (isCore) {
     // --- CORE CONTAINER: Inverted (Row 1 = Capabilities at TOP, Row 2 = Process at BOTTOM) ---
     capBoxTop = topCompartmentY;
-    domGrid = packGrid(domNodes, domBoxStartX, capBoxTop);
+    domGrid = packGrid(sortedDomNodes, domBoxStartX, capBoxTop);
     reuseBoxStartX = hasDom
       ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
       : domBoxStartX;
-    reuseGrid = packGrid(reuseNodes, reuseBoxStartX, capBoxTop);
+    reuseGrid = packGrid(sortedReuseNodes, reuseBoxStartX, capBoxTop);
 
     capContentWidth = (hasDom ? domGrid.width : 0) +
                       (hasReuse ? reuseGrid.width : 0) +
@@ -137,25 +202,11 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
     const rowProcStartY = hasProc
       ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
       : procBoxTop;
-    let currX = originX + CONFIG.containerPaddingX;
 
-    for (const node of pNodes) {
-      const w = node.width || 140;
-      const h = node.height || 48;
-      maxProcHeight = Math.max(maxProcHeight, h);
-      positionedProcNodes.push({
-        ...node,
-        width: w,
-        height: h,
-        x: currX + w / 2,
-      });
-      currX += w + CONFIG.processGapX;
-    }
     const procCenterY = rowProcStartY + maxProcHeight / 2;
     for (const node of positionedProcNodes) {
       node.y = procCenterY;
     }
-    procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
     const rowProcBottom = rowProcStartY + maxProcHeight;
     procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
   } else {
@@ -164,34 +215,20 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
     const rowProcStartY = hasProc
       ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
       : procBoxTop;
-    let currX = originX + CONFIG.containerPaddingX;
 
-    for (const node of pNodes) {
-      const w = node.width || 140;
-      const h = node.height || 48;
-      maxProcHeight = Math.max(maxProcHeight, h);
-      positionedProcNodes.push({
-        ...node,
-        width: w,
-        height: h,
-        x: currX + w / 2,
-      });
-      currX += w + CONFIG.processGapX;
-    }
     const procCenterY = rowProcStartY + maxProcHeight / 2;
     for (const node of positionedProcNodes) {
       node.y = procCenterY;
     }
-    procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
     const rowProcBottom = rowProcStartY + maxProcHeight;
     procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
 
     capBoxTop = hasProc ? procBoxBottom + CONFIG.interRowGapY : topCompartmentY;
-    domGrid = packGrid(domNodes, domBoxStartX, capBoxTop);
+    domGrid = packGrid(sortedDomNodes, domBoxStartX, capBoxTop);
     reuseBoxStartX = hasDom
       ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
       : domBoxStartX;
-    reuseGrid = packGrid(reuseNodes, reuseBoxStartX, capBoxTop);
+    reuseGrid = packGrid(sortedReuseNodes, reuseBoxStartX, capBoxTop);
 
     capContentWidth = (hasDom ? domGrid.width : 0) +
                       (hasReuse ? reuseGrid.width : 0) +
@@ -1690,6 +1727,7 @@ export function runMatrixLayout(data4Layout) {
       processNodes: pNodes,
       domainCapNodes: domNodes,
       reuseCapNodes: reuseNodes,
+      edges: rawEdges,
     });
     microContainers.push(micro);
   }

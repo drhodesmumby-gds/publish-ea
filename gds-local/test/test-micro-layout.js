@@ -199,4 +199,33 @@ assert.strictEqual(procResult.role, 'branch', 'Role metadata must be preserved')
   assert.ok(branchProcY < branchCapY, `In Branch container, Process (y=${branchProcY}) must sit ABOVE Capabilities (y=${branchCapY})`);
 }
 
+// =========================================================================
+// Suite 7: Barycentric Capability Alignment (Crossing Minimization)
+// =========================================================================
+{
+  const container = {
+    id: 'CMS',
+    role: 'core',
+    processNodes: [
+      { id: 'p_early', width: 120, height: 48, type: 'process' }, // placed at x ~ 100
+      { id: 'p_late', width: 120, height: 48, type: 'process' },  // placed at x ~ 300
+    ],
+    domainCapNodes: [
+      { id: 'cap_for_late', width: 120, height: 44, type: 'capability' },
+      { id: 'cap_for_early', width: 120, height: 44, type: 'capability' },
+    ],
+    reuseCapNodes: [],
+    edges: [
+      { start: 'p_late', end: 'cap_for_late' },
+      { start: 'p_early', end: 'cap_for_early' },
+    ],
+  };
+
+  const micro = computeContainerMicroLayout(container, { originX: 0, originY: 0 });
+  const placedEarly = micro.domainCapNodes.find(n => n.id === 'cap_for_early');
+  const placedLate = micro.domainCapNodes.find(n => n.id === 'cap_for_late');
+
+  assert.ok(placedEarly.x < placedLate.x, 'cap_for_early must be placed to the left of cap_for_late');
+}
+
 console.log('✅ Task 2 micro-layout test passed!');
