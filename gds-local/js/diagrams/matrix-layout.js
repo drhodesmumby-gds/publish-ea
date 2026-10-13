@@ -224,6 +224,33 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
         }
       }
 
+      // Header avoidance for Row 0 and multi-row aisle entries:
+      // Subgraph header labels span horizontally across the center of subgraphBox:
+      // [subgraphBox.x - labelHalfWidth, subgraphBox.x + labelHalfWidth]
+      const entryAnchorX = isMultiRow ? aisleX : node.x;
+      const isHeaderColliding = Math.abs(entryAnchorX - subgraphBox.x) < 80;
+      let shoulderLeftX = entryAnchorX;
+      let shoulderRightX = entryAnchorX;
+
+      if (isHeaderColliding) {
+        if (cols <= 1 || isMultiRow) {
+          shoulderLeftX = subgraphBox.x - subgraphBox.width / 2 + 16;
+          shoulderRightX = subgraphBox.x + subgraphBox.width / 2 - 16;
+        } else {
+          const leftNode = grid.nodes.find(n => n.row === 0 && n.col === c - 1);
+          shoulderLeftX = leftNode
+            ? (leftNode.x + node.x) / 2
+            : (subgraphBox.x - subgraphBox.width / 2 + 16);
+
+          const rightNode = grid.nodes.find(n => n.row === 0 && n.col === c + 1);
+          shoulderRightX = rightNode
+            ? (node.x + rightNode.x) / 2
+            : (subgraphBox.x + subgraphBox.width / 2 - 16);
+        }
+      }
+
+      const headerClearY = row2StartY + CONFIG.subgraphHeaderHeight + (CONFIG.subgraphPaddingY / 2);
+
       ports[node.id] = {
         x: node.x,
         y: row2StartY,
@@ -235,6 +262,10 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
         aisleX,
         targetX,
         intraRowGapY,
+        headerBypass: isHeaderColliding,
+        shoulderLeftX,
+        shoulderRightX,
+        headerClearY,
       };
     }
   }
@@ -745,7 +776,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const maxY = Math.max(y1, y2) - 2;
     if (minY >= maxY) return false;
     return allNodes.some(n => {
-      if (!n || n.isGroup || excludePair.has(n.id)) return false;
+      if (!n || excludePair.has(n.id)) return false;
+      const isSubBlocker = n.isGroup && (
+        n.id.endsWith('_CAP') || n.id.endsWith('_CAPS') ||
+        n.id.endsWith('_DOMAIN') || n.id.endsWith('_REUSE') ||
+        n.id.endsWith('_CAP_DOM') || n.id.endsWith('_CAP_REUSE')
+      );
+      if (n.isGroup && !isSubBlocker) return false;
       const nw = n.width || 140;
       const nh = n.height || 44;
       const nLeft = n.x - nw / 2;
@@ -842,7 +879,11 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         ? rawPort
         : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
       const hasAisle = port.entryType === 'aisle' && Number.isFinite(port.aisleX) && Number.isFinite(port.targetX);
-      const targetEntryX = hasAisle ? port.aisleX : port.x;
+      const entryAnchorX = hasAisle ? port.aisleX : dst.x;
+      let targetEntryX = hasAisle ? port.aisleX : port.x;
+      if (port.headerBypass) {
+        targetEntryX = src.x <= entryAnchorX ? (port.shoulderLeftX ?? targetEntryX) : (port.shoulderRightX ?? targetEntryX);
+      }
       if (interRow) {
         interRow.registerSegment({
           id: edgeKey,
@@ -864,9 +905,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
           ? port.intraRowGapY
           : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
+        const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
+          ? port.headerClearY
+          : port.y;
+        const aisleStartY = port.headerBypass ? clearY : port.y;
         aisleMgr.registerSegment({
           id: edgeKey,
-          start: port.y,
+          start: aisleStartY,
           end: intraRowY,
           dstId: dst.id,
           isMerge: true,
@@ -1129,23 +1174,55 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
           ? port.intraRowGapY
           : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
-        points = [
-          { x: src.x, y: src.y + srcH / 2 },
-          { x: src.x, y: interRowY },
-          { x: aisleX, y: interRowY },
-          { x: aisleX, y: intraRowY },
-          { x: dst.x, y: intraRowY },
-          { x: dst.x, y: dst.y - dstH / 2 },
-        ];
+        if (port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
+          const entryX = src.x <= aisleX ? port.shoulderLeftX : port.shoulderRightX;
+          const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
+            ? port.headerClearY
+            : (port.y + 36);
+          points = [
+            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: interRowY },
+            { x: entryX, y: interRowY },
+            { x: entryX, y: clearY },
+            { x: aisleX, y: clearY },
+            { x: aisleX, y: intraRowY },
+            { x: dst.x, y: intraRowY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        } else {
+          points = [
+            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: interRowY },
+            { x: aisleX, y: interRowY },
+            { x: aisleX, y: intraRowY },
+            { x: dst.x, y: intraRowY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        }
       } else {
-        // Top-row capability: direct vertical entry from boundary port into North port
-        points = [
-          { x: src.x, y: src.y + srcH / 2 },
-          { x: src.x, y: interRowY },
-          { x: port.x, y: interRowY },
-          { x: port.x, y: port.y },
-          { x: dst.x, y: dst.y - dstH / 2 },
-        ];
+        // Top-row capability: route via shoulder bypass if header labels collide, else direct vertical drop
+        if (port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
+          const entryX = src.x <= dst.x ? port.shoulderLeftX : port.shoulderRightX;
+          const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
+            ? port.headerClearY
+            : (port.y + 36);
+          points = [
+            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: interRowY },
+            { x: entryX, y: interRowY },
+            { x: entryX, y: clearY },
+            { x: dst.x, y: clearY },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        } else {
+          points = [
+            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: interRowY },
+            { x: port.x, y: interRowY },
+            { x: port.x, y: port.y },
+            { x: dst.x, y: dst.y - dstH / 2 },
+          ];
+        }
       }
 
       routedEdges.push({
@@ -1719,6 +1796,9 @@ export function runMatrixLayout(data4Layout) {
         aisleX: port.aisleX !== undefined ? port.aisleX + deltaX : undefined,
         targetX: port.targetX !== undefined ? port.targetX + deltaX : undefined,
         intraRowGapY: port.intraRowGapY !== undefined ? port.intraRowGapY + deltaY : undefined,
+        shoulderLeftX: port.shoulderLeftX !== undefined ? port.shoulderLeftX + deltaX : undefined,
+        shoulderRightX: port.shoulderRightX !== undefined ? port.shoulderRightX + deltaX : undefined,
+        headerClearY: port.headerClearY !== undefined ? port.headerClearY + deltaY : undefined,
       };
     }
   }
@@ -1806,10 +1886,16 @@ export function runMatrixLayout(data4Layout) {
 
   // 9. Precompute orthogonal hop paths for all edges
   const dedupRenderPoints = deduplicateTrunksAndTaps(routedEdges);
-  const allVerticalSegments = extractVerticalSegments(routedEdges);
+  const dedupEdges = routedEdges.map(e => {
+    const edgeKey = e.id || `${e.start}->${e.end}`;
+    const pts = dedupRenderPoints.get(e.id) || dedupRenderPoints.get(edgeKey) || e.points;
+    return { id: e.id, start: e.start, end: e.end, points: pts };
+  });
+  const allVerticalSegments = extractVerticalSegments(dedupEdges);
   for (const edge of routedEdges) {
     if (edge && edge.points) {
-      const pts = dedupRenderPoints.get(edge.id) || edge.points;
+      const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+      const pts = dedupRenderPoints.get(edge.id) || dedupRenderPoints.get(edgeKey) || edge.points;
       edge.d = buildOrthogonalPathWithHops({ ...edge, points: pts }, allVerticalSegments);
     }
   }
@@ -2191,7 +2277,8 @@ export function deduplicateTrunksAndTaps(edges = []) {
     const p0 = pts[0];
     const p1 = pts[1];
     if (Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p0.y - p1.y) >= 4) {
-      const key = `${edge.start}_${Math.round(p0.x)}`;
+      const dir = p1.y > p0.y ? 'down' : 'up';
+      const key = `${edge.start}_${Math.round(p0.x)}_${dir}`;
       if (!departureGroups.has(key)) departureGroups.set(key, []);
       departureGroups.get(key).push({
         edgeKey,
@@ -2213,7 +2300,7 @@ export function deduplicateTrunksAndTaps(edges = []) {
     }
   }
 
-  // 2. Group arrival drops by (endNode, roundedEndX)
+  // 2. Group arrival drops by (endNode, roundedEndX, direction)
   const arrivalGroups = new Map();
   for (const edge of edgeList) {
     if (!edge) continue;
@@ -2224,7 +2311,8 @@ export function deduplicateTrunksAndTaps(edges = []) {
     const pLast = pts[N - 1];
     const pPrev = pts[N - 2];
     if (Math.abs(pLast.x - pPrev.x) < 0.5 && Math.abs(pLast.y - pPrev.y) >= 4) {
-      const key = `${edge.end}_${Math.round(pLast.x)}`;
+      const dir = pLast.y > pPrev.y ? 'down' : 'up';
+      const key = `${edge.end}_${Math.round(pLast.x)}_${dir}`;
       if (!arrivalGroups.has(key)) arrivalGroups.set(key, []);
       arrivalGroups.get(key).push({
         edgeKey,
@@ -2354,7 +2442,12 @@ export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) 
   }
 
   const dedupRenderPoints = deduplicateTrunksAndTaps(res.edges);
-  const verticalSegments = extractVerticalSegments(res.edges);
+  const dedupEdges = res.edges.map(e => {
+    const edgeKey = e.id || `${e.start}->${e.end}`;
+    const pts = dedupRenderPoints.get(e.id) || dedupRenderPoints.get(edgeKey) || e.points;
+    return { id: e.id, start: e.start, end: e.end, points: pts };
+  });
+  const verticalSegments = extractVerticalSegments(dedupEdges);
   const allPaths = Array.from(svgElem.querySelectorAll('g.edgePaths path, path.flowchart-link'));
   let updatedCount = 0;
 

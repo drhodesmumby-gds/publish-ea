@@ -1,6 +1,6 @@
 import assert from 'node:assert';
 import fs from 'node:fs';
-import { runMatrixLayout } from '../js/diagrams/matrix-layout.js';
+import { runMatrixLayout, extractVerticalSegments, deduplicateTrunksAndTaps } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
 // Load Full Production Diagram Schema from matrix-layout-preview.html (MMD)
@@ -203,3 +203,102 @@ const edgesWithHops = layoutResult.edges.filter(e => e.d && (e.d.includes('A 5 5
 assert.ok(edgesWithHops.length > 0, `Bridge hops must be generated on production model! Found ${edgesWithHops.length}`);
 console.log(`✅ Orthogonal bridge hops verified! ${edgesWithHops.length} edges contain circular bridge hop arcs.`);
 console.log(`✅ Ray-box collision audit passed! Verified ${layoutResult.edges.length} edges against ${nonGroupNodes.length} nodes with 0 collisions.`);
+
+// =========================================================================
+// Verification 4: Subgraph Header Label Clearance
+// =========================================================================
+const capSubgraphs = Object.values(layoutResult.nodes).filter(
+  n => n && n.isGroup && (n.id.endsWith('_DOMAIN') || n.id.endsWith('_REUSE'))
+);
+const headerCollisions = [];
+
+for (const sub of capSubgraphs) {
+  const subTop = sub.y - sub.height / 2;
+  const headerBottom = subTop + 32;
+  const headerMinX = sub.x - 70;
+  const headerMaxX = sub.x + 70;
+
+  for (const edge of layoutResult.edges) {
+    if (!edge.points || edge.points.length < 2) continue;
+    for (let i = 0; i < edge.points.length - 1; i++) {
+      const p1 = edge.points[i];
+      const p2 = edge.points[i + 1];
+
+      // Check if vertical segment intersects header zone
+      if (Math.abs(p1.x - p2.x) < 0.5) {
+        const x = p1.x;
+        const minY = Math.min(p1.y, p2.y);
+        const maxY = Math.max(p1.y, p2.y);
+        if (x > headerMinX && x < headerMaxX) {
+          if (Math.max(minY, subTop) < Math.min(maxY, headerBottom)) {
+            headerCollisions.push({
+              subgraphId: sub.id,
+              edgeId: edge.id,
+              x,
+              segment: [p1, p2],
+            });
+          }
+        }
+      }
+    }
+  }
+}
+
+if (headerCollisions.length > 0) {
+  console.error(`❌ Found ${headerCollisions.length} edges piercing subgraph header labels:`);
+  for (const hc of headerCollisions) {
+    console.error(`  - Edge ${hc.edgeId} pierces ${hc.subgraphId} header at x=${hc.x}`);
+  }
+}
+assert.strictEqual(headerCollisions.length, 0, `Zero subgraph header label collisions required! Found ${headerCollisions.length}`);
+console.log(`✅ Subgraph header clearance verified! All ${capSubgraphs.length} capability subgraphs have 0 header label collisions.`);
+
+// =========================================================================
+// Verification 5: Zero Phantom Bridge Hops Fidelity Audit
+// =========================================================================
+const dedupRenderPoints = deduplicateTrunksAndTaps(layoutResult.edges);
+const dedupEdges = layoutResult.edges.map(e => {
+  const edgeKey = e.id || `${e.start}->${e.end}`;
+  const pts = dedupRenderPoints.get(e.id) || dedupRenderPoints.get(edgeKey) || e.points;
+  return { id: e.id, start: e.start, end: e.end, points: pts };
+});
+const activeVerticalSegments = extractVerticalSegments(dedupEdges);
+
+const phantomHops = [];
+for (const edge of layoutResult.edges) {
+  if (!edge.d) continue;
+  // Match hop arcs: L (xc - R) y A R R 0 0 (1|0) (xc + R) y
+  const hopMatches = edge.d.matchAll(/L\s+([\d.-]+)\s+([\d.-]+)\s+A\s+5\s+5\s+0\s+0\s+[01]\s+([\d.-]+)\s+([\d.-]+)/g);
+  for (const m of hopMatches) {
+    const xA = parseFloat(m[1]);
+    const yA = parseFloat(m[2]);
+    const xB = parseFloat(m[3]);
+    const yB = parseFloat(m[4]);
+    const xc = (xA + xB) / 2;
+    const y = (yA + yB) / 2;
+
+    const hasCrossingConductor = activeVerticalSegments.some(vs => {
+      const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+      if (vs.edgeId === edgeKey) return false;
+      return Math.abs(vs.x - xc) <= 1 && y > vs.minY - 1 && y < vs.maxY + 1;
+    });
+
+    if (!hasCrossingConductor) {
+      phantomHops.push({
+        edgeId: edge.id,
+        hopX: xc,
+        hopY: y,
+      });
+    }
+  }
+}
+
+if (phantomHops.length > 0) {
+  console.error(`❌ Found ${phantomHops.length} phantom bridge hops without underlying vertical conductor:`);
+  for (const ph of phantomHops) {
+    console.error(`  - Edge ${ph.edgeId} has phantom hop at (${ph.hopX}, ${ph.hopY})`);
+  }
+}
+assert.strictEqual(phantomHops.length, 0, `Zero phantom bridge hops required! Found ${phantomHops.length}`);
+console.log(`✅ Bridge hop fidelity verified! All ${edgesWithHops.length} edges with hops cross active vertical conductors (0 phantom hops).`);
+
