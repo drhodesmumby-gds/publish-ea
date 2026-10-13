@@ -20,6 +20,8 @@ for (const container of dmData.containers) {
   assert.ok(validRoles.has(container.role), `Container ${container.id} must have a valid role: got ${container.role}`);
 }
 
+import { expandArchetypeRelationships } from '../js/diagrams/matrix-layout.js';
+
 // Verify specific assignments for Planning DM
 const portal = dmData.containers.find(c => c.id === 'PORTAL');
 const cms = dmData.containers.find(c => c.id === 'CMS');
@@ -39,4 +41,31 @@ assert.strictEqual(consult.role, 'branch');
 assert.strictEqual(enforce.role, 'branch');
 assert.strictEqual(pubrec.role, 'core');
 
-console.log('✅ Task 1 schema classification test passed!');
+// =========================================================================
+// Suite 5: Archetype-Level vs Context-Level Edge Expansion
+// =========================================================================
+{
+  const rawRelationships = [
+    // Universal archetype edge (applies to all containers possessing 'gis')
+    { from: 'gis', to: 'mapping', type: 'external' },
+    // Context-specific additive edge (applies only to CMS instance)
+    { from: 'CMS_gis', to: 'titlereg', type: 'external' },
+    // Intra-container uses relationship with archetype target
+    { from: 'cms_assess', to: 'gis', type: 'uses' },
+  ];
+  const components = [
+    { id: 'gis', type: 'reusable', containers: ['PORTAL', 'CMS', 'PUBREC'] },
+    { id: 'cms_assess', type: 'process', containers: ['CMS'] },
+  ];
+  const activeContainers = ['PORTAL', 'CMS', 'PUBREC'];
+
+  const expanded = expandArchetypeRelationships(rawRelationships, components, activeContainers);
+  assert.strictEqual(expanded.length, 5, 'Must expand universal archetype edge to 3 instances plus contextual edges');
+  assert.ok(expanded.some(e => (e.start === 'PORTAL_gis' || e.from === 'PORTAL_gis') && (e.end === 'mapping' || e.to === 'mapping')));
+  assert.ok(expanded.some(e => (e.start === 'CMS_gis' || e.from === 'CMS_gis') && (e.end === 'mapping' || e.to === 'mapping')));
+  assert.ok(expanded.some(e => (e.start === 'PUBREC_gis' || e.from === 'PUBREC_gis') && (e.end === 'mapping' || e.to === 'mapping')));
+  assert.ok(expanded.some(e => (e.start === 'CMS_gis' || e.from === 'CMS_gis') && (e.end === 'titlereg' || e.to === 'titlereg')));
+  assert.ok(expanded.some(e => (e.start === 'cms_assess' || e.from === 'cms_assess') && (e.end === 'CMS_gis' || e.to === 'CMS_gis')));
+}
+
+console.log('✅ Task 1 schema classification and archetype expansion test passed!');

@@ -2671,6 +2671,116 @@ export function registerMatrixLayout(mermaid) {
   }
 }
 
+/**
+ * Expands archetype-level relationships across all active/expanded containers,
+ * while preserving container-specific contextual relationships.
+ *
+ * @param {Array} relationships - Array of raw relationship objects ({ from, to, type, ... } or { start, end, ... })
+ * @param {Array} components - Array of component definitions ({ id, containers: [...] })
+ * @param {Array|Set} activeContainers - Optional active container IDs
+ * @returns {Array} Expanded relationships array
+ */
+export function expandArchetypeRelationships(relationships = [], components = [], activeContainers = null) {
+  if (!Array.isArray(relationships)) return [];
+  const compMap = new Map();
+  if (Array.isArray(components)) {
+    for (const c of components) {
+      if (c && c.id) compMap.set(c.id, c);
+    }
+  }
+
+  const activeSet = activeContainers ? new Set(activeContainers) : null;
+
+  // Helper to determine container ID for a node identifier
+  const resolveContainerForNode = (nodeId) => {
+    if (!nodeId) return null;
+    const comp = compMap.get(nodeId);
+    if (comp) {
+      if (Array.isArray(comp.containers) && comp.containers.length === 1) {
+        return comp.containers[0];
+      }
+      if (comp.containerId) return comp.containerId;
+    }
+    // Check if prefixed with container ID (e.g. "CMS_gis")
+    const underscoreIdx = nodeId.indexOf('_');
+    if (underscoreIdx > 0) {
+      const prefix = nodeId.substring(0, underscoreIdx);
+      if (!activeSet || activeSet.has(prefix)) {
+        return prefix;
+      }
+    }
+    return null;
+  };
+
+  const expanded = [];
+
+  for (const rel of relationships) {
+    if (!rel || typeof rel !== 'object') continue;
+    const rawFrom = rel.from || rel.start;
+    const rawTo = rel.to || rel.end;
+
+    const fromComp = compMap.get(rawFrom);
+    const toComp = compMap.get(rawTo);
+
+    // Is 'from' an archetype component with multiple containers?
+    const isFromArchetype = Boolean(
+      fromComp &&
+      Array.isArray(fromComp.containers) &&
+      fromComp.containers.length > 1 &&
+      !fromComp.containers.some(cId => rawFrom.startsWith(cId + '_'))
+    );
+
+    if (isFromArchetype) {
+      // Universal archetype source: expand to all active instances
+      const targetContainers = fromComp.containers.filter(cId => !activeSet || activeSet.has(cId));
+      for (const cId of targetContainers) {
+        const instFrom = `${cId}_${rawFrom}`;
+        let instTo = rawTo;
+        if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+          instTo = `${cId}_${rawTo}`;
+        }
+        expanded.push({
+          ...rel,
+          from: instFrom,
+          to: instTo,
+          start: instFrom,
+          end: instTo,
+          archetypeId: rawFrom,
+          ...(rel.id ? { id: `${rel.id}_${cId}` } : {}),
+        });
+      }
+    } else {
+      // Not an archetype source. Check if destination is an archetype target
+      let instFrom = rawFrom;
+      let instTo = rawTo;
+
+      const isToArchetype = Boolean(
+        toComp &&
+        Array.isArray(toComp.containers) &&
+        toComp.containers.length > 1 &&
+        !toComp.containers.some(cId => rawTo.startsWith(cId + '_'))
+      );
+
+      if (isToArchetype) {
+        const srcContainer = resolveContainerForNode(instFrom);
+        if (srcContainer && toComp.containers.includes(srcContainer)) {
+          instTo = `${srcContainer}_${rawTo}`;
+        }
+      }
+
+      expanded.push({
+        ...rel,
+        from: instFrom,
+        to: instTo,
+        start: instFrom,
+        end: instTo,
+      });
+    }
+  }
+
+  return expanded;
+}
+
 // Universal environment attachment (window in browser, globalThis in worker/Node)
 const globalObj = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
 if (globalObj) {
@@ -2689,6 +2799,7 @@ if (globalObj) {
     deduplicateTrunksAndTaps,
     buildOrthogonalPathWithHops,
     applyOrthogonalHops,
+    expandArchetypeRelationships,
     CONFIG,
   };
 }

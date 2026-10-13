@@ -54,12 +54,21 @@
     var lines = [];
     var self = this;
 
+    // Build config from elkConfig overrides (if set via dev controls)
+    var elkConf = this.elkConfig || {};
     lines.push('---');
     lines.push('config:');
     lines.push('  flowchart:');
     lines.push('    curve: stepBefore');
+    if (Object.keys(elkConf).length > 0) {
+      lines.push('  elk:');
+      for (var k in elkConf) {
+        if (elkConf.hasOwnProperty(k)) lines.push('    ' + k + ': ' + elkConf[k]);
+      }
+    }
     lines.push('---');
-    lines.push('flowchart LR');
+    var direction = this.flowDirection || 'LR';
+    lines.push('flowchart ' + direction);
 
     // Actors
     data.actors.forEach(function(a) {
@@ -174,10 +183,25 @@
         var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
         if (uLine) lines.push('  ' + uLine);
       } else {
-        var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
-        var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
-        var line = self.renderRelationship(rel, viewMode, fromId, toId);
-        if (line) lines.push('  ' + line);
+        if (fromComp && fromComp.containers.length > 1) {
+          var expandedFromContainers = fromComp.containers.filter(function(cid) {
+            return containerState[cid] === 'expanded';
+          });
+          if (expandedFromContainers.length === 0 && fromComp.containers.length > 0) {
+            expandedFromContainers = [fromComp.containers[0]];
+          }
+          expandedFromContainers.forEach(function(cid) {
+            var fId = cid + '_' + rel.from;
+            var tId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+            var line = self.renderRelationship(rel, viewMode, fId, tId);
+            if (line) lines.push('  ' + line);
+          });
+        } else {
+          var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
+          var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+          var line = self.renderRelationship(rel, viewMode, fromId, toId);
+          if (line) lines.push('  ' + line);
+        }
       }
     });
     lines.push('');
@@ -249,6 +273,7 @@
       lines.push('  style ' + subId + ' fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3');
     });
 
+    console.log(lines.join('\n'));
     return lines.join('\n');
   };
 
@@ -682,6 +707,120 @@
       }
     }
     return null;
+  };
+
+  DiagramRenderer.prototype.renderDevControls = function(targetEl) {
+    var self = this;
+    var s = '<select style="width:100%;font-size:12px;"';
+    var lbl = '<label style="display:block;font-size:12px;margin-bottom:2px;">';
+
+    function sel(id, label, opts) {
+      var h = lbl + '<strong>' + label + '</strong><br>' + s + ' id="' + id + '">';
+      h += '<option value="">(default)</option>';
+      for (var i = 0; i < opts.length; i++) h += '<option value="' + opts[i] + '">' + opts[i] + '</option>';
+      h += '</select></label>';
+      return h;
+    }
+
+    function boolSel(id, label, def) {
+      return lbl + '<strong>' + label + '</strong><br>' + s + ' id="' + id + '"><option value="">(default: ' + def + ')</option><option value="true">true</option><option value="false">false</option></select></label>';
+    }
+
+    var html = [];
+    html.push('<details class="govuk-details govuk-!-margin-top-4" data-module="govuk-details">');
+    html.push('<summary class="govuk-details__summary"><span class="govuk-details__summary-text">ELK Layout Dev Controls</span></summary>');
+    html.push('<div class="govuk-details__text" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;align-items:start;">');
+
+    html.push(sel('dev-direction', 'Direction', ['LR', 'TB', 'RL', 'BT']));
+    html.push(sel('dev-preset', 'preset', ['default', 'legacy', 'modelOrder', 'depthFirst']));
+    html.push(sel('dev-layering', 'layeringStrategy', ['NETWORK_SIMPLEX', 'LONGEST_PATH', 'LONGEST_PATH_SOURCE', 'COFFMAN_GRAHAM', 'MIN_WIDTH', 'STRETCH_WIDTH', 'INTERACTIVE']));
+    html.push(lbl + '<strong>layeringLayerBound</strong><br><input type="number" id="dev-layerBound" value="" min="1" max="50" style="width:100%;font-size:12px;" placeholder="4 (COFFMAN_GRAHAM)"></label>');
+    html.push(sel('dev-nodePlacement', 'nodePlacementStrategy', ['SIMPLE', 'NETWORK_SIMPLEX', 'LINEAR_SEGMENTS', 'BRANDES_KOEPF']));
+    html.push(sel('dev-nodePlacementAlignment', 'nodePlacementAlignment', ['NONE', 'LEFTUP', 'LEFTDOWN', 'RIGHTUP', 'RIGHTDOWN', 'BALANCED']));
+    html.push(sel('dev-cycleBreaking', 'cycleBreakingStrategy', ['GREEDY', 'DEPTH_FIRST', 'INTERACTIVE', 'MODEL_ORDER', 'GREEDY_MODEL_ORDER']));
+    html.push(sel('dev-considerModelOrder', 'considerModelOrder', ['NONE', 'NODES_AND_EDGES', 'PREFER_EDGES', 'PREFER_NODES']));
+    html.push(boolSel('dev-mergeEdges', 'mergeEdges', 'false'));
+    html.push(boolSel('dev-forceNodeModelOrder', 'forceNodeModelOrder', 'false'));
+    html.push(boolSel('dev-keepEntryNodeOnTop', 'keepEntryNodeOnTop', 'false'));
+    html.push(boolSel('dev-orientFeedback', 'orientFeedbackEdges', 'true'));
+    html.push(boolSel('dev-straightenEdges', 'straightenEdges', 'true'));
+    html.push(sel('dev-lineHops', 'lineHops', ['true', 'false', 'arc', 'gap']));
+
+    html.push('<div style="grid-column:1/-1;margin-top:6px;">');
+    html.push('<button type="button" id="dev-apply" style="background:#1d70b8;color:#fff;border:none;padding:5px 14px;cursor:pointer;font-size:12px;">Apply &amp; Re-render</button>');
+    html.push(' <button type="button" id="dev-reset" style="background:#f3f2f1;color:#0b0c0c;border:1px solid #b1b4b6;padding:5px 14px;cursor:pointer;font-size:12px;">Reset all</button>');
+    html.push(' <span id="dev-status" style="font-size:11px;color:#505a5f;"></span>');
+    html.push('</div>');
+
+    html.push('</div></details>');
+    targetEl.innerHTML = html.join('\n');
+
+    var fields = {
+      string: ['dev-direction', 'dev-preset', 'dev-layering', 'dev-nodePlacement', 'dev-nodePlacementAlignment', 'dev-cycleBreaking', 'dev-considerModelOrder', 'dev-lineHops'],
+      bool: ['dev-mergeEdges', 'dev-forceNodeModelOrder', 'dev-keepEntryNodeOnTop', 'dev-orientFeedback', 'dev-straightenEdges'],
+      number: ['dev-layerBound']
+    };
+
+    var elkKeys = {
+      'dev-preset': 'preset',
+      'dev-layering': 'layeringStrategy',
+      'dev-nodePlacement': 'nodePlacementStrategy',
+      'dev-nodePlacementAlignment': 'nodePlacementAlignment',
+      'dev-cycleBreaking': 'cycleBreakingStrategy',
+      'dev-considerModelOrder': 'considerModelOrder',
+      'dev-lineHops': 'lineHops',
+      'dev-mergeEdges': 'mergeEdges',
+      'dev-forceNodeModelOrder': 'forceNodeModelOrder',
+      'dev-keepEntryNodeOnTop': 'keepEntryNodeOnTop',
+      'dev-orientFeedback': 'orientFeedbackEdges',
+      'dev-straightenEdges': 'straightenEdges',
+      'dev-layerBound': 'layeringLayerBound'
+    };
+
+    document.getElementById('dev-apply').addEventListener('click', function() {
+      var elkConf = {};
+      var dir = document.getElementById('dev-direction').value || 'LR';
+
+      fields.string.forEach(function(id) {
+        if (id === 'dev-direction') return;
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = val;
+      });
+      fields.bool.forEach(function(id) {
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = (val === 'true');
+      });
+      fields.number.forEach(function(id) {
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = parseInt(val, 10);
+      });
+
+      // lineHops can be bool or string
+      if (elkConf.lineHops === 'true') elkConf.lineHops = true;
+      else if (elkConf.lineHops === 'false') elkConf.lineHops = false;
+
+      self.elkConfig = elkConf;
+      self.flowDirection = dir;
+
+      var status = document.getElementById('dev-status');
+      status.textContent = 'Rendering...';
+      self.render();
+      setTimeout(function() {
+        var summary = 'Dir: ' + dir;
+        if (Object.keys(elkConf).length) summary += ' | ' + JSON.stringify(elkConf);
+        status.textContent = summary;
+      }, 500);
+    });
+
+    document.getElementById('dev-reset').addEventListener('click', function() {
+      var allIds = fields.string.concat(fields.bool);
+      allIds.forEach(function(id) { var el = document.getElementById(id); if (el) el.selectedIndex = 0; });
+      fields.number.forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      self.elkConfig = {};
+      self.flowDirection = 'LR';
+      document.getElementById('dev-status').textContent = 'Reset';
+      self.render();
+    });
   };
 
   DiagramRenderer.prototype.toggleContainer = function(containerId) {
