@@ -43,45 +43,11 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const domNodes = container.domainCapNodes || [];
   const reuseNodes = container.reuseCapNodes || [];
 
-  const hasRow1 = pNodes.length > 0;
+  const isCore = container.role === 'core';
+  const hasProc = pNodes.length > 0;
   const hasDom = domNodes.length > 0;
   const hasReuse = reuseNodes.length > 0;
-  const hasRow2 = hasDom || hasReuse;
-
-  // --- Row 1: Process Steps (Collinear horizontal) ---
-  // Container header clearance ensures process subgraph (_PROC) sits comfortably below container label
-  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
-  const procBoxTop = originY + containerHeaderClearance;
-  const row1StartY = hasRow1
-    ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
-    : procBoxTop;
-  let currX = originX + CONFIG.containerPaddingX;
-  const positionedProcNodes = [];
-  let maxProcHeight = 0;
-
-  for (const node of pNodes) {
-    const w = node.width || 140;
-    const h = node.height || 48;
-    maxProcHeight = Math.max(maxProcHeight, h);
-    positionedProcNodes.push({
-      ...node,
-      width: w,
-      height: h,
-      x: currX + w / 2,
-    });
-    currX += w + CONFIG.processGapX;
-  }
-
-  const procCenterY = row1StartY + maxProcHeight / 2;
-  for (const node of positionedProcNodes) {
-    node.y = procCenterY;
-  }
-  const row1Width = hasRow1 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
-  const row1Bottom = row1StartY + maxProcHeight;
-  const procBoxBottom = hasRow1 ? row1Bottom + CONFIG.subgraphPaddingY : procBoxTop;
-
-  // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
-  const row2StartY = hasRow1 ? procBoxBottom + CONFIG.interRowGapY : procBoxTop;
+  const hasCaps = hasDom || hasReuse;
 
   function packGrid(nodes, startX, startY, customCols = null) {
     if (nodes.length === 0) {
@@ -142,31 +108,110 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
     return { nodes: positioned, width: gridW, height: gridH, colWidths, numCols: cols, numRows, startX, startY };
   }
 
+  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
+  const topCompartmentY = originY + containerHeaderClearance;
   const domBoxStartX = originX + CONFIG.containerPaddingX;
-  const domGrid = packGrid(domNodes, domBoxStartX, row2StartY);
 
-  const reuseBoxStartX = hasDom
-    ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
-    : domBoxStartX;
-  const reuseGrid = packGrid(reuseNodes, reuseBoxStartX, row2StartY);
+  let positionedProcNodes = [];
+  let domGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
+  let reuseGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
+  let procBoxTop = 0, procBoxBottom = 0, procContentWidth = 0, maxProcHeight = 0;
+  let capBoxTop = 0, capBoxBottom = 0, capContentWidth = 0, capMaxHeight = 0, reuseBoxStartX = domBoxStartX;
 
-  const row2Width = (hasDom ? domGrid.width : 0) +
-                    (hasReuse ? reuseGrid.width : 0) +
-                    (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
-  const row2MaxHeight = Math.max(domGrid.height, reuseGrid.height);
+  if (isCore) {
+    // --- CORE CONTAINER: Inverted (Row 1 = Capabilities at TOP, Row 2 = Process at BOTTOM) ---
+    capBoxTop = topCompartmentY;
+    domGrid = packGrid(domNodes, domBoxStartX, capBoxTop);
+    reuseBoxStartX = hasDom
+      ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+      : domBoxStartX;
+    reuseGrid = packGrid(reuseNodes, reuseBoxStartX, capBoxTop);
 
-  const processSubgraphBox = hasRow1 ? {
+    capContentWidth = (hasDom ? domGrid.width : 0) +
+                      (hasReuse ? reuseGrid.width : 0) +
+                      (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
+    capMaxHeight = Math.max(domGrid.height, reuseGrid.height);
+    capBoxBottom = hasCaps ? capBoxTop + capMaxHeight : capBoxTop;
+
+    procBoxTop = hasCaps ? capBoxBottom + CONFIG.interRowGapY : topCompartmentY;
+    const rowProcStartY = hasProc
+      ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
+      : procBoxTop;
+    let currX = originX + CONFIG.containerPaddingX;
+
+    for (const node of pNodes) {
+      const w = node.width || 140;
+      const h = node.height || 48;
+      maxProcHeight = Math.max(maxProcHeight, h);
+      positionedProcNodes.push({
+        ...node,
+        width: w,
+        height: h,
+        x: currX + w / 2,
+      });
+      currX += w + CONFIG.processGapX;
+    }
+    const procCenterY = rowProcStartY + maxProcHeight / 2;
+    for (const node of positionedProcNodes) {
+      node.y = procCenterY;
+    }
+    procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
+    const rowProcBottom = rowProcStartY + maxProcHeight;
+    procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
+  } else {
+    // --- BRANCH CONTAINER: Standard (Row 1 = Process at TOP, Row 2 = Capabilities at BOTTOM) ---
+    procBoxTop = topCompartmentY;
+    const rowProcStartY = hasProc
+      ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
+      : procBoxTop;
+    let currX = originX + CONFIG.containerPaddingX;
+
+    for (const node of pNodes) {
+      const w = node.width || 140;
+      const h = node.height || 48;
+      maxProcHeight = Math.max(maxProcHeight, h);
+      positionedProcNodes.push({
+        ...node,
+        width: w,
+        height: h,
+        x: currX + w / 2,
+      });
+      currX += w + CONFIG.processGapX;
+    }
+    const procCenterY = rowProcStartY + maxProcHeight / 2;
+    for (const node of positionedProcNodes) {
+      node.y = procCenterY;
+    }
+    procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
+    const rowProcBottom = rowProcStartY + maxProcHeight;
+    procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
+
+    capBoxTop = hasProc ? procBoxBottom + CONFIG.interRowGapY : topCompartmentY;
+    domGrid = packGrid(domNodes, domBoxStartX, capBoxTop);
+    reuseBoxStartX = hasDom
+      ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+      : domBoxStartX;
+    reuseGrid = packGrid(reuseNodes, reuseBoxStartX, capBoxTop);
+
+    capContentWidth = (hasDom ? domGrid.width : 0) +
+                      (hasReuse ? reuseGrid.width : 0) +
+                      (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
+    capMaxHeight = Math.max(domGrid.height, reuseGrid.height);
+    capBoxBottom = hasCaps ? capBoxTop + capMaxHeight : capBoxTop;
+  }
+
+  const processSubgraphBox = hasProc ? {
     id: `${container.id}_PROC`,
-    x: originX + CONFIG.containerPaddingX + row1Width / 2,
+    x: originX + CONFIG.containerPaddingX + procContentWidth / 2,
     y: (procBoxTop + procBoxBottom) / 2,
-    width: row1Width + 2 * CONFIG.subgraphPaddingX,
+    width: procContentWidth + 2 * CONFIG.subgraphPaddingX,
     height: procBoxBottom - procBoxTop,
   } : null;
 
   const domainSubgraphBox = {
     id: `${container.id}_CAP_DOM`,
     x: domBoxStartX + domGrid.width / 2,
-    y: row2StartY + domGrid.height / 2,
+    y: capBoxTop + domGrid.height / 2,
     width: domGrid.width,
     height: domGrid.height,
   };
@@ -174,29 +219,29 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const reuseSubgraphBox = {
     id: `${container.id}_CAP_REUSE`,
     x: reuseBoxStartX + reuseGrid.width / 2,
-    y: row2StartY + reuseGrid.height / 2,
+    y: capBoxTop + reuseGrid.height / 2,
     width: reuseGrid.width,
     height: reuseGrid.height,
   };
 
   const capabilitiesSubgraphBox = {
     id: `${container.id}_CAP`,
-    x: domBoxStartX + row2Width / 2,
-    y: row2StartY + row2MaxHeight / 2,
-    width: row2Width,
-    height: row2MaxHeight,
+    x: domBoxStartX + capContentWidth / 2,
+    y: capBoxTop + capMaxHeight / 2,
+    width: capContentWidth,
+    height: capMaxHeight,
   };
 
-  const contentWidth = Math.max(row1Width, row2Width);
+  const contentWidth = Math.max(procContentWidth, capContentWidth);
   const containerWidth = contentWidth + 2 * CONFIG.containerPaddingX;
 
   let containerHeight = CONFIG.headerHeight + 2 * CONFIG.containerPaddingY;
-  if (hasRow1 && hasRow2) {
-    containerHeight += (CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY) + maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
-  } else if (hasRow1) {
+  if (hasProc && hasCaps) {
+    containerHeight += (CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY) + maxProcHeight + CONFIG.interRowGapY + capMaxHeight;
+  } else if (hasProc) {
     containerHeight += maxProcHeight;
-  } else if (hasRow2) {
-    containerHeight += row2MaxHeight;
+  } else if (hasCaps) {
+    containerHeight += capMaxHeight;
   }
 
   const ports = {};
@@ -238,9 +283,6 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
         }
       }
 
-      // Header avoidance for Row 0 and multi-row aisle entries:
-      // Subgraph header labels span horizontally across the center of subgraphBox:
-      // [subgraphBox.x - labelHalfWidth, subgraphBox.x + labelHalfWidth]
       const entryAnchorX = isMultiRow ? aisleX : node.x;
       const isHeaderColliding = Math.abs(entryAnchorX - subgraphBox.x) < 80;
       let shoulderLeftX = entryAnchorX;
@@ -263,11 +305,12 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
         }
       }
 
-      const headerClearY = row2StartY + CONFIG.subgraphHeaderHeight + (CONFIG.subgraphPaddingY / 2);
+      const headerClearY = capBoxTop + CONFIG.subgraphHeaderHeight + (CONFIG.subgraphPaddingY / 2);
+      const portBoundaryY = isCore ? capBoxBottom : capBoxTop;
 
       ports[node.id] = {
         x: node.x,
-        y: row2StartY,
+        y: portBoundaryY,
         subgraphId: subgraphBox.id,
         nodeId: node.id,
         row: node.row || 0,
@@ -647,11 +690,29 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
     const cProc = nodeList.find(n => n && n.id === `${c.id}_PROC`);
     const cCap = nodeList.find(n => n && (n.id === `${c.id}_CAP` || n.id === `${c.id}_CAPS`));
     if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
-      centerY = (cProc.y + (cProc.height || 48) / 2 + cCap.y - (cCap.height || 200) / 2) / 2;
+      if (cCap.y < cProc.y) {
+        // Core inverted: cCap at top, cProc at bottom
+        const capBottom = cCap.y + (cCap.height || 200) / 2;
+        const procTop = cProc.y - (cProc.height || 48) / 2;
+        centerY = (capBottom + procTop) / 2;
+      } else {
+        // Branch standard: cProc at top, cCap at bottom
+        const procBottom = cProc.y + (cProc.height || 48) / 2;
+        const capTop = cCap.y - (cCap.height || 200) / 2;
+        centerY = (procBottom + capTop) / 2;
+      }
     } else if (cProcNodes.length > 0 && cCapNodes.length > 0) {
-      const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
-      const capTop = Math.min(...cCapNodes.map(n => n.y - (n.height || 44) / 2));
-      centerY = (procBottom + capTop) / 2;
+      const minProcY = Math.min(...cProcNodes.map(n => n.y));
+      const minCapY = Math.min(...cCapNodes.map(n => n.y));
+      if (minCapY < minProcY) {
+        const capBottom = Math.max(...cCapNodes.map(n => n.y + (n.height || 44) / 2));
+        const procTop = Math.min(...cProcNodes.map(n => n.y - (n.height || 48) / 2));
+        centerY = (capBottom + procTop) / 2;
+      } else {
+        const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
+        const capTop = Math.min(...cCapNodes.map(n => n.y - (n.height || 44) / 2));
+        centerY = (procBottom + capTop) / 2;
+      }
     } else if (cProcNodes.length > 0) {
       const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
       centerY = procBottom + 28;

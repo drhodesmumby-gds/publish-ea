@@ -101,10 +101,11 @@ for (const e of wfEdges) {
   // Confirm horizontal segment routes in Inter-Row gutter (between process bottom and capability top)
   const cmsProc = layoutResult.nodes.CMS_PROC;
   const cmsCaps = layoutResult.nodes.CMS_CAPS || layoutResult.nodes.CMS_CAP;
-  const procBottom = cmsProc.y + cmsProc.height / 2 - 4;
-  const capTop = cmsCaps.y - cmsCaps.height / 2 + 4;
+  const isCore = layoutResult.nodes.CMS?.role === 'core';
+  const gutterMin = isCore ? (cmsCaps.y + cmsCaps.height / 2 - 4) : (cmsProc.y + cmsProc.height / 2 - 4);
+  const gutterMax = isCore ? (cmsProc.y - cmsProc.height / 2 + 4) : (cmsCaps.y - cmsCaps.height / 2 + 4);
   const gutterY = e.points[1].y;
-  assert.ok(gutterY >= procBottom && gutterY <= capTop, `Workflow edge ${e.id} gutterY=${gutterY} must route in Inter-Row gutter (${procBottom}-${capTop}px)`);
+  assert.ok(gutterY >= gutterMin && gutterY <= gutterMax, `Workflow edge ${e.id} gutterY=${gutterY} must route in Inter-Row gutter (${gutterMin}-${gutterMax}px)`);
   // Confirm confluent merge into destination x
   const lastPt = e.points[e.points.length - 1];
   assert.strictEqual(Math.round(lastPt.x), Math.round(layoutResult.nodes.cms_workflow.x), 'Workflow edge must enter cms_workflow anchor');

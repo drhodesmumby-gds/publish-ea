@@ -30,8 +30,8 @@ assert.ok(resultSingle.nodes.cms_reg.x !== undefined, 'Nodes must have assigned 
 assert.ok(resultSingle.nodes.cms_reg.y !== undefined, 'Nodes must have assigned Y coordinate');
 assert.strictEqual(resultSingle.nodes.cms_reg.y, resultSingle.nodes.cms_alloc.y, 'Process nodes in CMS must be collinear');
 assert.ok(resultSingle.nodes.cms_reg.x < resultSingle.nodes.cms_alloc.x, 'Process nodes must be ordered left-to-right');
-assert.ok(resultSingle.nodes.cms_wf.y > resultSingle.nodes.cms_reg.y, 'Capability node cms_wf must sit below process steps');
-assert.ok(resultSingle.nodes.notify.y > resultSingle.nodes.cms_reg.y, 'Capability node notify must sit below process steps');
+assert.ok(resultSingle.nodes.cms_wf.y < resultSingle.nodes.cms_reg.y, 'In Core container CMS, capability node cms_wf must sit above process steps');
+assert.ok(resultSingle.nodes.notify.y < resultSingle.nodes.cms_reg.y, 'In Core container CMS, capability node notify must sit above process steps');
 assert.ok(resultSingle.edges[0].points.length >= 2, 'Edges must have waypoints');
 
 // Subgraphs should be positioned
@@ -150,27 +150,40 @@ assert.ok(nodesMulti.cms_assess.x < nodesMulti.cms_determ.x, 'CMS step 3 < step 
 assert.ok(nodesMulti.pubrec_reg.x < nodesMulti.pubrec_publish.x, 'PUBREC steps must increase in X');
 assert.ok(nodesMulti.consult_notify.x < nodesMulti.consult_collate.x, 'CONSULT steps must increase in X');
 
-// 5. Capabilities sit strictly below process steps in their respective container
-const cmsMaxProcBottom = Math.max(
-  nodesMulti.cms_reg.y + nodesMulti.cms_reg.height / 2,
-  nodesMulti.cms_alloc.y + nodesMulti.cms_alloc.height / 2,
-  nodesMulti.cms_assess.y + nodesMulti.cms_assess.height / 2,
-  nodesMulti.cms_determ.y + nodesMulti.cms_determ.height / 2
+// 5. Facing Workflow Band: Core capabilities sit strictly above process steps, branch capabilities sit strictly below
+const cmsMaxCapBottom = Math.max(
+  nodesMulti.cms_wf.y + nodesMulti.cms_wf.height / 2,
+  nodesMulti.cms_conditions.y + nodesMulti.cms_conditions.height / 2,
+  nodesMulti.notify_dispatch.y + nodesMulti.notify_dispatch.height / 2,
+  nodesMulti.doc_mgmt.y + nodesMulti.doc_mgmt.height / 2
 );
-const cmsMinCapTop = Math.min(
-  nodesMulti.cms_wf.y - nodesMulti.cms_wf.height / 2,
-  nodesMulti.cms_conditions.y - nodesMulti.cms_conditions.height / 2,
-  nodesMulti.notify_dispatch.y - nodesMulti.notify_dispatch.height / 2,
-  nodesMulti.doc_mgmt.y - nodesMulti.doc_mgmt.height / 2
+const cmsMinProcTop = Math.min(
+  nodesMulti.cms_reg.y - nodesMulti.cms_reg.height / 2,
+  nodesMulti.cms_alloc.y - nodesMulti.cms_alloc.height / 2,
+  nodesMulti.cms_assess.y - nodesMulti.cms_assess.height / 2,
+  nodesMulti.cms_determ.y - nodesMulti.cms_determ.height / 2
 );
-assert.ok(cmsMinCapTop > cmsMaxProcBottom, 'CMS capabilities must sit strictly below CMS process steps');
+assert.ok(cmsMaxCapBottom < cmsMinProcTop, 'CMS capabilities must sit strictly above CMS process steps in core container');
 
-const portalMaxProcBottom = nodesMulti.portal_validate.y + nodesMulti.portal_validate.height / 2;
-const portalMinCapTop = Math.min(
-  nodesMulti.portal_forms.y - nodesMulti.portal_forms.height / 2,
-  nodesMulti.identity_access.y - nodesMulti.identity_access.height / 2
+const portalMaxCapBottom = Math.max(
+  nodesMulti.portal_forms.y + nodesMulti.portal_forms.height / 2,
+  nodesMulti.identity_access.y + nodesMulti.identity_access.height / 2
 );
-assert.ok(portalMinCapTop > portalMaxProcBottom, 'PORTAL capabilities must sit strictly below PORTAL process steps');
+const portalMinProcTop = Math.min(
+  nodesMulti.portal_sub.y - nodesMulti.portal_sub.height / 2,
+  nodesMulti.portal_validate.y - nodesMulti.portal_validate.height / 2
+);
+assert.ok(portalMaxCapBottom < portalMinProcTop, 'PORTAL capabilities must sit strictly above PORTAL process steps in core container');
+
+const consultMaxProcBottom = Math.max(
+  nodesMulti.consult_notify.y + nodesMulti.consult_notify.height / 2,
+  nodesMulti.consult_collate.y + nodesMulti.consult_collate.height / 2
+);
+const consultMinCapTop = Math.min(
+  nodesMulti.cons_rules.y - nodesMulti.cons_rules.height / 2,
+  nodesMulti.email_gateway.y - nodesMulti.email_gateway.height / 2
+);
+assert.ok(consultMinCapTop > consultMaxProcBottom, 'CONSULT capabilities must sit strictly below CONSULT process steps in branch container');
 
 // 6. Edge routing validation
 // Intra-process edge is horizontal 2-point line

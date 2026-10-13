@@ -37,13 +37,13 @@ for (let i = 1; i < result.processNodes.length; i++) {
   assert.ok(result.processNodes[i].x > result.processNodes[i - 1].x, 'Process nodes must increase in X');
 }
 
-// 3. Capabilities must sit strictly below the process row
-const maxProcBottom = Math.max(...result.processNodes.map(n => n.y + n.height / 2));
-const minCapTop = Math.min(
-  ...result.domainCapNodes.map(n => n.y - n.height / 2),
-  ...result.reuseCapNodes.map(n => n.y - n.height / 2)
+// 3. Capabilities must sit strictly above the process row in core containers
+const maxCapBottom = Math.max(
+  ...result.domainCapNodes.map(n => n.y + n.height / 2),
+  ...result.reuseCapNodes.map(n => n.y + n.height / 2)
 );
-assert.ok(minCapTop > maxProcBottom, 'Capabilities must sit strictly below process steps');
+const minProcTop = Math.min(...result.processNodes.map(n => n.y - n.height / 2));
+assert.ok(maxCapBottom < minProcTop, 'Capabilities must sit strictly above process steps in core container');
 
 // 4. Domain and Reusable capabilities must form two distinct horizontal compartments
 const maxDomainRight = Math.max(...result.domainCapNodes.map(n => n.x + n.width / 2));
@@ -167,5 +167,36 @@ assert.strictEqual(procResult.domainCapNodes.length, 0, 'Must have 0 domain cap 
 assert.strictEqual(procResult.reuseCapNodes.length, 0, 'Must have 0 reuse cap nodes');
 assert.strictEqual(procResult.label, 'Process Only', 'Label metadata must be preserved');
 assert.strictEqual(procResult.role, 'branch', 'Role metadata must be preserved');
+
+// --- Test Suite 6: Facing Workflow Band (Inverted Core vs Standard Branch Layout) ---
+{
+  const coreContainer = {
+    id: 'CMS',
+    role: 'core',
+    processNodes: [{ id: 'cms_reg', width: 120, height: 48, type: 'process' }],
+    domainCapNodes: [{ id: 'cms_policy', width: 120, height: 44, type: 'capability' }],
+    reuseCapNodes: [{ id: 'cms_wf', width: 120, height: 44, type: 'capability' }],
+  };
+  const branchContainer = {
+    id: 'CONSULT',
+    role: 'branch',
+    processNodes: [{ id: 'consult_pub', width: 120, height: 48, type: 'process' }],
+    domainCapNodes: [{ id: 'consult_rules', width: 120, height: 44, type: 'capability' }],
+    reuseCapNodes: [{ id: 'consult_notif', width: 120, height: 44, type: 'capability' }],
+  };
+
+  const coreMicro = computeContainerMicroLayout(coreContainer, { originX: 0, originY: 0 });
+  const branchMicro = computeContainerMicroLayout(branchContainer, { originX: 0, originY: 0 });
+
+  // Core (Tier 0) Inverted: Capabilities at TOP, Process at BOTTOM
+  const coreProcY = coreMicro.processNodes[0].y;
+  const coreCapY = coreMicro.domainCapNodes[0].y;
+  assert.ok(coreCapY < coreProcY, `In Core container, Capabilities (y=${coreCapY}) must sit ABOVE Process (y=${coreProcY})`);
+
+  // Branch (Tier 1) Standard: Process at TOP, Capabilities at BOTTOM
+  const branchProcY = branchMicro.processNodes[0].y;
+  const branchCapY = branchMicro.domainCapNodes[0].y;
+  assert.ok(branchProcY < branchCapY, `In Branch container, Process (y=${branchProcY}) must sit ABOVE Capabilities (y=${branchCapY})`);
+}
 
 console.log('✅ Task 2 micro-layout test passed!');
