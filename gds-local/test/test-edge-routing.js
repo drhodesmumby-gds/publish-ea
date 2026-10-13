@@ -557,5 +557,35 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.strictEqual(mockCapPath.parentElement.attributes['marker-end'], undefined, 'Parent group marker-end must be stripped');
 }
 
+// =========================================================================
+// Suite 12: Facing Process Row Inter-Tier Workflow Routing
+// =========================================================================
+{
+  const testNodes = {
+    // Core CMS: process step at bottom of Tier 0 (y = 350)
+    cms_alloc: { id: 'cms_alloc', x: 400, y: 350, width: 120, height: 48, containerId: 'CMS', type: 'process' },
+    CMS: { id: 'CMS', isGroup: true, x: 500, y: 200, width: 350, height: 400, role: 'core', tier: 0 },
+    // Branch CONSULT: process step at top of Tier 1 (y = 550)
+    consult_statutory: { id: 'consult_statutory', x: 450, y: 550, width: 120, height: 48, containerId: 'CONSULT', type: 'process' },
+    CONSULT: { id: 'CONSULT', isGroup: true, x: 450, y: 650, width: 350, height: 300, role: 'branch', tier: 1 },
+  };
+  const edges = [
+    { id: 'cross_tier_flow', start: 'cms_alloc', end: 'consult_statutory', type: 'inter_container' },
+  ];
+
+  const routed = routeMatrixEdges(edges, testNodes, {});
+  const e = routed.find(e => e.id === 'cross_tier_flow');
+  assert.ok(e, 'Edge must be routed');
+  // Must route directly through InterTier highway (y between 374 and 526) with vertical drop
+  const pStart = e.points[0];
+  const pEnd = e.points[e.points.length - 1];
+  assert.strictEqual(pStart.y, 350 + 24, 'Exits South of cms_alloc directly into InterTier gutter');
+  assert.strictEqual(pEnd.y, 550 - 24, 'Enters North of consult_statutory directly from InterTier gutter');
+  // Must have no side-gutter points (x coordinates remain between 390 and 460)
+  for (const pt of e.points) {
+    assert.ok(pt.x >= 390 && pt.x <= 460, `Edge must not detour through lateral container gutters: pt.x=${pt.x}`);
+  }
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
 
