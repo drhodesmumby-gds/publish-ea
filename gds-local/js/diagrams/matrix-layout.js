@@ -2151,7 +2151,7 @@ export class CorridorLaneManager {
     this.resolvedPitch = 16;
   }
 
-  registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false }) {
+  registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false, edgeType = null }) {
     if (!id || !Number.isFinite(start) || !Number.isFinite(end)) return;
     const minCoord = Math.min(start, end);
     const maxCoord = Math.max(start, end);
@@ -2163,6 +2163,7 @@ export class CorridorLaneManager {
       dstId,
       isFork: Boolean(isFork && srcId),
       isMerge: Boolean(isMerge && dstId),
+      edgeType,
     });
   }
 
@@ -2177,6 +2178,7 @@ export class CorridorLaneManager {
 
     // 1. Group segments by Confluence Keys
     // Segments that legitimately share a fork (same srcId) or merge (same dstId)
+    // Cross-type confluence is strictly banned: must share identical edgeType!
     const confluenceGroups = [];
     const visited = new Set();
 
@@ -2187,14 +2189,14 @@ export class CorridorLaneManager {
 
       if (seg.isFork) {
         for (const other of segList) {
-          if (!visited.has(other.id) && other.isFork && other.srcId === seg.srcId) {
+          if (!visited.has(other.id) && other.isFork && other.srcId === seg.srcId && other.edgeType === seg.edgeType) {
             group.push(other);
             visited.add(other.id);
           }
         }
       } else if (seg.isMerge) {
         for (const other of segList) {
-          if (!visited.has(other.id) && other.isMerge && other.dstId === seg.dstId) {
+          if (!visited.has(other.id) && other.isMerge && other.dstId === seg.dstId && other.edgeType === seg.edgeType) {
             group.push(other);
             visited.add(other.id);
           }
@@ -2518,6 +2520,7 @@ export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [
     minCrossDist = 12,
     endMargin = 8,
     vertMargin = 4,
+    cornerFillet = 0,
   } = options;
 
   if (!edge || !edge.points || edge.points.length < 2) return '';
@@ -2530,20 +2533,72 @@ export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [
   const points = edge.points;
   const round = (val) => Math.round(val * 10) / 10;
 
-  let d = `M ${round(points[0].x)} ${round(points[0].y)}`;
+  // 1. Simplify collinear adjacent points
+  const pts = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const prev = pts[pts.length - 1];
+    const curr = points[i];
+    const next = points[i + 1];
+    const isHorizCollinear = Math.abs(prev.y - curr.y) < 0.5 && Math.abs(curr.y - next.y) < 0.5;
+    const isVertCollinear = Math.abs(prev.x - curr.x) < 0.5 && Math.abs(curr.x - next.x) < 0.5;
+    if (!isHorizCollinear && !isVertCollinear) {
+      pts.push(curr);
+    }
+  }
+  pts.push(points[points.length - 1]);
+  if (pts.length < 2) return '';
 
-  for (let i = 0; i < points.length - 1; i++) {
-    const p1 = points[i];
-    const p2 = points[i + 1];
+  // 2. Compute effective fillet radii at interior corners
+  const numCorners = pts.length - 2;
+  const cornerInfo = [];
+  for (let i = 0; i < numCorners; i++) {
+    const pPrev = pts[i];
+    const pCurr = pts[i + 1];
+    const pNext = pts[i + 2];
+
+    const dInX = pCurr.x - pPrev.x;
+    const dInY = pCurr.y - pPrev.y;
+    const lenIn = Math.hypot(dInX, dInY);
+
+    const dOutX = pNext.x - pCurr.x;
+    const dOutY = pNext.y - pCurr.y;
+    const lenOut = Math.hypot(dOutX, dOutY);
+
+    const uInX = lenIn > 0 ? dInX / lenIn : 0;
+    const uInY = lenIn > 0 ? dInY / lenIn : 0;
+
+    const uOutX = lenOut > 0 ? dOutX / lenOut : 0;
+    const uOutY = lenOut > 0 ? dOutY / lenOut : 0;
+
+    const r = (cornerFillet > 0 && lenIn >= 4 && lenOut >= 4)
+      ? Math.min(cornerFillet, lenIn / 2, lenOut / 2)
+      : 0;
+
+    const tIn = { x: pCurr.x - r * uInX, y: pCurr.y - r * uInY };
+    const tOut = { x: pCurr.x + r * uOutX, y: pCurr.y + r * uOutY };
+
+    cornerInfo.push({ r, p: pCurr, tIn, tOut });
+  }
+
+  // 3. Build SVG path segment by segment
+  let d = `M ${round(pts[0].x)} ${round(pts[0].y)}`;
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+
+    const segStart = (i === 0) ? p1 : cornerInfo[i - 1].tOut;
+    const segEnd = (i === pts.length - 2) ? p2 : cornerInfo[i].tIn;
+
     const isHorizontal = Math.abs(p1.y - p2.y) < 0.5;
 
     if (isHorizontal) {
       const y = p1.y;
-      const x1 = p1.x;
-      const x2 = p2.x;
+      const x1 = segStart.x;
+      const x2 = segEnd.x;
       const minX = Math.min(x1, x2);
       const maxX = Math.max(x1, x2);
-      const isForward = x1 < x2;
+      const isForward = x1 <= x2;
 
       // Find interior crossings with vertical segments of other edges
       const crossings = [];
@@ -2589,7 +2644,15 @@ export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [
       }
       d += ` L ${round(x2)} ${round(y)}`;
     } else {
-      d += ` L ${round(p2.x)} ${round(p2.y)}`;
+      d += ` L ${round(segEnd.x)} ${round(segEnd.y)}`;
+    }
+
+    // If there is a corner at pts[i+1], append the fillet curve
+    if (i < pts.length - 2) {
+      const ci = cornerInfo[i];
+      if (ci.r >= 1) {
+        d += ` Q ${round(ci.p.x)} ${round(ci.p.y)} ${round(ci.tOut.x)} ${round(ci.tOut.y)}`;
+      }
     }
   }
 
@@ -2598,8 +2661,8 @@ export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [
 
 /**
  * Post-processes rendered Mermaid SVG to replace B-spline edge paths
- * with true orthogonal paths containing semicircular bridge hops
- * and deduplicating collinear trunks & taps.
+ * with true orthogonal paths containing semicircular bridge hops,
+ * directional curved fillets at turns, and dual-coded accessibility styling.
  */
 export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
   if (!svgElem) return { updatedCount: 0, totalEdges: 0 };
@@ -2652,14 +2715,30 @@ export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) 
       pathElem.setAttribute('stroke-linejoin', 'round');
       pathElem.setAttribute('stroke-linecap', 'round');
 
-      // Strip arrow markers for non-directional capability uses
-      if (edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses') {
-        pathElem.removeAttribute('marker-end');
-        pathElem.removeAttribute('marker-start');
-        const parentGroup = pathElem.closest('g.edgePath') || pathElem.parentElement;
+      // Dual-coded accessibility styling
+      const isCapUse = Boolean(edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses');
+      if (isCapUse) {
+        pathElem.setAttribute('class', ((pathElem.getAttribute && pathElem.getAttribute('class')) || '') + ' edge-capability-use');
+        if (pathElem.style) {
+          pathElem.style.stroke = '#505a5f';
+          pathElem.style.strokeWidth = '1.5px';
+          pathElem.style.strokeDasharray = '4 3';
+        }
+        if (typeof pathElem.removeAttribute === 'function') {
+          pathElem.removeAttribute('marker-end');
+          pathElem.removeAttribute('marker-start');
+        }
+        const parentGroup = (typeof pathElem.closest === 'function' ? pathElem.closest('g.edgePath') : null) || pathElem.parentElement;
         if (parentGroup && typeof parentGroup.removeAttribute === 'function') {
           parentGroup.removeAttribute('marker-end');
           parentGroup.removeAttribute('marker-start');
+        }
+      } else {
+        pathElem.setAttribute('class', ((pathElem.getAttribute && pathElem.getAttribute('class')) || '') + ' edge-workflow-step');
+        if (pathElem.style) {
+          pathElem.style.stroke = '#0b0c0c';
+          pathElem.style.strokeWidth = '2px';
+          pathElem.style.strokeDasharray = 'none';
         }
       }
 

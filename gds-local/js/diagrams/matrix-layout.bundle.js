@@ -44,45 +44,11 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   const domNodes = container.domainCapNodes || [];
   const reuseNodes = container.reuseCapNodes || [];
 
-  const hasRow1 = pNodes.length > 0;
+  const isCore = container.role === 'core';
+  const hasProc = pNodes.length > 0;
   const hasDom = domNodes.length > 0;
   const hasReuse = reuseNodes.length > 0;
-  const hasRow2 = hasDom || hasReuse;
-
-  // --- Row 1: Process Steps (Collinear horizontal) ---
-  // Container header clearance ensures process subgraph (_PROC) sits comfortably below container label
-  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
-  const procBoxTop = originY + containerHeaderClearance;
-  const row1StartY = hasRow1
-    ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
-    : procBoxTop;
-  let currX = originX + CONFIG.containerPaddingX;
-  const positionedProcNodes = [];
-  let maxProcHeight = 0;
-
-  for (const node of pNodes) {
-    const w = node.width || 140;
-    const h = node.height || 48;
-    maxProcHeight = Math.max(maxProcHeight, h);
-    positionedProcNodes.push({
-      ...node,
-      width: w,
-      height: h,
-      x: currX + w / 2,
-    });
-    currX += w + CONFIG.processGapX;
-  }
-
-  const procCenterY = row1StartY + maxProcHeight / 2;
-  for (const node of positionedProcNodes) {
-    node.y = procCenterY;
-  }
-  const row1Width = hasRow1 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
-  const row1Bottom = row1StartY + maxProcHeight;
-  const procBoxBottom = hasRow1 ? row1Bottom + CONFIG.subgraphPaddingY : procBoxTop;
-
-  // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
-  const row2StartY = hasRow1 ? procBoxBottom + CONFIG.interRowGapY : procBoxTop;
+  const hasCaps = hasDom || hasReuse;
 
   function packGrid(nodes, startX, startY, customCols = null) {
     if (nodes.length === 0) {
@@ -143,31 +109,147 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
     return { nodes: positioned, width: gridW, height: gridH, colWidths, numCols: cols, numRows, startX, startY };
   }
 
+  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
+  const topCompartmentY = originY + containerHeaderClearance;
   const domBoxStartX = originX + CONFIG.containerPaddingX;
-  const domGrid = packGrid(domNodes, domBoxStartX, row2StartY);
 
-  const reuseBoxStartX = hasDom
-    ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
-    : domBoxStartX;
-  const reuseGrid = packGrid(reuseNodes, reuseBoxStartX, row2StartY);
+  let currX = originX + CONFIG.containerPaddingX;
+  const positionedProcNodes = [];
+  let maxProcHeight = 0;
 
-  const row2Width = (hasDom ? domGrid.width : 0) +
-                    (hasReuse ? reuseGrid.width : 0) +
-                    (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
-  const row2MaxHeight = Math.max(domGrid.height, reuseGrid.height);
+  for (const node of pNodes) {
+    const w = node.width || 140;
+    const h = node.height || 48;
+    maxProcHeight = Math.max(maxProcHeight, h);
+    positionedProcNodes.push({
+      ...node,
+      width: w,
+      height: h,
+      x: currX + w / 2,
+    });
+    currX += w + CONFIG.processGapX;
+  }
+  const procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
 
-  const processSubgraphBox = hasRow1 ? {
+  // Barycentric capability alignment (minimize edge crossings)
+  const edges = Array.isArray(container.edges)
+    ? container.edges
+    : (Array.isArray(container.relationships)
+      ? container.relationships
+      : ((typeof window !== 'undefined' && window.DM_DATA?.relationships) ||
+         (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.relationships) || []));
+
+  const procXMap = new Map(positionedProcNodes.map(p => [p.id, p.x]));
+
+  function getBarycentricX(capNode, defaultIdx) {
+    const capId = capNode.id;
+    const callerXs = [];
+    for (const e of edges) {
+      if (!e) continue;
+      const srcId = e.start || e.from;
+      const dstId = e.end || e.to;
+      if (dstId === capId || dstId === `${container.id}_${capId}` || (typeof capId === 'string' && capId.endsWith(`_${dstId}`))) {
+        if (procXMap.has(srcId)) {
+          callerXs.push(procXMap.get(srcId));
+        }
+      }
+    }
+    if (callerXs.length > 0) {
+      const sum = callerXs.reduce((a, b) => a + b, 0);
+      return sum / callerXs.length;
+    }
+    return originX + 10000 + defaultIdx;
+  }
+
+  const sortedDomNodes = [...domNodes].map((node, idx) => ({
+    node,
+    idx,
+    bx: getBarycentricX(node, idx)
+  })).sort((a, b) => {
+    if (Math.abs(a.bx - b.bx) > 0.001) return a.bx - b.bx;
+    return a.idx - b.idx;
+  }).map(item => item.node);
+
+  const sortedReuseNodes = [...reuseNodes].map((node, idx) => ({
+    node,
+    idx,
+    bx: getBarycentricX(node, idx)
+  })).sort((a, b) => {
+    if (Math.abs(a.bx - b.bx) > 0.001) return a.bx - b.bx;
+    return a.idx - b.idx;
+  }).map(item => item.node);
+
+  let domGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
+  let reuseGrid = { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
+  let procBoxTop = 0, procBoxBottom = 0;
+  let capBoxTop = 0, capBoxBottom = 0, capContentWidth = 0, capMaxHeight = 0, reuseBoxStartX = domBoxStartX;
+
+  if (isCore) {
+    // --- CORE CONTAINER: Inverted (Row 1 = Capabilities at TOP, Row 2 = Process at BOTTOM) ---
+    capBoxTop = topCompartmentY;
+    domGrid = packGrid(sortedDomNodes, domBoxStartX, capBoxTop);
+    reuseBoxStartX = hasDom
+      ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+      : domBoxStartX;
+    reuseGrid = packGrid(sortedReuseNodes, reuseBoxStartX, capBoxTop);
+
+    capContentWidth = (hasDom ? domGrid.width : 0) +
+                      (hasReuse ? reuseGrid.width : 0) +
+                      (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
+    capMaxHeight = Math.max(domGrid.height, reuseGrid.height);
+    capBoxBottom = hasCaps ? capBoxTop + capMaxHeight : capBoxTop;
+
+    procBoxTop = hasCaps ? capBoxBottom + CONFIG.interRowGapY : topCompartmentY;
+    const rowProcStartY = hasProc
+      ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
+      : procBoxTop;
+
+    const procCenterY = rowProcStartY + maxProcHeight / 2;
+    for (const node of positionedProcNodes) {
+      node.y = procCenterY;
+    }
+    const rowProcBottom = rowProcStartY + maxProcHeight;
+    procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
+  } else {
+    // --- BRANCH CONTAINER: Standard (Row 1 = Process at TOP, Row 2 = Capabilities at BOTTOM) ---
+    procBoxTop = topCompartmentY;
+    const rowProcStartY = hasProc
+      ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
+      : procBoxTop;
+
+    const procCenterY = rowProcStartY + maxProcHeight / 2;
+    for (const node of positionedProcNodes) {
+      node.y = procCenterY;
+    }
+    const rowProcBottom = rowProcStartY + maxProcHeight;
+    procBoxBottom = hasProc ? rowProcBottom + CONFIG.subgraphPaddingY : procBoxTop;
+
+    capBoxTop = hasProc ? procBoxBottom + CONFIG.interRowGapY : topCompartmentY;
+    domGrid = packGrid(sortedDomNodes, domBoxStartX, capBoxTop);
+    reuseBoxStartX = hasDom
+      ? domBoxStartX + domGrid.width + CONFIG.capSubgraphsGapX
+      : domBoxStartX;
+    reuseGrid = packGrid(sortedReuseNodes, reuseBoxStartX, capBoxTop);
+
+    capContentWidth = (hasDom ? domGrid.width : 0) +
+                      (hasReuse ? reuseGrid.width : 0) +
+                      (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
+    capMaxHeight = Math.max(domGrid.height, reuseGrid.height);
+    capBoxBottom = hasCaps ? capBoxTop + capMaxHeight : capBoxTop;
+  }
+
+  const processSubgraphBox = hasProc ? {
     id: `${container.id}_PROC`,
-    x: originX + CONFIG.containerPaddingX + row1Width / 2,
+    x: originX + CONFIG.containerPaddingX + procContentWidth / 2,
     y: (procBoxTop + procBoxBottom) / 2,
-    width: row1Width + 2 * CONFIG.subgraphPaddingX,
+    width: procContentWidth + 2 * CONFIG.subgraphPaddingX,
     height: procBoxBottom - procBoxTop,
   } : null;
 
   const domainSubgraphBox = {
     id: `${container.id}_CAP_DOM`,
     x: domBoxStartX + domGrid.width / 2,
-    y: row2StartY + domGrid.height / 2,
+    y: capBoxTop + domGrid.height / 2,
     width: domGrid.width,
     height: domGrid.height,
   };
@@ -175,37 +257,39 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   const reuseSubgraphBox = {
     id: `${container.id}_CAP_REUSE`,
     x: reuseBoxStartX + reuseGrid.width / 2,
-    y: row2StartY + reuseGrid.height / 2,
+    y: capBoxTop + reuseGrid.height / 2,
     width: reuseGrid.width,
     height: reuseGrid.height,
   };
 
   const capabilitiesSubgraphBox = {
     id: `${container.id}_CAP`,
-    x: domBoxStartX + row2Width / 2,
-    y: row2StartY + row2MaxHeight / 2,
-    width: row2Width,
-    height: row2MaxHeight,
+    x: domBoxStartX + capContentWidth / 2,
+    y: capBoxTop + capMaxHeight / 2,
+    width: capContentWidth,
+    height: capMaxHeight,
   };
 
-  const contentWidth = Math.max(row1Width, row2Width);
+  const contentWidth = Math.max(procContentWidth, capContentWidth);
   const containerWidth = contentWidth + 2 * CONFIG.containerPaddingX;
 
   let containerHeight = CONFIG.headerHeight + 2 * CONFIG.containerPaddingY;
-  if (hasRow1 && hasRow2) {
-    containerHeight += (CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY) + maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
-  } else if (hasRow1) {
+  if (hasProc && hasCaps) {
+    containerHeight += (CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY) + maxProcHeight + CONFIG.interRowGapY + capMaxHeight;
+  } else if (hasProc) {
     containerHeight += maxProcHeight;
-  } else if (hasRow2) {
-    containerHeight += row2MaxHeight;
+  } else if (hasCaps) {
+    containerHeight += capMaxHeight;
   }
 
   const ports = {};
 
   function computeGridPorts(grid, subgraphBox, startX) {
     const cols = grid.numCols || 1;
+    const numRows = grid.numRows || 1;
+
     for (const node of grid.nodes) {
-      const isMultiRow = (node.row || 0) > 0;
+      const isMultiRow = isCore ? ((node.row || 0) < numRows - 1) : ((node.row || 0) > 0);
       const c = node.col || 0;
       let aisleX;
       let targetX = node.x;
@@ -229,21 +313,29 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
 
       let intraRowGapY;
       if (isMultiRow) {
-        const aboveNode = grid.nodes.find(n => n.col === node.col && n.row === node.row - 1);
-        if (aboveNode) {
-          const aboveBottom = aboveNode.y + (aboveNode.height || 44) / 2;
-          const currentTop = node.y - (node.height || 44) / 2;
-          intraRowGapY = (aboveBottom + currentTop) / 2;
+        if (isCore) {
+          const belowNode = grid.nodes.find(n => n.col === node.col && n.row === node.row + 1);
+          if (belowNode) {
+            const currentBottom = node.y + (node.height || 44) / 2;
+            const belowTop = belowNode.y - (belowNode.height || 44) / 2;
+            intraRowGapY = (currentBottom + belowTop) / 2;
+          } else {
+            intraRowGapY = node.y + (node.height || 44) / 2 + CONFIG.capGridGapY / 2;
+          }
         } else {
-          intraRowGapY = node.y - (node.height || 44) / 2 - CONFIG.capGridGapY / 2;
+          const aboveNode = grid.nodes.find(n => n.col === node.col && n.row === node.row - 1);
+          if (aboveNode) {
+            const aboveBottom = aboveNode.y + (aboveNode.height || 44) / 2;
+            const currentTop = node.y - (node.height || 44) / 2;
+            intraRowGapY = (aboveBottom + currentTop) / 2;
+          } else {
+            intraRowGapY = node.y - (node.height || 44) / 2 - CONFIG.capGridGapY / 2;
+          }
         }
       }
 
-      // Header avoidance for Row 0 and multi-row aisle entries:
-      // Subgraph header labels span horizontally across the center of subgraphBox:
-      // [subgraphBox.x - labelHalfWidth, subgraphBox.x + labelHalfWidth]
       const entryAnchorX = isMultiRow ? aisleX : node.x;
-      const isHeaderColliding = Math.abs(entryAnchorX - subgraphBox.x) < 80;
+      const isHeaderColliding = !isCore && (Math.abs(entryAnchorX - subgraphBox.x) < 80);
       let shoulderLeftX = entryAnchorX;
       let shoulderRightX = entryAnchorX;
 
@@ -264,16 +356,17 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
         }
       }
 
-      const headerClearY = row2StartY + CONFIG.subgraphHeaderHeight + (CONFIG.subgraphPaddingY / 2);
+      const headerClearY = capBoxTop + CONFIG.subgraphHeaderHeight + (CONFIG.subgraphPaddingY / 2);
+      const portBoundaryY = isCore ? capBoxBottom : capBoxTop;
 
       ports[node.id] = {
         x: node.x,
-        y: row2StartY,
+        y: portBoundaryY,
         subgraphId: subgraphBox.id,
         nodeId: node.id,
         row: node.row || 0,
         col: node.col || 0,
-        entryType: isMultiRow ? 'aisle' : 'top',
+        entryType: isMultiRow ? 'aisle' : (isCore ? 'bottom' : 'top'),
         aisleX,
         targetX,
         intraRowGapY,
@@ -648,11 +741,29 @@ function createDiagramCorridors(containers = [], allNodes = []) {
     const cProc = nodeList.find(n => n && n.id === `${c.id}_PROC`);
     const cCap = nodeList.find(n => n && (n.id === `${c.id}_CAP` || n.id === `${c.id}_CAPS`));
     if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
-      centerY = (cProc.y + (cProc.height || 48) / 2 + cCap.y - (cCap.height || 200) / 2) / 2;
+      if (cCap.y < cProc.y) {
+        // Core inverted: cCap at top, cProc at bottom
+        const capBottom = cCap.y + (cCap.height || 200) / 2;
+        const procTop = cProc.y - (cProc.height || 48) / 2;
+        centerY = (capBottom + procTop) / 2;
+      } else {
+        // Branch standard: cProc at top, cCap at bottom
+        const procBottom = cProc.y + (cProc.height || 48) / 2;
+        const capTop = cCap.y - (cCap.height || 200) / 2;
+        centerY = (procBottom + capTop) / 2;
+      }
     } else if (cProcNodes.length > 0 && cCapNodes.length > 0) {
-      const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
-      const capTop = Math.min(...cCapNodes.map(n => n.y - (n.height || 44) / 2));
-      centerY = (procBottom + capTop) / 2;
+      const minProcY = Math.min(...cProcNodes.map(n => n.y));
+      const minCapY = Math.min(...cCapNodes.map(n => n.y));
+      if (minCapY < minProcY) {
+        const capBottom = Math.max(...cCapNodes.map(n => n.y + (n.height || 44) / 2));
+        const procTop = Math.min(...cProcNodes.map(n => n.y - (n.height || 48) / 2));
+        centerY = (capBottom + procTop) / 2;
+      } else {
+        const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
+        const capTop = Math.min(...cCapNodes.map(n => n.y - (n.height || 44) / 2));
+        centerY = (procBottom + capTop) / 2;
+      }
     } else if (cProcNodes.length > 0) {
       const procBottom = Math.max(...cProcNodes.map(n => n.y + (n.height || 48) / 2));
       centerY = procBottom + 28;
@@ -753,6 +864,32 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const gutterEastOfCms = cms && pubrec
     ? (cms.x + (cms.width || 700) / 2 + pubrec.x - (pubrec.width || 450) / 2) / 2
     : (cms ? cms.x + (cms.width || 700) / 2 + 24 : 0);
+
+  const isCoreContainer = (cid) => {
+    if (!cid) return false;
+    const c = containers.find(x => x && x.id === cid);
+    if (c) return c.role === 'core' || c.tier === 0;
+    return ['PORTAL', 'CMS', 'PUBREC'].includes(cid);
+  };
+
+  const isContainerInverted = (cid) => {
+    if (!cid) return false;
+    const c = containers.find(x => x && x.id === cid);
+    const cProc = allNodes.find(n => n && n.id === `${cid}_PROC`);
+    const cCap = allNodes.find(n => n && (n.id === `${cid}_CAP` || n.id === `${cid}_CAPS`));
+    if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
+      return cCap.y < cProc.y;
+    }
+    const cProcNodes = allNodes.filter(n => n && n.containerId === cid && (n.type === 'process' || !n.type));
+    const cCapNodes = allNodes.filter(n => n && n.containerId === cid && (n.type === 'capability' || n.type === 'domain' || n.type === 'reusable'));
+    if (cProcNodes.length > 0 && cCapNodes.length > 0) {
+      const minProcY = Math.min(...cProcNodes.map(n => n.y));
+      const minCapY = Math.min(...cCapNodes.map(n => n.y));
+      return minCapY < minProcY;
+    }
+    if (c) return (c.role === 'core' || c.tier === 0);
+    return ['PORTAL', 'CMS', 'PUBREC'].includes(cid);
+  };
 
   const cmsProc = getItem(nodeMap, 'CMS_PROC');
   const cmsCap = getItem(nodeMap, 'CMS_CAP') || getItem(nodeMap, 'CMS_CAPS');
@@ -885,6 +1022,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
 
     if (edgeType === 'capability_use') {
       const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
+      const isCore = isCoreContainer(containerId);
       let interRow = corridors.interRowCorridors.get(containerId);
       if (!interRow) {
         interRow = new CorridorLaneManager({ direction: 'horizontal', name: `InterRow_${containerId}` });
@@ -893,7 +1031,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const rawPort = getItem(portMap, dst.id);
       const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
         ? rawPort
-        : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
+        : { x: dst.x, y: isCore ? (dst.y + dstH / 2 + 16) : (dst.y - dstH / 2 - 16), entryType: isCore ? 'bottom' : 'top' };
       const hasAisle = port.entryType === 'aisle' && Number.isFinite(port.aisleX) && Number.isFinite(port.targetX);
       const entryAnchorX = hasAisle ? port.aisleX : dst.x;
       let targetEntryX = hasAisle ? port.aisleX : port.x;
@@ -920,14 +1058,11 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         }
         const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
           ? port.intraRowGapY
-          : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
-        const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
-          ? port.headerClearY
-          : port.y;
-        const aisleStartY = port.headerBypass ? clearY : port.y;
+          : (isCore ? (dst.y + dstH / 2 + 12) : (dst.y - dstH / 2 - 12));
+        const interRowCenter = corridors.interRowCenters.get(containerId) ?? (isCore ? (src.y - srcH / 2 - 20) : (src.y + srcH / 2 + 20));
         aisleMgr.registerSegment({
           id: edgeKey,
-          start: aisleStartY,
+          start: interRowCenter,
           end: intraRowY,
           dstId: dst.id,
           isMerge: true,
@@ -942,7 +1077,9 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const excludePair = new Set([src.id, dst.id]);
 
       if (hasTiers && src.x >= minContainerX - 20 && dst.x >= minContainerX - 20 && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
-        corridors.northHighway.registerSegment({
+        // Forward process bypass on Tier 0 Core containers (e.g. cms_determ -> pubrec_register)
+        // Uses interTierHighway below process rows (NOT northHighway!)
+        corridors.interTierHighway.registerSegment({
           id: edgeKey,
           start: src.x,
           end: dst.x,
@@ -970,101 +1107,34 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         });
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system
-        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY, excludePair)) {
-          corridors.northHighway.registerSegment({
-            id: edgeKey,
-            start: src.x,
-            end: corridors.westGutterCenterX,
-          });
-          corridors.westGutter.registerSegment({
-            id: edgeKey,
-            start: topHighwayY,
-            end: dst.y,
-          });
-        } else {
-          const egressY = cmsInterRowY || corridors.interTierCenterY;
-          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          if (gutterMgr) {
-            gutterMgr.registerSegment({
-              id: edgeKey,
-              start: egressY,
-              end: corridors.interTierCenterY,
-            });
-          }
-          corridors.interTierHighway.registerSegment({
-            id: edgeKey,
-            start: gutCenterX,
-            end: corridors.westGutterCenterX,
-          });
-          corridors.westGutter.registerSegment({
-            id: edgeKey,
-            start: corridors.interTierCenterY,
-            end: dst.y,
-          });
-        }
+        const isCore = src.containerId ? isCoreContainer(src.containerId) : (src.y < tier0Bottom);
+        const egressY = isCore ? (src.y + srcH / 2) : (src.y - srcH / 2);
+        corridors.interTierHighway.registerSegment({
+          id: edgeKey,
+          start: src.x,
+          end: corridors.westGutterCenterX,
+        });
+        corridors.westGutter.registerSegment({
+          id: edgeKey,
+          start: corridors.interTierCenterY,
+          end: dst.y,
+        });
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
-        // Tier 0 Core -> Tier 1 Branch
-        if (!isVerticalBlocked(src.x, src.y + srcH / 2, corridors.interTierCenterY, excludePair)) {
-          corridors.interTierHighway.registerSegment({
-            id: edgeKey,
-            start: src.x,
-            end: dst.x,
-          });
-        } else {
-          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          corridors.northHighway.registerSegment({
-            id: edgeKey,
-            start: src.x,
-            end: gutCenterX,
-          });
-          if (gutterMgr) {
-            gutterMgr.registerSegment({
-              id: edgeKey,
-              start: topHighwayY,
-              end: corridors.interTierCenterY,
-            });
-          }
-          corridors.interTierHighway.registerSegment({
-            id: edgeKey,
-            start: gutCenterX,
-            end: dst.x,
-          });
-        }
+        // Tier 0 Core -> Tier 1 Branch (facing process rows across InterTierHighway)
+        corridors.interTierHighway.registerSegment({
+          id: edgeKey,
+          start: src.x,
+          end: dst.x,
+        });
       } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
-        // Tier 1 Branch -> Tier 0 Core
-        if (!isVerticalBlocked(dst.x, corridors.interTierCenterY, dst.y + dstH / 2, excludePair)) {
-          corridors.interTierHighway.registerSegment({
-            id: edgeKey,
-            start: src.x,
-            end: dst.x,
-            dstId: dst.id,
-            isMerge: true,
-          });
-        } else {
-          const defaultGutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          corridors.interTierHighway.registerSegment({
-            id: edgeKey,
-            start: src.x,
-            end: gutCenterX,
-          });
-          if (gutterMgr) {
-            gutterMgr.registerSegment({
-              id: edgeKey,
-              start: corridors.interTierCenterY,
-              end: topHighwayY,
-            });
-          }
-          corridors.northHighway.registerSegment({
-            id: edgeKey,
-            start: gutCenterX,
-            end: dst.x,
-            dstId: dst.id,
-            isMerge: true,
-          });
-        }
+        // Tier 1 Branch -> Tier 0 Core (facing process rows across InterTierHighway)
+        corridors.interTierHighway.registerSegment({
+          id: edgeKey,
+          start: src.x,
+          end: dst.x,
+          dstId: dst.id,
+          isMerge: true,
+        });
       }
     }
   }
@@ -1145,8 +1215,9 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endX = dst.x - dstW / 2;
       const endY = dst.y;
       if (isHorizontalBlocked(startY, startX, endX, excludePair)) {
-        // Intermediate sibling nodes exist: arch above the process row to avoid piercing them
-        const archY = src.y - srcH / 2 - 14;
+        // Intermediate sibling nodes exist: arch to avoid piercing them
+        const isInverted = isContainerInverted(src.containerId);
+        const archY = isInverted ? (src.y + srcH / 2 + 14) : (src.y - srcH / 2 - 14);
         const dx = startX <= endX ? 8 : -8;
         routedEdges.push({
           ...edge,
@@ -1171,72 +1242,76 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       }
     } else if (edgeType === 'capability_use') {
       const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
+      const isInverted = isContainerInverted(containerId);
       const interRow = corridors.interRowCorridors.get(containerId);
       const rawPort = getItem(portMap, dst.id);
       const port = (rawPort && Number.isFinite(rawPort.x) && Number.isFinite(rawPort.y))
         ? rawPort
-        : { x: dst.x, y: dst.y - dstH / 2 - 16, entryType: 'top' };
+        : { x: dst.x, y: isInverted ? (dst.y + dstH / 2 + 16) : (dst.y - dstH / 2 - 16), entryType: isInverted ? 'bottom' : 'top' };
 
-      const interRowCenter = corridors.interRowCenters.get(containerId) ?? ((src.y + srcH / 2 + port.y) / 2);
+      const interRowCenter = corridors.interRowCenters.get(containerId) ?? (isInverted ? (src.y - srcH / 2 - 20) : (src.y + srcH / 2 + 20));
       const interRowY = interRow ? interRow.getCoordinate(edgeKey, interRowCenter) : interRowCenter;
+
+      const srcDepartureY = isInverted ? (src.y - srcH / 2) : (src.y + srcH / 2);
+      const dstAnchorY = (port.entryType === 'bottom' || isInverted) ? (dst.y + dstH / 2) : (dst.y - dstH / 2);
 
       let points;
       if (port.entryType === 'aisle' && Number.isFinite(port.targetX) && Number.isFinite(port.aisleX)) {
-        // Multi-row capability grid: route via central aisle, turn in intra-row gap, into North port
+        // Multi-row capability grid: route via central aisle, turn in intra-row gap, into North/South port
         const aisleKey = `${port.subgraphId}_${Math.round(port.aisleX)}`;
         const aisleMgr = (port.subgraphId && corridors.centralAisles.get(aisleKey)) ||
                          (port.subgraphId && corridors.centralAisles.get(port.subgraphId));
         const aisleX = aisleMgr ? aisleMgr.getCoordinate(edgeKey, port.aisleX) : port.aisleX;
         const intraRowY = (port.intraRowGapY !== undefined && Number.isFinite(port.intraRowGapY))
           ? port.intraRowGapY
-          : (dst.y - dstH / 2 - (CONFIG.capGridGapY || 24) / 2);
-        if (port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
+          : (isInverted ? (dst.y + dstH / 2 + 12) : (dst.y - dstH / 2 - 12));
+        if (!isInverted && port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
           const entryX = src.x <= aisleX ? port.shoulderLeftX : port.shoulderRightX;
           const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
             ? port.headerClearY
             : (port.y + 36);
           points = [
-            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: srcDepartureY },
             { x: src.x, y: interRowY },
             { x: entryX, y: interRowY },
             { x: entryX, y: clearY },
             { x: aisleX, y: clearY },
             { x: aisleX, y: intraRowY },
             { x: dst.x, y: intraRowY },
-            { x: dst.x, y: dst.y - dstH / 2 },
+            { x: dst.x, y: dstAnchorY },
           ];
         } else {
           points = [
-            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: srcDepartureY },
             { x: src.x, y: interRowY },
             { x: aisleX, y: interRowY },
             { x: aisleX, y: intraRowY },
             { x: dst.x, y: intraRowY },
-            { x: dst.x, y: dst.y - dstH / 2 },
+            { x: dst.x, y: dstAnchorY },
           ];
         }
       } else {
-        // Top-row capability: route via shoulder bypass if header labels collide, else direct vertical drop
-        if (port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
+        // Direct entry: route via shoulder bypass if header labels collide, else direct vertical drop
+        if (!isInverted && port.headerBypass && Number.isFinite(port.shoulderLeftX) && Number.isFinite(port.shoulderRightX)) {
           const entryX = src.x <= dst.x ? port.shoulderLeftX : port.shoulderRightX;
           const clearY = (port.headerClearY !== undefined && Number.isFinite(port.headerClearY))
             ? port.headerClearY
             : (port.y + 36);
           points = [
-            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: srcDepartureY },
             { x: src.x, y: interRowY },
             { x: entryX, y: interRowY },
             { x: entryX, y: clearY },
             { x: dst.x, y: clearY },
-            { x: dst.x, y: dst.y - dstH / 2 },
+            { x: dst.x, y: dstAnchorY },
           ];
         } else {
           points = [
-            { x: src.x, y: src.y + srcH / 2 },
+            { x: src.x, y: srcDepartureY },
             { x: src.x, y: interRowY },
             { x: port.x, y: interRowY },
             { x: port.x, y: port.y },
-            { x: dst.x, y: dst.y - dstH / 2 },
+            { x: dst.x, y: dstAnchorY },
           ];
         }
       }
@@ -1257,18 +1332,19 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       let points;
       if (hasTiers && src.x >= minContainerX - 20 && dst.x >= minContainerX - 20 && src.y < tier0Bottom && dst.y < tier0Bottom && (isHorizontalBlocked(src.y, startX, endX, excludePair) || isHorizontalBlocked(dst.y, startX, endX, excludePair))) {
         // Blocked by intermediate nodes on Tier 0 (e.g. cms_determ -> pubrec_register)
-        // Route via top highway over intermediate nodes
-        const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
+        // Route via interTierHighway below process rows (in Core containers, process rows sit at the bottom)
+        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
         points = [
-          { x: src.x, y: src.y - srcH / 2 },
+          { x: src.x, y: src.y + srcH / 2 },
           { x: src.x, y: highwayY },
           { x: dst.x, y: highwayY },
-          { x: dst.x, y: dst.y - dstH / 2 },
+          { x: dst.x, y: dst.y + dstH / 2 },
         ];
       } else if (startY === endY) {
         if (src.containerId && dst.containerId && src.containerId === dst.containerId && isHorizontalBlocked(startY, startX, endX, excludePair)) {
-          // Intermediate sibling nodes exist within container: arch above to avoid piercing them
-          const archY = src.y - srcH / 2 - 14;
+          // Intermediate sibling nodes exist within container: arch to avoid piercing them
+          const isInverted = isContainerInverted(src.containerId);
+          const archY = isInverted ? (src.y + srcH / 2 + 14) : (src.y - srcH / 2 - 14);
           const dx = isForward ? 8 : -8;
           points = [
             { x: startX, y: startY },
@@ -1309,87 +1385,34 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
         const westGutterX = corridors.westGutter.getCoordinate(edgeKey, corridors.westGutterCenterX);
-        if (!isVerticalBlocked(src.x, src.y - srcH / 2, topHighwayY, excludePair)) {
-          // Top half (Process row): route via topHighwayY above all containers!
-          const highwayY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
-          points = [
-            { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: highwayY },
-            { x: westGutterX, y: highwayY },
-            { x: westGutterX, y: dst.y },
-            { x: dst.x + dstW / 2, y: dst.y },
-          ];
-        } else {
-          // Lower capability (e.g. CMS_gis): route via inter-row channel to container gutter, down to interTierY!
-          const egressY = cmsInterRowY || corridors.interTierCenterY;
-          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
-          const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
-          points = [
-            { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: egressY },
-            { x: gutterX, y: egressY },
-            { x: gutterX, y: highwayY },
-            { x: westGutterX, y: highwayY },
-            { x: westGutterX, y: dst.y },
-            { x: dst.x + dstW / 2, y: dst.y },
-          ];
-        }
+        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
+        const isInverted = isContainerInverted(src.containerId);
+        const egressY = isInverted ? (src.y + srcH / 2) : (src.y - srcH / 2);
+        points = [
+          { x: src.x, y: egressY },
+          { x: src.x, y: highwayY },
+          { x: westGutterX, y: highwayY },
+          { x: westGutterX, y: dst.y },
+          { x: dst.x + dstW / 2, y: dst.y },
+        ];
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
-        // Tier 0 Core -> Tier 1 Branch (e.g. cms_alloc -> consult_statutory, cms_conditions -> enforce_investigate)
+        // Tier 0 Core -> Tier 1 Branch (facing process rows across InterTierHighway)
         const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
-        if (!isVerticalBlocked(src.x, src.y + srcH / 2, corridors.interTierCenterY, excludePair)) {
-          // Direct vertical drop to interTierY and down to dst North port
-          points = [
-            { x: src.x, y: src.y + srcH / 2 },
-            { x: src.x, y: highwayY },
-            { x: dst.x, y: highwayY },
-            { x: dst.x, y: dst.y - dstH / 2 },
-          ];
-        } else {
-          // Blocked by Row 2 capabilities below (e.g. cms_alloc has delegation_scheme below it)!
-          // Route via topHighwayY, inter-container gutter, and interTierY
-          const defaultGutterX = (src.x < (cms ? cms.x : dst.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
-          const northY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
-          points = [
-            { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: northY },
-            { x: gutterX, y: northY },
-            { x: gutterX, y: highwayY },
-            { x: dst.x, y: highwayY },
-            { x: dst.x, y: dst.y - dstH / 2 },
-          ];
-        }
+        points = [
+          { x: src.x, y: src.y + srcH / 2 },
+          { x: src.x, y: highwayY },
+          { x: dst.x, y: highwayY },
+          { x: dst.x, y: dst.y - dstH / 2 },
+        ];
       } else if (hasTiers && src.y > tier0Bottom - 20 && dst.y < tier0Bottom) {
-        // Tier 1 Branch -> Tier 0 Core (e.g. consult_statutory -> cms_assess, consult_public -> cms_assess)
+        // Tier 1 Branch -> Tier 0 Core (facing process rows across InterTierHighway)
         const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
-        if (!isVerticalBlocked(dst.x, corridors.interTierCenterY, dst.y + dstH / 2, excludePair)) {
-          // Direct vertical rise into South port
-          points = [
-            { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: highwayY },
-            { x: dst.x, y: highwayY },
-            { x: dst.x, y: dst.y + dstH / 2 },
-          ];
-        } else {
-          // Blocked by Row 2 capabilities below dst (e.g. cms_assess has cms_workflow below it)!
-          // Route via interTierY, inter-container gutter, topHighwayY, and into dst North port
-          const defaultGutterX = (dst.x < (cms ? cms.x : src.x)) ? gutterWestOfCms : gutterEastOfCms;
-          const { mgr: gutterMgr, centerX: gutCenterX } = getGutter(defaultGutterX);
-          const gutterX = gutterMgr ? gutterMgr.getCoordinate(edgeKey, gutCenterX) : gutCenterX;
-          const northY = corridors.northHighway.getCoordinate(edgeKey, topHighwayY);
-          points = [
-            { x: src.x, y: src.y - srcH / 2 },
-            { x: src.x, y: highwayY },
-            { x: gutterX, y: highwayY },
-            { x: gutterX, y: northY },
-            { x: dst.x, y: northY },
-            { x: dst.x, y: dst.y - dstH / 2 },
-          ];
-        }
+        points = [
+          { x: src.x, y: src.y - srcH / 2 },
+          { x: src.x, y: highwayY },
+          { x: dst.x, y: highwayY },
+          { x: dst.x, y: dst.y + dstH / 2 },
+        ];
       } else {
         // Standard 4-point dogleg
         const midX = (startX + endX) / 2;
@@ -1630,6 +1653,7 @@ function runMatrixLayout(data4Layout) {
       processNodes: pNodes,
       domainCapNodes: domNodes,
       reuseCapNodes: reuseNodes,
+      edges: rawEdges,
     });
     microContainers.push(micro);
   }
@@ -2128,7 +2152,7 @@ class CorridorLaneManager {
     this.resolvedPitch = 16;
   }
 
-  registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false }) {
+  registerSegment({ id, start, end, srcId = null, dstId = null, isFork = false, isMerge = false, edgeType = null }) {
     if (!id || !Number.isFinite(start) || !Number.isFinite(end)) return;
     const minCoord = Math.min(start, end);
     const maxCoord = Math.max(start, end);
@@ -2140,6 +2164,7 @@ class CorridorLaneManager {
       dstId,
       isFork: Boolean(isFork && srcId),
       isMerge: Boolean(isMerge && dstId),
+      edgeType,
     });
   }
 
@@ -2154,6 +2179,7 @@ class CorridorLaneManager {
 
     // 1. Group segments by Confluence Keys
     // Segments that legitimately share a fork (same srcId) or merge (same dstId)
+    // Cross-type confluence is strictly banned: must share identical edgeType!
     const confluenceGroups = [];
     const visited = new Set();
 
@@ -2164,14 +2190,14 @@ class CorridorLaneManager {
 
       if (seg.isFork) {
         for (const other of segList) {
-          if (!visited.has(other.id) && other.isFork && other.srcId === seg.srcId) {
+          if (!visited.has(other.id) && other.isFork && other.srcId === seg.srcId && other.edgeType === seg.edgeType) {
             group.push(other);
             visited.add(other.id);
           }
         }
       } else if (seg.isMerge) {
         for (const other of segList) {
-          if (!visited.has(other.id) && other.isMerge && other.dstId === seg.dstId) {
+          if (!visited.has(other.id) && other.isMerge && other.dstId === seg.dstId && other.edgeType === seg.edgeType) {
             group.push(other);
             visited.add(other.id);
           }
@@ -2495,6 +2521,7 @@ function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], opti
     minCrossDist = 12,
     endMargin = 8,
     vertMargin = 4,
+    cornerFillet = 0,
   } = options;
 
   if (!edge || !edge.points || edge.points.length < 2) return '';
@@ -2507,20 +2534,72 @@ function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], opti
   const points = edge.points;
   const round = (val) => Math.round(val * 10) / 10;
 
-  let d = `M ${round(points[0].x)} ${round(points[0].y)}`;
+  // 1. Simplify collinear adjacent points
+  const pts = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const prev = pts[pts.length - 1];
+    const curr = points[i];
+    const next = points[i + 1];
+    const isHorizCollinear = Math.abs(prev.y - curr.y) < 0.5 && Math.abs(curr.y - next.y) < 0.5;
+    const isVertCollinear = Math.abs(prev.x - curr.x) < 0.5 && Math.abs(curr.x - next.x) < 0.5;
+    if (!isHorizCollinear && !isVertCollinear) {
+      pts.push(curr);
+    }
+  }
+  pts.push(points[points.length - 1]);
+  if (pts.length < 2) return '';
 
-  for (let i = 0; i < points.length - 1; i++) {
-    const p1 = points[i];
-    const p2 = points[i + 1];
+  // 2. Compute effective fillet radii at interior corners
+  const numCorners = pts.length - 2;
+  const cornerInfo = [];
+  for (let i = 0; i < numCorners; i++) {
+    const pPrev = pts[i];
+    const pCurr = pts[i + 1];
+    const pNext = pts[i + 2];
+
+    const dInX = pCurr.x - pPrev.x;
+    const dInY = pCurr.y - pPrev.y;
+    const lenIn = Math.hypot(dInX, dInY);
+
+    const dOutX = pNext.x - pCurr.x;
+    const dOutY = pNext.y - pCurr.y;
+    const lenOut = Math.hypot(dOutX, dOutY);
+
+    const uInX = lenIn > 0 ? dInX / lenIn : 0;
+    const uInY = lenIn > 0 ? dInY / lenIn : 0;
+
+    const uOutX = lenOut > 0 ? dOutX / lenOut : 0;
+    const uOutY = lenOut > 0 ? dOutY / lenOut : 0;
+
+    const r = (cornerFillet > 0 && lenIn >= 4 && lenOut >= 4)
+      ? Math.min(cornerFillet, lenIn / 2, lenOut / 2)
+      : 0;
+
+    const tIn = { x: pCurr.x - r * uInX, y: pCurr.y - r * uInY };
+    const tOut = { x: pCurr.x + r * uOutX, y: pCurr.y + r * uOutY };
+
+    cornerInfo.push({ r, p: pCurr, tIn, tOut });
+  }
+
+  // 3. Build SVG path segment by segment
+  let d = `M ${round(pts[0].x)} ${round(pts[0].y)}`;
+
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+
+    const segStart = (i === 0) ? p1 : cornerInfo[i - 1].tOut;
+    const segEnd = (i === pts.length - 2) ? p2 : cornerInfo[i].tIn;
+
     const isHorizontal = Math.abs(p1.y - p2.y) < 0.5;
 
     if (isHorizontal) {
       const y = p1.y;
-      const x1 = p1.x;
-      const x2 = p2.x;
+      const x1 = segStart.x;
+      const x2 = segEnd.x;
       const minX = Math.min(x1, x2);
       const maxX = Math.max(x1, x2);
-      const isForward = x1 < x2;
+      const isForward = x1 <= x2;
 
       // Find interior crossings with vertical segments of other edges
       const crossings = [];
@@ -2566,7 +2645,15 @@ function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], opti
       }
       d += ` L ${round(x2)} ${round(y)}`;
     } else {
-      d += ` L ${round(p2.x)} ${round(p2.y)}`;
+      d += ` L ${round(segEnd.x)} ${round(segEnd.y)}`;
+    }
+
+    // If there is a corner at pts[i+1], append the fillet curve
+    if (i < pts.length - 2) {
+      const ci = cornerInfo[i];
+      if (ci.r >= 1) {
+        d += ` Q ${round(ci.p.x)} ${round(ci.p.y)} ${round(ci.tOut.x)} ${round(ci.tOut.y)}`;
+      }
     }
   }
 
@@ -2575,8 +2662,8 @@ function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [], opti
 
 /**
  * Post-processes rendered Mermaid SVG to replace B-spline edge paths
- * with true orthogonal paths containing semicircular bridge hops
- * and deduplicating collinear trunks & taps.
+ * with true orthogonal paths containing semicircular bridge hops,
+ * directional curved fillets at turns, and dual-coded accessibility styling.
  */
 function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
   if (!svgElem) return { updatedCount: 0, totalEdges: 0 };
@@ -2629,14 +2716,30 @@ function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) {
       pathElem.setAttribute('stroke-linejoin', 'round');
       pathElem.setAttribute('stroke-linecap', 'round');
 
-      // Strip arrow markers for non-directional capability uses
-      if (edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses') {
-        pathElem.removeAttribute('marker-end');
-        pathElem.removeAttribute('marker-start');
-        const parentGroup = pathElem.closest('g.edgePath') || pathElem.parentElement;
+      // Dual-coded accessibility styling
+      const isCapUse = Boolean(edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses');
+      if (isCapUse) {
+        pathElem.setAttribute('class', ((pathElem.getAttribute && pathElem.getAttribute('class')) || '') + ' edge-capability-use');
+        if (pathElem.style) {
+          pathElem.style.stroke = '#505a5f';
+          pathElem.style.strokeWidth = '1.5px';
+          pathElem.style.strokeDasharray = '4 3';
+        }
+        if (typeof pathElem.removeAttribute === 'function') {
+          pathElem.removeAttribute('marker-end');
+          pathElem.removeAttribute('marker-start');
+        }
+        const parentGroup = (typeof pathElem.closest === 'function' ? pathElem.closest('g.edgePath') : null) || pathElem.parentElement;
         if (parentGroup && typeof parentGroup.removeAttribute === 'function') {
           parentGroup.removeAttribute('marker-end');
           parentGroup.removeAttribute('marker-start');
+        }
+      } else {
+        pathElem.setAttribute('class', ((pathElem.getAttribute && pathElem.getAttribute('class')) || '') + ' edge-workflow-step');
+        if (pathElem.style) {
+          pathElem.style.stroke = '#0b0c0c';
+          pathElem.style.strokeWidth = '2px';
+          pathElem.style.strokeDasharray = 'none';
         }
       }
 
@@ -2672,6 +2775,116 @@ function registerMatrixLayout(mermaid) {
   }
 }
 
+/**
+ * Expands archetype-level relationships across all active/expanded containers,
+ * while preserving container-specific contextual relationships.
+ *
+ * @param {Array} relationships - Array of raw relationship objects ({ from, to, type, ... } or { start, end, ... })
+ * @param {Array} components - Array of component definitions ({ id, containers: [...] })
+ * @param {Array|Set} activeContainers - Optional active container IDs
+ * @returns {Array} Expanded relationships array
+ */
+function expandArchetypeRelationships(relationships = [], components = [], activeContainers = null) {
+  if (!Array.isArray(relationships)) return [];
+  const compMap = new Map();
+  if (Array.isArray(components)) {
+    for (const c of components) {
+      if (c && c.id) compMap.set(c.id, c);
+    }
+  }
+
+  const activeSet = activeContainers ? new Set(activeContainers) : null;
+
+  // Helper to determine container ID for a node identifier
+  const resolveContainerForNode = (nodeId) => {
+    if (!nodeId) return null;
+    const comp = compMap.get(nodeId);
+    if (comp) {
+      if (Array.isArray(comp.containers) && comp.containers.length === 1) {
+        return comp.containers[0];
+      }
+      if (comp.containerId) return comp.containerId;
+    }
+    // Check if prefixed with container ID (e.g. "CMS_gis")
+    const underscoreIdx = nodeId.indexOf('_');
+    if (underscoreIdx > 0) {
+      const prefix = nodeId.substring(0, underscoreIdx);
+      if (!activeSet || activeSet.has(prefix)) {
+        return prefix;
+      }
+    }
+    return null;
+  };
+
+  const expanded = [];
+
+  for (const rel of relationships) {
+    if (!rel || typeof rel !== 'object') continue;
+    const rawFrom = rel.from || rel.start;
+    const rawTo = rel.to || rel.end;
+
+    const fromComp = compMap.get(rawFrom);
+    const toComp = compMap.get(rawTo);
+
+    // Is 'from' an archetype component with multiple containers?
+    const isFromArchetype = Boolean(
+      fromComp &&
+      Array.isArray(fromComp.containers) &&
+      fromComp.containers.length > 1 &&
+      !fromComp.containers.some(cId => rawFrom.startsWith(cId + '_'))
+    );
+
+    if (isFromArchetype) {
+      // Universal archetype source: expand to all active instances
+      const targetContainers = fromComp.containers.filter(cId => !activeSet || activeSet.has(cId));
+      for (const cId of targetContainers) {
+        const instFrom = `${cId}_${rawFrom}`;
+        let instTo = rawTo;
+        if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+          instTo = `${cId}_${rawTo}`;
+        }
+        expanded.push({
+          ...rel,
+          from: instFrom,
+          to: instTo,
+          start: instFrom,
+          end: instTo,
+          archetypeId: rawFrom,
+          ...(rel.id ? { id: `${rel.id}_${cId}` } : {}),
+        });
+      }
+    } else {
+      // Not an archetype source. Check if destination is an archetype target
+      let instFrom = rawFrom;
+      let instTo = rawTo;
+
+      const isToArchetype = Boolean(
+        toComp &&
+        Array.isArray(toComp.containers) &&
+        toComp.containers.length > 1 &&
+        !toComp.containers.some(cId => rawTo.startsWith(cId + '_'))
+      );
+
+      if (isToArchetype) {
+        const srcContainer = resolveContainerForNode(instFrom);
+        if (srcContainer && toComp.containers.includes(srcContainer)) {
+          instTo = `${srcContainer}_${rawTo}`;
+        }
+      }
+
+      expanded.push({
+        ...rel,
+        from: instFrom,
+        to: instTo,
+        start: instFrom,
+        end: instTo,
+      });
+    }
+  }
+
+  return expanded;
+}
+
 // Universal environment attachment (window in browser, globalThis in worker/Node)
 const globalObj = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
 if (globalObj) {
@@ -2690,6 +2903,7 @@ if (globalObj) {
     deduplicateTrunksAndTaps,
     buildOrthogonalPathWithHops,
     applyOrthogonalHops,
+    expandArchetypeRelationships,
     CONFIG,
   };
 }

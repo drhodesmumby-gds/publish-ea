@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { routeMatrixEdges, createDiagramCorridors, extractVerticalSegments, buildOrthogonalPathWithHops, applyOrthogonalHops, deduplicateTrunksAndTaps, collapseCollinearPoints } from '../js/diagrams/matrix-layout.js';
+import { routeMatrixEdges, createDiagramCorridors, extractVerticalSegments, buildOrthogonalPathWithHops, applyOrthogonalHops, deduplicateTrunksAndTaps, collapseCollinearPoints, CorridorLaneManager } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
 // Suite 1: Core Plan Tests (Collinear intra-process & confluent capability)
@@ -585,6 +585,89 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   for (const pt of e.points) {
     assert.ok(pt.x >= 390 && pt.x <= 460, `Edge must not detour through lateral container gutters: pt.x=${pt.x}`);
   }
+}
+
+// =========================================================================
+// Suite 13: Directional Curved Sweeps & Dual-Coded Accessibility
+// =========================================================================
+{
+  // 1. Orthogonal Path with Directional Quadratic Fillets
+  const edgeTurn = {
+    id: 'e_turn',
+    points: [{ x: 50, y: 100 }, { x: 250, y: 100 }, { x: 250, y: 200 }],
+  };
+  const vertSegs = [{ x: 150, minY: 50, maxY: 150, edgeId: 'v1' }];
+
+  // Call with cornerFillet: 10
+  const pathFillet = buildOrthogonalPathWithHops(edgeTurn, vertSegs, { hopRadius: 5, cornerFillet: 10 });
+
+  // Must contain bridge hop on straight segment over x=150
+  assert.ok(pathFillet.includes('L 145 100 A 5 5 0 0 1 155 100'), 'Must contain bridge hop on straight horizontal segment');
+
+  // Must contain directional quadratic fillet at the turn (250, 100)
+  // Departing from (240, 100) around corner (250, 100) to (250, 110)
+  assert.ok(pathFillet.includes('L 240 100 Q 250 100 250 110 L 250 200'), 'Must contain directional quadratic fillet at 90-degree turn');
+
+  // 2. Backward compatibility with sharp corners when cornerFillet is 0
+  const pathSharp = buildOrthogonalPathWithHops(edgeTurn, vertSegs, { hopRadius: 5, cornerFillet: 0 });
+  assert.ok(!pathSharp.includes('Q'), 'Sharp corners must not contain quadratic bezier curves');
+  assert.ok(pathSharp.includes('L 250 100 L 250 200'), 'Must retain pure orthogonal sharp corner');
+
+  // 3. Dual-Coded Styling in applyOrthogonalHops
+  const mockPathWorkflow = {
+    id: 'svg-L_cms_alloc_cms_assess_0',
+    attributes: {},
+    style: {},
+    setAttribute(k, v) { this.attributes[k] = v; },
+    getAttribute(k) { return this.attributes[k]; },
+    removeAttribute(k) { delete this.attributes[k]; },
+  };
+  const mockPathCapUse = {
+    id: 'svg-L_cms_alloc_cms_wf_0',
+    attributes: {},
+    style: {},
+    setAttribute(k, v) { this.attributes[k] = v; },
+    getAttribute(k) { return this.attributes[k]; },
+    removeAttribute(k) { delete this.attributes[k]; },
+  };
+  const mockSvg = {
+    querySelectorAll(selector) {
+      if (selector.includes('path')) return [mockPathWorkflow, mockPathCapUse];
+      return [];
+    },
+    querySelector(selector) {
+      if (selector === 'path#e_wf') return mockPathWorkflow;
+      if (selector === 'path#e_cap') return mockPathCapUse;
+      return null;
+    },
+  };
+  const mockLayout = {
+    edges: [
+      { id: 'e_wf', start: 'cms_alloc', end: 'cms_assess', type: 'intra_process', points: [{ x: 100, y: 100 }, { x: 200, y: 100 }] },
+      { id: 'e_cap', start: 'cms_alloc', end: 'cms_wf', type: 'capability_use', isNonDirectional: true, points: [{ x: 100, y: 100 }, { x: 100, y: 200 }] },
+    ],
+  };
+
+  const styleResult = applyOrthogonalHops(mockSvg, mockLayout, { cornerFillet: 10 });
+  assert.strictEqual(styleResult.updatedCount, 2);
+
+  // Workflow edge must be 2px thick, solid, #0b0c0c (GDS Black)
+  assert.strictEqual(mockPathWorkflow.style.strokeWidth, '2px', 'Workflow edge must have 2px stroke width');
+  assert.strictEqual(mockPathWorkflow.style.stroke, '#0b0c0c', 'Workflow edge must have #0b0c0c stroke');
+  assert.strictEqual(mockPathWorkflow.style.strokeDasharray, 'none', 'Workflow edge must be solid');
+
+  // Capability use edge must be 1.5px thick, dashed '4 3', #505a5f
+  assert.strictEqual(mockPathCapUse.style.strokeWidth, '1.5px', 'Capability edge must have 1.5px stroke width');
+  assert.strictEqual(mockPathCapUse.style.stroke, '#505a5f', 'Capability edge must have #505a5f stroke');
+  assert.strictEqual(mockPathCapUse.style.strokeDasharray, '4 3', 'Capability edge must be dashed');
+
+  // 4. Ban cross-type confluence
+  const laneMgr = new CorridorLaneManager({ direction: 'horizontal' });
+  laneMgr.registerSegment({ id: 'seg_wf', start: 100, end: 200, srcId: 'nodeX', isFork: true, edgeType: 'intra_process' });
+  laneMgr.registerSegment({ id: 'seg_cap', start: 100, end: 250, srcId: 'nodeX', isFork: true, edgeType: 'capability_use' });
+  laneMgr.solveTracks();
+  assert.strictEqual(laneMgr.getTrackCount(), 2, 'Temporal edge and capability use edge must NEVER share a confluence track');
+  assert.notStrictEqual(laneMgr.getTrackIndex('seg_wf'), laneMgr.getTrackIndex('seg_cap'));
 }
 
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
