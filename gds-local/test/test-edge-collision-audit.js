@@ -98,9 +98,13 @@ for (const e of wfEdges) {
   for (const pt of e.points) {
     assert.ok(pt.y > 0, `Workflow edge ${e.id} point y=${pt.y} must not use North Highway (y < 0)`);
   }
-  // Confirm horizontal segment routes in Inter-Row gutter (between process bottom ~121px and capability top ~245px)
+  // Confirm horizontal segment routes in Inter-Row gutter (between process bottom and capability top)
+  const cmsProc = layoutResult.nodes.CMS_PROC;
+  const cmsCaps = layoutResult.nodes.CMS_CAPS || layoutResult.nodes.CMS_CAP;
+  const procBottom = cmsProc.y + cmsProc.height / 2 - 4;
+  const capTop = cmsCaps.y - cmsCaps.height / 2 + 4;
   const gutterY = e.points[1].y;
-  assert.ok(gutterY >= 120 && gutterY <= 220, `Workflow edge ${e.id} gutterY=${gutterY} must route in Inter-Row gutter (120-220px)`);
+  assert.ok(gutterY >= procBottom && gutterY <= capTop, `Workflow edge ${e.id} gutterY=${gutterY} must route in Inter-Row gutter (${procBottom}-${capTop}px)`);
   // Confirm confluent merge into destination x
   const lastPt = e.points[e.points.length - 1];
   assert.strictEqual(Math.round(lastPt.x), Math.round(layoutResult.nodes.cms_workflow.x), 'Workflow edge must enter cms_workflow anchor');

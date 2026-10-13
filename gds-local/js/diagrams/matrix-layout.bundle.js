@@ -50,7 +50,12 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   const hasRow2 = hasDom || hasReuse;
 
   // --- Row 1: Process Steps (Collinear horizontal) ---
-  const row1StartY = originY + CONFIG.headerHeight + CONFIG.containerPaddingY;
+  // Container header clearance ensures process subgraph (_PROC) sits comfortably below container label
+  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
+  const procBoxTop = originY + containerHeaderClearance;
+  const row1StartY = hasRow1
+    ? procBoxTop + CONFIG.subgraphHeaderHeight + CONFIG.subgraphPaddingY
+    : procBoxTop;
   let currX = originX + CONFIG.containerPaddingX;
   const positionedProcNodes = [];
   let maxProcHeight = 0;
@@ -74,9 +79,10 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
   }
   const row1Width = hasRow1 ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
   const row1Bottom = row1StartY + maxProcHeight;
+  const procBoxBottom = hasRow1 ? row1Bottom + CONFIG.subgraphPaddingY : procBoxTop;
 
   // --- Row 2: Capabilities Compartment (Domain on Left, Reusable on Right) ---
-  const row2StartY = hasRow1 ? row1Bottom + CONFIG.interRowGapY : row1StartY;
+  const row2StartY = hasRow1 ? procBoxBottom + CONFIG.interRowGapY : procBoxTop;
 
   function packGrid(nodes, startX, startY, customCols = null) {
     if (nodes.length === 0) {
@@ -150,6 +156,14 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
                     (hasDom && hasReuse ? CONFIG.capSubgraphsGapX : 0);
   const row2MaxHeight = Math.max(domGrid.height, reuseGrid.height);
 
+  const processSubgraphBox = hasRow1 ? {
+    id: `${container.id}_PROC`,
+    x: originX + CONFIG.containerPaddingX + row1Width / 2,
+    y: (procBoxTop + procBoxBottom) / 2,
+    width: row1Width + 2 * CONFIG.subgraphPaddingX,
+    height: procBoxBottom - procBoxTop,
+  } : null;
+
   const domainSubgraphBox = {
     id: `${container.id}_CAP_DOM`,
     x: domBoxStartX + domGrid.width / 2,
@@ -179,7 +193,7 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
 
   let containerHeight = CONFIG.headerHeight + 2 * CONFIG.containerPaddingY;
   if (hasRow1 && hasRow2) {
-    containerHeight += maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
+    containerHeight += (CONFIG.subgraphHeaderHeight + 2 * CONFIG.subgraphPaddingY) + maxProcHeight + CONFIG.interRowGapY + row2MaxHeight;
   } else if (hasRow1) {
     containerHeight += maxProcHeight;
   } else if (hasRow2) {
@@ -285,6 +299,7 @@ function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {
     domainCapNodes: domGrid.nodes,
     reuseCapNodes: reuseGrid.nodes,
     subgraphs: {
+      proc: processSubgraphBox,
       cap: capabilitiesSubgraphBox,
       dom: domainSubgraphBox,
       reuse: reuseSubgraphBox,
@@ -1705,25 +1720,14 @@ function runMatrixLayout(data4Layout) {
 
     // Update process box (_PROC) with full header and padding clearance
     const procBoxId = `${macro.id}_PROC`;
-    if (allPositionedNodes[procBoxId] && micro.processNodes.length > 0) {
-      const minPX = Math.min(...micro.processNodes.map(n => n.x - n.width / 2));
-      const maxPX = Math.max(...micro.processNodes.map(n => n.x + n.width / 2));
-      const minPY = Math.min(...micro.processNodes.map(n => n.y - n.height / 2));
-      const maxPY = Math.max(...micro.processNodes.map(n => n.y + n.height / 2));
-
-      const procTop = minPY - CONFIG.subgraphHeaderHeight - CONFIG.subgraphPaddingY;
-      const procBottom = maxPY + CONFIG.subgraphPaddingY;
-      const procH = procBottom - procTop;
-      const procMidY = (procTop + procBottom) / 2;
-      const procW = maxPX - minPX + CONFIG.subgraphPaddingX * 2;
-      const procMidX = (minPX + maxPX) / 2;
-
+    const procBox = micro.subgraphs?.proc;
+    if (procBox && allPositionedNodes[procBoxId]) {
       allPositionedNodes[procBoxId] = {
         ...allPositionedNodes[procBoxId],
-        x: procMidX + deltaX,
-        y: procMidY + deltaY,
-        width: procW,
-        height: procH,
+        x: procBox.x + deltaX,
+        y: procBox.y + deltaY,
+        width: procBox.width,
+        height: procBox.height,
       };
     }
 
@@ -1831,53 +1835,87 @@ function runMatrixLayout(data4Layout) {
   }
 
   // Position any uncontained external groups (e.g. EXT)
-  for (const [id, node] of Object.entries(allPositionedNodes)) {
-    if (node.isGroup && !isExcludedRoot(id) && !containerIdSet.has(id) && (node.x === undefined || node.y === undefined)) {
-      const childNodes = (node.children || [])
-        .map(cid => allPositionedNodes[cid])
-        .filter(cn => cn && cn.x !== undefined && cn.y !== undefined);
+  for (const [key, node] of Object.entries(allPositionedNodes)) {
+    if (!node || !node.isGroup) continue;
+    const isExt = node.id === 'EXT' || key === 'EXT';
+    const isOtherGroup = !isExcludedRoot(node.id) && !containerIdSet.has(node.id);
+    if ((isExt || isOtherGroup) && (node.x === undefined || node.y === undefined)) {
+      const childNodes = Object.values(allPositionedNodes).filter(
+        cn => cn && !cn.isGroup && (cn.parentId === node.id || cn.parentId === key || (Array.isArray(node.children) && node.children.includes(cn.id))) && cn.x !== undefined && cn.y !== undefined
+      );
       if (childNodes.length > 0) {
         const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
         const maxCX = Math.max(...childNodes.map(cn => cn.x + cn.width / 2));
         const minCY = Math.min(...childNodes.map(cn => cn.y - cn.height / 2));
         const maxCY = Math.max(...childNodes.map(cn => cn.y + cn.height / 2));
-        allPositionedNodes[id] = {
+        const top = minCY - CONFIG.headerHeight - CONFIG.containerPaddingY;
+        const bottom = maxCY + CONFIG.containerPaddingY;
+        const posGroup = {
           ...node,
           x: (minCX + maxCX) / 2,
-          y: (minCY + maxCY) / 2,
+          y: (top + bottom) / 2,
           width: maxCX - minCX + CONFIG.containerPaddingX * 2,
-          height: maxCY - minCY + CONFIG.containerPaddingY * 2,
+          height: bottom - top,
         };
+        allPositionedNodes[key] = posGroup;
+        if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
       } else {
-        allPositionedNodes[id] = {
+        const posGroup = {
           ...node,
           x: extColX,
           y: tier0Y,
           width: 200,
           height: 100,
         };
+        allPositionedNodes[key] = posGroup;
+        if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
       }
     }
   }
 
   // 7. Update root DOMAIN and SYSTEM container boxes
   for (const rootId of ['DOMAIN', 'SYSTEM']) {
-    if (allPositionedNodes[rootId]) {
-      const placedList = Object.values(allPositionedNodes).filter(
-        n => n.id !== rootId && n.x !== undefined && n.y !== undefined && (n.isGroup || !n.parentId || n.parentId === rootId)
-      );
+    const rootEntry = Object.entries(allPositionedNodes).find(([k, n]) => n && (n.id === rootId || k === rootId));
+    if (rootEntry) {
+      const [rootKey, rootNode] = rootEntry;
+      const placedList = Object.values(allPositionedNodes).filter(n => {
+        if (!n || n.id === rootId || n.x === undefined || n.y === undefined) return false;
+        if (rootId === 'SYSTEM') {
+          // Strictly exclude external actors and external systems group
+          if (n.id === 'EXT' || n.containerId === 'EXT' || n.parentId === 'EXT' || n.type === 'actor') return false;
+          // Must belong to SYSTEM: core or branch containers, or their components
+          return containerIdSet.has(n.id) || n.parentId === 'SYSTEM' || containerIdSet.has(n.containerId);
+        }
+        return n.isGroup || !n.parentId || n.parentId === rootId;
+      });
+
       if (placedList.length > 0) {
         const minX = Math.min(...placedList.map(n => n.x - (n.width || 140) / 2));
         const maxX = Math.max(...placedList.map(n => n.x + (n.width || 140) / 2));
         const minY = Math.min(...placedList.map(n => n.y - (n.height || 48) / 2));
         const maxY = Math.max(...placedList.map(n => n.y + (n.height || 48) / 2));
-        allPositionedNodes[rootId] = {
-          ...allPositionedNodes[rootId],
-          x: (minX + maxX) / 2,
-          y: (minY + maxY) / 2,
-          width: (maxX - minX) + CONFIG.containerPaddingX * 2,
-          height: (maxY - minY) + CONFIG.containerPaddingY * 2 + CONFIG.headerHeight,
+
+        const tier0Containers = macroContainers.filter(c => c.tier === 0);
+        const tier0Top = tier0Containers.length > 0
+          ? Math.min(...tier0Containers.map(c => c.y - c.height / 2))
+          : minY;
+        const northHighwayTop = tier0Top - 72; // Highway center -36 with pitch clearance
+
+        const effectiveTop = rootId === 'SYSTEM' ? Math.min(minY, northHighwayTop) : minY;
+        const top = effectiveTop - CONFIG.containerPaddingY - CONFIG.headerHeight;
+        const bottom = maxY + CONFIG.containerPaddingY;
+        const left = minX - CONFIG.containerPaddingX;
+        const right = maxX + CONFIG.containerPaddingX;
+
+        const posRoot = {
+          ...rootNode,
+          x: (left + right) / 2,
+          y: (top + bottom) / 2,
+          width: right - left,
+          height: bottom - top,
         };
+        allPositionedNodes[rootKey] = posRoot;
+        if (rootNode.id && rootNode.id !== rootKey) allPositionedNodes[rootNode.id] = posRoot;
       }
     }
   }
@@ -2254,8 +2292,8 @@ function collapseCollinearPoints(points) {
 }
 
 /**
- * Deduplicates shared vertical departure stems and arrival drops into a trunk-and-tap bus network.
- * Avoids stroke-dasharray collisions and the optical illusion of solid black lines.
+ * Deduplicates shared vertical departure stems, horizontal trunks, and arrival drops into a trunk-and-tap bus network.
+ * Avoids stroke-dasharray collisions, duplicate bridge hops, and the optical illusion of solid black lines.
  */
 function deduplicateTrunksAndTaps(edges = []) {
   const edgeList = Array.isArray(edges) ? edges : [];
@@ -2263,12 +2301,12 @@ function deduplicateTrunksAndTaps(edges = []) {
   for (const edge of edgeList) {
     if (edge && edge.points && edge.points.length >= 2) {
       const collapsed = collapseCollinearPoints(edge.points);
-      if (edge.id) renderPoints.set(edge.id, collapsed);
-      if (edge.start && edge.end) renderPoints.set(`${edge.start}->${edge.end}`, collapsed);
+      if (edge.id) renderPoints.set(edge.id, collapsed.map(p => ({ ...p })));
+      if (edge.start && edge.end) renderPoints.set(`${edge.start}->${edge.end}`, collapsed.map(p => ({ ...p })));
     }
   }
 
-  // 1. Group departure stems by (startNode, roundedStartX)
+  // 1. Group departure trunks by (startNode, roundedTrunkY, dirY)
   const departureGroups = new Map();
   for (const edge of edgeList) {
     if (!edge) continue;
@@ -2277,31 +2315,73 @@ function deduplicateTrunksAndTaps(edges = []) {
     if (!pts || pts.length < 3) continue;
     const p0 = pts[0];
     const p1 = pts[1];
-    if (Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p0.y - p1.y) >= 4) {
-      const dir = p1.y > p0.y ? 'down' : 'up';
-      const key = `${edge.start}_${Math.round(p0.x)}_${dir}`;
+    const p2 = pts[2];
+    // Vertical departure stem (p0 -> p1) followed by horizontal trunk (p1 -> p2)
+    if (Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p1.y - p2.y) < 0.5 && Math.abs(p0.y - p1.y) >= 4) {
+      const dirY = p1.y > p0.y ? 'down' : 'up';
+      const trunkY = Math.round(p1.y);
+      const key = `${edge.start}_${trunkY}_${dirY}`;
       if (!departureGroups.has(key)) departureGroups.set(key, []);
       departureGroups.get(key).push({
         edgeKey,
-        span: Math.abs(p1.y - p0.y),
+        startX: p0.x,
+        targetX: p2.x,
+        dirX: p2.x < p0.x ? 'left' : (p2.x > p0.x ? 'right' : 'center'),
+        span: Math.abs(p2.x - p0.x),
       });
     }
   }
 
   for (const group of departureGroups.values()) {
     if (group.length <= 1) continue;
-    // Edge with longest vertical departure span is the trunk carrier
-    group.sort((a, b) => b.span - a.span);
-    for (let i = 1; i < group.length; i++) {
-      const tapKey = group[i].edgeKey;
-      const pts = renderPoints.get(tapKey);
-      if (pts && pts.length >= 3) {
-        pts.shift(); // Remove p0, starts at tap p1
+    const leftEdges = group.filter(e => e.dirX === 'left').sort((a, b) => b.span - a.span);
+    const rightEdges = group.filter(e => e.dirX === 'right').sort((a, b) => b.span - a.span);
+    const centerEdges = group.filter(e => e.dirX === 'center');
+
+    // Overall carrier that keeps the vertical departure stem: edge with longest span overall
+    const stemCarrier = group.slice().sort((a, b) => b.span - a.span)[0].edgeKey;
+
+    const leftCarrierKey = leftEdges.length > 0 ? leftEdges[0].edgeKey : null;
+    for (const e of leftEdges) {
+      const pts = renderPoints.get(e.edgeKey);
+      if (!pts || pts.length < 3) continue;
+      if (e.edgeKey === stemCarrier) {
+        // Master carrier: keeps stem and left trunk
+        continue;
+      } else if (e.edgeKey === leftCarrierKey) {
+        // Left carrier (when stem carrier went right): keeps left trunk from stem junction
+        pts.shift(); // remove p0 (stem), starts at p1 (junction on trunk)
+      } else {
+        // Tap: starts at p2 (tap point on trunk)
+        pts.splice(0, 2);
+      }
+    }
+
+    const rightCarrierKey = rightEdges.length > 0 ? rightEdges[0].edgeKey : null;
+    for (const e of rightEdges) {
+      const pts = renderPoints.get(e.edgeKey);
+      if (!pts || pts.length < 3) continue;
+      if (e.edgeKey === stemCarrier) {
+        // Master carrier: keeps stem and right trunk
+        continue;
+      } else if (e.edgeKey === rightCarrierKey) {
+        // Right carrier (when stem carrier went left): keeps right trunk from stem junction
+        pts.shift(); // remove p0 (stem), starts at p1 (junction on trunk)
+      } else {
+        // Tap: starts at p2 (tap point on trunk)
+        pts.splice(0, 2);
+      }
+    }
+
+    for (const e of centerEdges) {
+      if (e.edgeKey !== stemCarrier) {
+        const pts = renderPoints.get(e.edgeKey);
+        if (pts && pts.length >= 3) pts.splice(0, 2);
       }
     }
   }
 
-  // 2. Group arrival drops by (endNode, roundedEndX, direction)
+  // 2. Group arrival merges by (endNode, roundedTrunkY, dirY)
   const arrivalGroups = new Map();
   for (const edge of edgeList) {
     if (!edge) continue;
@@ -2311,26 +2391,93 @@ function deduplicateTrunksAndTaps(edges = []) {
     const N = pts.length;
     const pLast = pts[N - 1];
     const pPrev = pts[N - 2];
-    if (Math.abs(pLast.x - pPrev.x) < 0.5 && Math.abs(pLast.y - pPrev.y) >= 4) {
-      const dir = pLast.y > pPrev.y ? 'down' : 'up';
-      const key = `${edge.end}_${Math.round(pLast.x)}_${dir}`;
+    const pAnte = pts[N - 3];
+    // Horizontal run (pAnte -> pPrev) followed by vertical drop (pPrev -> pLast)
+    if (Math.abs(pLast.x - pPrev.x) < 0.5 && Math.abs(pPrev.y - pAnte.y) < 0.5 && Math.abs(pLast.y - pPrev.y) >= 4) {
+      const dirY = pLast.y > pPrev.y ? 'down' : 'up';
+      const trunkY = Math.round(pPrev.y);
+      const key = `${edge.end}_${trunkY}_${dirY}`;
       if (!arrivalGroups.has(key)) arrivalGroups.set(key, []);
       arrivalGroups.get(key).push({
         edgeKey,
-        span: Math.abs(pLast.y - pPrev.y),
+        endX: pPrev.x,
+        entryX: pAnte.x,
+        dirX: pAnte.x < pPrev.x ? 'left' : (pAnte.x > pPrev.x ? 'right' : 'center'),
+        span: Math.abs(pPrev.x - pAnte.x),
       });
     }
   }
 
   for (const group of arrivalGroups.values()) {
     if (group.length <= 1) continue;
-    // Edge with longest vertical arrival span is the trunk carrier
+    const leftEdges = group.filter(e => e.dirX === 'left').sort((a, b) => b.span - a.span);
+    const rightEdges = group.filter(e => e.dirX === 'right').sort((a, b) => b.span - a.span);
+    const centerEdges = group.filter(e => e.dirX === 'center');
+    const dropCarrier = group.slice().sort((a, b) => b.span - a.span)[0].edgeKey;
+
+    const leftCarrierKey = leftEdges.length > 0 ? leftEdges[0].edgeKey : null;
+    for (const e of leftEdges) {
+      const pts = renderPoints.get(e.edgeKey);
+      if (!pts || pts.length < 3) continue;
+      if (e.edgeKey === dropCarrier) {
+        // Master carrier: keeps arrival trunk and final drop
+        continue;
+      } else if (e.edgeKey === leftCarrierKey) {
+        // Left carrier (when drop carrier came from right): keeps horizontal trunk into junction
+        pts.pop(); // remove pLast (final drop), ends at junction pPrev
+      } else {
+        // Tap: ends at pAnte (tap point into trunk)
+        pts.splice(pts.length - 2, 2);
+      }
+    }
+
+    const rightCarrierKey = rightEdges.length > 0 ? rightEdges[0].edgeKey : null;
+    for (const e of rightEdges) {
+      const pts = renderPoints.get(e.edgeKey);
+      if (!pts || pts.length < 3) continue;
+      if (e.edgeKey === dropCarrier) {
+        continue;
+      } else if (e.edgeKey === rightCarrierKey) {
+        pts.pop();
+      } else {
+        pts.splice(pts.length - 2, 2);
+      }
+    }
+
+    for (const e of centerEdges) {
+      if (e.edgeKey !== dropCarrier) {
+        const pts = renderPoints.get(e.edgeKey);
+        if (pts && pts.length >= 3) pts.splice(pts.length - 2, 2);
+      }
+    }
+  }
+
+  // 3. Direct collinear horizontal entries into same end node (e.g. applicant and natportal into portal_intake)
+  const directHorizMerges = new Map();
+  for (const edge of edgeList) {
+    if (!edge) continue;
+    const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+    const pts = renderPoints.get(edgeKey);
+    if (!pts || pts.length < 2) continue;
+    const N = pts.length;
+    const pLast = pts[N - 1];
+    const pPrev = pts[N - 2];
+    if (Math.abs(pLast.y - pPrev.y) < 0.5 && Math.abs(pLast.x - pPrev.x) >= 4) {
+      const key = `${edge.end}_H_${Math.round(pLast.y)}`;
+      if (!directHorizMerges.has(key)) directHorizMerges.set(key, []);
+      directHorizMerges.get(key).push({
+        edgeKey,
+        span: Math.abs(pLast.x - pPrev.x),
+      });
+    }
+  }
+  for (const group of directHorizMerges.values()) {
+    if (group.length <= 1) continue;
     group.sort((a, b) => b.span - a.span);
     for (let i = 1; i < group.length; i++) {
-      const tapKey = group[i].edgeKey;
-      const pts = renderPoints.get(tapKey);
-      if (pts && pts.length >= 3) {
-        pts.pop(); // Remove pLast, ends at tap pPrev
+      const pts = renderPoints.get(group[i].edgeKey);
+      if (pts && pts.length >= 2) {
+        pts.pop(); // ends at tap junction
       }
     }
   }
