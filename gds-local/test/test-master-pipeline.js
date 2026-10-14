@@ -552,6 +552,25 @@ assert.doesNotThrow(() => {
   assert.ok(!systemBlock.includes('subgraph INGRESS_REF'), 'SYSTEM must NOT contain INGRESS_REF');
   assert.ok(!systemBlock.includes('subgraph CONSULT_REF'), 'SYSTEM must NOT contain CONSULT_REF');
   assert.ok(!systemBlock.includes('subgraph EGRESS_REF'), 'SYSTEM must NOT contain EGRESS_REF');
+
+  // Verify click directives and class assignments
+  assert.ok(mmd.includes('click INGRESS_REF_applicant call showDetail()'), 'Must attach click directive to INGRESS_REF_applicant');
+  assert.ok(mmd.includes('click natportal call showDetail()'), 'Must attach click directive to natportal');
+  assert.ok(/class [^\n]*INGRESS_REF_applicant[^\n]* person/.test(mmd), 'Must assign person class to INGRESS_REF_applicant');
+  assert.ok(/class [^\n]*natportal[^\n]* external/.test(mmd), 'Must assign external class to natportal');
+
+  // Verify resolveLabel with multi-container and single-container entities
+  const resolvedApplicant = renderer.resolveLabel(testData, 'INGRESS_REF_applicant');
+  assert.strictEqual(resolvedApplicant.label, 'Applicant (Sub)');
+  assert.strictEqual(resolvedApplicant.container, 'INGRESS_REF');
+
+  const resolvedNatportal = renderer.resolveLabel(testData, 'natportal');
+  assert.strictEqual(resolvedNatportal.label, 'Nat Portal');
+  assert.strictEqual(resolvedNatportal.container, 'INGRESS_REF');
+
+  const resolvedConsultees = renderer.resolveLabel(testData, 'consultees');
+  assert.strictEqual(resolvedConsultees.label, 'Consultees');
+  assert.strictEqual(resolvedConsultees.container, 'CONSULT_REF');
 }
 
 console.log('✅ Task 5 master pipeline test passed (all suites, including quality review suites)!');

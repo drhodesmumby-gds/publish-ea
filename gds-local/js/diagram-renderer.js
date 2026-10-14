@@ -110,8 +110,9 @@
     perimeterContainers.forEach(renderPerimeterContainer);
 
     // Fallback for unassigned free-floating actors (backward compatibility)
+    var perimeterIds = new Set(perimeterContainers.map(function(c) { return c.id; }));
     var unassignedActors = (data.actors || []).filter(function(a) {
-      return !Array.isArray(a.containers) || a.containers.length === 0;
+      return !Array.isArray(a.containers) || a.containers.length === 0 || !a.containers.some(function(cid) { return perimeterIds.has(cid); });
     });
     if (unassignedActors.length > 0) {
       unassignedActors.forEach(function(a) {
@@ -122,7 +123,7 @@
 
     // Fallback for unassigned external systems (backward compatibility)
     var unassignedExt = (data.external || []).filter(function(e) {
-      return !Array.isArray(e.containers) || e.containers.length === 0;
+      return !Array.isArray(e.containers) || e.containers.length === 0 || !e.containers.some(function(cid) { return perimeterIds.has(cid); });
     });
     if (unassignedExt.length > 0) {
       lines.push('  subgraph EXT["External Systems"]');
@@ -324,10 +325,8 @@
         if (personIds.indexOf(nodeId) === -1) personIds.push(nodeId);
       });
     });
-    (data.actors || []).forEach(function(a) {
-      if (!Array.isArray(a.containers) || a.containers.length === 0) {
-        if (personIds.indexOf(a.id) === -1) personIds.push(a.id);
-      }
+    unassignedActors.forEach(function(a) {
+      if (personIds.indexOf(a.id) === -1) personIds.push(a.id);
     });
 
     var externalIds = [];
@@ -340,10 +339,8 @@
         if (externalIds.indexOf(nodeId) === -1) externalIds.push(nodeId);
       });
     });
-    (data.external || []).forEach(function(e) {
-      if (!Array.isArray(e.containers) || e.containers.length === 0) {
-        if (externalIds.indexOf(e.id) === -1) externalIds.push(e.id);
-      }
+    unassignedExt.forEach(function(e) {
+      if (externalIds.indexOf(e.id) === -1) externalIds.push(e.id);
     });
 
     var processIds = [];
@@ -909,7 +906,11 @@
     var i;
     for (i = 0; i < (data.actors || []).length; i++) {
       var a = data.actors[i];
-      if (a.id === nodeId) return { label: a.label, container: null };
+      if (a.id === nodeId) {
+        var singleCid = (Array.isArray(a.containers) && a.containers.length === 1) ? a.containers[0] : null;
+        var oLabel = (singleCid && a.containerOverrides && a.containerOverrides[singleCid] && a.containerOverrides[singleCid].label) || a.label;
+        return { label: oLabel, container: singleCid };
+      }
       if (Array.isArray(a.containers)) {
         for (var ci = 0; ci < a.containers.length; ci++) {
           var cid = a.containers[ci];
@@ -922,7 +923,11 @@
     }
     for (i = 0; i < (data.external || []).length; i++) {
       var e = data.external[i];
-      if (e.id === nodeId) return { label: e.label, container: 'External' };
+      if (e.id === nodeId) {
+        var singleCid = (Array.isArray(e.containers) && e.containers.length === 1) ? e.containers[0] : null;
+        var oLabel = (singleCid && e.containerOverrides && e.containerOverrides[singleCid] && e.containerOverrides[singleCid].label) || e.label;
+        return { label: oLabel, container: singleCid || 'External' };
+      }
       if (Array.isArray(e.containers)) {
         for (var ci = 0; ci < e.containers.length; ci++) {
           var cid = e.containers[ci];
