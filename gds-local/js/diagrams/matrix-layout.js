@@ -1160,7 +1160,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const KNOWN_ARCH_TYPES = new Set(['intra_process', 'capability_use', 'inter_container', 'external']);
 
   const allNodes = nodeMap instanceof Map ? Array.from(nodeMap.values()) : Object.values(nodeMap || {});
-  const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE'].includes(n.id)));
+  const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE', 'INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(n.id)));
   const corridors = createDiagramCorridors(containers, allNodes);
 
   const hasTiers = corridors.hasTiers;
@@ -1308,7 +1308,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const classifyPerimeterEdge = (srcNode, dstNode, srcCid, dstCid) => {
     const isSrcPerim = isPerimeterContainer(srcCid);
     const isDstPerim = isPerimeterContainer(dstCid);
-    if (!isSrcPerim && !isDstPerim) return null;
+    if ((!isSrcPerim && !isDstPerim) || (srcCid && dstCid && srcCid === dstCid)) return null;
 
     const srcPos = getContainerPosition(srcCid);
     const dstPos = getContainerPosition(dstCid);
@@ -1783,15 +1783,16 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const gutterTrackX = gutter.mgr ? gutter.mgr.getCoordinate(edgeKey, gutter.centerX) : gutter.centerX;
         const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
 
-        const branchContainer = containers.find(c => c.id === branchNode.containerId || c.id === 'CONSULT');
-        const consultTop = branchContainer ? (branchContainer.y - (branchContainer.height || 250) / 2) : (branchArrivalY - 20);
+        const branchCid = (perimEdge.srcPos === 'north' ? dstCid : srcCid) || branchNode.containerId || 'CONSULT';
+        const branchContainer = containers.find(c => c.id === branchCid) || containers.find(c => c.id === 'CONSULT');
+        const branchTop = branchContainer ? (branchContainer.y - (branchContainer.height || 250) / 2) : (branchArrivalY - 20);
 
         const northPts = [
           { x: northNode.x, y: northDepartureY },
           { x: northNode.x, y: highwayY },
           { x: gutterTrackX, y: highwayY },
-          { x: gutterTrackX, y: consultTop },
-          { x: branchNode.x, y: consultTop },
+          { x: gutterTrackX, y: branchTop },
+          { x: branchNode.x, y: branchTop },
           { x: branchNode.x, y: branchArrivalY },
         ];
         points = src === northNode ? northPts : northPts.slice().reverse();
