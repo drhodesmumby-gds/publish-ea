@@ -228,4 +228,129 @@ assert.strictEqual(procResult.role, 'branch', 'Role metadata must be preserved')
   assert.ok(placedEarly.x < placedLate.x, 'cap_for_early must be placed to the left of cap_for_late');
 }
 
-console.log('✅ Task 2 micro-layout test passed!');
+// =========================================================================
+// Suite 8: Perimeter Container Micro-Layout (West/East Column & North Row)
+// =========================================================================
+{
+  // 1. West Perimeter Container (Ingress)
+  const ingressContainer = {
+    id: 'INGRESS_REF',
+    label: 'Ingress and Reference',
+    role: 'perimeter',
+    position: 'west',
+    actorNodes: [
+      { id: 'INGRESS_REF_applicant', width: 140, height: 44, type: 'actor' },
+    ],
+    externalNodes: [
+      { id: 'natportal', width: 140, height: 48, type: 'external' },
+    ],
+  };
+
+  const ingressResult = computeContainerMicroLayout(ingressContainer, { originX: 0, originY: 0 });
+
+  // Structure and return values
+  assert.ok(ingressResult.actorsBox, 'actorsBox must be returned');
+  assert.ok(ingressResult.extBox, 'extBox must be returned');
+  assert.strictEqual(ingressResult.actorsBox.id, 'INGRESS_REF_ACTORS');
+  assert.strictEqual(ingressResult.extBox.id, 'INGRESS_REF_EXT');
+  assert.ok(ingressResult.width > 0, 'Container width must be positive');
+  assert.ok(ingressResult.height > 0, 'Container height must be positive');
+  assert.strictEqual(ingressResult.actorNodes.length, 1);
+  assert.strictEqual(ingressResult.externalNodes.length, 1);
+  assert.strictEqual(ingressResult.allNodes.length, 2);
+
+  // Vertical column layout (TB): actors compartment above ext compartment
+  assert.ok(
+    ingressResult.actorsBox.y + ingressResult.actorsBox.height / 2 <= ingressResult.extBox.y - ingressResult.extBox.height / 2,
+    'actorsBox must sit strictly above extBox'
+  );
+
+  // Collinear X center for column layout
+  const actorNode = ingressResult.actorNodes[0];
+  const extNode = ingressResult.externalNodes[0];
+  assert.strictEqual(actorNode.x, extNode.x, 'Nodes in column layout must share the same horizontal center');
+  assert.strictEqual(actorNode.x, ingressResult.actorsBox.x, 'Actor node X must align with actorsBox X');
+
+  // Width approx 220px (maxNodeWidth + 2 * containerPaddingX = 140 + 64 = 204px)
+  assert.strictEqual(ingressResult.width, 140 + 2 * CONFIG.containerPaddingX);
+
+  // Stacking with nodeGapY = 32
+  const multiNodeWest = {
+    id: 'MULTI_WEST',
+    role: 'perimeter',
+    position: 'west',
+    actorNodes: [
+      { id: 'a1', width: 140, height: 44 },
+      { id: 'a2', width: 140, height: 44 },
+    ],
+    externalNodes: [
+      { id: 'e1', width: 140, height: 48 },
+      { id: 'e2', width: 140, height: 48 },
+    ],
+  };
+  const multiWestResult = computeContainerMicroLayout(multiNodeWest, { originX: 0, originY: 0 });
+  const a1 = multiWestResult.actorNodes[0];
+  const a2 = multiWestResult.actorNodes[1];
+  const aGap = (a2.y - a2.height / 2) - (a1.y + a1.height / 2);
+  assert.strictEqual(aGap, 32, `Actor nodes must maintain nodeGapY = 32 (got ${aGap})`);
+
+  const e1 = multiWestResult.externalNodes[0];
+  const e2 = multiWestResult.externalNodes[1];
+  const eGap = (e2.y - e2.height / 2) - (e1.y + e1.height / 2);
+  assert.strictEqual(eGap, 32, `External nodes must maintain nodeGapY = 32 (got ${eGap})`);
+
+  // 2. North Perimeter Container (Consult)
+  const consultContainer = {
+    id: 'CONSULT_REF',
+    label: 'Consult and Reference',
+    role: 'perimeter',
+    position: 'north',
+    actorNodes: [
+      { id: 'CONSULT_REF_public', width: 140, height: 44, type: 'actor' },
+      { id: 'consultees', width: 140, height: 44, type: 'actor' },
+    ],
+    externalNodes: [
+      { id: 'mapping', width: 140, height: 48, type: 'external' },
+      { id: 'titlereg', width: 140, height: 48, type: 'external' },
+    ],
+  };
+
+  const consultResult = computeContainerMicroLayout(consultContainer, { originX: 0, originY: 0 });
+
+  // Structure and return values
+  assert.ok(consultResult.actorsBox, 'actorsBox must be returned');
+  assert.ok(consultResult.extBox, 'extBox must be returned');
+  assert.strictEqual(consultResult.actorsBox.id, 'CONSULT_REF_ACTORS');
+  assert.strictEqual(consultResult.extBox.id, 'CONSULT_REF_EXT');
+  assert.strictEqual(consultResult.actorNodes.length, 2);
+  assert.strictEqual(consultResult.externalNodes.length, 2);
+  assert.strictEqual(consultResult.allNodes.length, 4);
+
+  // Horizontal row layout (LR): actors compartment West of ext compartment
+  assert.ok(
+    consultResult.actorsBox.x + consultResult.actorsBox.width / 2 <= consultResult.extBox.x - consultResult.extBox.width / 2,
+    'actorsBox must sit strictly to the West (left) of extBox'
+  );
+
+  // Nodes aligned horizontally with nodeGapX = 24
+  const cPublic = consultResult.actorNodes[0];
+  const cConsultees = consultResult.actorNodes[1];
+  assert.strictEqual(cPublic.y, cConsultees.y, 'Actor nodes in North container must share the same horizontal centerline (Y)');
+  const actorGapX = (cConsultees.x - cConsultees.width / 2) - (cPublic.x + cPublic.width / 2);
+  assert.strictEqual(actorGapX, 24, `Actor nodes horizontal gap must be nodeGapX = 24 (got ${actorGapX})`);
+
+  const cMapping = consultResult.externalNodes[0];
+  const cTitlereg = consultResult.externalNodes[1];
+  assert.strictEqual(cMapping.y, cTitlereg.y, 'External nodes in North container must share the same horizontal centerline (Y)');
+  const extGapX = (cTitlereg.x - cTitlereg.width / 2) - (cMapping.x + cMapping.width / 2);
+  assert.strictEqual(extGapX, 24, `External nodes horizontal gap must be nodeGapX = 24 (got ${extGapX})`);
+
+  // Height approximately 140px
+  assert.ok(
+    Math.abs(consultResult.height - 140) <= 25,
+    `North container height must be approx 140px (got ${consultResult.height})`
+  );
+}
+
+console.log('✅ Task 2 micro-layout test passed (including perimeter container micro-layout)!');
+

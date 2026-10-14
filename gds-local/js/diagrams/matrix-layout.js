@@ -35,10 +35,250 @@ export function computeBalancedCols(nodeCount, maxCols = 4) {
 }
 
 /**
+ * Computes micro-layout for a perimeter envelope container (West, East, North).
+ * West/East: Column layout (TB) stacking _ACTORS above _EXT.
+ * North: Row layout (LR) placing _ACTORS to the West and _EXT to the East.
+ */
+function computePerimeterMicroLayout(container, { originX = 0, originY = 0 } = {}) {
+  const actorNodes = container.actorNodes || container.actors || [];
+  const externalNodes = container.externalNodes || container.external || [];
+  const position = container.position || 'west';
+
+  const nodeGapY = 32;
+  const nodeGapX = 24;
+  const compPadX = 16;
+  const compPadY = 16;
+  const subgraphHeaderHeight = CONFIG.subgraphHeaderHeight || 32;
+
+  if (position === 'north') {
+    // -------------------------------------------------------------
+    // Horizontal row layout (LR):
+    // _ACTORS on the West (left), _EXT on the East (right)
+    // -------------------------------------------------------------
+    const hasActors = actorNodes.length > 0;
+    const hasExt = externalNodes.length > 0;
+
+    let maxNodeH = 48;
+    for (const n of [...actorNodes, ...externalNodes]) {
+      if (n.height && n.height > maxNodeH) maxNodeH = n.height;
+    }
+
+    const containerHeight = 140; // Approx 140px
+    const compHeight = subgraphHeaderHeight + 2 * compPadY + maxNodeH;
+    const compTopY = originY + 28;
+    const compCenterY = compTopY + compHeight / 2;
+    const nodeY = compTopY + subgraphHeaderHeight + compPadY + maxNodeH / 2;
+
+    const positionedActors = [];
+    let actorsBox = null;
+    let currX = originX + CONFIG.containerPaddingX;
+
+    if (hasActors) {
+      const actorsStartX = currX;
+      let nodeStartX = actorsStartX + compPadX;
+      for (let i = 0; i < actorNodes.length; i++) {
+        const node = actorNodes[i];
+        const w = node.width || 140;
+        const h = node.height || 44;
+        const nx = nodeStartX + w / 2;
+        positionedActors.push({
+          ...node,
+          x: nx,
+          y: nodeY,
+          width: w,
+          height: h,
+          type: 'actor',
+        });
+        nodeStartX += w + nodeGapX;
+      }
+      const innerW = (nodeStartX - nodeGapX) - (actorsStartX + compPadX);
+      const boxW = innerW + 2 * compPadX;
+      actorsBox = {
+        id: `${container.id}_ACTORS`,
+        x: actorsStartX + boxW / 2,
+        y: compCenterY,
+        width: boxW,
+        height: compHeight,
+      };
+      currX = actorsStartX + boxW + nodeGapX;
+    }
+
+    const positionedExt = [];
+    let extBox = null;
+
+    if (hasExt) {
+      const extStartX = currX;
+      let nodeStartX = extStartX + compPadX;
+      for (let i = 0; i < externalNodes.length; i++) {
+        const node = externalNodes[i];
+        const w = node.width || 140;
+        const h = node.height || 48;
+        const nx = nodeStartX + w / 2;
+        positionedExt.push({
+          ...node,
+          x: nx,
+          y: nodeY,
+          width: w,
+          height: h,
+          type: 'external',
+        });
+        nodeStartX += w + nodeGapX;
+      }
+      const innerW = (nodeStartX - nodeGapX) - (extStartX + compPadX);
+      const boxW = innerW + 2 * compPadX;
+      extBox = {
+        id: `${container.id}_EXT`,
+        x: extStartX + boxW / 2,
+        y: compCenterY,
+        width: boxW,
+        height: compHeight,
+      };
+      currX = extStartX + boxW;
+    }
+
+    const containerWidth = (currX - originX) + CONFIG.containerPaddingX;
+
+    return {
+      ...container,
+      id: container.id,
+      role: 'perimeter',
+      position: 'north',
+      x: originX + containerWidth / 2,
+      y: originY + containerHeight / 2,
+      width: containerWidth,
+      height: containerHeight,
+      actorsBox,
+      extBox,
+      actorNodes: positionedActors,
+      externalNodes: positionedExt,
+      allNodes: [...positionedActors, ...positionedExt],
+      processNodes: [],
+      domainCapNodes: [],
+      reuseCapNodes: [],
+      subgraphs: {
+        actors: actorsBox,
+        ext: extBox,
+      },
+      ports: {},
+    };
+  }
+
+  // -------------------------------------------------------------
+  // Column layout (TB): West or East perimeter container
+  // Stack _ACTORS compartment above _EXT compartment
+  // -------------------------------------------------------------
+  const allNodes = [...actorNodes, ...externalNodes];
+  const maxNodeW = allNodes.length > 0 ? Math.max(...allNodes.map(n => n.width || 140)) : 140;
+  const containerWidth = maxNodeW + 2 * CONFIG.containerPaddingX; // approx 220px
+  const centerX = originX + containerWidth / 2;
+
+  const containerHeaderClearance = CONFIG.headerHeight + CONFIG.containerPaddingY;
+  let currY = originY + containerHeaderClearance;
+
+  const positionedActors = [];
+  let actorsBox = null;
+
+  if (actorNodes.length > 0) {
+    const boxTopY = currY;
+    let nodeYStart = boxTopY + subgraphHeaderHeight + compPadY;
+    for (let i = 0; i < actorNodes.length; i++) {
+      const node = actorNodes[i];
+      const w = node.width || 140;
+      const h = node.height || 44;
+      const ny = nodeYStart + h / 2;
+      positionedActors.push({
+        ...node,
+        x: centerX,
+        y: ny,
+        width: w,
+        height: h,
+        type: 'actor',
+      });
+      nodeYStart += h + nodeGapY;
+    }
+    const innerH = (nodeYStart - nodeGapY) - (boxTopY + subgraphHeaderHeight + compPadY);
+    const boxH = subgraphHeaderHeight + compPadY + innerH + compPadY;
+    const boxW = maxNodeW + 2 * 12;
+    actorsBox = {
+      id: `${container.id}_ACTORS`,
+      x: centerX,
+      y: boxTopY + boxH / 2,
+      width: boxW,
+      height: boxH,
+    };
+    currY = boxTopY + boxH + nodeGapY;
+  }
+
+  const positionedExt = [];
+  let extBox = null;
+
+  if (externalNodes.length > 0) {
+    const boxTopY = currY;
+    let nodeYStart = boxTopY + subgraphHeaderHeight + compPadY;
+    for (let i = 0; i < externalNodes.length; i++) {
+      const node = externalNodes[i];
+      const w = node.width || 140;
+      const h = node.height || 48;
+      const ny = nodeYStart + h / 2;
+      positionedExt.push({
+        ...node,
+        x: centerX,
+        y: ny,
+        width: w,
+        height: h,
+        type: 'external',
+      });
+      nodeYStart += h + nodeGapY;
+    }
+    const innerH = (nodeYStart - nodeGapY) - (boxTopY + subgraphHeaderHeight + compPadY);
+    const boxH = subgraphHeaderHeight + compPadY + innerH + compPadY;
+    const boxW = maxNodeW + 2 * 12;
+    extBox = {
+      id: `${container.id}_EXT`,
+      x: centerX,
+      y: boxTopY + boxH / 2,
+      width: boxW,
+      height: boxH,
+    };
+    currY = boxTopY + boxH;
+  }
+
+  const containerHeight = (currY - originY) + CONFIG.containerPaddingY;
+
+  return {
+    ...container,
+    id: container.id,
+    role: 'perimeter',
+    position: position || 'west',
+    x: centerX,
+    y: originY + containerHeight / 2,
+    width: containerWidth,
+    height: containerHeight,
+    actorsBox,
+    extBox,
+    actorNodes: positionedActors,
+    externalNodes: positionedExt,
+    allNodes: [...positionedActors, ...positionedExt],
+    processNodes: [],
+    domainCapNodes: [],
+    reuseCapNodes: [],
+    subgraphs: {
+      actors: actorsBox,
+      ext: extBox,
+    },
+    ports: {},
+  };
+}
+
+/**
  * Computes micro-layout for a single functional container.
  * Arranges Row 1 (collinear process steps) and Row 2 (domain & reusable capability grids).
  */
 export function computeContainerMicroLayout(container, { originX = 0, originY = 0 } = {}) {
+  if (container.role === 'perimeter') {
+    return computePerimeterMicroLayout(container, { originX, originY });
+  }
+
   const pNodes = container.processNodes || [];
   const domNodes = container.domainCapNodes || [];
   const reuseNodes = container.reuseCapNodes || [];
@@ -418,9 +658,10 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
     }
   ]));
 
-  // 1. Separate Core and Branch/Satellite
+  // 1. Separate Core, Perimeter, and Branch/Satellite
   const coreContainers = Array.from(containerMap.values()).filter(c => c.role === 'core');
-  const branchContainers = Array.from(containerMap.values()).filter(c => c.role !== 'core');
+  const perimeterContainers = Array.from(containerMap.values()).filter(c => c.role === 'perimeter');
+  const branchContainers = Array.from(containerMap.values()).filter(c => c.role !== 'core' && c.role !== 'perimeter');
 
   // Handle case with 0 core containers: treat branch containers as primary horizontal tier (Tier 0)
   if (coreContainers.length === 0) {
@@ -464,6 +705,32 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
       c.y = tier0Y;
       c.tier = 0;
       currentBranchX += w + CONFIG.coreSpineGapX;
+    }
+
+    if (perimeterContainers.length > 0) {
+      const minTierX = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.x - (c.width || 400) / 2)) : originX;
+      const maxTierX = branchContainers.length > 0 ? Math.max(...branchContainers.map(c => c.x + (c.width || 400) / 2)) : originX + 400;
+      const minTierY = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.y - (c.height || 300) / 2)) : originY;
+      for (const c of perimeterContainers) {
+        const w = c.width || (c.position === 'north' ? 680 : 220);
+        const h = c.height || (c.position === 'north' ? 140 : 300);
+        c.width = w;
+        c.height = h;
+        const pos = c.position || (c.id === 'INGRESS_REF' ? 'west' : (c.id === 'EGRESS_REF' ? 'east' : (c.id === 'CONSULT_REF' ? 'north' : 'west')));
+        if (pos === 'west') {
+          c.x = minTierX - CONFIG.coreSpineGapX - w / 2;
+          c.y = tier0Y;
+          c.tier = 0;
+        } else if (pos === 'east') {
+          c.x = maxTierX + CONFIG.coreSpineGapX + w / 2;
+          c.y = tier0Y;
+          c.tier = 0;
+        } else if (pos === 'north') {
+          c.x = (minTierX + maxTierX) / 2;
+          c.y = minTierY - CONFIG.tierGapY - h / 2;
+          c.tier = -1;
+        }
+      }
     }
 
     return Array.from(containerMap.values());
@@ -514,6 +781,44 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
   }
 
   const coreSpineCenterX = originX + (currentCoreX - CONFIG.coreSpineGapX - originX) / 2;
+
+  const minCoreX = coreContainers.length > 0
+    ? Math.min(...coreContainers.map(c => c.x - (c.width || 400) / 2))
+    : originX;
+  const maxCoreX = coreContainers.length > 0
+    ? Math.max(...coreContainers.map(c => c.x + (c.width || 400) / 2))
+    : (originX + 400);
+  const minCoreY = coreContainers.length > 0
+    ? Math.min(...coreContainers.map(c => c.y - (c.height || 300) / 2))
+    : originY;
+  const maxCoreY = coreContainers.length > 0
+    ? Math.max(...coreContainers.map(c => c.y + (c.height || 300) / 2))
+    : (originY + 300);
+
+  // Position perimeter containers (West, East, North)
+  for (const c of perimeterContainers) {
+    const w = c.width || (c.position === 'north' ? 680 : 220);
+    const h = c.height || (c.position === 'north' ? 140 : 300);
+    c.width = w;
+    c.height = h;
+
+    const pos = c.position || (c.id === 'INGRESS_REF' ? 'west' : (c.id === 'EGRESS_REF' ? 'east' : (c.id === 'CONSULT_REF' ? 'north' : 'west')));
+
+    if (pos === 'west') {
+      c.x = minCoreX - CONFIG.coreSpineGapX - (w / 2);
+      c.y = tier0Y;
+      c.tier = 0;
+    } else if (pos === 'east') {
+      c.x = maxCoreX + CONFIG.coreSpineGapX + (w / 2);
+      c.y = tier0Y;
+      c.tier = 0;
+    } else if (pos === 'north') {
+      const cms = containerMap.get('CMS');
+      c.x = cms ? cms.x : coreSpineCenterX;
+      c.y = minCoreY - CONFIG.tierGapY - (h / 2);
+      c.tier = -1;
+    }
+  }
 
   // 4. Calculate Anchors for Branch Containers
   const branchAnchors = new Map();
@@ -1516,7 +1821,9 @@ export function runMatrixLayout(data4Layout) {
       id.endsWith('_CAPS') ||
       id.includes('_CAP_') ||
       id.endsWith('_DOMAIN') ||
-      id.endsWith('_REUSE')
+      id.endsWith('_REUSE') ||
+      id.endsWith('_ACTORS') ||
+      id.endsWith('_EXT')
     );
   }
 
@@ -1574,7 +1881,8 @@ export function runMatrixLayout(data4Layout) {
       const parentNode = nodesObj[curr];
       curr = parentNode?.parentId;
     }
-    for (const cid of containerIdSet) {
+    const sortedContainerIds = Array.from(containerIdSet).sort((a, b) => b.length - a.length);
+    for (const cid of sortedContainerIds) {
       if (
         node.parentId?.startsWith(`${cid}_`) ||
         node.id?.startsWith(`${cid.toLowerCase()}_`) ||
@@ -1644,7 +1952,79 @@ export function runMatrixLayout(data4Layout) {
 
   // 2. Classify child nodes for each container and compute micro-layout
   const microContainers = [];
+  const perimeterContainerIds = new Set(
+    containerSubgraphs.filter(c => {
+      if (c.role === 'perimeter') return true;
+      const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
+                     (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
+      if (dmList) {
+        const found = dmList.find(dc => dc.id === c.id);
+        if (found?.role === 'perimeter') return true;
+      }
+      return false;
+    }).map(c => c.id)
+  );
+
   for (const cNode of containerSubgraphs) {
+    let role = cNode.role;
+    let position = cNode.position;
+    const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
+                   (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
+    if (dmList) {
+      const found = dmList.find(c => c.id === cNode.id);
+      if (found) {
+        if (!role && found.role) role = found.role;
+        if (!position && found.position) position = found.position;
+      }
+    }
+    if (!role) {
+      if (perimeterContainerIds.has(cNode.id)) role = 'perimeter';
+      else role = 'core';
+    }
+    if (role === 'perimeter' && !position) {
+      if (cNode.id === 'INGRESS_REF') position = 'west';
+      else if (cNode.id === 'EGRESS_REF') position = 'east';
+      else if (cNode.id === 'CONSULT_REF') position = 'north';
+      else position = 'west';
+    }
+
+    if (role === 'perimeter') {
+      const actorNodes = [];
+      const externalNodes = [];
+
+      for (const [nId, node] of Object.entries(nodesObj)) {
+        if (node.isGroup) continue;
+        const cId = findContainerForNode(node);
+        if (cId === cNode.id) {
+          const isActor = node.type === 'actor' ||
+                          node.type === 'person' ||
+                          node.classes?.includes('person') ||
+                          node.parentId === `${cNode.id}_ACTORS` ||
+                          node.parentId?.endsWith('_ACTORS');
+          if (isActor) {
+            actorNodes.push({ ...node, containerId: cNode.id, type: 'actor' });
+          } else {
+            externalNodes.push({ ...node, containerId: cNode.id, type: 'external' });
+          }
+        }
+      }
+
+      const micro = computeContainerMicroLayout({
+        id: cNode.id,
+        label: cNode.label,
+        role: 'perimeter',
+        position,
+        actorNodes,
+        externalNodes,
+        processNodes: [],
+        domainCapNodes: [],
+        reuseCapNodes: [],
+        edges: rawEdges,
+      });
+      microContainers.push(micro);
+      continue;
+    }
+
     const pNodes = [];
     const domNodes = [];
     const reuseNodes = [];
@@ -1653,27 +2033,16 @@ export function runMatrixLayout(data4Layout) {
       if (node.isGroup) continue;
       const cId = findContainerForNode(node);
       if (cId === cNode.id) {
-        const role = classifyNodeRole(node, cNode.id);
-        if (role === 'process') {
+        const nRole = classifyNodeRole(node, cNode.id);
+        if (nRole === 'process') {
           pNodes.push({ ...node, containerId: cNode.id, type: 'process' });
-        } else if (role === 'capability_domain') {
+        } else if (nRole === 'capability_domain') {
           domNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
-        } else if (role === 'capability_reusable') {
+        } else if (nRole === 'capability_reusable') {
           reuseNodes.push({ ...node, containerId: cNode.id, type: 'capability' });
         }
       }
     }
-
-    let role = cNode.role;
-    if (!role) {
-      const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
-                     (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
-      if (dmList) {
-        const found = dmList.find(c => c.id === cNode.id);
-        if (found?.role) role = found.role;
-      }
-    }
-    if (!role) role = 'core';
 
     const micro = computeContainerMicroLayout({
       id: cNode.id,
@@ -1770,7 +2139,63 @@ export function runMatrixLayout(data4Layout) {
       height: macro.height,
       tier: macro.tier,
       isGroup: true,
+      role: macro.role || micro.role,
+      position: macro.position || micro.position,
     };
+
+    if (micro.role === 'perimeter') {
+      const actorsBox = micro.actorsBox || micro.subgraphs?.actors;
+      const actorsBoxId = `${macro.id}_ACTORS`;
+      if (actorsBox) {
+        allPositionedNodes[actorsBoxId] = {
+          ...(allPositionedNodes[actorsBoxId] || {}),
+          id: actorsBoxId,
+          parentId: macro.id,
+          x: actorsBox.x + deltaX,
+          y: actorsBox.y + deltaY,
+          width: actorsBox.width,
+          height: actorsBox.height,
+          isGroup: true,
+        };
+      }
+
+      const extBox = micro.extBox || micro.subgraphs?.ext;
+      const extBoxId = `${macro.id}_EXT`;
+      if (extBox) {
+        allPositionedNodes[extBoxId] = {
+          ...(allPositionedNodes[extBoxId] || {}),
+          id: extBoxId,
+          parentId: macro.id,
+          x: extBox.x + deltaX,
+          y: extBox.y + deltaY,
+          width: extBox.width,
+          height: extBox.height,
+          isGroup: true,
+        };
+      }
+
+      for (const a of (micro.actorNodes || [])) {
+        allPositionedNodes[a.id] = {
+          ...a,
+          x: a.x + deltaX,
+          y: a.y + deltaY,
+          containerId: macro.id,
+          parentId: actorsBoxId,
+        };
+      }
+
+      for (const e of (micro.externalNodes || [])) {
+        allPositionedNodes[e.id] = {
+          ...e,
+          x: e.x + deltaX,
+          y: e.y + deltaY,
+          containerId: macro.id,
+          parentId: extBoxId,
+        };
+      }
+
+      continue;
+    }
 
     // Update process box (_PROC) with full header and padding clearance
     const procBoxId = `${macro.id}_PROC`;
@@ -1961,79 +2386,81 @@ export function runMatrixLayout(data4Layout) {
   const groupGapY = 56;
   const extColX = minMacroX - CONFIG.coreSpineGapX - 100;
 
-  // Position actors starting from top of Tier 0 with padding clearance
-  let actorCurrY = tier0Top + CONFIG.containerPaddingY + ((sortedActors[0]?.height || 44) / 2);
+  if (sortedActors.length > 0 || sortedExternal.length > 0) {
+    // Position actors starting from top of Tier 0 with padding clearance
+    let actorCurrY = tier0Top + CONFIG.containerPaddingY + ((sortedActors[0]?.height || 44) / 2);
 
-  for (const n of sortedActors) {
-    const w = n.width || 140;
-    const h = n.height || 44;
-    n.width = w;
-    n.height = h;
-    n.x = extColX;
-    n.y = actorCurrY;
-    allPositionedNodes[n.id] = { ...n };
-    actorCurrY += h + nodeGapY;
-  }
+    for (const n of sortedActors) {
+      const w = n.width || 140;
+      const h = n.height || 44;
+      n.width = w;
+      n.height = h;
+      n.x = extColX;
+      n.y = actorCurrY;
+      allPositionedNodes[n.id] = { ...n };
+      actorCurrY += h + nodeGapY;
+    }
 
-  const lowestActorBottom = sortedActors.length > 0
-    ? Math.max(...sortedActors.map(a => a.y + a.height / 2))
-    : tier0Top;
+    const lowestActorBottom = sortedActors.length > 0
+      ? Math.max(...sortedActors.map(a => a.y + a.height / 2))
+      : tier0Top;
 
-  // Position external systems strictly below lowest actor + groupGapY clearance
-  const extHeaderOffset = CONFIG.headerHeight + CONFIG.containerPaddingY;
-  const extContainerTop = sortedActors.length > 0
-    ? lowestActorBottom + groupGapY
-    : tier0Top;
+    // Position external systems strictly below lowest actor + groupGapY clearance
+    const extHeaderOffset = CONFIG.headerHeight + CONFIG.containerPaddingY;
+    const extContainerTop = sortedActors.length > 0
+      ? lowestActorBottom + groupGapY
+      : tier0Top;
 
-  const firstExtH = sortedExternal[0]?.height || 48;
-  let extCurrY = extContainerTop + extHeaderOffset + (firstExtH / 2);
+    const firstExtH = sortedExternal[0]?.height || 48;
+    let extCurrY = extContainerTop + extHeaderOffset + (firstExtH / 2);
 
-  for (const n of sortedExternal) {
-    const w = n.width || 140;
-    const h = n.height || 48;
-    n.width = w;
-    n.height = h;
-    n.x = extColX;
-    n.y = extCurrY;
-    allPositionedNodes[n.id] = { ...n };
-    extCurrY += h + nodeGapY;
-  }
+    for (const n of sortedExternal) {
+      const w = n.width || 140;
+      const h = n.height || 48;
+      n.width = w;
+      n.height = h;
+      n.x = extColX;
+      n.y = extCurrY;
+      allPositionedNodes[n.id] = { ...n };
+      extCurrY += h + nodeGapY;
+    }
 
-  // Position any uncontained external groups (e.g. EXT)
-  for (const [key, node] of Object.entries(allPositionedNodes)) {
-    if (!node || !node.isGroup) continue;
-    const isExt = node.id === 'EXT' || key === 'EXT';
-    const isOtherGroup = !isExcludedRoot(node.id) && !containerIdSet.has(node.id);
-    if ((isExt || isOtherGroup) && (node.x === undefined || node.y === undefined)) {
-      const childNodes = Object.values(allPositionedNodes).filter(
-        cn => cn && !cn.isGroup && (cn.parentId === node.id || cn.parentId === key || (Array.isArray(node.children) && node.children.includes(cn.id)) || (isExt && (cn.type === 'external' || externalNodes.includes(cn)))) && cn.x !== undefined && cn.y !== undefined
-      );
-      if (childNodes.length > 0) {
-        const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
-        const maxCX = Math.max(...childNodes.map(cn => cn.x + cn.width / 2));
-        const minCY = Math.min(...childNodes.map(cn => cn.y - cn.height / 2));
-        const maxCY = Math.max(...childNodes.map(cn => cn.y + cn.height / 2));
-        const top = minCY - CONFIG.headerHeight - CONFIG.containerPaddingY;
-        const bottom = maxCY + CONFIG.containerPaddingY;
-        const posGroup = {
-          ...node,
-          x: (minCX + maxCX) / 2,
-          y: (top + bottom) / 2,
-          width: maxCX - minCX + CONFIG.containerPaddingX * 2,
-          height: bottom - top,
-        };
-        allPositionedNodes[key] = posGroup;
-        if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
-      } else {
-        const posGroup = {
-          ...node,
-          x: extColX,
-          y: tier0Y,
-          width: 200,
-          height: 100,
-        };
-        allPositionedNodes[key] = posGroup;
-        if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
+    // Position any uncontained external groups (e.g. EXT)
+    for (const [key, node] of Object.entries(allPositionedNodes)) {
+      if (!node || !node.isGroup) continue;
+      const isExt = node.id === 'EXT' || key === 'EXT';
+      const isOtherGroup = !isExcludedRoot(node.id) && !containerIdSet.has(node.id);
+      if ((isExt || isOtherGroup) && (node.x === undefined || node.y === undefined)) {
+        const childNodes = Object.values(allPositionedNodes).filter(
+          cn => cn && !cn.isGroup && (cn.parentId === node.id || cn.parentId === key || (Array.isArray(node.children) && node.children.includes(cn.id)) || (isExt && (cn.type === 'external' || externalNodes.includes(cn)))) && cn.x !== undefined && cn.y !== undefined
+        );
+        if (childNodes.length > 0) {
+          const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
+          const maxCX = Math.max(...childNodes.map(cn => cn.x + cn.width / 2));
+          const minCY = Math.min(...childNodes.map(cn => cn.y - cn.height / 2));
+          const maxCY = Math.max(...childNodes.map(cn => cn.y + cn.height / 2));
+          const top = minCY - CONFIG.headerHeight - CONFIG.containerPaddingY;
+          const bottom = maxCY + CONFIG.containerPaddingY;
+          const posGroup = {
+            ...node,
+            x: (minCX + maxCX) / 2,
+            y: (top + bottom) / 2,
+            width: maxCX - minCX + CONFIG.containerPaddingX * 2,
+            height: bottom - top,
+          };
+          allPositionedNodes[key] = posGroup;
+          if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
+        } else {
+          const posGroup = {
+            ...node,
+            x: extColX,
+            y: tier0Y,
+            width: 200,
+            height: 100,
+          };
+          allPositionedNodes[key] = posGroup;
+          if (node.id && node.id !== key) allPositionedNodes[node.id] = posGroup;
+        }
       }
     }
   }
@@ -2046,8 +2473,9 @@ export function runMatrixLayout(data4Layout) {
       const placedList = Object.values(allPositionedNodes).filter(n => {
         if (!n || n.id === rootId || n.x === undefined || n.y === undefined) return false;
         if (rootId === 'SYSTEM') {
-          // Strictly exclude external actors and external systems group
+          // Strictly exclude external actors, external systems group, and perimeter containers
           if (n.id === 'EXT' || n.containerId === 'EXT' || n.parentId === 'EXT' || n.type === 'actor') return false;
+          if (n.role === 'perimeter' || perimeterContainerIds.has(n.id) || perimeterContainerIds.has(n.containerId)) return false;
           // Must belong to SYSTEM: core or branch containers, or their components
           return containerIdSet.has(n.id) || n.parentId === 'SYSTEM' || containerIdSet.has(n.containerId);
         }
@@ -2060,7 +2488,7 @@ export function runMatrixLayout(data4Layout) {
         const minY = Math.min(...placedList.map(n => n.y - (n.height || 48) / 2));
         const maxY = Math.max(...placedList.map(n => n.y + (n.height || 48) / 2));
 
-        const tier0Containers = macroContainers.filter(c => c.tier === 0);
+        const tier0Containers = macroContainers.filter(c => c.tier === 0 && c.role === 'core');
         const tier0Top = tier0Containers.length > 0
           ? Math.min(...tier0Containers.map(c => c.y - c.height / 2))
           : minY;
@@ -2946,13 +3374,22 @@ export function expandArchetypeRelationships(relationships = [], components = []
       }
       if (comp.containerId) return comp.containerId;
     }
-    // Check if prefixed with container ID (e.g. "CMS_gis")
-    const underscoreIdx = nodeId.indexOf('_');
-    if (underscoreIdx > 0) {
-      const prefix = nodeId.substring(0, underscoreIdx);
+    // Check if prefixed with container ID (e.g. "CMS_gis" or "INGRESS_REF_applicant")
+    if (activeSet) {
+      const sortedActive = Array.from(activeSet).sort((a, b) => b.length - a.length);
+      for (const cid of sortedActive) {
+        if (nodeId.startsWith(`${cid}_`)) {
+          return cid;
+        }
+      }
+    }
+    let lastIdx = nodeId.lastIndexOf('_');
+    while (lastIdx > 0) {
+      const prefix = nodeId.substring(0, lastIdx);
       if (!activeSet || activeSet.has(prefix)) {
         return prefix;
       }
+      lastIdx = nodeId.lastIndexOf('_', lastIdx - 1);
     }
     return null;
   };

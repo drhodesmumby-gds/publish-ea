@@ -158,4 +158,73 @@ const bRight = placedBoundary.find(c => c.id === 'B_RIGHT');
 assert.strictEqual(bLeft.tier, 1, 'B_LEFT must be on Tier 1');
 assert.strictEqual(bRight.tier, 1, 'B_RIGHT must share Tier 1 when separated by >= coreSpineGapX');
 
-console.log('✅ Task 3 macro-layout test passed!');
+// --- Test Suite 9: Perimeter Envelope Macro-Layout Positioning ---
+{
+  const containersWithPerimeter = [
+    { id: 'PORTAL', role: 'core', width: 400, height: 350 },
+    { id: 'CMS', role: 'core', width: 700, height: 420 },
+    { id: 'PUBREC', role: 'core', width: 450, height: 350 },
+    { id: 'CONSULT', role: 'branch', width: 400, height: 300 },
+    { id: 'ENFORCE', role: 'branch', width: 380, height: 280 },
+    { id: 'INGRESS_REF', role: 'perimeter', position: 'west', width: 220, height: 300 },
+    { id: 'CONSULT_REF', role: 'perimeter', position: 'north', width: 680, height: 140 },
+    { id: 'EGRESS_REF', role: 'perimeter', position: 'east', width: 220, height: 300 },
+  ];
+
+  const interEdges = [
+    { start: 'PORTAL', end: 'CMS' },
+    { start: 'CMS', end: 'PUBREC' },
+    { start: 'PORTAL', end: 'CONSULT' },
+    { start: 'CONSULT', end: 'CMS' },
+    { start: 'CMS', end: 'ENFORCE' },
+    { start: 'ENFORCE', end: 'PUBREC' },
+  ];
+
+  const placed = computeMacroLayout(containersWithPerimeter, interEdges, { originX: 0, originY: 0 });
+
+  const portal = placed.find(c => c.id === 'PORTAL');
+  const cms = placed.find(c => c.id === 'CMS');
+  const pubrec = placed.find(c => c.id === 'PUBREC');
+  const ingress = placed.find(c => c.id === 'INGRESS_REF');
+  const egress = placed.find(c => c.id === 'EGRESS_REF');
+  const consultRef = placed.find(c => c.id === 'CONSULT_REF');
+
+  assert.ok(portal && cms && pubrec && ingress && egress && consultRef, 'All containers must be placed');
+
+  const minCoreX = portal.x - portal.width / 2;
+  const maxCoreX = pubrec.x + pubrec.width / 2;
+  const minCoreY = Math.min(
+    portal.y - portal.height / 2,
+    cms.y - cms.height / 2,
+    pubrec.y - pubrec.height / 2
+  );
+  const tier0Y = cms.y;
+
+  // 1. INGRESS_REF West positioning
+  assert.ok(ingress.x < minCoreX - CONFIG.coreSpineGapX, 'INGRESS_REF X must be < minCoreX - coreSpineGapX');
+  assert.strictEqual(ingress.y, tier0Y, 'INGRESS_REF must be vertically centered on Tier 0');
+  assert.strictEqual(ingress.tier, 0, 'INGRESS_REF tier must be 0');
+
+  // 2. EGRESS_REF East positioning
+  assert.ok(egress.x > maxCoreX + CONFIG.coreSpineGapX, 'EGRESS_REF X must be > maxCoreX + coreSpineGapX');
+  assert.strictEqual(egress.y, tier0Y, 'EGRESS_REF must be vertically centered on Tier 0');
+  assert.strictEqual(egress.tier, 0, 'EGRESS_REF tier must be 0');
+
+  // 3. CONSULT_REF North positioning
+  assert.ok(consultRef.y < minCoreY - CONFIG.tierGapY, 'CONSULT_REF Y must be < minCoreY - tierGapY');
+  assert.strictEqual(consultRef.x, cms.x, 'CONSULT_REF must be horizontally centered above CMS');
+  assert.strictEqual(consultRef.tier, -1, 'CONSULT_REF tier must be -1');
+
+  // 4. Daylight clearance verification (>= 48px)
+  const ingressClearance = minCoreX - (ingress.x + ingress.width / 2);
+  assert.ok(ingressClearance >= 48, `Distance between INGRESS_REF right edge and PORTAL left edge (${ingressClearance}px) must be >= 48px`);
+
+  const egressClearance = (egress.x - egress.width / 2) - maxCoreX;
+  assert.ok(egressClearance >= 48, `Distance between PUBREC right edge and EGRESS_REF left edge (${egressClearance}px) must be >= 48px`);
+
+  const consultRefClearance = (cms.y - cms.height / 2) - (consultRef.y + consultRef.height / 2);
+  assert.ok(consultRefClearance >= 48, `Distance between CONSULT_REF bottom edge and CMS top edge (${consultRefClearance}px) must be >= 48px`);
+}
+
+console.log('✅ Task 3 macro-layout test passed (including perimeter container macro-layout)!');
+
