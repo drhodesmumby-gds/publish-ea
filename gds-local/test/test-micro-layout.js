@@ -345,9 +345,9 @@ assert.strictEqual(procResult.role, 'branch', 'Role metadata must be preserved')
   const extGapX = (cTitlereg.x - cTitlereg.width / 2) - (cMapping.x + cMapping.width / 2);
   assert.strictEqual(extGapX, 24, `External nodes horizontal gap must be nodeGapX = 24 (got ${extGapX})`);
 
-  // Height approximately 140px
+  // Height approximately 140px (dynamic height from header, padding, and node height)
   assert.ok(
-    Math.abs(consultResult.height - 140) <= 25,
+    Math.abs(consultResult.height - 140) <= 40,
     `North container height must be approx 140px (got ${consultResult.height})`
   );
 }

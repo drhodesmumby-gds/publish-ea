@@ -63,9 +63,9 @@ function computePerimeterMicroLayout(container, { originX = 0, originY = 0 } = {
       if (n.height && n.height > maxNodeH) maxNodeH = n.height;
     }
 
-    const containerHeight = 140; // Approx 140px
     const compHeight = subgraphHeaderHeight + 2 * compPadY + maxNodeH;
     const compTopY = originY + 28;
+    const containerHeight = Math.max(140, (compTopY - originY) + compHeight + CONFIG.containerPaddingY);
     const compCenterY = compTopY + compHeight / 2;
     const nodeY = compTopY + subgraphHeaderHeight + compPadY + maxNodeH / 2;
 
@@ -100,7 +100,7 @@ function computePerimeterMicroLayout(container, { originX = 0, originY = 0 } = {
         width: boxW,
         height: compHeight,
       };
-      currX = actorsStartX + boxW + nodeGapX;
+      currX = actorsStartX + boxW + (hasExt ? nodeGapX : 0);
     }
 
     const positionedExt = [];
@@ -727,7 +727,8 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
           c.tier = 0;
         } else if (pos === 'north') {
           c.x = (minTierX + maxTierX) / 2;
-          c.y = minTierY - CONFIG.tierGapY - h / 2;
+          const northSystemClearance = CONFIG.tierGapY + 80;
+          c.y = minTierY - northSystemClearance - h / 2;
           c.tier = -1;
         }
       }
@@ -815,7 +816,8 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
     } else if (pos === 'north') {
       const cms = containerMap.get('CMS');
       c.x = cms ? cms.x : coreSpineCenterX;
-      c.y = minCoreY - CONFIG.tierGapY - (h / 2);
+      const northSystemClearance = CONFIG.tierGapY + 80; // 128 + 80 = 208px, ensuring >= 48px daylight clearance above SYSTEM top
+      c.y = minCoreY - northSystemClearance - (h / 2);
       c.tier = -1;
     }
   }
@@ -1867,6 +1869,7 @@ export function runMatrixLayout(data4Layout) {
   }
 
   const containerIdSet = new Set(containerSubgraphs.map(c => c.id));
+  const sortedContainerIds = Array.from(containerIdSet).sort((a, b) => b.length - a.length);
 
   function findContainerForNode(node) {
     if (!node) return null;
@@ -1881,7 +1884,6 @@ export function runMatrixLayout(data4Layout) {
       const parentNode = nodesObj[curr];
       curr = parentNode?.parentId;
     }
-    const sortedContainerIds = Array.from(containerIdSet).sort((a, b) => b.length - a.length);
     for (const cid of sortedContainerIds) {
       if (
         node.parentId?.startsWith(`${cid}_`) ||
@@ -3363,6 +3365,7 @@ export function expandArchetypeRelationships(relationships = [], components = []
   }
 
   const activeSet = activeContainers ? new Set(activeContainers) : null;
+  const sortedActive = activeSet ? Array.from(activeSet).sort((a, b) => b.length - a.length) : null;
 
   // Helper to determine container ID for a node identifier
   const resolveContainerForNode = (nodeId) => {
@@ -3375,8 +3378,7 @@ export function expandArchetypeRelationships(relationships = [], components = []
       if (comp.containerId) return comp.containerId;
     }
     // Check if prefixed with container ID (e.g. "CMS_gis" or "INGRESS_REF_applicant")
-    if (activeSet) {
-      const sortedActive = Array.from(activeSet).sort((a, b) => b.length - a.length);
+    if (sortedActive) {
       for (const cid of sortedActive) {
         if (nodeId.startsWith(`${cid}_`)) {
           return cid;

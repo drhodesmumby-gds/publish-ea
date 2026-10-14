@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { computeMacroLayout, CONFIG } from '../js/diagrams/matrix-layout.js';
+import { computeMacroLayout, runMatrixLayout, CONFIG } from '../js/diagrams/matrix-layout.js';
 
 // --- Test Suite 1: Non-colliding Branch Tiers Sharing Tier 1 ---
 const mockContainers = [
@@ -226,5 +226,52 @@ assert.strictEqual(bRight.tier, 1, 'B_RIGHT must share Tier 1 when separated by 
   assert.ok(consultRefClearance >= 48, `Distance between CONSULT_REF bottom edge and CMS top edge (${consultRefClearance}px) must be >= 48px`);
 }
 
-console.log('✅ Task 3 macro-layout test passed (including perimeter container macro-layout)!');
+// --- Test Suite 10: End-to-End Daylight Clearance against SYSTEM Bounding Box ---
+{
+  const testDiagram = {
+    nodes: {
+      SYSTEM: { id: 'SYSTEM', isGroup: true },
+      PORTAL: { id: 'PORTAL', role: 'core', parentId: 'SYSTEM', isGroup: true },
+      CMS: { id: 'CMS', role: 'core', parentId: 'SYSTEM', isGroup: true },
+      PUBREC: { id: 'PUBREC', role: 'core', parentId: 'SYSTEM', isGroup: true },
+      INGRESS_REF: { id: 'INGRESS_REF', role: 'perimeter', position: 'west', isGroup: true },
+      CONSULT_REF: { id: 'CONSULT_REF', role: 'perimeter', position: 'north', isGroup: true },
+      EGRESS_REF: { id: 'EGRESS_REF', role: 'perimeter', position: 'east', isGroup: true },
+
+      // Components
+      p1: { id: 'p1', parentId: 'PORTAL', type: 'process', width: 140, height: 48 },
+      c1: { id: 'c1', parentId: 'CMS', type: 'process', width: 140, height: 48 },
+      r1: { id: 'r1', parentId: 'PUBREC', type: 'process', width: 140, height: 48 },
+
+      // Perimeter actors & external
+      INGRESS_REF_applicant: { id: 'INGRESS_REF_applicant', parentId: 'INGRESS_REF_ACTORS', type: 'actor', width: 140, height: 44 },
+      natportal: { id: 'natportal', parentId: 'INGRESS_REF_EXT', type: 'external', width: 140, height: 48 },
+      CONSULT_REF_public: { id: 'CONSULT_REF_public', parentId: 'CONSULT_REF_ACTORS', type: 'actor', width: 140, height: 44 },
+      mapping: { id: 'mapping', parentId: 'CONSULT_REF_EXT', type: 'external', width: 140, height: 48 },
+      EGRESS_REF_applicant: { id: 'EGRESS_REF_applicant', parentId: 'EGRESS_REF_ACTORS', type: 'actor', width: 140, height: 44 },
+      opendata: { id: 'opendata', parentId: 'EGRESS_REF_EXT', type: 'external', width: 140, height: 48 },
+    },
+    edges: [
+      { start: 'INGRESS_REF_applicant', end: 'p1' },
+      { start: 'p1', end: 'c1' },
+      { start: 'c1', end: 'r1' },
+      { start: 'r1', end: 'EGRESS_REF_applicant' },
+      { start: 'mapping', end: 'c1' },
+      { start: 'CONSULT_REF_public', end: 'c1' },
+    ]
+  };
+
+  const res = runMatrixLayout(testDiagram);
+
+  const sysLeft = res.nodes.SYSTEM.x - res.nodes.SYSTEM.width / 2;
+  const sysRight = res.nodes.SYSTEM.x + res.nodes.SYSTEM.width / 2;
+  const sysTop = res.nodes.SYSTEM.y - res.nodes.SYSTEM.height / 2;
+
+  assert.ok(res.nodes.INGRESS_REF.x + res.nodes.INGRESS_REF.width / 2 <= sysLeft - 48, 'INGRESS_REF daylight clearance >= 48px from SYSTEM left');
+  assert.ok(res.nodes.EGRESS_REF.x - res.nodes.EGRESS_REF.width / 2 >= sysRight + 48, 'EGRESS_REF daylight clearance >= 48px from SYSTEM right');
+  assert.ok(res.nodes.CONSULT_REF.y + res.nodes.CONSULT_REF.height / 2 <= sysTop - 48, 'CONSULT_REF daylight clearance >= 48px above SYSTEM top');
+}
+
+console.log('✅ Task 3 macro-layout test passed (including perimeter container macro-layout and SYSTEM daylight clearance)!');
+
 
