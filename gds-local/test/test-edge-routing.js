@@ -670,5 +670,146 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.notStrictEqual(laneMgr.getTrackIndex('seg_wf'), laneMgr.getTrackIndex('seg_cap'));
 }
 
+// =========================================================================
+// Suite 14: Perimeter Envelope Edge Routing
+// =========================================================================
+{
+  const testNodes = {
+    // West perimeter
+    INGRESS_REF_applicant: { id: 'INGRESS_REF_applicant', x: 100, y: 150, width: 140, height: 44, containerId: 'INGRESS_REF' },
+    // Core Tier 0
+    portal_intake: { id: 'portal_intake', x: 300, y: 150, width: 140, height: 48, containerId: 'PORTAL', type: 'process' },
+    CMS_gis: { id: 'CMS_gis', x: 700, y: 220, width: 140, height: 44, containerId: 'CMS', type: 'capability' },
+    cms_assess: { id: 'cms_assess', x: 700, y: 150, width: 140, height: 48, containerId: 'CMS', type: 'process' },
+    // North perimeter
+    CONSULT_REF_public: { id: 'CONSULT_REF_public', x: 600, y: -260, width: 140, height: 44, containerId: 'CONSULT_REF' },
+    mapping: { id: 'mapping', x: 700, y: -260, width: 140, height: 44, containerId: 'CONSULT_REF' },
+    consultees: { id: 'consultees', x: 650, y: -260, width: 140, height: 44, containerId: 'CONSULT_REF' },
+    // Branch Tier 1
+    consult_public: { id: 'consult_public', x: 550, y: 600, width: 140, height: 48, containerId: 'CONSULT', type: 'process' },
+    consult_statutory: { id: 'consult_statutory', x: 650, y: 600, width: 140, height: 48, containerId: 'CONSULT', type: 'process' },
+    // Core Tier 0 (PUBREC)
+    pubrec_register: { id: 'pubrec_register', x: 1200, y: 150, width: 140, height: 48, containerId: 'PUBREC', type: 'process' },
+    pubrec_data: { id: 'pubrec_data', x: 1200, y: 220, width: 140, height: 44, containerId: 'PUBREC' },
+    // East perimeter
+    EGRESS_REF_applicant: { id: 'EGRESS_REF_applicant', x: 1400, y: 150, width: 140, height: 44, containerId: 'EGRESS_REF' },
+    opendata: { id: 'opendata', x: 1400, y: 220, width: 140, height: 44, containerId: 'EGRESS_REF' },
+
+    // Containers
+    PORTAL: { id: 'PORTAL', isGroup: true, x: 350, y: 185, width: 300, height: 250, role: 'core', tier: 0 },
+    CMS: { id: 'CMS', isGroup: true, x: 750, y: 185, width: 400, height: 250, role: 'core', tier: 0 },
+    PUBREC: { id: 'PUBREC', isGroup: true, x: 1200, y: 185, width: 300, height: 250, role: 'core', tier: 0 },
+    CONSULT: { id: 'CONSULT', isGroup: true, x: 600, y: 600, width: 350, height: 250, role: 'branch', tier: 1 },
+    INGRESS_REF: { id: 'INGRESS_REF', isGroup: true, x: 100, y: 185, width: 200, height: 250, role: 'perimeter', position: 'west' },
+    CONSULT_REF: { id: 'CONSULT_REF', isGroup: true, x: 750, y: -260, width: 400, height: 140, role: 'perimeter', position: 'north' },
+    EGRESS_REF: { id: 'EGRESS_REF', isGroup: true, x: 1400, y: 185, width: 200, height: 250, role: 'perimeter', position: 'east' },
+  };
+
+  const edges = [
+    { id: 'e_ing', start: 'INGRESS_REF_applicant', end: 'portal_intake', type: 'primary' },
+    { id: 'e_egr1', start: 'pubrec_register', end: 'EGRESS_REF_applicant', type: 'primary' },
+    { id: 'e_egr2', start: 'pubrec_data', end: 'opendata', type: 'external' },
+    { id: 'e_north_ref', start: 'mapping', end: 'CMS_gis', type: 'external' },
+    { id: 'e_north_cons', start: 'CONSULT_REF_public', end: 'consult_public', type: 'primary' },
+    { id: 'e_north_cons2', start: 'consultees', end: 'consult_statutory', type: 'primary' },
+  ];
+
+  const routed = routeMatrixEdges(edges, testNodes, {});
+
+  // 1. Ingress edge: stub length <= 60px between bounds
+  const eIng = routed.find(e => e.id === 'e_ing');
+  assert.ok(eIng, 'e_ing must be routed');
+  const p0_ing = eIng.points[0];
+  const pN_ing = eIng.points[eIng.points.length - 1];
+  assert.strictEqual(p0_ing.x, 100 + 140 / 2, 'e_ing starts at East anchor of INGRESS_REF_applicant');
+  assert.strictEqual(pN_ing.x, 300 - 140 / 2, 'e_ing ends at West anchor of portal_intake');
+  const stubLength_ing = Math.abs(pN_ing.x - p0_ing.x);
+  assert.ok(stubLength_ing <= 60, `e_ing stub length must be <= 60px between bounds, got ${stubLength_ing}px`);
+
+  // 2. Egress edges: stub length <= 60px between bounds
+  const eEgr1 = routed.find(e => e.id === 'e_egr1');
+  const eEgr2 = routed.find(e => e.id === 'e_egr2');
+  assert.ok(eEgr1 && eEgr2, 'e_egr1 and e_egr2 must be routed');
+  const stubLength_egr1 = Math.abs(eEgr1.points[eEgr1.points.length - 1].x - eEgr1.points[0].x);
+  const stubLength_egr2 = Math.abs(eEgr2.points[eEgr2.points.length - 1].x - eEgr2.points[0].x);
+  assert.ok(stubLength_egr1 <= 60, `e_egr1 stub length must be <= 60px between bounds, got ${stubLength_egr1}px`);
+  assert.ok(stubLength_egr2 <= 60, `e_egr2 stub length must be <= 60px between bounds, got ${stubLength_egr2}px`);
+  assert.strictEqual(eEgr1.points[0].x, 1200 + 140 / 2);
+  assert.strictEqual(eEgr1.points[eEgr1.points.length - 1].x, 1400 - 140 / 2);
+  assert.strictEqual(eEgr2.points[0].x, 1200 + 140 / 2);
+  assert.strictEqual(eEgr2.points[eEgr2.points.length - 1].x, 1400 - 140 / 2);
+
+  // 3. North reference edge: direct vertical drop with 0 horizontal detour (p0.x === p1.x)
+  const eNorthRef = routed.find(e => e.id === 'e_north_ref');
+  assert.ok(eNorthRef, 'e_north_ref must be routed');
+  assert.strictEqual(eNorthRef.points.length, 2, 'e_north_ref must be direct 2-point vertical drop');
+  assert.strictEqual(eNorthRef.points[0].x, eNorthRef.points[1].x, 'e_north_ref p0.x === p1.x (0 horizontal detour)');
+  assert.strictEqual(eNorthRef.points[0].x, 700);
+  assert.strictEqual(eNorthRef.points[0].y, -260 + 44 / 2, 'mapping bottom anchor');
+  assert.strictEqual(eNorthRef.points[1].y, 220 - 44 / 2, 'CMS_gis top anchor');
+
+  // 4. North consultation edge: drops vertically through gutter between PORTAL and CMS
+  const eNorthCons = routed.find(e => e.id === 'e_north_cons');
+  const eNorthCons2 = routed.find(e => e.id === 'e_north_cons2');
+  assert.ok(eNorthCons && eNorthCons2, 'e_north_cons and e_north_cons2 must be routed');
+  const pStartCons = eNorthCons.points[0];
+  const pEndCons = eNorthCons.points[eNorthCons.points.length - 1];
+  assert.strictEqual(pStartCons.y, -260 + 44 / 2, 'Depart bottom of CONSULT_REF_public');
+  assert.strictEqual(pEndCons.x, 550, 'Enter consult_public horizontal center');
+  assert.strictEqual(pEndCons.y, 600 - 48 / 2, 'Enter consult_public North port');
+
+  let foundGutterSegment = false;
+  let consGutterX = null;
+  for (let i = 0; i < eNorthCons.points.length - 1; i++) {
+    const pA = eNorthCons.points[i];
+    const pB = eNorthCons.points[i + 1];
+    if (pA.x === pB.x && pA.x >= 500 && pA.x <= 550) {
+      const minY = Math.min(pA.y, pB.y);
+      const maxY = Math.max(pA.y, pB.y);
+      if (minY <= 60 && maxY >= 310) {
+        foundGutterSegment = true;
+        consGutterX = pA.x;
+        break;
+      }
+    }
+  }
+  assert.ok(foundGutterSegment, 'e_north_cons must drop vertically through gutter between PORTAL and CMS (x in [500, 550] across Tier 0)');
+
+  // Parallel consultation flows must maintain >= 14px pitch in the gutter
+  let cons2GutterX = null;
+  for (let i = 0; i < eNorthCons2.points.length - 1; i++) {
+    const pA = eNorthCons2.points[i];
+    const pB = eNorthCons2.points[i + 1];
+    if (pA.x === pB.x && pA.x >= 500 && pA.x <= 550) {
+      const minY = Math.min(pA.y, pB.y);
+      const maxY = Math.max(pA.y, pB.y);
+      if (minY <= 60 && maxY >= 310) {
+        cons2GutterX = pA.x;
+        break;
+      }
+    }
+  }
+  assert.ok(cons2GutterX !== null, 'e_north_cons2 must also drop vertically through gutter between PORTAL and CMS');
+  assert.ok(Math.abs(consGutterX - cons2GutterX) >= 14, `Parallel consultation flows must maintain >= 14px pitch spacing, got ${Math.abs(consGutterX - cons2GutterX)}px`);
+
+  // 5. Inter-Tier Highway (between Tier 0 and Tier 1): contains zero external edge segments
+  // Tier 0 bottom = 185 + 250/2 = 310, Tier 1 top = 600 - 250/2 = 475.
+  for (const e of routed) {
+    for (let i = 0; i < e.points.length - 1; i++) {
+      const p1 = e.points[i];
+      const p2 = e.points[i + 1];
+      if (p1.y === p2.y && p1.x !== p2.x) {
+        assert.ok(
+          p1.y <= 310 || p1.y >= 475,
+          `Edge ${e.id} must not have horizontal segment in Inter-Tier Highway (310-475), found at y=${p1.y}`
+        );
+      }
+    }
+  }
+  if (routed.corridors?.interTierHighway) {
+    assert.strictEqual(routed.corridors.interTierHighway.segments.size, 0, 'interTierHighway must contain zero segments for perimeter edges');
+  }
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
 

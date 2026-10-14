@@ -1000,8 +1000,12 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
   ).filter(n => n && typeof n === 'object');
 
   const positionedContainers = containerList.filter(c => Number.isFinite(c.x) && Number.isFinite(c.y));
-  const tier0Containers = positionedContainers.filter(c => c.tier === 0 || c.role === 'core');
-  const tier1Containers = positionedContainers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
+  const tier0Containers = positionedContainers.some(c => (c.tier === 0 || c.role === 'core') && c.role !== 'perimeter')
+    ? positionedContainers.filter(c => (c.tier === 0 || c.role === 'core') && c.role !== 'perimeter')
+    : positionedContainers.filter(c => c.tier === 0 || c.role === 'core');
+  const tier1Containers = positionedContainers.some(c => (c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined)) && c.role !== 'perimeter')
+    ? positionedContainers.filter(c => (c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined)) && c.role !== 'perimeter')
+    : positionedContainers.filter(c => c.tier === 1 || (c.role !== 'core' && c.tier !== 0 && c.tier !== undefined));
 
   const hasTiers = tier0Containers.length > 0 && tier1Containers.length > 0;
   const tier0Top = tier0Containers.length > 0
@@ -1025,8 +1029,11 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
     : 1000;
 
   // Horizontal corridors
+  const northContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'north' || c.id === 'CONSULT_REF' || c.tier === -1));
   const northHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'NorthHighway' });
-  const northHighwayCenterY = tier0Top - 36;
+  const northHighwayCenterY = northContainer
+    ? (northContainer.y + (northContainer.height || 140) / 2 + tier0Top) / 2
+    : tier0Top - 36;
 
   const interTierHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'InterTier' });
   const interTierCenterY = (tier0Bottom + tier1Top) / 2;
@@ -1233,6 +1240,121 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     return { mgr: corridors.interContainerGutters.get(bestName), centerX: bestCenterX };
   }
 
+  function getNorthGutter(prefX) {
+    if (corridors.interContainerGutters.has('Gutter_PORTAL_CMS')) {
+      return {
+        mgr: corridors.interContainerGutters.get('Gutter_PORTAL_CMS'),
+        centerX: corridors.interContainerGutterCenters.get('Gutter_PORTAL_CMS') ?? 525,
+      };
+    }
+    return getGutter(prefX);
+  }
+
+  const isPerimeterContainer = (cid) => {
+    if (!cid) return false;
+    const c = containers.find(x => x && x.id === cid);
+    if (c) return c.role === 'perimeter' || ['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(c.id);
+    return ['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(cid);
+  };
+
+  const getContainerRole = (cid) => {
+    if (!cid) return null;
+    const c = containers.find(x => x && x.id === cid);
+    if (c) return c.role || (c.tier === 0 ? 'core' : (c.tier > 0 ? 'branch' : null));
+    if (['PORTAL', 'CMS', 'PUBREC'].includes(cid)) return 'core';
+    if (['CONSULT', 'ENFORCE'].includes(cid)) return 'branch';
+    if (['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(cid)) return 'perimeter';
+    return null;
+  };
+
+  const getContainerPosition = (cid) => {
+    if (!cid) return null;
+    const c = containers.find(x => x && x.id === cid);
+    if (c?.position) return c.position;
+    if (cid === 'INGRESS_REF') return 'west';
+    if (cid === 'EGRESS_REF') return 'east';
+    if (cid === 'CONSULT_REF') return 'north';
+    return null;
+  };
+
+  const getNodeContainerId = (node) => {
+    if (!node) return null;
+    if (node.containerId) return node.containerId;
+    if (node.parentId) {
+      if (containers.some(c => c.id === node.parentId)) return node.parentId;
+      const prefix = node.parentId.split('_')[0];
+      if (containers.some(c => c.id === prefix)) return prefix;
+      if (node.parentId.startsWith('INGRESS_REF_')) return 'INGRESS_REF';
+      if (node.parentId.startsWith('EGRESS_REF_')) return 'EGRESS_REF';
+      if (node.parentId.startsWith('CONSULT_REF_')) return 'CONSULT_REF';
+    }
+    if (typeof node.id === 'string') {
+      if (node.id.startsWith('INGRESS_REF_')) return 'INGRESS_REF';
+      if (node.id.startsWith('EGRESS_REF_')) return 'EGRESS_REF';
+      if (node.id.startsWith('CONSULT_REF_')) return 'CONSULT_REF';
+      if (node.id.startsWith('PORTAL_')) return 'PORTAL';
+      if (node.id.startsWith('CMS_')) return 'CMS';
+      if (node.id.startsWith('PUBREC_')) return 'PUBREC';
+      if (node.id.startsWith('CONSULT_')) return 'CONSULT';
+    }
+    for (const c of containers) {
+      if (Array.isArray(c.componentIds) && c.componentIds.includes(node.id)) {
+        return c.id;
+      }
+    }
+    return null;
+  };
+
+  const classifyPerimeterEdge = (srcNode, dstNode, srcCid, dstCid) => {
+    const isSrcPerim = isPerimeterContainer(srcCid);
+    const isDstPerim = isPerimeterContainer(dstCid);
+    if (!isSrcPerim && !isDstPerim) return null;
+
+    const srcPos = getContainerPosition(srcCid);
+    const dstPos = getContainerPosition(dstCid);
+    const srcRole = getContainerRole(srcCid);
+    const dstRole = getContainerRole(dstCid);
+
+    if (
+      (srcPos === 'west' && (dstRole === 'core' || dstCid === 'PORTAL')) ||
+      (dstPos === 'west' && (srcRole === 'core' || srcCid === 'PORTAL'))
+    ) {
+      return { kind: 'perimeter_west_ingress', srcPos, dstPos };
+    }
+
+    if (
+      ((srcRole === 'core' || srcCid === 'PUBREC') && dstPos === 'east') ||
+      ((dstRole === 'core' || dstCid === 'PUBREC') && srcPos === 'east')
+    ) {
+      return { kind: 'perimeter_east_egress', srcPos, dstPos };
+    }
+
+    if (
+      (srcPos === 'north' && (dstRole === 'core' || dstCid === 'CMS')) ||
+      (dstPos === 'north' && (srcRole === 'core' || srcCid === 'CMS'))
+    ) {
+      return { kind: 'perimeter_north_ref', srcPos, dstPos };
+    }
+
+    if (
+      (srcPos === 'north' && (dstRole === 'branch' || dstCid === 'CONSULT')) ||
+      (dstPos === 'north' && (srcRole === 'branch' || srcCid === 'CONSULT'))
+    ) {
+      return { kind: 'perimeter_north_cons', srcPos, dstPos };
+    }
+
+    if (srcPos === 'west' || dstPos === 'west') return { kind: 'perimeter_west_ingress', srcPos, dstPos };
+    if (srcPos === 'east' || dstPos === 'east') return { kind: 'perimeter_east_egress', srcPos, dstPos };
+    if (srcPos === 'north' || dstPos === 'north') {
+      if (srcRole === 'branch' || dstRole === 'branch' || srcCid === 'CONSULT' || dstCid === 'CONSULT') {
+        return { kind: 'perimeter_north_cons', srcPos, dstPos };
+      }
+      return { kind: 'perimeter_north_ref', srcPos, dstPos };
+    }
+
+    return null;
+  };
+
   function isVerticalBlocked(x, y1, y2, excludePair = new Set()) {
     const minY = Math.min(y1, y2) + 2;
     const maxY = Math.max(y1, y2) - 2;
@@ -1328,6 +1450,42 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     }
 
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
+
+    const srcCid = getNodeContainerId(src);
+    const dstCid = getNodeContainerId(dst);
+    const perimEdge = classifyPerimeterEdge(src, dst, srcCid, dstCid);
+
+    if (perimEdge) {
+      if (perimEdge.kind === 'perimeter_north_ref') {
+        const northNode = perimEdge.srcPos === 'north' ? src : dst;
+        const coreNode = perimEdge.srcPos === 'north' ? dst : src;
+        if (Math.abs(northNode.x - coreNode.x) >= 2) {
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: northNode.x,
+            end: coreNode.x,
+          });
+        }
+      } else if (perimEdge.kind === 'perimeter_north_cons') {
+        const northNode = perimEdge.srcPos === 'north' ? src : dst;
+        const branchNode = perimEdge.srcPos === 'north' ? dst : src;
+        const gutter = getNorthGutter((northNode.x + branchNode.x) / 2);
+        if (Math.abs(northNode.x - gutter.centerX) > 1) {
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: northNode.x,
+            end: gutter.centerX,
+          });
+        }
+        const branchArrivalY = branchNode.y - (branchNode.height ?? 48) / 2;
+        gutter.mgr.registerSegment({
+          id: edgeKey,
+          start: corridors.northHighwayCenterY,
+          end: branchArrivalY,
+        });
+      }
+      continue;
+    }
 
     if (edgeType === 'capability_use') {
       const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
@@ -1530,6 +1688,121 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
 
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
     const excludePair = new Set([src.id, dst.id]);
+
+    const srcCid = getNodeContainerId(src);
+    const dstCid = getNodeContainerId(dst);
+    const perimEdge = classifyPerimeterEdge(src, dst, srcCid, dstCid);
+
+    if (perimEdge) {
+      let points;
+      if (perimEdge.kind === 'perimeter_west_ingress') {
+        const westNode = perimEdge.srcPos === 'west' ? src : dst;
+        const eastNode = perimEdge.srcPos === 'west' ? dst : src;
+        const westW = westNode.width ?? 140;
+        const eastW = eastNode.width ?? 140;
+        const startX = westNode.x + westW / 2;
+        const startY = westNode.y;
+        const endX = eastNode.x - eastW / 2;
+        const endY = eastNode.y;
+
+        let pts;
+        if (Math.abs(startY - endY) < 1) {
+          pts = [
+            { x: startX, y: startY },
+            { x: endX, y: endY },
+          ];
+        } else {
+          const midX = (startX + endX) / 2;
+          pts = [
+            { x: startX, y: startY },
+            { x: midX, y: startY },
+            { x: midX, y: endY },
+            { x: endX, y: endY },
+          ];
+        }
+        points = src === westNode ? pts : pts.slice().reverse();
+      } else if (perimEdge.kind === 'perimeter_east_egress') {
+        const coreNode = perimEdge.srcPos === 'east' ? dst : src;
+        const egrNode = perimEdge.srcPos === 'east' ? src : dst;
+        const coreW = coreNode.width ?? 140;
+        const egrW = egrNode.width ?? 140;
+        const startX = coreNode.x + coreW / 2;
+        const startY = coreNode.y;
+        const endX = egrNode.x - egrW / 2;
+        const endY = egrNode.y;
+
+        let pts;
+        if (Math.abs(startY - endY) < 1) {
+          pts = [
+            { x: startX, y: startY },
+            { x: endX, y: endY },
+          ];
+        } else {
+          const midX = (startX + endX) / 2;
+          pts = [
+            { x: startX, y: startY },
+            { x: midX, y: startY },
+            { x: midX, y: endY },
+            { x: endX, y: endY },
+          ];
+        }
+        points = src === coreNode ? pts : pts.slice().reverse();
+      } else if (perimEdge.kind === 'perimeter_north_ref') {
+        const northNode = perimEdge.srcPos === 'north' ? src : dst;
+        const coreNode = perimEdge.srcPos === 'north' ? dst : src;
+        const northH = northNode.height ?? 44;
+        const coreH = coreNode.height ?? 44;
+        const northAnchorY = northNode.y + northH / 2;
+        const coreAnchorY = coreNode.y - coreH / 2;
+
+        let pts;
+        if (Math.abs(northNode.x - coreNode.x) < 2) {
+          pts = [
+            { x: northNode.x, y: northAnchorY },
+            { x: coreNode.x, y: coreAnchorY },
+          ];
+        } else {
+          const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
+          pts = [
+            { x: northNode.x, y: northAnchorY },
+            { x: northNode.x, y: highwayY },
+            { x: coreNode.x, y: highwayY },
+            { x: coreNode.x, y: coreAnchorY },
+          ];
+        }
+        points = src === northNode ? pts : pts.slice().reverse();
+      } else if (perimEdge.kind === 'perimeter_north_cons') {
+        const northNode = perimEdge.srcPos === 'north' ? src : dst;
+        const branchNode = perimEdge.srcPos === 'north' ? dst : src;
+        const northH = northNode.height ?? 44;
+        const branchH = branchNode.height ?? 48;
+        const northDepartureY = northNode.y + northH / 2;
+        const branchArrivalY = branchNode.y - branchH / 2;
+
+        const gutter = getNorthGutter((northNode.x + branchNode.x) / 2);
+        const gutterTrackX = gutter.mgr ? gutter.mgr.getCoordinate(edgeKey, gutter.centerX) : gutter.centerX;
+        const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
+
+        const branchContainer = containers.find(c => c.id === branchNode.containerId || c.id === 'CONSULT');
+        const consultTop = branchContainer ? (branchContainer.y - (branchContainer.height || 250) / 2) : (branchArrivalY - 20);
+
+        const northPts = [
+          { x: northNode.x, y: northDepartureY },
+          { x: northNode.x, y: highwayY },
+          { x: gutterTrackX, y: highwayY },
+          { x: gutterTrackX, y: consultTop },
+          { x: branchNode.x, y: consultTop },
+          { x: branchNode.x, y: branchArrivalY },
+        ];
+        points = src === northNode ? northPts : northPts.slice().reverse();
+      }
+
+      routedEdges.push({
+        ...edge,
+        points: collapseCollinearPoints(filterDuplicatePoints(points)),
+      });
+      continue;
+    }
 
     if (edgeType === 'intra_process') {
       const startX = src.x + srcW / 2;
@@ -1767,6 +2040,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     }
   }
 
+  Object.defineProperty(routedEdges, 'corridors', { value: corridors, enumerable: false, writable: true, configurable: true });
   return routedEdges;
 }
 
