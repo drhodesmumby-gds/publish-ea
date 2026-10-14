@@ -1,4 +1,6 @@
 import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
 import { runMatrixLayout, registerMatrixLayout, CONFIG } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
@@ -492,5 +494,66 @@ assert.doesNotThrow(() => {
   }
 }
 
+// =========================================================================
+// Suite 10: Perimeter Envelope Mermaid Generation
+// =========================================================================
+{
+  const rendererCode = fs.readFileSync('gds-local/js/diagram-renderer.js', 'utf8');
+  const sandbox = { window: {}, document: {}, console };
+  sandbox.window = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(rendererCode, sandbox);
+  const DiagramRenderer = sandbox.DiagramRenderer || sandbox.window.DiagramRenderer;
+  assert.ok(DiagramRenderer, 'DiagramRenderer must be defined');
+
+  const testData = {
+    meta: { system: 'Planning' },
+    actors: [
+      { id: 'applicant', label: 'Applicant', containers: ['INGRESS_REF', 'EGRESS_REF'], containerOverrides: { INGRESS_REF: { label: 'Applicant (Sub)' }, EGRESS_REF: { label: 'Applicant (Dec)' } } },
+      { id: 'consultees', label: 'Consultees', containers: ['CONSULT_REF'] },
+    ],
+    external: [
+      { id: 'natportal', label: 'Nat Portal', containers: ['INGRESS_REF'] },
+      { id: 'mapping', label: 'Mapping', containers: ['CONSULT_REF'] },
+      { id: 'opendata', label: 'Open Data', containers: ['EGRESS_REF'] },
+    ],
+    containers: [
+      { id: 'PORTAL', label: 'Portal', role: 'core', componentIds: ['p1'] },
+      { id: 'CMS', label: 'Case Management', role: 'core', componentIds: ['c1'] },
+      { id: 'INGRESS_REF', label: 'Ingress and Reference', role: 'perimeter', position: 'west', componentIds: ['applicant', 'natportal'] },
+      { id: 'CONSULT_REF', label: 'Consult and Reference', role: 'perimeter', position: 'north', componentIds: ['consultees', 'mapping'] },
+      { id: 'EGRESS_REF', label: 'Egress and Reference', role: 'perimeter', position: 'east', componentIds: ['applicant', 'opendata'] },
+    ],
+    components: [
+      { id: 'p1', label: 'Intake', type: 'process', containers: ['PORTAL'] },
+      { id: 'c1', label: 'Reg', type: 'process', containers: ['CMS'] },
+    ],
+    relationships: [
+      { from: 'INGRESS_REF_applicant', to: 'p1', type: 'primary' },
+    ]
+  };
+
+  const renderer = new DiagramRenderer({ data: testData, containers: testData.containers.map(c => c.id) });
+  const mmd = renderer.generateMermaid(testData, 'container', { PORTAL: 'expanded', CMS: 'expanded', INGRESS_REF: 'expanded', CONSULT_REF: 'expanded', EGRESS_REF: 'expanded' });
+
+  assert.ok(mmd.includes('subgraph INGRESS_REF'), 'Must generate INGRESS_REF subgraph');
+  assert.ok(mmd.includes('subgraph INGRESS_REF_ACTORS'), 'Must generate INGRESS_REF_ACTORS subgraph');
+  assert.ok(mmd.includes('subgraph INGRESS_REF_EXT'), 'Must generate INGRESS_REF_EXT subgraph');
+  assert.ok(mmd.includes('INGRESS_REF_applicant(["Applicant (Sub)"])'), 'Must generate INGRESS_REF_applicant with override label');
+  assert.ok(mmd.includes('natportal["Nat Portal"]'), 'Must generate single-container natportal node');
+
+  // Verify SYSTEM boundary excludes perimeter containers
+  const systemStart = mmd.indexOf('subgraph SYSTEM');
+  const systemEnd = mmd.indexOf('end\n\n  // Relationships', systemStart);
+  assert.ok(systemStart !== -1, 'SYSTEM boundary must exist');
+  const systemBlock = mmd.substring(systemStart, systemEnd !== -1 ? systemEnd : mmd.length);
+  assert.ok(systemBlock.includes('subgraph PORTAL'), 'SYSTEM contains PORTAL');
+  assert.ok(systemBlock.includes('subgraph CMS'), 'SYSTEM contains CMS');
+  assert.ok(!systemBlock.includes('subgraph INGRESS_REF'), 'SYSTEM must NOT contain INGRESS_REF');
+  assert.ok(!systemBlock.includes('subgraph CONSULT_REF'), 'SYSTEM must NOT contain CONSULT_REF');
+  assert.ok(!systemBlock.includes('subgraph EGRESS_REF'), 'SYSTEM must NOT contain EGRESS_REF');
+}
+
 console.log('✅ Task 5 master pipeline test passed (all suites, including quality review suites)!');
+
 

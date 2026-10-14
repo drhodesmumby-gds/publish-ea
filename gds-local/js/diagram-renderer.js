@@ -70,16 +70,63 @@
     var direction = this.flowDirection || 'LR';
     lines.push('flowchart ' + direction);
 
-    // Actors
-    data.actors.forEach(function(a) {
-      lines.push('  ' + a.id + '(["' + a.label + '"])');
-    });
-    lines.push('');
+    // Partition containers into perimeter and system containers
+    var perimeterContainers = (data.containers || []).filter(function(c) { return c.role === 'perimeter'; });
+    var systemContainers = (data.containers || []).filter(function(c) { return c.role !== 'perimeter'; });
 
-    // External systems subgraph
-    if (data.external.length > 0) {
+    function renderPerimeterContainer(c) {
+      lines.push('  subgraph ' + c.id + '["' + c.label + '"]');
+      // Actors in this perimeter container
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      if (cActors.length > 0) {
+        lines.push('    subgraph ' + c.id + '_ACTORS["Actors"]');
+        cActors.forEach(function(a) {
+          var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+          var label = (a.containerOverrides && a.containerOverrides[c.id] && a.containerOverrides[c.id].label) || a.label;
+          lines.push('      ' + nodeId + '(["' + label + '"])');
+        });
+        lines.push('    end');
+      }
+      // External systems in this perimeter container
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      if (cExt.length > 0) {
+        lines.push('    subgraph ' + c.id + '_EXT["External Systems"]');
+        cExt.forEach(function(e) {
+          var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+          var label = (e.containerOverrides && e.containerOverrides[c.id] && e.containerOverrides[c.id].label) || e.label;
+          lines.push('      ' + nodeId + '["' + label + '"]');
+        });
+        lines.push('    end');
+      }
+      lines.push('  end');
+      lines.push('');
+    }
+
+    // Render perimeter containers outside SYSTEM boundary
+    perimeterContainers.forEach(renderPerimeterContainer);
+
+    // Fallback for unassigned free-floating actors (backward compatibility)
+    var unassignedActors = (data.actors || []).filter(function(a) {
+      return !Array.isArray(a.containers) || a.containers.length === 0;
+    });
+    if (unassignedActors.length > 0) {
+      unassignedActors.forEach(function(a) {
+        lines.push('  ' + a.id + '(["' + a.label + '"])');
+      });
+      lines.push('');
+    }
+
+    // Fallback for unassigned external systems (backward compatibility)
+    var unassignedExt = (data.external || []).filter(function(e) {
+      return !Array.isArray(e.containers) || e.containers.length === 0;
+    });
+    if (unassignedExt.length > 0) {
       lines.push('  subgraph EXT["External Systems"]');
-      data.external.forEach(function(e) {
+      unassignedExt.forEach(function(e) {
         lines.push('    ' + e.id + '["' + e.label + '"]');
       });
       lines.push('  end');
@@ -92,7 +139,7 @@
 
     // Containers with components — subcontainer model groups by type
     var renderedSubcontainers = [];
-    data.containers.forEach(function(container) {
+    systemContainers.forEach(function(container) {
       var compIds = container.componentIds || [];
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
 
@@ -153,9 +200,10 @@
     lines.push('');
 
     // Relationships (resolve prefixed IDs, skip hidden endpoints)
+    var allEntities = [].concat(data.components || [], data.actors || [], data.external || []);
     var effectiveRelationships = (typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.expandArchetypeRelationships === 'function')
-      ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], data.components || [])
-      : self.expandArchetypeRelationships(data.relationships || [], data.components || []);
+      ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], allEntities)
+      : self.expandArchetypeRelationships(data.relationships || [], allEntities);
 
     effectiveRelationships.forEach(function(rel) {
       // Skip relationships where either end is hidden in this view
@@ -219,7 +267,7 @@
     lines.push('');
 
     // Click callbacks (prefixed IDs for multi-container, skip hidden)
-    data.containers.forEach(function(container) {
+    systemContainers.forEach(function(container) {
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -229,6 +277,32 @@
         lines.push('  click ' + nodeId + ' call showDetail()');
       });
     });
+    perimeterContainers.forEach(function(c) {
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      cActors.forEach(function(a) {
+        var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      cExt.forEach(function(e) {
+        var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
+    });
+    if (unassignedActors && unassignedActors.length > 0) {
+      unassignedActors.forEach(function(a) {
+        lines.push('  click ' + a.id + ' call showDetail()');
+      });
+    }
+    if (unassignedExt && unassignedExt.length > 0) {
+      unassignedExt.forEach(function(e) {
+        lines.push('  click ' + e.id + ' call showDetail()');
+      });
+    }
     lines.push('');
 
     // ClassDefs — three component types
@@ -240,12 +314,42 @@
     lines.push('');
 
     // Class assignments (prefixed IDs for multi-container, skip hidden)
-    var personIds = data.actors.map(function(a) { return a.id; });
-    var externalIds = data.external.map(function(e) { return e.id; });
+    var personIds = [];
+    perimeterContainers.forEach(function(c) {
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      cActors.forEach(function(a) {
+        var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+        if (personIds.indexOf(nodeId) === -1) personIds.push(nodeId);
+      });
+    });
+    (data.actors || []).forEach(function(a) {
+      if (!Array.isArray(a.containers) || a.containers.length === 0) {
+        if (personIds.indexOf(a.id) === -1) personIds.push(a.id);
+      }
+    });
+
+    var externalIds = [];
+    perimeterContainers.forEach(function(c) {
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      cExt.forEach(function(e) {
+        var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+        if (externalIds.indexOf(nodeId) === -1) externalIds.push(nodeId);
+      });
+    });
+    (data.external || []).forEach(function(e) {
+      if (!Array.isArray(e.containers) || e.containers.length === 0) {
+        if (externalIds.indexOf(e.id) === -1) externalIds.push(e.id);
+      }
+    });
+
     var processIds = [];
     var reusableIds = [];
     var domainIds = [];
-    data.containers.forEach(function(container) {
+    systemContainers.forEach(function(container) {
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -267,7 +371,9 @@
 
     // Subgraph styling - system boundary heavier than containers
     lines.push('  style SYSTEM fill:none,stroke:#0b0c0c,stroke-width:3px,stroke-dasharray:0');
-    lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    if (unassignedExt && unassignedExt.length > 0) {
+      lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    }
     data.containers.forEach(function(container) {
       lines.push('  style ' + container.id + ' fill:#fafafa,stroke:#b1b4b6,stroke-width:1px');
     });
@@ -801,13 +907,33 @@
 
   DiagramRenderer.prototype.resolveLabel = function(data, nodeId) {
     var i;
-    for (i = 0; i < data.actors.length; i++) {
-      if (data.actors[i].id === nodeId) return { label: data.actors[i].label, container: null };
+    for (i = 0; i < (data.actors || []).length; i++) {
+      var a = data.actors[i];
+      if (a.id === nodeId) return { label: a.label, container: null };
+      if (Array.isArray(a.containers)) {
+        for (var ci = 0; ci < a.containers.length; ci++) {
+          var cid = a.containers[ci];
+          if (nodeId === cid + '_' + a.id) {
+            var oLabel = (a.containerOverrides && a.containerOverrides[cid] && a.containerOverrides[cid].label) || a.label;
+            return { label: oLabel, container: cid };
+          }
+        }
+      }
     }
-    for (i = 0; i < data.external.length; i++) {
-      if (data.external[i].id === nodeId) return { label: data.external[i].label, container: 'External' };
+    for (i = 0; i < (data.external || []).length; i++) {
+      var e = data.external[i];
+      if (e.id === nodeId) return { label: e.label, container: 'External' };
+      if (Array.isArray(e.containers)) {
+        for (var ci = 0; ci < e.containers.length; ci++) {
+          var cid = e.containers[ci];
+          if (nodeId === cid + '_' + e.id) {
+            var oLabel = (e.containerOverrides && e.containerOverrides[cid] && e.containerOverrides[cid].label) || e.label;
+            return { label: oLabel, container: cid };
+          }
+        }
+      }
     }
-    for (i = 0; i < data.components.length; i++) {
+    for (i = 0; i < (data.components || []).length; i++) {
       if (data.components[i].id === nodeId) {
         var cont = this.findContainerForComponent(data, nodeId);
         return { label: data.components[i].label, container: cont ? cont.label : null };
