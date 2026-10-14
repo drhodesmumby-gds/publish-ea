@@ -1095,6 +1095,10 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
   const westGutter = new CorridorLaneManager({ direction: 'vertical', name: 'WestGutter' });
   const westGutterCenterX = minContainerX - CONFIG.coreSpineGapX / 2;
 
+  // Vertical corridors: East Gutter
+  const eastGutter = new CorridorLaneManager({ direction: 'vertical', name: 'EastGutter' });
+  const eastGutterCenterX = maxContainerX + CONFIG.coreSpineGapX / 2;
+
   // Vertical corridors: Inter-container gutters
   const interContainerGutters = new Map();
   const interContainerGutterCenters = new Map();
@@ -1141,6 +1145,8 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
     interRowCenters,
     westGutter,
     westGutterCenterX,
+    eastGutter,
+    eastGutterCenterX,
     interContainerGutters,
     interContainerGutterCenters,
     centralAisles,
@@ -1483,6 +1489,16 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           start: corridors.northHighwayCenterY,
           end: branchArrivalY,
         });
+      } else if (perimEdge.kind === 'perimeter_east_egress') {
+        const coreNode = perimEdge.srcPos === 'east' ? dst : src;
+        const egrNode = perimEdge.srcPos === 'east' ? src : dst;
+        if (corridors.eastGutter) {
+          corridors.eastGutter.registerSegment({
+            id: edgeKey,
+            start: Math.min(coreNode.y, egrNode.y),
+            end: Math.max(coreNode.y, egrNode.y),
+          });
+        }
       }
       continue;
     }
@@ -1624,6 +1640,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   corridors.interTierHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
   corridors.southHighway.solveTracks({ minPitch: 14, defaultPitch: 16 });
   corridors.westGutter.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  if (corridors.eastGutter) {
+    corridors.eastGutter.solveTracks({ minPitch: 14, defaultPitch: 16 });
+  }
   for (const g of corridors.interContainerGutters.values()) {
     g.solveTracks({ minPitch: 14, defaultPitch: 16 });
   }
@@ -1725,24 +1744,46 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const coreNode = perimEdge.srcPos === 'east' ? dst : src;
         const egrNode = perimEdge.srcPos === 'east' ? src : dst;
         const coreW = coreNode.width ?? 140;
+        const coreH = coreNode.height ?? 48;
         const egrW = egrNode.width ?? 140;
         const startX = coreNode.x + coreW / 2;
         const startY = coreNode.y;
         const endX = egrNode.x - egrW / 2;
         const endY = egrNode.y;
 
+        const defaultEastGutterX = (startX + endX) / 2;
+        const eastGutterCenter = corridors.eastGutterCenterX ?? defaultEastGutterX;
+        const eastGutterX = corridors.eastGutter ? corridors.eastGutter.getCoordinate(edgeKey, eastGutterCenter) : eastGutterCenter;
+
         let pts;
-        if (Math.abs(startY - endY) < 1) {
+        const isBlocked = isHorizontalBlocked(startY, startX, eastGutterX, excludePair);
+
+        if (!isBlocked && Math.abs(startY - endY) < 1) {
           pts = [
             { x: startX, y: startY },
             { x: endX, y: endY },
           ];
-        } else {
-          const midX = (startX + endX) / 2;
+        } else if (!isBlocked) {
           pts = [
             { x: startX, y: startY },
-            { x: midX, y: startY },
-            { x: midX, y: endY },
+            { x: eastGutterX, y: startY },
+            { x: eastGutterX, y: endY },
+            { x: endX, y: endY },
+          ];
+        } else {
+          const isInverted = isContainerInverted(coreNode.containerId);
+          const trackIdx = corridors.eastGutter ? corridors.eastGutter.getTrackIndex(edgeKey) : 0;
+          const trackOffset = (trackIdx >= 0 ? trackIdx : 0) * 14;
+          const archY = isInverted
+            ? (coreNode.y + coreH / 2 + 14 + trackOffset)
+            : (coreNode.y - coreH / 2 - 14 - trackOffset);
+          const dx = 8;
+          pts = [
+            { x: startX, y: startY },
+            { x: startX + dx, y: startY },
+            { x: startX + dx, y: archY },
+            { x: eastGutterX, y: archY },
+            { x: eastGutterX, y: endY },
             { x: endX, y: endY },
           ];
         }

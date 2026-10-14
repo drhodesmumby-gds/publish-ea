@@ -18,6 +18,7 @@ let currentSub = null;
 
 const containers = ['PORTAL', 'CMS', 'CONSULT', 'ENFORCE', 'PUBREC'];
 const coreContainers = new Set(['PORTAL', 'CMS', 'PUBREC']);
+const perimeterContainers = new Set(['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF']);
 
 for (const line of lines) {
   const trimmed = line.trim();
@@ -25,9 +26,22 @@ for (const line of lines) {
     const match = trimmed.match(/subgraph\s+([A-Za-z0-9_]+)/);
     if (match) {
       const id = match[1];
-      if (containers.includes(id)) {
+      if (id === 'SYSTEM') {
+        nodesObj[id] = { id, isGroup: true };
+      } else if (containers.includes(id)) {
         currentContainer = id;
-        nodesObj[id] = { id, isGroup: true, role: coreContainers.has(id) ? 'core' : 'branch' };
+        nodesObj[id] = { id, isGroup: true, role: coreContainers.has(id) ? 'core' : 'branch', parentId: 'SYSTEM' };
+      } else if (perimeterContainers.has(id)) {
+        currentContainer = id;
+        nodesObj[id] = {
+          id,
+          isGroup: true,
+          role: 'perimeter',
+          position: id === 'INGRESS_REF' ? 'west' : (id === 'EGRESS_REF' ? 'east' : 'north'),
+        };
+      } else if (id.endsWith('_ACTORS') || id.endsWith('_EXT')) {
+        nodesObj[id] = { id, isGroup: true, parentId: currentContainer };
+        currentSub = id;
       } else if (id.endsWith('_PROC') || id.endsWith('_CAPS') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE')) {
         nodesObj[id] = { id, isGroup: true, parentId: currentContainer };
         if (id.endsWith('_PROC') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE')) {
@@ -60,7 +74,17 @@ for (const line of lines) {
     const match = trimmed.match(/^([A-Za-z0-9_]+)(\(\[|\(|\{\{|\(\(|\"|\[)/);
     if (match) {
       const id = match[1];
-      if (currentContainer === 'EXT') {
+      if (currentContainer && perimeterContainers.has(currentContainer)) {
+        const isActor = (currentSub && currentSub.endsWith('_ACTORS')) || id.includes('applicant') || id.includes('public') || id.includes('consultees');
+        nodesObj[id] = {
+          id,
+          width: 140,
+          height: isActor ? 44 : 48,
+          type: isActor ? 'actor' : 'external',
+          containerId: currentContainer,
+          parentId: currentSub || currentContainer,
+        };
+      } else if (currentContainer === 'EXT') {
         nodesObj[id] = {
           id,
           width: 140,
@@ -326,25 +350,37 @@ assert.strictEqual(phantomHops.length, 0, `Zero phantom bridge hops required! Fo
 console.log(`✅ Bridge hop fidelity verified! All ${edgesWithHops.length} edges with hops cross active vertical conductors (0 phantom hops).`);
 
 // =========================================================================
-// Verification 5: Actors and EXT Container Clearance & Barycentric Ordering
+// Verification 6: Perimeter Containers Daylight & Inter-Node Clearance
 // =========================================================================
-const lowestActorBottom = Math.max(
-  layoutResult.nodes.applicant.y + layoutResult.nodes.applicant.height / 2,
-  layoutResult.nodes.public.y + layoutResult.nodes.public.height / 2,
-  layoutResult.nodes.consultees.y + layoutResult.nodes.consultees.height / 2
-);
-const extTop = layoutResult.nodes.EXT.y - layoutResult.nodes.EXT.height / 2;
-const clearance = extTop - lowestActorBottom;
-assert.ok(clearance >= 48, `Clearance between lowest actor and EXT top (${clearance}px) must be >= 48px`);
+assert.ok(layoutResult.nodes.SYSTEM, 'SYSTEM bounding box must be computed');
+const sysLeft = layoutResult.nodes.SYSTEM.x - layoutResult.nodes.SYSTEM.width / 2;
+const sysRight = layoutResult.nodes.SYSTEM.x + layoutResult.nodes.SYSTEM.width / 2;
+const sysTop = layoutResult.nodes.SYSTEM.y - layoutResult.nodes.SYSTEM.height / 2;
 
-// Barycentric ordering within actors
-assert.ok(layoutResult.nodes.applicant.y < layoutResult.nodes.public.y, 'applicant must be above public');
-assert.ok(layoutResult.nodes.public.y < layoutResult.nodes.consultees.y, 'public must be above consultees');
+// Perimeter containers daylight clearance to SYSTEM is >= 48px
+const ingressClearance = sysLeft - (layoutResult.nodes.INGRESS_REF.x + layoutResult.nodes.INGRESS_REF.width / 2);
+assert.ok(ingressClearance >= 48, `INGRESS_REF daylight clearance to SYSTEM left (${ingressClearance}px) must be >= 48px`);
 
-// Barycentric ordering within external systems
-assert.ok(layoutResult.nodes.mapping.y < layoutResult.nodes.natportal.y, 'mapping must be above natportal');
-assert.ok(layoutResult.nodes.natportal.y < layoutResult.nodes.titlereg.y, 'natportal must be above titlereg');
-assert.ok(layoutResult.nodes.titlereg.y < layoutResult.nodes.opendata.y, 'titlereg must be above opendata');
+const egressClearance = (layoutResult.nodes.EGRESS_REF.x - layoutResult.nodes.EGRESS_REF.width / 2) - sysRight;
+assert.ok(egressClearance >= 48, `EGRESS_REF daylight clearance to SYSTEM right (${egressClearance}px) must be >= 48px`);
 
-console.log(`✅ Actors & EXT non-overlapping clearance verified! ${clearance}px daylight clearance, 0 overlaps.`);
+const consultClearance = sysTop - (layoutResult.nodes.CONSULT_REF.y + layoutResult.nodes.CONSULT_REF.height / 2);
+assert.ok(consultClearance >= 48, `CONSULT_REF daylight clearance above SYSTEM top (${consultClearance}px) must be >= 48px`);
+
+// Inter-node clearance within perimeter containers is >= 32px
+// INGRESS_REF vertical inter-node clearance
+const ingressNodeGap = (layoutResult.nodes.natportal.y - layoutResult.nodes.natportal.height / 2) -
+  (layoutResult.nodes.INGRESS_REF_applicant.y + layoutResult.nodes.INGRESS_REF_applicant.height / 2);
+assert.ok(ingressNodeGap >= 32, `INGRESS_REF inter-node gap (${ingressNodeGap}px) must be >= 32px`);
+
+// EGRESS_REF vertical inter-node clearance
+const egressActorGap = (layoutResult.nodes.EGRESS_REF_public.y - layoutResult.nodes.EGRESS_REF_public.height / 2) -
+  (layoutResult.nodes.EGRESS_REF_applicant.y + layoutResult.nodes.EGRESS_REF_applicant.height / 2);
+assert.ok(egressActorGap >= 32, `EGRESS_REF actor inter-node gap (${egressActorGap}px) must be >= 32px`);
+
+const egressExtGap = (layoutResult.nodes.opendata.y - layoutResult.nodes.opendata.height / 2) -
+  (layoutResult.nodes.EGRESS_REF_public.y + layoutResult.nodes.EGRESS_REF_public.height / 2);
+assert.ok(egressExtGap >= 32, `EGRESS_REF actor-to-ext gap (${egressExtGap}px) must be >= 32px`);
+
+console.log(`✅ Perimeter envelope daylight clearance (>=48px) and inter-node clearance (>=32px) verified!`);
 
