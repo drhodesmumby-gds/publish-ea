@@ -7,33 +7,79 @@
   "actors": [
     {
       "id": "applicant",
-      "label": "Applicant"
+      "label": "Applicant",
+      "type": "actor",
+      "containers": [
+        "INGRESS_REF",
+        "EGRESS_REF"
+      ],
+      "containerOverrides": {
+        "INGRESS_REF": {
+          "label": "Applicant (Submission)"
+        },
+        "EGRESS_REF": {
+          "label": "Applicant (Decision Notice)"
+        }
+      }
     },
     {
       "id": "public",
-      "label": "Public"
+      "label": "Public",
+      "type": "actor",
+      "containers": [
+        "CONSULT_REF",
+        "EGRESS_REF"
+      ],
+      "containerOverrides": {
+        "CONSULT_REF": {
+          "label": "Public (Comments)"
+        },
+        "EGRESS_REF": {
+          "label": "Public (Register Inspection)"
+        }
+      }
     },
     {
       "id": "consultees",
-      "label": "Statutory Consultees"
+      "label": "Statutory Consultees",
+      "type": "actor",
+      "containers": [
+        "CONSULT_REF"
+      ]
     }
   ],
   "external": [
     {
       "id": "natportal",
-      "label": "National Submission Portal"
+      "label": "National Submission Portal",
+      "type": "external",
+      "containers": [
+        "INGRESS_REF"
+      ]
     },
     {
       "id": "mapping",
-      "label": "Base Mapping Service"
+      "label": "Base Mapping Service",
+      "type": "external",
+      "containers": [
+        "CONSULT_REF"
+      ]
     },
     {
       "id": "opendata",
-      "label": "National Data Platform"
+      "label": "National Data Platform",
+      "type": "external",
+      "containers": [
+        "EGRESS_REF"
+      ]
     },
     {
       "id": "titlereg",
-      "label": "Title / Ownership Registry"
+      "label": "Title / Ownership Registry",
+      "type": "external",
+      "containers": [
+        "CONSULT_REF"
+      ]
     }
   ],
   "components": [
@@ -164,7 +210,7 @@
           "summary": "Real-time spatial constraint queries during submission",
           "content": [
             "Queries spatial constraint datasets at the point of submission based on the application site boundary",
-            "Enables the submission form to adapt dynamically \u2014 asking additional questions and requiring additional documents when constraints apply"
+            "Enables the submission form to adapt dynamically — asking additional questions and requiring additional documents when constraints apply"
           ]
         },
         "functions": {
@@ -295,7 +341,7 @@
           "summary": "Integrated within BOPS; no standalone products",
           "content": [
             "In the ODP stack, the rules engine is part of BOPS rather than a standalone product",
-            "Legacy systems have no equivalent \u2014 validation is entirely manual"
+            "Legacy systems have no equivalent — validation is entirely manual"
           ]
         },
         "reusability": {
@@ -1241,7 +1287,7 @@
         "landscape": {
           "summary": "GIS platform updates, typically manual",
           "content": [
-            "Currently often a manual process \u2014 officers update the GIS after decisions",
+            "Currently often a manual process — officers update the GIS after decisions",
             "Modern architectures could automate this via event-driven updates from the case management system"
           ]
         },
@@ -1676,7 +1722,7 @@
           "summary": "Consultee identification, timescale rules, standing advice",
           "items": [
             "Application type to consultee mapping",
-            "Spatial trigger rules (flood zone \u2192 EA, listed building \u2192 Historic England)",
+            "Spatial trigger rules (flood zone → EA, listed building → Historic England)",
             "Consultation period timescale management",
             "Standing advice identification (when a full consultation is not required)"
           ]
@@ -1730,10 +1776,10 @@
         "functions": {
           "summary": "Constraint-to-requirement mapping, policy triggers",
           "items": [
-            "Conservation area \u2192 heritage statement required",
-            "Flood zone \u2192 EA consultation triggered, flood risk assessment required",
-            "TPO \u2192 arboricultural impact assessment may be required",
-            "Listed building \u2192 listed building consent application required"
+            "Conservation area → heritage statement required",
+            "Flood zone → EA consultation triggered, flood risk assessment required",
+            "TPO → arboricultural impact assessment may be required",
+            "Listed building → listed building consent application required"
           ]
         },
         "landscape": {
@@ -1779,7 +1825,7 @@
           "content": [
             "Encodes the development plan policies (local plan, neighbourhood plan, national planning policy) that officers must assess applications against under s.38(6) Planning and Compulsory Purchase Act 2004",
             "Without explicit policy mapping, officers must locate relevant policies from multiple plan documents manually, increasing inconsistency risk and the time taken to draft a report",
-            "Provides the structured policy set \u2014 including saved policies from old-style plans \u2014 against which the officer\u2019s assessment and committee report are structured",
+            "Provides the structured policy set — including saved policies from old-style plans — against which the officer’s assessment and committee report are structured",
             "Policy rules are nationally framed (NPPF) but locally applied through adopted development plan documents that vary between LPAs"
           ]
         },
@@ -1796,7 +1842,7 @@
           "summary": "Embedded in CMS policy libraries or maintained as configurable content",
           "content": [
             "Most modern case management systems include a policy library module where policies are entered and associated with application types",
-            "The NPPF and local plan are updated periodically, requiring policy libraries to be maintained \u2014 a significant ongoing administrative burden for LPAs",
+            "The NPPF and local plan are updated periodically, requiring policy libraries to be maintained — a significant ongoing administrative burden for LPAs",
             "Some LPAs use standalone policy management tools or document repositories (SharePoint) to hold policy text, with less structured integration into case management"
           ]
         },
@@ -1804,7 +1850,7 @@
           "summary": "Policy assessment pattern exists across regulatory services; content is planning-specific",
           "content": [
             "The pattern of assessing proposals against a structured policy framework applies in licensing, building control, environmental permitting, and other regulatory domains",
-            "The specific policy content \u2014 NPPF, development plan documents, supplementary planning documents \u2014 is unique to planning and development",
+            "The specific policy content — NPPF, development plan documents, supplementary planning documents — is unique to planning and development",
             "The data model for storing policies (hierarchy, weight, criteria) could be generalised to other policy-driven assessment services"
           ],
           "confidence": "low"
@@ -1835,7 +1881,7 @@
         "purpose": {
           "summary": "Rules determining whether an application goes to committee or is decided under delegated authority",
           "content": [
-            "Encodes the council\u2019s scheme of delegation, which defines the conditions under which the planning officer can determine an application under delegated authority versus referring it to the Planning Committee",
+            "Encodes the council’s scheme of delegation, which defines the conditions under which the planning officer can determine an application under delegated authority versus referring it to the Planning Committee",
             "Without automated delegation routing, officers must manually apply delegation rules and seek sign-off, creating bottlenecks and inconsistency in high-volume applications",
             "Delegation conditions typically include application type (householder vs. major), number of material objections received, site sensitivity (conservation area, listed building), and councillor call-in requests",
             "The delegation scheme is a decision of Full Council and varies between authorities, making this an LPA-configured capability rather than a nationally standardised one"
@@ -1862,7 +1908,7 @@
           "summary": "Delegation routing pattern is common across council services; scheme content is service-specific",
           "content": [
             "The pattern of routing decisions to either delegated officer authority or elected-member committee applies across licensing, environmental health, trading standards, and other regulatory services",
-            "The specific delegation scheme rules and thresholds are unique to the planning function and to each LPA\u2019s adopted scheme",
+            "The specific delegation scheme rules and thresholds are unique to the planning function and to each LPA’s adopted scheme",
             "A generalised delegation routing capability (apply configurable rules to route a decision) could support multiple regulatory services"
           ],
           "confidence": "medium"
@@ -1895,7 +1941,7 @@
           "content": [
             "Encodes the library of standard planning condition wordings and the rules governing which conditions apply to which type of development, fulfilling the requirement that conditions be necessary, relevant, enforceable, precise, and reasonable (six tests, PPG)",
             "Without condition templates, officers draft conditions freehand, introducing inconsistency in wording that can make conditions legally unenforceable and create disputes at discharge stage",
-            "Condition templates encode case law and national practice guidance (PPG \u2014 Planning Conditions) into standard wordings that have been legally tested and approved by the LPA\u2019s legal team",
+            "Condition templates encode case law and national practice guidance (PPG — Planning Conditions) into standard wordings that have been legally tested and approved by the LPA’s legal team",
             "Conditions must reference the development plan and comply with s.91 (time limits), s.92 (outline consents), and the general power under s.70(1)(a) TCPA 1990"
           ]
         },
@@ -1951,7 +1997,7 @@
         "purpose": {
           "summary": "Statutory notice formats and the legal framework for enforcement action",
           "content": [
-            "Encodes the statutory notice formats prescribed under the Town and Country Planning (Enforcement Notices and Appeals) (England) Regulations 2002, and the associated legal requirements of ss.171\u2013196 TCPA 1990",
+            "Encodes the statutory notice formats prescribed under the Town and Country Planning (Enforcement Notices and Appeals) (England) Regulations 2002, and the associated legal requirements of ss.171–196 TCPA 1990",
             "Without correct statutory notice formats, enforcement notices are vulnerable to successful appeal on procedural grounds, preventing remediation of breaches and exposing the council to costs",
             "Notice types include Enforcement Notice (s.172), Stop Notice (s.183), Temporary Stop Notice (s.171E), Breach of Condition Notice (s.187A), and Planning Contravention Notice (s.171C)",
             "Each notice type has specific mandatory content requirements, prescribed periods, and appeal routes that must be correctly stated to be legally valid"
@@ -1971,14 +2017,14 @@
           "content": [
             "Dedicated enforcement modules within planning CMS platforms typically include notice template libraries with statutory content validation",
             "Smaller authorities may use Word templates maintained by their legal team, with less integration into the enforcement case management workflow",
-            "The statutory notice formats are nationally prescribed and do not vary between LPAs, though the LPA\u2019s legal team may add approved supplementary language"
+            "The statutory notice formats are nationally prescribed and do not vary between LPAs, though the LPA’s legal team may add approved supplementary language"
           ]
         },
         "reusability": {
           "summary": "Statutory notice template pattern exists across enforcement regimes; content is planning-specific",
           "content": [
             "The pattern of maintaining legally prescribed notice templates with mandatory content validation applies across environmental enforcement, licensing enforcement, and building control enforcement",
-            "The specific statutory framework (TCPA 1990 ss.171\u2013196, 2002 Regulations) and notice types are unique to planning enforcement",
+            "The specific statutory framework (TCPA 1990 ss.171–196, 2002 Regulations) and notice types are unique to planning enforcement",
             "A generalised statutory notice library (prescribed formats with mandatory content validation and service record management) could support multiple enforcement functions"
           ],
           "confidence": "low"
@@ -2012,7 +2058,7 @@
             "Encodes the data schemas mandated by MHCLG for submission to the Planning Data Platform (formerly planning.data.gov.uk) and for the PS1/PS2 planning performance statistical returns",
             "Without correct schema compliance, data submissions are rejected by the national platform and statutory return submissions fail validation, risking non-compliance and loss of performance data",
             "The Planning Data Platform schemas define the mandatory fields, data types, and vocabularies for datasets such as conservation areas, listed buildings, article 4 directions, and development plan documents",
-            "PS1/PS2 returns are submitted annually to MHCLG and measure LPA performance on speed, quality, and volume of decisions \u2014 non-submission can affect Planning Guarantee obligations"
+            "PS1/PS2 returns are submitted annually to MHCLG and measure LPA performance on speed, quality, and volume of decisions — non-submission can affect Planning Guarantee obligations"
           ]
         },
         "functions": {
@@ -2028,7 +2074,7 @@
           "summary": "Schemas published by MHCLG via Planning Data Platform; compliance tooling varies",
           "content": [
             "The Open Digital Planning (ODP) programme publishes and governs the schemas on behalf of MHCLG, with LPA and supplier engagement through technical working groups",
-            "CMS suppliers vary in their level of built-in schema compliance support \u2014 some provide validated export modules, others require manual data extraction and transformation by the LPA",
+            "CMS suppliers vary in their level of built-in schema compliance support — some provide validated export modules, others require manual data extraction and transformation by the LPA",
             "The Planning Data Platform provides a data manager tool for LPAs to upload, validate, and publish their datasets, partially automating schema compliance checking"
           ]
         },
@@ -2184,7 +2230,7 @@
           "content": [
             "Provides the platform for publishing items for public comment",
             "Manages comment submission, moderation, and display",
-            "Not planning-specific \u2014 any service needing public input can use this pattern"
+            "Not planning-specific — any service needing public input can use this pattern"
           ]
         },
         "functions": {
@@ -2467,11 +2513,44 @@
         "gis",
         "pubrec_data_schemas"
       ]
+    },
+    {
+      "id": "INGRESS_REF",
+      "label": "Ingress and Reference",
+      "role": "perimeter",
+      "position": "west",
+      "componentIds": [
+        "applicant",
+        "natportal"
+      ]
+    },
+    {
+      "id": "CONSULT_REF",
+      "label": "Consult and Reference",
+      "role": "perimeter",
+      "position": "north",
+      "componentIds": [
+        "public",
+        "consultees",
+        "mapping",
+        "titlereg"
+      ]
+    },
+    {
+      "id": "EGRESS_REF",
+      "label": "Egress and Reference",
+      "role": "perimeter",
+      "position": "east",
+      "componentIds": [
+        "applicant",
+        "public",
+        "opendata"
+      ]
     }
   ],
   "relationships": [
     {
-      "from": "applicant",
+      "from": "INGRESS_REF_applicant",
       "to": "portal_intake",
       "type": "primary",
       "processOrder": 1
@@ -2524,7 +2603,7 @@
       "type": "primary"
     },
     {
-      "from": "public",
+      "from": "CONSULT_REF_public",
       "to": "consult_public",
       "type": "primary",
       "label": "Comments"
@@ -2561,6 +2640,19 @@
       "to": "cms_conditions",
       "type": "primary",
       "processOrder": 8
+    },
+    {
+      "from": "pubrec_register",
+      "to": "EGRESS_REF_applicant",
+      "type": "primary",
+      "label": "Decisions",
+      "processOrder": 7
+    },
+    {
+      "from": "pubrec_register",
+      "to": "EGRESS_REF_public",
+      "type": "data",
+      "label": "Register inspection"
     },
     {
       "from": "pubrec_register",
