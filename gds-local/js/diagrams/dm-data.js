@@ -2536,9 +2536,13 @@ window.DM_DATA = {
       "processOrder": 6
     },
     {
-      "from": "gis",
-      "to": "mapping",
-      "type": "external"
+      "source": "gis",
+      "edges": [
+        {
+          "to": "mapping",
+          "type": "external"
+        }
+      ]
     },
     {
       "from": "cms_assess",

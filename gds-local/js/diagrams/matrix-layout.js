@@ -131,12 +131,15 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const procContentWidth = hasProc ? (currX - CONFIG.processGapX) - (originX + CONFIG.containerPaddingX) : 0;
 
   // Barycentric capability alignment (minimize edge crossings)
-  const edges = Array.isArray(container.edges)
+  const rawEdges = Array.isArray(container.edges)
     ? container.edges
     : (Array.isArray(container.relationships)
       ? container.relationships
       : ((typeof window !== 'undefined' && window.DM_DATA?.relationships) ||
          (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.relationships) || []));
+
+  const allCapNodes = [...domNodes, ...reuseNodes];
+  const edges = expandArchetypeRelationships(rawEdges, allCapNodes, [container.id]);
 
   const procXMap = new Map(positionedProcNodes.map(p => [p.id, p.x]));
 
@@ -1659,7 +1662,8 @@ export function runMatrixLayout(data4Layout) {
 
   // 3. Classify edges and detect inter-container edges
   const interContainerEdges = [];
-  const typedEdges = rawEdges.map(edge => {
+  const expandedEdges = expandArchetypeRelationships(rawEdges, Object.values(nodesObj), containerIdSet);
+  const typedEdges = expandedEdges.map(edge => {
     if (!edge || typeof edge !== 'object') return edge;
     const srcNode = nodesObj[edge.start];
     const dstNode = nodesObj[edge.end];
@@ -2819,6 +2823,144 @@ export function expandArchetypeRelationships(relationships = [], components = []
 
   for (const rel of relationships) {
     if (!rel || typeof rel !== 'object') continue;
+
+    // 1. Archetype Source Block: { source: 'gis', edges: [...], containers: { CMS: [...] } }
+    const sourceId = rel.source || (rel.edges || (rel.containers && !rel.to && !rel.end) ? rel.from : null);
+    if (sourceId && (Array.isArray(rel.edges) || (rel.containers && typeof rel.containers === 'object'))) {
+      const fromComp = compMap.get(sourceId);
+      const isArchetype = Boolean(
+        fromComp &&
+        Array.isArray(fromComp.containers) &&
+        fromComp.containers.length > 1
+      );
+      const targetContainers = (isArchetype && fromComp)
+        ? fromComp.containers.filter(cId => !activeSet || activeSet.has(cId))
+        : (resolveContainerForNode(sourceId) ? [resolveContainerForNode(sourceId)] : (activeSet ? Array.from(activeSet) : []));
+
+      // Universal top-level edges (apply to all active instances of the archetype)
+      if (Array.isArray(rel.edges)) {
+        for (const subEdge of rel.edges) {
+          if (!subEdge || typeof subEdge !== 'object') continue;
+          const rawTo = subEdge.to || subEdge.end;
+          const toComp = compMap.get(rawTo);
+          for (const cId of targetContainers) {
+            const instFrom = isArchetype ? `${cId}_${sourceId}` : sourceId;
+            let instTo = rawTo;
+            if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+              instTo = `${cId}_${rawTo}`;
+            }
+            expanded.push({
+              ...subEdge,
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              archetypeId: sourceId,
+              ...(subEdge.id ? { id: `${subEdge.id}_${cId}` } : {}),
+            });
+          }
+        }
+      }
+
+      // Context-specific additive edges for particular containers
+      if (rel.containers && typeof rel.containers === 'object') {
+        for (const [cId, cEdges] of Object.entries(rel.containers)) {
+          if (activeSet && !activeSet.has(cId)) continue;
+          if (!Array.isArray(cEdges)) continue;
+          for (const subEdge of cEdges) {
+            if (!subEdge || typeof subEdge !== 'object') continue;
+            const instFrom = isArchetype ? `${cId}_${sourceId}` : sourceId;
+            const rawTo = subEdge.to || subEdge.end;
+            const toComp = compMap.get(rawTo);
+            let instTo = rawTo;
+            if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+              instTo = `${cId}_${rawTo}`;
+            }
+            expanded.push({
+              ...subEdge,
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              containerId: cId,
+              archetypeId: sourceId,
+            });
+          }
+        }
+      }
+      continue;
+    }
+
+    // 2. Direct edge with optional additive container contexts: { from: 'gis', to: 'mapping', containers: { CMS: [...] } }
+    if (rel.containers && typeof rel.containers === 'object' && (rel.to || rel.end)) {
+      const rawFrom = rel.from || rel.start;
+      const rawTo = rel.to || rel.end;
+      const fromComp = compMap.get(rawFrom);
+      const isFromArchetype = Boolean(
+        fromComp &&
+        Array.isArray(fromComp.containers) &&
+        fromComp.containers.length > 1 &&
+        !fromComp.containers.some(cId => rawFrom.startsWith(cId + '_'))
+      );
+
+      const { containers: containerContexts, ...edgeProps } = rel;
+      if (isFromArchetype) {
+        const targetContainers = fromComp.containers.filter(cId => !activeSet || activeSet.has(cId));
+        for (const cId of targetContainers) {
+          const instFrom = `${cId}_${rawFrom}`;
+          let instTo = rawTo;
+          const toComp = compMap.get(rawTo);
+          if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+            instTo = `${cId}_${rawTo}`;
+          }
+          expanded.push({
+            ...edgeProps,
+            from: instFrom,
+            to: instTo,
+            start: instFrom,
+            end: instTo,
+            archetypeId: rawFrom,
+            ...(rel.id ? { id: `${rel.id}_${cId}` } : {}),
+          });
+        }
+      } else {
+        expanded.push({
+          ...edgeProps,
+          from: rawFrom,
+          to: rawTo,
+          start: rawFrom,
+          end: rawTo,
+        });
+      }
+
+      // Context-specific additive edges
+      for (const [cId, cEdges] of Object.entries(containerContexts)) {
+        if (activeSet && !activeSet.has(cId)) continue;
+        if (!Array.isArray(cEdges)) continue;
+        for (const subEdge of cEdges) {
+          if (!subEdge || typeof subEdge !== 'object') continue;
+          const instFrom = isFromArchetype ? `${cId}_${rawFrom}` : rawFrom;
+          const rawSubTo = subEdge.to || subEdge.end;
+          const toComp = compMap.get(rawSubTo);
+          let instTo = rawSubTo;
+          if (toComp && Array.isArray(toComp.containers) && toComp.containers.includes(cId)) {
+            instTo = `${cId}_${rawSubTo}`;
+          }
+          expanded.push({
+            ...subEdge,
+            from: instFrom,
+            to: instTo,
+            start: instFrom,
+            end: instTo,
+            containerId: cId,
+            archetypeId: rawFrom,
+          });
+        }
+      }
+      continue;
+    }
+
+    // 3. Standard direct relationship
     const rawFrom = rel.from || rel.start;
     const rawTo = rel.to || rel.end;
 

@@ -46,10 +46,18 @@ assert.strictEqual(pubrec.role, 'core');
 // =========================================================================
 {
   const rawRelationships = [
-    // Universal archetype edge (applies to all containers possessing 'gis')
-    { from: 'gis', to: 'mapping', type: 'external' },
-    // Context-specific additive edge (applies only to CMS instance)
-    { from: 'CMS_gis', to: 'titlereg', type: 'external' },
+    // Archetype source block with universal edges and additive container-specific edges
+    {
+      source: 'gis',
+      edges: [
+        { to: 'mapping', type: 'external' },
+      ],
+      containers: {
+        CMS: [
+          { to: 'titlereg', type: 'external' },
+        ],
+      },
+    },
     // Intra-container uses relationship with archetype target
     { from: 'cms_assess', to: 'gis', type: 'uses' },
   ];
@@ -60,12 +68,20 @@ assert.strictEqual(pubrec.role, 'core');
   const activeContainers = ['PORTAL', 'CMS', 'PUBREC'];
 
   const expanded = expandArchetypeRelationships(rawRelationships, components, activeContainers);
-  assert.strictEqual(expanded.length, 5, 'Must expand universal archetype edge to 3 instances plus contextual edges');
+  assert.strictEqual(expanded.length, 5, 'Must expand universal archetype edge to 3 instances plus contextual edge and uses edge');
   assert.ok(expanded.some(e => (e.start === 'PORTAL_gis' || e.from === 'PORTAL_gis') && (e.end === 'mapping' || e.to === 'mapping')));
   assert.ok(expanded.some(e => (e.start === 'CMS_gis' || e.from === 'CMS_gis') && (e.end === 'mapping' || e.to === 'mapping')));
   assert.ok(expanded.some(e => (e.start === 'PUBREC_gis' || e.from === 'PUBREC_gis') && (e.end === 'mapping' || e.to === 'mapping')));
   assert.ok(expanded.some(e => (e.start === 'CMS_gis' || e.from === 'CMS_gis') && (e.end === 'titlereg' || e.to === 'titlereg')));
   assert.ok(expanded.some(e => (e.start === 'cms_assess' || e.from === 'cms_assess') && (e.end === 'CMS_gis' || e.to === 'CMS_gis')));
+
+  // Verify backward-compatibility with flat relationships
+  const flatRelationships = [
+    { from: 'gis', to: 'mapping', type: 'external' },
+    { from: 'CMS_gis', to: 'titlereg', type: 'external' },
+  ];
+  const expandedFlat = expandArchetypeRelationships(flatRelationships, components, activeContainers);
+  assert.strictEqual(expandedFlat.length, 4);
 }
 
 console.log('✅ Task 1 schema classification and archetype expansion test passed!');

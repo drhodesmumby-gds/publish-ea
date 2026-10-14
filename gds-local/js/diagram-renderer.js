@@ -153,7 +153,11 @@
     lines.push('');
 
     // Relationships (resolve prefixed IDs, skip hidden endpoints)
-    data.relationships.forEach(function(rel) {
+    var effectiveRelationships = (typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.expandArchetypeRelationships === 'function')
+      ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], data.components || [])
+      : self.expandArchetypeRelationships(data.relationships || [], data.components || []);
+
+    effectiveRelationships.forEach(function(rel) {
       // Skip relationships where either end is hidden in this view
       var fromComp = self.findComponent(data, rel.from);
       var toComp = self.findComponent(data, rel.to);
@@ -492,7 +496,11 @@
       // Auto-generated connections as 5th accordion section
       var inbound = [];
       var outbound = [];
-      data.relationships.forEach(function(rel) {
+      var effectiveRelationships = (typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.expandArchetypeRelationships === 'function')
+        ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], data.components || [])
+        : self.expandArchetypeRelationships(data.relationships || [], data.components || []);
+
+      effectiveRelationships.forEach(function(rel) {
         if (rel.to === comp.id) {
           var resolved = self.resolveLabel(data, rel.from);
           var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
@@ -552,6 +560,218 @@
       }
     }
     return comp.containers[0] + '_' + rawId;
+  };
+
+  DiagramRenderer.prototype.expandArchetypeRelationships = function(relationships, components, activeContainers) {
+    if (!Array.isArray(relationships)) return [];
+    var compMap = {};
+    if (Array.isArray(components)) {
+      for (var ci = 0; ci < components.length; ci++) {
+        var c = components[ci];
+        if (c && c.id) compMap[c.id] = c;
+      }
+    }
+
+    var activeSet = activeContainers ? new Set(activeContainers) : null;
+
+    var resolveContainerForNode = function(nodeId) {
+      if (!nodeId) return null;
+      var comp = compMap[nodeId];
+      if (comp) {
+        if (Array.isArray(comp.containers) && comp.containers.length === 1) return comp.containers[0];
+        if (comp.containerId) return comp.containerId;
+      }
+      var underscoreIdx = nodeId.indexOf('_');
+      if (underscoreIdx > 0) {
+        var prefix = nodeId.substring(0, underscoreIdx);
+        if (!activeSet || activeSet.has(prefix)) return prefix;
+      }
+      return null;
+    };
+
+    var expanded = [];
+
+    for (var ri = 0; ri < relationships.length; ri++) {
+      var rel = relationships[ri];
+      if (!rel || typeof rel !== 'object') continue;
+
+      // 1. Archetype Source Block: { source: 'gis', edges: [...], containers: { CMS: [...] } }
+      var sourceId = rel.source || (rel.edges || (rel.containers && !rel.to && !rel.end) ? rel.from : null);
+      if (sourceId && (Array.isArray(rel.edges) || (rel.containers && typeof rel.containers === 'object'))) {
+        var fromComp = compMap[sourceId];
+        var isArchetype = Boolean(
+          fromComp &&
+          Array.isArray(fromComp.containers) &&
+          fromComp.containers.length > 1
+        );
+        var targetContainers = (isArchetype && fromComp)
+          ? fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); })
+          : (resolveContainerForNode(sourceId) ? [resolveContainerForNode(sourceId)] : (activeSet ? Array.from(activeSet) : []));
+
+        if (Array.isArray(rel.edges)) {
+          for (var ei = 0; ei < rel.edges.length; ei++) {
+            var subEdge = rel.edges[ei];
+            if (!subEdge || typeof subEdge !== 'object') continue;
+            var rawTo = subEdge.to || subEdge.end;
+            var toComp = compMap[rawTo];
+            for (var ti = 0; ti < targetContainers.length; ti++) {
+              var cId = targetContainers[ti];
+              var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+                ? (cId + '_' + rawTo) : rawTo;
+              var copy = Object.assign({}, subEdge, {
+                from: instFrom,
+                to: instTo,
+                start: instFrom,
+                end: instTo,
+                archetypeId: sourceId
+              });
+              expanded.push(copy);
+            }
+          }
+        }
+
+        if (rel.containers && typeof rel.containers === 'object') {
+          for (var cId in rel.containers) {
+            if (activeSet && !activeSet.has(cId)) continue;
+            var cEdges = rel.containers[cId];
+            if (!Array.isArray(cEdges)) continue;
+            for (var cei = 0; cei < cEdges.length; cei++) {
+              var subEdge = cEdges[cei];
+              if (!subEdge || typeof subEdge !== 'object') continue;
+              var rawTo = subEdge.to || subEdge.end;
+              var toComp = compMap[rawTo];
+              var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+                ? (cId + '_' + rawTo) : rawTo;
+              var copy = Object.assign({}, subEdge, {
+                from: instFrom,
+                to: instTo,
+                start: instFrom,
+                end: instTo,
+                containerId: cId,
+                archetypeId: sourceId
+              });
+              expanded.push(copy);
+            }
+          }
+        }
+        continue;
+      }
+
+      // 2. Direct edge with optional additive container contexts
+      if (rel.containers && typeof rel.containers === 'object' && (rel.to || rel.end)) {
+        var rawFrom = rel.from || rel.start;
+        var rawTo = rel.to || rel.end;
+        var fromComp = compMap[rawFrom];
+        var isFromArchetype = Boolean(
+          fromComp &&
+          Array.isArray(fromComp.containers) &&
+          fromComp.containers.length > 1 &&
+          !fromComp.containers.some(function(cId) { return rawFrom.indexOf(cId + '_') === 0; })
+        );
+
+        if (isFromArchetype) {
+          var targetContainers = fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); });
+          for (var ti = 0; ti < targetContainers.length; ti++) {
+            var cId = targetContainers[ti];
+            var instFrom = cId + '_' + rawFrom;
+            var toComp = compMap[rawTo];
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+              ? (cId + '_' + rawTo) : rawTo;
+            var copy = Object.assign({}, rel, {
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              archetypeId: rawFrom
+            });
+            delete copy.containers;
+            expanded.push(copy);
+          }
+        } else {
+          var copy = Object.assign({}, rel, { from: rawFrom, to: rawTo, start: rawFrom, end: rawTo });
+          delete copy.containers;
+          expanded.push(copy);
+        }
+
+        for (var cId in rel.containers) {
+          if (activeSet && !activeSet.has(cId)) continue;
+          var cEdges = rel.containers[cId];
+          if (!Array.isArray(cEdges)) continue;
+          for (var cei = 0; cei < cEdges.length; cei++) {
+            var subEdge = cEdges[cei];
+            if (!subEdge || typeof subEdge !== 'object') continue;
+            var rawTo = subEdge.to || subEdge.end;
+            var toComp = compMap[rawTo];
+            var instFrom = isFromArchetype ? (cId + '_' + rawFrom) : rawFrom;
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+              ? (cId + '_' + rawTo) : rawTo;
+            var copy = Object.assign({}, subEdge, {
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              containerId: cId,
+              archetypeId: rawFrom
+            });
+            expanded.push(copy);
+          }
+        }
+        continue;
+      }
+
+      // 3. Standard direct relationship
+      var rawFrom = rel.from || rel.start;
+      var rawTo = rel.to || rel.end;
+      var fromComp = compMap[rawFrom];
+      var toComp = compMap[rawTo];
+
+      var isFromArchetype = Boolean(
+        fromComp &&
+        Array.isArray(fromComp.containers) &&
+        fromComp.containers.length > 1 &&
+        !fromComp.containers.some(function(cId) { return rawFrom.indexOf(cId + '_') === 0; })
+      );
+
+      if (isFromArchetype) {
+        var targetContainers = fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); });
+        for (var ti = 0; ti < targetContainers.length; ti++) {
+          var cId = targetContainers[ti];
+          var instFrom = cId + '_' + rawFrom;
+          var toComp = compMap[rawTo];
+          var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+            ? (cId + '_' + rawTo) : rawTo;
+          var copy = Object.assign({}, rel, {
+            from: instFrom,
+            to: instTo,
+            start: instFrom,
+            end: instTo,
+            archetypeId: rawFrom
+          });
+          expanded.push(copy);
+        }
+      } else {
+        var instFrom = rawFrom;
+        var instTo = rawTo;
+        var isToArchetype = Boolean(
+          toComp &&
+          Array.isArray(toComp.containers) &&
+          toComp.containers.length > 1 &&
+          !toComp.containers.some(function(cId) { return rawTo.indexOf(cId + '_') === 0; })
+        );
+        if (isToArchetype) {
+          var srcContainer = resolveContainerForNode(instFrom);
+          if (srcContainer && toComp.containers.indexOf(srcContainer) !== -1) {
+            instTo = srcContainer + '_' + rawTo;
+          }
+        }
+        var copy = Object.assign({}, rel, { from: instFrom, to: instTo, start: instFrom, end: instTo });
+        expanded.push(copy);
+      }
+    }
+
+    return expanded;
   };
 
   DiagramRenderer.prototype.generateLegend = function(viewMode) {
