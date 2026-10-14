@@ -1092,13 +1092,27 @@ function createDiagramCorridors(containers = [], allNodes = []) {
     }
   }
 
+  const systemContainers = positionedContainers.filter(c => c.role !== 'perimeter');
+  const minSystemX = systemContainers.length > 0
+    ? Math.min(...systemContainers.map(c => c.x - (c.width || 400) / 2))
+    : minContainerX;
+  const maxSystemX = systemContainers.length > 0
+    ? Math.max(...systemContainers.map(c => c.x + (c.width || 400) / 2))
+    : maxContainerX;
+
   // Vertical corridors: West Gutter
+  const westContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'west' || c.id === 'INGRESS_REF'));
   const westGutter = new CorridorLaneManager({ direction: 'vertical', name: 'WestGutter' });
-  const westGutterCenterX = minContainerX - CONFIG.coreSpineGapX / 2;
+  const westGutterCenterX = westContainer
+    ? ((westContainer.x + (westContainer.width || 220) / 2) + minSystemX) / 2
+    : minSystemX - CONFIG.coreSpineGapX / 2;
 
   // Vertical corridors: East Gutter
+  const eastContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'east' || c.id === 'EGRESS_REF'));
   const eastGutter = new CorridorLaneManager({ direction: 'vertical', name: 'EastGutter' });
-  const eastGutterCenterX = maxContainerX + CONFIG.coreSpineGapX / 2;
+  const eastGutterCenterX = eastContainer
+    ? (maxSystemX + (eastContainer.x - (eastContainer.width || 220) / 2)) / 2
+    : maxSystemX + CONFIG.coreSpineGapX / 2;
 
   // Vertical corridors: Inter-container gutters
   const interContainerGutters = new Map();
@@ -1493,11 +1507,31 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (perimEdge.kind === 'perimeter_east_egress') {
         const coreNode = perimEdge.srcPos === 'east' ? dst : src;
         const egrNode = perimEdge.srcPos === 'east' ? src : dst;
+        const coreW = coreNode.width ?? 140;
+        const coreH = coreNode.height ?? 48;
+        const startX = coreNode.x + coreW / 2;
+        const startY = coreNode.y;
+        const endY = egrNode.y;
+        const eastGutterCenter = corridors.eastGutterCenterX ?? ((startX + (egrNode.x - (egrNode.width ?? 140) / 2)) / 2);
+        const excludePair = new Set([src.id, dst.id]);
+        const isBlocked = isHorizontalBlocked(startY, startX, eastGutterCenter, excludePair);
+
+        let vStart = Math.min(startY, endY);
+        let vEnd = Math.max(startY, endY);
+        if (isBlocked) {
+          const isInverted = isContainerInverted(coreNode.containerId);
+          const archY = isInverted
+            ? (coreNode.y + coreH / 2 + 14)
+            : (coreNode.y - coreH / 2 - 14);
+          vStart = Math.min(startY, endY, archY);
+          vEnd = Math.max(startY, endY, archY);
+        }
+
         if (corridors.eastGutter) {
           corridors.eastGutter.registerSegment({
             id: edgeKey,
-            start: Math.min(coreNode.y, egrNode.y),
-            end: Math.max(coreNode.y, egrNode.y),
+            start: vStart,
+            end: vEnd,
           });
         }
       }

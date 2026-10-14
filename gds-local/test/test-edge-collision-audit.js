@@ -221,8 +221,8 @@ for (const edge of layoutResult.edges) {
     const p2 = edge.points[i + 1];
 
     for (const node of nonGroupNodes) {
-      if (node.id === srcId || node.id === dstId) continue; // Allow terminal connections
-
+      // Do not blind-skip terminal connections: segmentIntersectsBox has a 4px interior margin
+      // so valid border contacts pass, while interior penetration of src/dst is caught.
       if (segmentIntersectsBox(p1, p2, node)) {
         collisions.push({
           edgeId: edge.id,
@@ -382,5 +382,14 @@ const egressExtGap = (layoutResult.nodes.opendata.y - layoutResult.nodes.opendat
   (layoutResult.nodes.EGRESS_REF_public.y + layoutResult.nodes.EGRESS_REF_public.height / 2);
 assert.ok(egressExtGap >= 32, `EGRESS_REF actor-to-ext gap (${egressExtGap}px) must be >= 32px`);
 
-console.log(`✅ Perimeter envelope daylight clearance (>=48px) and inter-node clearance (>=32px) verified!`);
+// CONSULT_REF horizontal inter-node clearance
+const consultActorGap = (layoutResult.nodes.consultees.x - layoutResult.nodes.consultees.width / 2) -
+  (layoutResult.nodes.CONSULT_REF_public.x + layoutResult.nodes.CONSULT_REF_public.width / 2);
+assert.ok(consultActorGap >= 24, `CONSULT_REF actor horizontal gap (${consultActorGap}px) must be >= 24px`);
+
+const consultExtGap = (layoutResult.nodes.titlereg.x - layoutResult.nodes.titlereg.width / 2) -
+  (layoutResult.nodes.mapping.x + layoutResult.nodes.mapping.width / 2);
+assert.ok(consultExtGap >= 24, `CONSULT_REF external horizontal gap (${consultExtGap}px) must be >= 24px`);
+
+console.log(`✅ Perimeter envelope daylight clearance (>=48px) and inter-node clearance (>=32px / >=24px) verified!`);
 

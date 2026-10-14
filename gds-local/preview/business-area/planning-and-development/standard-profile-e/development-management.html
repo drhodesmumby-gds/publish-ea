@@ -545,6 +545,7 @@
         </div>
       </div>
       <div class="dm-legend govuk-!-margin-top-4 govuk-!-margin-bottom-4"></div>
+      <div id="dm-dev-controls"></div>
     </div>
 
     <!-- Right: Detail panel -->
@@ -902,6 +903,10 @@
     });
     document.getElementById('dm-detail-target').innerHTML = renderer.generatePanels(data);
     renderer.init();
+
+    // Dev controls for ELK layout experimentation
+    var devTarget = document.getElementById('dm-dev-controls');
+    if (devTarget) renderer.renderDevControls(devTarget);
 
     // View mode toggle
     document.querySelectorAll('.dm-view-btn').forEach(function(btn) {
