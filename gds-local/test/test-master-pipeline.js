@@ -404,5 +404,93 @@ assert.doesNotThrow(() => {
   runMatrixLayout(cyclicData);
 }, 'runMatrixLayout must not crash or infinite-loop on cyclic parent references');
 
+
+// =========================================================================
+// Suite 9: Barycentric Ordering & Non-Overlapping Clearance for Actors and EXT
+// =========================================================================
+{
+  const diagramWithActorsAndExt = {
+    nodes: {
+      // Actors
+      applicant: { id: 'applicant', width: 120, height: 44 },
+      public: { id: 'public', width: 120, height: 44 },
+      consultees: { id: 'consultees', width: 120, height: 44 },
+
+      // External systems subgraph
+      EXT: { id: 'EXT', isGroup: true, children: ['mapping', 'opendata', 'natportal', 'titlereg'] },
+      mapping: { id: 'mapping', width: 140, height: 48, parentId: 'EXT' },
+      opendata: { id: 'opendata', width: 140, height: 48, parentId: 'EXT' },
+      natportal: { id: 'natportal', width: 140, height: 48, parentId: 'EXT' },
+      titlereg: { id: 'titlereg', width: 140, height: 48, parentId: 'EXT' },
+
+      // Containers
+      PORTAL: { id: 'PORTAL', isGroup: true, role: 'core', children: ['PORTAL_PROC'] },
+      PORTAL_PROC: { id: 'PORTAL_PROC', isGroup: true, parentId: 'PORTAL', children: ['portal_intake'] },
+      portal_intake: { id: 'portal_intake', width: 140, height: 48, parentId: 'PORTAL_PROC' },
+
+      CMS: { id: 'CMS', isGroup: true, role: 'core', children: ['CMS_PROC', 'CMS_CAPS'] },
+      CMS_PROC: { id: 'CMS_PROC', isGroup: true, parentId: 'CMS', children: ['cms_assess'] },
+      cms_assess: { id: 'cms_assess', width: 140, height: 48, parentId: 'CMS_PROC' },
+      CMS_CAPS: { id: 'CMS_CAPS', isGroup: true, parentId: 'CMS', children: ['CMS_REUSE'] },
+      CMS_REUSE: { id: 'CMS_REUSE', isGroup: true, parentId: 'CMS_CAPS', children: ['CMS_gis'] },
+      CMS_gis: { id: 'CMS_gis', width: 140, height: 44, parentId: 'CMS_REUSE' },
+
+      PUBREC: { id: 'PUBREC', isGroup: true, role: 'core', children: ['PUBREC_PROC'] },
+      PUBREC_PROC: { id: 'PUBREC_PROC', isGroup: true, parentId: 'PUBREC', children: ['pubrec_reg', 'pubrec_data'] },
+      pubrec_reg: { id: 'pubrec_reg', width: 140, height: 48, parentId: 'PUBREC_PROC' },
+      pubrec_data: { id: 'pubrec_data', width: 140, height: 48, parentId: 'PUBREC_PROC' },
+
+      CONSULT: { id: 'CONSULT', isGroup: true, role: 'branch', children: ['CONSULT_PROC'] },
+      CONSULT_PROC: { id: 'CONSULT_PROC', isGroup: true, parentId: 'CONSULT', children: ['consult_public', 'consult_statutory'] },
+      consult_public: { id: 'consult_public', width: 140, height: 48, parentId: 'CONSULT_PROC' },
+      consult_statutory: { id: 'consult_statutory', width: 140, height: 48, parentId: 'CONSULT_PROC' },
+    },
+    edges: [
+      // Actors connected at different elevations
+      { id: 'e_app', start: 'applicant', end: 'portal_intake' },
+      { id: 'e_pub', start: 'public', end: 'consult_public' },
+      { id: 'e_con', start: 'consultees', end: 'consult_statutory' },
+
+      // External systems connected across diagram
+      { id: 'e_map', start: 'CMS_gis', end: 'mapping' },
+      { id: 'e_nat', start: 'natportal', end: 'portal_intake' },
+      { id: 'e_title', start: 'cms_assess', end: 'titlereg' },
+      { id: 'e_open1', start: 'pubrec_reg', end: 'opendata' },
+      { id: 'e_open2', start: 'pubrec_data', end: 'opendata' },
+    ]
+  };
+
+  const res = runMatrixLayout(diagramWithActorsAndExt);
+  const nodes = res.nodes;
+
+  // 1. Barycentric ordering within Actors
+  assert.ok(nodes.applicant.y < nodes.public.y, 'applicant must be placed above public based on connection elevation');
+  assert.ok(nodes.public.y < nodes.consultees.y, 'public must be placed above consultees based on western branch progression');
+
+  // 2. Inter-node spacing within Actors
+  const actor1To2Gap = (nodes.public.y - nodes.public.height / 2) - (nodes.applicant.y + nodes.applicant.height / 2);
+  const actor2To3Gap = (nodes.consultees.y - nodes.consultees.height / 2) - (nodes.public.y + nodes.public.height / 2);
+  assert.ok(actor1To2Gap >= 32, `Actor gap between applicant and public (${actor1To2Gap}px) must be >= 32px`);
+  assert.ok(actor2To3Gap >= 32, `Actor gap between public and consultees (${actor2To3Gap}px) must be >= 32px`);
+
+  // 3. Guaranteed clearance between lowest actor and EXT container top
+  const lowestActorBottom = nodes.consultees.y + nodes.consultees.height / 2;
+  const extTop = nodes.EXT.y - nodes.EXT.height / 2;
+  const clearance = extTop - lowestActorBottom;
+  assert.ok(clearance >= 48, `Clearance between lowest actor and EXT top (${clearance}px) must be >= 48px`);
+
+  // 4. Barycentric ordering within External Systems
+  assert.ok(nodes.mapping.y < nodes.natportal.y, 'mapping must sit above natportal (mapping connects to upper cap row)');
+  assert.ok(nodes.natportal.y < nodes.opendata.y, 'natportal must sit above opendata based on connected Y coordinate');
+  assert.ok(nodes.opendata.y < nodes.titlereg.y, 'opendata must sit above titlereg based on connected Y coordinate');
+
+  // 5. Inter-node spacing within External Systems
+  const extNodes = [nodes.mapping, nodes.natportal, nodes.opendata, nodes.titlereg];
+  for (let i = 0; i < extNodes.length - 1; i++) {
+    const gap = (extNodes[i + 1].y - extNodes[i + 1].height / 2) - (extNodes[i].y + extNodes[i].height / 2);
+    assert.ok(gap >= 32, `External nodes gap between ${extNodes[i].id} and ${extNodes[i + 1].id} (${gap}px) must be >= 32px`);
+  }
+}
+
 console.log('✅ Task 5 master pipeline test passed (all suites, including quality review suites)!');
 

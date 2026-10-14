@@ -33,6 +33,9 @@ for (const line of lines) {
         if (id.endsWith('_PROC') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE')) {
           currentSub = id;
         }
+      } else if (id === 'EXT') {
+        currentContainer = 'EXT';
+        nodesObj[id] = { id, isGroup: true };
       }
     }
   } else if (trimmed === 'end') {
@@ -57,7 +60,15 @@ for (const line of lines) {
     const match = trimmed.match(/^([A-Za-z0-9_]+)(\(\[|\(|\{\{|\(\(|\"|\[)/);
     if (match) {
       const id = match[1];
-      if (currentContainer) {
+      if (currentContainer === 'EXT') {
+        nodesObj[id] = {
+          id,
+          width: 140,
+          height: 48,
+          type: 'external',
+          parentId: 'EXT',
+        };
+      } else if (currentContainer) {
         const isProc = currentSub && currentSub.endsWith('_PROC');
         const isCapDom = currentSub && currentSub.endsWith('_DOMAIN');
         const isCapReuse = currentSub && currentSub.endsWith('_REUSE');
@@ -71,6 +82,13 @@ for (const line of lines) {
           type,
           containerId: currentContainer,
           parentId: currentSub || currentContainer,
+        };
+      } else {
+        nodesObj[id] = {
+          id,
+          width: 120,
+          height: 44,
+          type: 'actor',
         };
       }
     }
@@ -306,4 +324,27 @@ if (phantomHops.length > 0) {
 }
 assert.strictEqual(phantomHops.length, 0, `Zero phantom bridge hops required! Found ${phantomHops.length}`);
 console.log(`✅ Bridge hop fidelity verified! All ${edgesWithHops.length} edges with hops cross active vertical conductors (0 phantom hops).`);
+
+// =========================================================================
+// Verification 5: Actors and EXT Container Clearance & Barycentric Ordering
+// =========================================================================
+const lowestActorBottom = Math.max(
+  layoutResult.nodes.applicant.y + layoutResult.nodes.applicant.height / 2,
+  layoutResult.nodes.public.y + layoutResult.nodes.public.height / 2,
+  layoutResult.nodes.consultees.y + layoutResult.nodes.consultees.height / 2
+);
+const extTop = layoutResult.nodes.EXT.y - layoutResult.nodes.EXT.height / 2;
+const clearance = extTop - lowestActorBottom;
+assert.ok(clearance >= 48, `Clearance between lowest actor and EXT top (${clearance}px) must be >= 48px`);
+
+// Barycentric ordering within actors
+assert.ok(layoutResult.nodes.applicant.y < layoutResult.nodes.public.y, 'applicant must be above public');
+assert.ok(layoutResult.nodes.public.y < layoutResult.nodes.consultees.y, 'public must be above consultees');
+
+// Barycentric ordering within external systems
+assert.ok(layoutResult.nodes.mapping.y < layoutResult.nodes.natportal.y, 'mapping must be above natportal');
+assert.ok(layoutResult.nodes.natportal.y < layoutResult.nodes.titlereg.y, 'natportal must be above titlereg');
+assert.ok(layoutResult.nodes.titlereg.y < layoutResult.nodes.opendata.y, 'titlereg must be above opendata');
+
+console.log(`✅ Actors & EXT non-overlapping clearance verified! ${clearance}px daylight clearance, 0 overlaps.`);
 

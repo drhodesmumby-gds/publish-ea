@@ -1111,17 +1111,30 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system
         const isCore = src.containerId ? isCoreContainer(src.containerId) : (src.y < tier0Bottom);
-        const egressY = isCore ? (src.y + srcH / 2) : (src.y - srcH / 2);
-        corridors.interTierHighway.registerSegment({
-          id: edgeKey,
-          start: src.x,
-          end: corridors.westGutterCenterX,
-        });
-        corridors.westGutter.registerSegment({
-          id: edgeKey,
-          start: corridors.interTierCenterY,
-          end: dst.y,
-        });
+        const isUpperCap = isCore && (src.type === 'capability' || src.type === 'domain' || src.type === 'reusable' || (src.id && (src.id.endsWith('_gis') || src.id.includes('_CAP'))));
+        if (isUpperCap) {
+          corridors.northHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: corridors.westGutterCenterX,
+          });
+          corridors.westGutter.registerSegment({
+            id: edgeKey,
+            start: corridors.northHighwayCenterY,
+            end: dst.y,
+          });
+        } else {
+          corridors.interTierHighway.registerSegment({
+            id: edgeKey,
+            start: src.x,
+            end: corridors.westGutterCenterX,
+          });
+          corridors.westGutter.registerSegment({
+            id: edgeKey,
+            start: corridors.interTierCenterY,
+            end: dst.y,
+          });
+        }
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
         // Tier 0 Core -> Tier 1 Branch (facing process rows across InterTierHighway)
         corridors.interTierHighway.registerSegment({
@@ -1388,16 +1401,30 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (hasTiers && dst.x < minContainerX - 20 && src.x >= minContainerX - 20) {
         // Tier 0 / Tier 1 -> External system on far left (e.g. pubrec -> opendata, cms_assess -> titlereg, CMS_gis -> mapping)
         const westGutterX = corridors.westGutter.getCoordinate(edgeKey, corridors.westGutterCenterX);
-        const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
-        const isInverted = isContainerInverted(src.containerId);
-        const egressY = isInverted ? (src.y + srcH / 2) : (src.y - srcH / 2);
-        points = [
-          { x: src.x, y: egressY },
-          { x: src.x, y: highwayY },
-          { x: westGutterX, y: highwayY },
-          { x: westGutterX, y: dst.y },
-          { x: dst.x + dstW / 2, y: dst.y },
-        ];
+        const isCore = src.containerId ? isCoreContainer(src.containerId) : (src.y < tier0Bottom);
+        const isUpperCap = isCore && (src.type === 'capability' || src.type === 'domain' || src.type === 'reusable' || (src.id && (src.id.endsWith('_gis') || src.id.includes('_CAP'))));
+        if (isUpperCap) {
+          const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
+          const egressY = src.y - srcH / 2;
+          points = [
+            { x: src.x, y: egressY },
+            { x: src.x, y: highwayY },
+            { x: westGutterX, y: highwayY },
+            { x: westGutterX, y: dst.y },
+            { x: dst.x + dstW / 2, y: dst.y },
+          ];
+        } else {
+          const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
+          const isInverted = isContainerInverted(src.containerId);
+          const egressY = isInverted ? (src.y + srcH / 2) : (src.y - srcH / 2);
+          points = [
+            { x: src.x, y: egressY },
+            { x: src.x, y: highwayY },
+            { x: westGutterX, y: highwayY },
+            { x: westGutterX, y: dst.y },
+            { x: dst.x + dstW / 2, y: dst.y },
+          ];
+        }
       } else if (hasTiers && src.y < tier0Bottom && dst.y > tier0Bottom - 20) {
         // Tier 0 Core -> Tier 1 Branch (facing process rows across InterTierHighway)
         const highwayY = corridors.interTierHighway.getCoordinate(edgeKey, corridors.interTierCenterY);
@@ -1836,10 +1863,14 @@ function runMatrixLayout(data4Layout) {
     }
   }
 
-  // 6. Fallback coordinates for uncontained / external nodes
+  // 6. Coordinates for uncontained external systems and actors
   const minMacroX = macroContainers.length > 0
     ? Math.min(...macroContainers.map(c => c.x - c.width / 2))
     : 100;
+  const tier0Containers = macroContainers.filter(c => c.tier === 0 || c.role === 'core');
+  const tier0Top = tier0Containers.length > 0
+    ? Math.min(...tier0Containers.map(c => c.y - c.height / 2))
+    : (macroContainers.length > 0 ? macroContainers[0].y - 200 : 100);
   const tier0Y = macroContainers.length > 0
     ? macroContainers[0].y
     : 100;
@@ -1848,10 +1879,117 @@ function runMatrixLayout(data4Layout) {
     n => !n.isGroup && (n.x === undefined || n.y === undefined)
   );
 
-  let extColX = minMacroX - CONFIG.coreSpineGapX - 100;
-  let extCurrY = tier0Y - ((uncontainedLeafNodes.length - 1) * 60) / 2;
+  // Identify external systems group (e.g. EXT) if present
+  const extGroupEntry = Object.entries(allPositionedNodes).find(([k, n]) =>
+    n && n.isGroup && (n.id === 'EXT' || k === 'EXT' || (n.label && /external\s+systems/i.test(n.label)))
+  );
+  const extGroupId = extGroupEntry ? (extGroupEntry[1].id || extGroupEntry[0]) : 'EXT';
+  const extGroupNode = extGroupEntry ? extGroupEntry[1] : null;
+  const extChildIds = new Set(Array.isArray(extGroupNode?.children) ? extGroupNode.children : []);
+
+  // Classify uncontained leaf nodes into actors and external systems
+  const actorNodes = [];
+  const externalNodes = [];
 
   for (const n of uncontainedLeafNodes) {
+    const isExt = n.parentId === extGroupId ||
+                  n.parentId === 'EXT' ||
+                  extChildIds.has(n.id) ||
+                  n.type === 'external' ||
+                  n.classes?.includes('external');
+    if (isExt) {
+      if (extGroupEntry && !n.parentId) n.parentId = extGroupId;
+      externalNodes.push(n);
+    } else {
+      actorNodes.push(n);
+    }
+  }
+
+  // Barycentric coordinates: average position of connected positioned nodes
+  function computeBarycentric(node, defaultIndex) {
+    let sumY = 0;
+    let sumX = 0;
+    let count = 0;
+
+    for (const edge of typedEdges) {
+      if (!edge) continue;
+      let neighborId = null;
+      if (edge.start === node.id) {
+        neighborId = edge.end;
+      } else if (edge.end === node.id) {
+        neighborId = edge.start;
+      }
+      if (!neighborId) continue;
+
+      const neighbor = allPositionedNodes[neighborId];
+      if (neighbor && Number.isFinite(neighbor.y) && Number.isFinite(neighbor.x)) {
+        sumY += neighbor.y;
+        sumX += neighbor.x;
+        count++;
+      }
+    }
+
+    if (count > 0) {
+      return { y: sumY / count, x: sumX / count, connected: true };
+    }
+    return { y: 10000 + defaultIndex * 100, x: 0, connected: false };
+  }
+
+  function sortBarycentric(nodeList) {
+    const listWithIndex = nodeList.map((node, index) => ({
+      node,
+      index,
+      bary: computeBarycentric(node, index),
+    }));
+
+    listWithIndex.sort((a, b) => {
+      if (Math.abs(a.bary.y - b.bary.y) > 0.5) {
+        return a.bary.y - b.bary.y;
+      }
+      if (Math.abs(a.bary.x - b.bary.x) > 0.5) {
+        return a.bary.x - b.bary.x;
+      }
+      return a.index - b.index;
+    });
+
+    return listWithIndex.map(item => item.node);
+  }
+
+  const sortedActors = sortBarycentric(actorNodes);
+  const sortedExternal = sortBarycentric(externalNodes);
+
+  const nodeGapY = 32;
+  const groupGapY = 56;
+  const extColX = minMacroX - CONFIG.coreSpineGapX - 100;
+
+  // Position actors starting from top of Tier 0 with padding clearance
+  let actorCurrY = tier0Top + CONFIG.containerPaddingY + ((sortedActors[0]?.height || 44) / 2);
+
+  for (const n of sortedActors) {
+    const w = n.width || 140;
+    const h = n.height || 44;
+    n.width = w;
+    n.height = h;
+    n.x = extColX;
+    n.y = actorCurrY;
+    allPositionedNodes[n.id] = { ...n };
+    actorCurrY += h + nodeGapY;
+  }
+
+  const lowestActorBottom = sortedActors.length > 0
+    ? Math.max(...sortedActors.map(a => a.y + a.height / 2))
+    : tier0Top;
+
+  // Position external systems strictly below lowest actor + groupGapY clearance
+  const extHeaderOffset = CONFIG.headerHeight + CONFIG.containerPaddingY;
+  const extContainerTop = sortedActors.length > 0
+    ? lowestActorBottom + groupGapY
+    : tier0Top;
+
+  const firstExtH = sortedExternal[0]?.height || 48;
+  let extCurrY = extContainerTop + extHeaderOffset + (firstExtH / 2);
+
+  for (const n of sortedExternal) {
     const w = n.width || 140;
     const h = n.height || 48;
     n.width = w;
@@ -1859,7 +1997,7 @@ function runMatrixLayout(data4Layout) {
     n.x = extColX;
     n.y = extCurrY;
     allPositionedNodes[n.id] = { ...n };
-    extCurrY += h + 20;
+    extCurrY += h + nodeGapY;
   }
 
   // Position any uncontained external groups (e.g. EXT)
@@ -1869,7 +2007,7 @@ function runMatrixLayout(data4Layout) {
     const isOtherGroup = !isExcludedRoot(node.id) && !containerIdSet.has(node.id);
     if ((isExt || isOtherGroup) && (node.x === undefined || node.y === undefined)) {
       const childNodes = Object.values(allPositionedNodes).filter(
-        cn => cn && !cn.isGroup && (cn.parentId === node.id || cn.parentId === key || (Array.isArray(node.children) && node.children.includes(cn.id))) && cn.x !== undefined && cn.y !== undefined
+        cn => cn && !cn.isGroup && (cn.parentId === node.id || cn.parentId === key || (Array.isArray(node.children) && node.children.includes(cn.id)) || (isExt && (cn.type === 'external' || externalNodes.includes(cn)))) && cn.x !== undefined && cn.y !== undefined
       );
       if (childNodes.length > 0) {
         const minCX = Math.min(...childNodes.map(cn => cn.x - cn.width / 2));
