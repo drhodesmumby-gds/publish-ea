@@ -357,8 +357,8 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
     ? container.edges
     : (Array.isArray(container.relationships)
       ? container.relationships
-      : ((typeof window !== 'undefined' && window.DM_DATA?.relationships) ||
-         (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.relationships) || []));
+      : ((typeof window !== 'undefined' && (window.DIAGRAM_DATA?.relationships || window.DM_DATA_PROPOSED?.relationships || window.DM_DATA?.relationships)) ||
+         (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.relationships || globalThis.DM_DATA_PROPOSED?.relationships || globalThis.DM_DATA?.relationships)) || []));
 
   function sortProcessNodesByWorkflow(nodes, edges) {
     if (!nodes || nodes.length <= 1) return nodes || [];
@@ -795,7 +795,13 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
         const h = c.height || (c.position === 'north' ? 140 : 300);
         c.width = w;
         c.height = h;
-        const pos = c.position || (c.id === 'INGRESS_REF' ? 'west' : (c.id === 'EGRESS_REF' ? 'east' : (c.id === 'CONSULT_REF' ? 'north' : 'west')));
+        const idLower = (c.id || '').toLowerCase();
+        let pos = c.position;
+        if (!pos) {
+          if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
+          else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
+          else pos = 'west';
+        }
         if (pos === 'west') {
           c.x = minTierX - CONFIG.coreSpineGapX - w / 2;
           c.y = tier0Y;
@@ -882,7 +888,13 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
     c.width = w;
     c.height = h;
 
-    const pos = c.position || (c.id === 'INGRESS_REF' ? 'west' : (c.id === 'EGRESS_REF' ? 'east' : (c.id === 'CONSULT_REF' ? 'north' : 'west')));
+    const idLower = (c.id || '').toLowerCase();
+    let pos = c.position;
+    if (!pos) {
+      if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
+      else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
+      else pos = 'west';
+    }
 
     if (pos === 'west') {
       const westGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
@@ -895,8 +907,8 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
       c.y = tier0Y;
       c.tier = 0;
     } else if (pos === 'north') {
-      const cms = containerMap.get('CMS');
-      c.x = cms ? cms.x : coreSpineCenterX;
+      const middleCore = coreContainers.length > 0 ? coreContainers[Math.floor(coreContainers.length / 2)] : null;
+      c.x = middleCore ? middleCore.x : coreSpineCenterX;
       const northSystemClearance = CONFIG.tierGapY + 80; // 128 + 80 = 208px, ensuring >= 48px daylight clearance above SYSTEM top
       c.y = minCoreY - northSystemClearance - (h / 2);
       c.tier = -1;
@@ -1126,7 +1138,7 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
     : 1000;
 
   // Horizontal corridors
-  const northContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'north' || c.id === 'CONSULT_REF' || c.tier === -1));
+  const northContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'north' || c.tier === -1));
   const northHighway = new CorridorLaneManager({ direction: 'horizontal', name: 'NorthHighway' });
   const hasSystemRoot = nodeList.some(n => n && n.id === 'SYSTEM');
   const effectiveSystemTop = hasSystemRoot
@@ -1208,14 +1220,14 @@ export function createDiagramCorridors(containers = [], allNodes = []) {
   const effectiveSystemRight = hasSystemRoot ? (maxSystemX + CONFIG.containerPaddingX) : maxSystemX;
 
   // Vertical corridors: West Gutter
-  const westContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'west' || c.id === 'INGRESS_REF'));
+  const westContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'west' || (c.tier === 0 && c.x < effectiveSystemLeft)));
   const westGutter = new CorridorLaneManager({ direction: 'vertical', name: 'WestGutter' });
   const westGutterCenterX = westContainer
     ? ((westContainer.x + (westContainer.width || 220) / 2) + effectiveSystemLeft) / 2
     : effectiveSystemLeft - CONFIG.coreSpineGapX / 2;
 
   // Vertical corridors: East Gutter
-  const eastContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'east' || c.id === 'EGRESS_REF'));
+  const eastContainer = positionedContainers.find(c => c.role === 'perimeter' && (c.position === 'east' || (c.tier === 0 && c.x > effectiveSystemRight)));
   const eastGutter = new CorridorLaneManager({ direction: 'vertical', name: 'EastGutter' });
   const eastGutterCenterX = eastContainer
     ? (effectiveSystemRight + (eastContainer.x - (eastContainer.width || 220) / 2)) / 2
@@ -1288,7 +1300,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const KNOWN_ARCH_TYPES = new Set(['intra_process', 'capability_use', 'inter_container', 'external']);
 
   const allNodes = nodeMap instanceof Map ? Array.from(nodeMap.values()) : Object.values(nodeMap || {});
-  const containers = allNodes.filter(n => n && n.isGroup && (n.tier !== undefined || n.role || ['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE', 'INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(n.id)));
+  const isSubcompartment = (id) => {
+    if (!id || typeof id !== 'string') return false;
+    return id.endsWith('_PROC') || id.endsWith('_CAP') || id.endsWith('_CAPS') ||
+           id.endsWith('_DOM') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE') ||
+           id.endsWith('_ACTORS') || id.endsWith('_EXT');
+  };
+  const containers = allNodes.filter(n => n && n.isGroup && n.id !== 'SYSTEM' && !isSubcompartment(n.id));
   const corridors = createDiagramCorridors(containers, allNodes);
 
   const hasTiers = corridors.hasTiers;
@@ -1298,29 +1316,18 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const minContainerX = corridors.minContainerX;
   const leftGutterX = corridors.westGutterCenterX;
 
-  const cms = containers.find(c => c.id === 'CMS');
-  const portal = containers.find(c => c.id === 'PORTAL');
-  const pubrec = containers.find(c => c.id === 'PUBREC');
-
-  const gutterWestOfCms = cms && portal
-    ? (portal.x + (portal.width || 400) / 2 + cms.x - (cms.width || 700) / 2) / 2
-    : (cms ? cms.x - (cms.width || 700) / 2 - 24 : 0);
-  const gutterEastOfCms = cms && pubrec
-    ? (cms.x + (cms.width || 700) / 2 + pubrec.x - (pubrec.width || 450) / 2) / 2
-    : (cms ? cms.x + (cms.width || 700) / 2 + 24 : 0);
-
   const isCoreContainer = (cid) => {
     if (!cid) return false;
     const c = containers.find(x => x && x.id === cid);
     if (c) return c.role === 'core' || c.tier === 0;
-    return ['PORTAL', 'CMS', 'PUBREC'].includes(cid);
+    return false;
   };
 
   const isContainerInverted = (cid) => {
     if (!cid) return false;
     const c = containers.find(x => x && x.id === cid);
     const cProc = allNodes.find(n => n && n.id === `${cid}_PROC`);
-    const cCap = allNodes.find(n => n && (n.id === `${cid}_CAP` || n.id === `${cid}_CAPS`));
+    const cCap = allNodes.find(n => n && (n.id === `${cid}_CAP` || n.id === `${cid}_CAPS` || n.id === `${cid}_REUSE` || n.id === `${cid}_DOMAIN`));
     if (cProc && cCap && Number.isFinite(cProc.y) && Number.isFinite(cCap.y)) {
       return cCap.y < cProc.y;
     }
@@ -1332,14 +1339,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       return minCapY < minProcY;
     }
     if (c) return (c.role === 'core' || c.tier === 0);
-    return ['PORTAL', 'CMS', 'PUBREC'].includes(cid);
+    return false;
   };
-
-  const cmsProc = getItem(nodeMap, 'CMS_PROC');
-  const cmsCap = getItem(nodeMap, 'CMS_CAP') || getItem(nodeMap, 'CMS_CAPS');
-  const cmsInterRowY = (cmsProc && cmsCap)
-    ? (cmsProc.y + (cmsProc.height || 48) / 2 + cmsCap.y - (cmsCap.height || 200) / 2) / 2
-    : (cms ? cms.y - (cms.height || 400) / 4 : 0);
 
   function getGutter(preferredX) {
     const prefX = Number.isFinite(preferredX) ? preferredX : 0;
@@ -1369,29 +1370,20 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   }
 
   function getNorthGutter(prefX) {
-    if (corridors.interContainerGutters.has('Gutter_PORTAL_CMS')) {
-      return {
-        mgr: corridors.interContainerGutters.get('Gutter_PORTAL_CMS'),
-        centerX: corridors.interContainerGutterCenters.get('Gutter_PORTAL_CMS') ?? 525,
-      };
-    }
     return getGutter(prefX);
   }
 
   const isPerimeterContainer = (cid) => {
     if (!cid) return false;
     const c = containers.find(x => x && x.id === cid);
-    if (c) return c.role === 'perimeter' || ['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(c.id);
-    return ['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(cid);
+    if (c) return c.role === 'perimeter' || c.tier === -1;
+    return false;
   };
 
   const getContainerRole = (cid) => {
     if (!cid) return null;
     const c = containers.find(x => x && x.id === cid);
-    if (c) return c.role || (c.tier === 0 ? 'core' : (c.tier > 0 ? 'branch' : null));
-    if (['PORTAL', 'CMS', 'PUBREC'].includes(cid)) return 'core';
-    if (['CONSULT', 'ENFORCE'].includes(cid)) return 'branch';
-    if (['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF'].includes(cid)) return 'perimeter';
+    if (c) return c.role || (c.tier === 0 ? 'core' : (c.tier > 0 ? 'branch' : (c.tier < 0 ? 'perimeter' : null)));
     return null;
   };
 
@@ -1399,41 +1391,39 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     if (!cid) return null;
     const c = containers.find(x => x && x.id === cid);
     if (c?.position) return c.position;
-    if (cid === 'INGRESS_REF') return 'west';
-    if (cid === 'EGRESS_REF') return 'east';
-    if (cid === 'CONSULT_REF') return 'north';
+    if (c?.tier === -1) return 'north';
+    const idLower = (cid || '').toLowerCase();
+    if (idLower.includes('west') || idLower.includes('ingress') || idLower.includes('inbound')) return 'west';
+    if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) return 'east';
+    if (idLower.includes('north')) return 'north';
     return null;
   };
+
+  const sortedContainerIds = containers.map(c => c.id).filter(Boolean).sort((a, b) => b.length - a.length);
 
   const getNodeContainerId = (node) => {
     if (!node) return null;
     if (node.containerId) return node.containerId;
     if (node.parentId) {
       if (containers.some(c => c.id === node.parentId)) return node.parentId;
-      const prefix = node.parentId.split('_')[0];
-      if (containers.some(c => c.id === prefix)) return prefix;
-      if (node.parentId.startsWith('INGRESS_REF_')) return 'INGRESS_REF';
-      if (node.parentId.startsWith('EGRESS_REF_')) return 'EGRESS_REF';
-      if (node.parentId.startsWith('CONSULT_REF_')) return 'CONSULT_REF';
+      for (const cid of sortedContainerIds) {
+        if (node.parentId === cid || node.parentId.startsWith(`${cid}_`)) return cid;
+      }
     }
     if (typeof node.id === 'string') {
-      if (node.id.startsWith('INGRESS_REF_')) return 'INGRESS_REF';
-      if (node.id.startsWith('EGRESS_REF_')) return 'EGRESS_REF';
-      if (node.id.startsWith('CONSULT_REF_')) return 'CONSULT_REF';
-      if (node.id.startsWith('PORTAL_')) return 'PORTAL';
-      if (node.id.startsWith('CMS_')) return 'CMS';
-      if (node.id.startsWith('PUBREC_')) return 'PUBREC';
-      if (node.id.startsWith('CONSULT_')) return 'CONSULT';
+      for (const cid of sortedContainerIds) {
+        if (node.id.startsWith(`${cid}_`)) return cid;
+      }
     }
     for (const c of containers) {
       if (Array.isArray(c.componentIds) && c.componentIds.includes(node.id)) {
         return c.id;
       }
     }
-    const dmContainersList = (typeof window !== 'undefined' && (window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
-                             (typeof globalThis !== 'undefined' && (globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
-    if (Array.isArray(dmContainersList)) {
-      for (const dc of dmContainersList) {
+    const globalDataContainers = (typeof window !== 'undefined' && (window.DIAGRAM_DATA?.containers || window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
+                                 (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.containers || globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
+    if (Array.isArray(globalDataContainers)) {
+      for (const dc of globalDataContainers) {
         if (dc && Array.isArray(dc.componentIds) && dc.componentIds.includes(node.id)) {
           return dc.id;
         }
@@ -1452,43 +1442,18 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const srcRole = getContainerRole(srcCid);
     const dstRole = getContainerRole(dstCid);
 
-    if (
-      (srcPos === 'west' && (dstRole === 'core' || dstCid === 'PORTAL')) ||
-      (dstPos === 'west' && (srcRole === 'core' || srcCid === 'PORTAL'))
-    ) {
+    if (srcPos === 'west' || dstPos === 'west') {
       return { kind: 'perimeter_west_ingress', srcPos, dstPos };
     }
-
-    if (
-      ((srcRole === 'core' || srcCid === 'PUBREC') && dstPos === 'east') ||
-      ((dstRole === 'core' || dstCid === 'PUBREC') && srcPos === 'east')
-    ) {
+    if (srcPos === 'east' || dstPos === 'east') {
       return { kind: 'perimeter_east_egress', srcPos, dstPos };
     }
-
-    if (
-      (srcPos === 'north' && (dstRole === 'core' || dstCid === 'CMS')) ||
-      (dstPos === 'north' && (srcRole === 'core' || srcCid === 'CMS'))
-    ) {
-      return { kind: 'perimeter_north_ref', srcPos, dstPos };
-    }
-
-    if (
-      (srcPos === 'north' && (dstRole === 'branch' || dstCid === 'CONSULT')) ||
-      (dstPos === 'north' && (srcRole === 'branch' || srcCid === 'CONSULT'))
-    ) {
-      return { kind: 'perimeter_north_cons', srcPos, dstPos };
-    }
-
-    if (srcPos === 'west' || dstPos === 'west') return { kind: 'perimeter_west_ingress', srcPos, dstPos };
-    if (srcPos === 'east' || dstPos === 'east') return { kind: 'perimeter_east_egress', srcPos, dstPos };
     if (srcPos === 'north' || dstPos === 'north') {
-      if (srcRole === 'branch' || dstRole === 'branch' || srcCid === 'CONSULT' || dstCid === 'CONSULT') {
+      if (srcRole === 'branch' || dstRole === 'branch') {
         return { kind: 'perimeter_north_cons', srcPos, dstPos };
       }
       return { kind: 'perimeter_north_ref', srcPos, dstPos };
     }
-
     return null;
   };
 
@@ -1879,7 +1844,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     }
 
     if (edgeType === 'capability_use') {
-      const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
+      const containerId = src.containerId || getNodeContainerId(src) || (src.parentId ? src.parentId.split('_')[0] : null) || 'default';
       const isCore = isCoreContainer(containerId);
       let interRow = corridors.interRowCorridors.get(containerId);
       if (!interRow) {
@@ -2359,8 +2324,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const gutter = getNorthGutter((northPortX + branchAnchorX) / 2);
         const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
 
-        const branchCid = (perimEdge.srcPos === 'north' ? dstCid : srcCid) || branchNode.containerId || 'CONSULT';
-        const branchContainer = containers.find(c => c.id === branchCid) || containers.find(c => c.id === 'CONSULT');
+        const branchCid = (perimEdge.srcPos === 'north' ? dstCid : srcCid) || branchNode.containerId || getNodeContainerId(branchNode);
+        const branchContainer = containers.find(c => c.id === branchCid) || containers.find(c => c.role === 'branch') || containers.find(c => c.tier > 0);
         const branchTop = branchContainer ? (branchContainer.y - (branchContainer.height || 250) / 2) : (branchArrivalY - 40);
         const branchLeft = branchContainer ? (branchContainer.x - (branchContainer.width || 400) / 2) : null;
 
@@ -2443,7 +2408,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         });
       }
     } else if (edgeType === 'capability_use') {
-      const containerId = src.containerId || (src.parentId ? src.parentId.split('_')[0] : null) || 'CMS';
+      const containerId = src.containerId || getNodeContainerId(src) || (src.parentId ? src.parentId.split('_')[0] : null) || 'default';
       const isInverted = isContainerInverted(containerId);
       const interRow = corridors.interRowCorridors.get(containerId);
       const rawPort = getItem(portMap, dst.id);
@@ -2760,11 +2725,11 @@ export function runMatrixLayout(data4Layout) {
   }
 
   // 1. Identify container subgraphs
-  const dmContainers = (typeof window !== 'undefined' && window.DM_DATA?.containers)
-    ? new Set(window.DM_DATA.containers.map(c => c.id))
-    : ((typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers)
-      ? new Set(globalThis.DM_DATA.containers.map(c => c.id))
-      : new Set());
+  const globalContainersList = (typeof window !== 'undefined' && (window.DIAGRAM_DATA?.containers || window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
+                               (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.containers || globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
+  const dmContainers = Array.isArray(globalContainersList)
+    ? new Set(globalContainersList.map(c => c.id))
+    : new Set();
 
   const containerSubgraphs = [];
   for (const [id, node] of Object.entries(nodesObj)) {
@@ -2829,8 +2794,8 @@ export function runMatrixLayout(data4Layout) {
         return c.id;
       }
     }
-    const dmContainersList = (typeof window !== 'undefined' && (window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
-                             (typeof globalThis !== 'undefined' && (globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
+    const dmContainersList = (typeof window !== 'undefined' && (window.DIAGRAM_DATA?.containers || window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
+                             (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.containers || globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
     if (Array.isArray(dmContainersList)) {
       for (const dc of dmContainersList) {
         if (dc && containerIdSet.has(dc.id) && Array.isArray(dc.componentIds) && dc.componentIds.includes(node.id)) {
@@ -2908,10 +2873,10 @@ export function runMatrixLayout(data4Layout) {
   const perimeterContainerIds = new Set(
     containerSubgraphs.filter(c => {
       if (c.role === 'perimeter') return true;
-      const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
-                     (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
-      if (dmList) {
-        const found = dmList.find(dc => dc.id === c.id);
+      const dataList = (typeof window !== 'undefined' && (window.DIAGRAM_DATA?.containers || window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
+                       (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.containers || globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
+      if (dataList) {
+        const found = dataList.find(dc => dc.id === c.id);
         if (found?.role === 'perimeter') return true;
       }
       return false;
@@ -2921,10 +2886,10 @@ export function runMatrixLayout(data4Layout) {
   for (const cNode of containerSubgraphs) {
     let role = cNode.role;
     let position = cNode.position;
-    const dmList = (typeof window !== 'undefined' && window.DM_DATA?.containers) ||
-                   (typeof globalThis !== 'undefined' && globalThis.DM_DATA?.containers);
-    if (dmList) {
-      const found = dmList.find(c => c.id === cNode.id);
+    const dataList = (typeof window !== 'undefined' && (window.DIAGRAM_DATA?.containers || window.DM_DATA_PROPOSED?.containers || window.DM_DATA?.containers)) ||
+                     (typeof globalThis !== 'undefined' && (globalThis.DIAGRAM_DATA?.containers || globalThis.DM_DATA_PROPOSED?.containers || globalThis.DM_DATA?.containers));
+    if (dataList) {
+      const found = dataList.find(c => c.id === cNode.id);
       if (found) {
         if (!role && found.role) role = found.role;
         if (!position && found.position) position = found.position;
@@ -2935,9 +2900,9 @@ export function runMatrixLayout(data4Layout) {
       else role = 'core';
     }
     if (role === 'perimeter' && !position) {
-      if (cNode.id === 'INGRESS_REF') position = 'west';
-      else if (cNode.id === 'EGRESS_REF') position = 'east';
-      else if (cNode.id === 'CONSULT_REF') position = 'north';
+      const idLower = (cNode.id || '').toLowerCase();
+      if (cNode.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) position = 'north';
+      else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) position = 'east';
       else position = 'west';
     }
 
@@ -3444,7 +3409,7 @@ export function runMatrixLayout(data4Layout) {
         const tier0Top = tier0Containers.length > 0
           ? Math.min(...tier0Containers.map(c => c.y - c.height / 2))
           : minY;
-        const hasNorthPerimeter = macroContainers.some(c => c.role === 'perimeter' && (c.position === 'north' || c.id === 'CONSULT_REF' || c.tier === -1));
+        const hasNorthPerimeter = macroContainers.some(c => c.role === 'perimeter' && (c.position === 'north' || c.tier === -1));
         const northHighwayTop = tier0Top - 72; // Legacy fallback when no North perimeter container exists
 
         const effectiveTop = (rootId === 'SYSTEM' && !hasNorthPerimeter) ? Math.min(minY, northHighwayTop) : minY;
