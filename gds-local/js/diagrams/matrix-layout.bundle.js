@@ -2383,10 +2383,36 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       const endX = dst.x - dstW / 2;
       const endY = dst.y;
       if (isHorizontalBlocked(startY, startX, endX, excludePair)) {
-        // Intermediate sibling nodes exist: arch to avoid piercing them
+        // Intermediate sibling nodes exist: arch to avoid piercing them with generous daylight padding
         const isInverted = isContainerInverted(src.containerId);
-        const archY = isInverted ? (src.y + srcH / 2 + 16) : (src.y - srcH / 2 - 16);
-        const dx = startX <= endX ? 16 : -16;
+        const spanMinX = Math.min(startX, endX);
+        const spanMaxX = Math.max(startX, endX);
+        const interNodes = allNodes.filter(n =>
+          n && n.id !== src.id && n.id !== dst.id &&
+          (n.containerId === src.containerId || n.parentId?.startsWith(`${src.containerId}_`)) &&
+          (n.type === 'process' || !n.type) &&
+          n.x > spanMinX && n.x < spanMaxX
+        );
+        const maxBottom = Math.max(
+          src.y + srcH / 2,
+          dst.y + dstH / 2,
+          ...interNodes.map(n => n.y + (n.height || 48) / 2)
+        );
+        const minTop = Math.min(
+          src.y - srcH / 2,
+          dst.y - dstH / 2,
+          ...interNodes.map(n => n.y - (n.height || 48) / 2)
+        );
+        const archClearance = 32;
+        const archY = isInverted ? (maxBottom + archClearance) : (minTop - archClearance);
+
+        const firstInterX = interNodes.length > 0
+          ? (startX <= endX
+            ? Math.min(...interNodes.map(n => n.x - (n.width || 140) / 2))
+            : Math.max(...interNodes.map(n => n.x + (n.width || 140) / 2)))
+          : endX;
+        const gapX = Math.abs(firstInterX - startX);
+        const dx = startX <= endX ? Math.min(24, Math.max(16, gapX / 2)) : -Math.min(24, Math.max(16, gapX / 2));
         routedEdges.push({
           ...edge,
           points: filterDuplicatePoints([
