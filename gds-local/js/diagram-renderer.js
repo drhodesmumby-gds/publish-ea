@@ -58,8 +58,11 @@
     var elkConf = this.elkConfig || {};
     lines.push('---');
     lines.push('config:');
+    if (this.layoutEngine) {
+      lines.push('  layout: ' + this.layoutEngine);
+    }
     lines.push('  flowchart:');
-    lines.push('    curve: stepBefore');
+    lines.push('    curve: ' + (this.flowchartCurve || 'stepBefore'));
     if (Object.keys(elkConf).length > 0) {
       lines.push('  elk:');
       for (var k in elkConf) {
@@ -222,17 +225,26 @@
       // "Uses" edges: resolve within shared container, only render when expanded
       if (rel.type === 'uses') {
         if (!fromComp || !toComp) return;
-        var sharedContainer = null;
-        for (var ci = 0; ci < data.containers.length; ci++) {
-          var cIds = data.containers[ci].componentIds || [];
-          if (cIds.indexOf(rel.from) !== -1 && cIds.indexOf(rel.to) !== -1) {
-            sharedContainer = data.containers[ci].id;
-            break;
+        var sharedContainer = rel.containerId || null;
+        if (!sharedContainer) {
+          for (var ci = 0; ci < data.containers.length; ci++) {
+            var cObj = data.containers[ci];
+            var cIds = cObj.componentIds || [];
+            var hasFrom = cIds.indexOf(rel.from) !== -1 || cIds.indexOf(fromComp.id) !== -1 || rel.from.indexOf(cObj.id + '_') === 0;
+            var hasTo = cIds.indexOf(rel.to) !== -1 || cIds.indexOf(toComp.id) !== -1 || rel.to.indexOf(cObj.id + '_') === 0;
+            if (hasFrom && hasTo) {
+              sharedContainer = cObj.id;
+              break;
+            }
           }
         }
         if (!sharedContainer || containerState[sharedContainer] !== 'expanded') return;
-        var uFromId = fromComp.containers.length > 1 ? sharedContainer + '_' + rel.from : rel.from;
-        var uToId = toComp.containers.length > 1 ? sharedContainer + '_' + rel.to : rel.to;
+        var uFromId = (fromComp.containers.length > 1 && rel.from.indexOf(sharedContainer + '_') !== 0)
+          ? sharedContainer + '_' + fromComp.id
+          : rel.from;
+        var uToId = (toComp.containers.length > 1 && rel.to.indexOf(sharedContainer + '_') !== 0)
+          ? sharedContainer + '_' + toComp.id
+          : rel.to;
         var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
         if (uLine) lines.push('  ' + uLine);
       } else {
@@ -413,7 +425,7 @@
       label = rel.label || '';
     }
 
-    var arrow = (style === 'solid') ? '-->' : '-.->';
+    var arrow = (rel.type === 'uses') ? '-.-' : ((style === 'solid') ? '-->' : '-.->');
     if (label) {
       return fromId + ' ' + arrow + '|"' + label + '"| ' + toId;
     }
@@ -720,7 +732,7 @@
             for (var ti = 0; ti < targetContainers.length; ti++) {
               var cId = targetContainers[ti];
               var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
-              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
                 ? (cId + '_' + rawTo) : rawTo;
               var copy = Object.assign({}, subEdge, {
                 from: instFrom,
@@ -745,7 +757,7 @@
               var rawTo = subEdge.to || subEdge.end;
               var toComp = compMap[rawTo];
               var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
-              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
                 ? (cId + '_' + rawTo) : rawTo;
               var copy = Object.assign({}, subEdge, {
                 from: instFrom,
@@ -780,7 +792,7 @@
             var cId = targetContainers[ti];
             var instFrom = cId + '_' + rawFrom;
             var toComp = compMap[rawTo];
-            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
               ? (cId + '_' + rawTo) : rawTo;
             var copy = Object.assign({}, rel, {
               from: instFrom,
@@ -808,7 +820,7 @@
             var rawTo = subEdge.to || subEdge.end;
             var toComp = compMap[rawTo];
             var instFrom = isFromArchetype ? (cId + '_' + rawFrom) : rawFrom;
-            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
               ? (cId + '_' + rawTo) : rawTo;
             var copy = Object.assign({}, subEdge, {
               from: instFrom,

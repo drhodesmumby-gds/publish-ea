@@ -555,6 +555,95 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   assert.strictEqual(mockCapPath.attributes['marker-end'], undefined, 'marker-end must be stripped for capability edges');
   assert.strictEqual(mockCapPath.attributes['marker-start'], undefined, 'marker-start must be stripped for capability edges');
   assert.strictEqual(mockCapPath.parentElement.attributes['marker-end'], undefined, 'Parent group marker-end must be stripped');
+
+  // 4. Departure Arrowhead Twin Cloning and Mid-Corridor Tap Exclusion
+  const mockDefs = {
+    children: [],
+    querySelector(sel) {
+      if (sel.includes('pointEnd-margin')) {
+        return this.children.find(c => c.id.includes('pointEnd-margin')) || null;
+      }
+      const matchId = sel.replace(/^#/, '');
+      return this.children.find(c => c.id === matchId || (c.getAttribute && c.getAttribute('id') === matchId)) || null;
+    },
+    appendChild(node) { this.children.push(node); node.parentElement = this; },
+  };
+  const mockArrivalMarker = {
+    id: 'test_diag_flowchart-v2-pointEnd-margin',
+    attributes: {
+      id: 'test_diag_flowchart-v2-pointEnd-margin',
+      refX: '11.5',
+      refY: '7',
+      markerWidth: '10.5',
+      markerHeight: '14',
+    },
+    getAttribute(k) { return this.attributes[k]; },
+    setAttribute(k, v) { this.attributes[k] = v; },
+    cloneNode(deep) {
+      return {
+        id: this.id,
+        attributes: { ...this.attributes },
+        getAttribute(k) { return this.attributes[k]; },
+        setAttribute(k, v) { this.attributes[k] = v; },
+      };
+    },
+  };
+  mockDefs.appendChild(mockArrivalMarker);
+
+  const mockCarrierPath = {
+    id: 'svg_carrier',
+    attributes: {},
+    setAttribute(k, v) { this.attributes[k] = v; },
+    removeAttribute(k) { delete this.attributes[k]; },
+  };
+  const mockTapPath = {
+    id: 'svg_tap',
+    attributes: {},
+    setAttribute(k, v) { this.attributes[k] = v; },
+    removeAttribute(k) { delete this.attributes[k]; },
+  };
+
+  const mockWorkflowSvg = {
+    querySelector(sel) {
+      if (sel === 'defs') return mockDefs;
+      if (sel.includes('pointEnd')) return mockArrivalMarker;
+      if (sel === 'path#e_carrier') return mockCarrierPath;
+      if (sel === 'path#e_tap') return mockTapPath;
+      return null;
+    },
+    querySelectorAll(sel) {
+      if (sel.includes('path')) return [mockCarrierPath, mockTapPath];
+      return [];
+    },
+  };
+
+  const mockWorkflowLayout = {
+    edges: [
+      {
+        id: 'e_carrier',
+        start: 'node_src',
+        end: 'node_dst1',
+        type: 'primary',
+        points: [{ x: 500, y: 100 }, { x: 500, y: 200 }, { x: 600, y: 200 }, { x: 600, y: 300 }],
+      },
+      {
+        id: 'e_tap',
+        start: 'node_src',
+        end: 'node_dst2',
+        type: 'primary',
+        points: [{ x: 500, y: 100 }, { x: 500, y: 200 }, { x: 400, y: 200 }, { x: 400, y: 300 }],
+      },
+    ],
+  };
+
+  applyOrthogonalHops(mockWorkflowSvg, mockWorkflowLayout);
+
+  const clonedMarker = mockDefs.querySelector('#test_diag_departure_arrow_exact');
+  assert.ok(clonedMarker, 'Departure marker must be cloned into defs');
+  assert.strictEqual(clonedMarker.getAttribute('refX'), '0', 'Departure marker must have refX="0"');
+  assert.ok(mockCarrierPath.attributes['marker-start'], 'Carrier path must have marker-start');
+  assert.strictEqual(mockCarrierPath.attributes['marker-start'], 'url(#test_diag_departure_arrow_exact)');
+  assert.strictEqual(mockTapPath.attributes['marker-start'], undefined, 'Tap path starting mid-corridor must NOT have marker-start');
 }
 
 // =========================================================================
