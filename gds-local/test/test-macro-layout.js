@@ -272,6 +272,72 @@ assert.strictEqual(bRight.tier, 1, 'B_RIGHT must share Tier 1 when separated by 
   assert.ok(res.nodes.CONSULT_REF.y + res.nodes.CONSULT_REF.height / 2 <= sysTop - 48, 'CONSULT_REF daylight clearance >= 48px above SYSTEM top');
 }
 
+// --- Test Suite 11: Barycentric Perimeter Envelope Positioning Based on Connected Nodes ---
+{
+  const coreContainersWithNodes = [
+    {
+      id: 'PORTAL', role: 'core', width: 400, height: 500,
+      processNodes: [{ id: 'p1', x: 200, y: 450, width: 140, height: 48 }],
+    },
+    {
+      id: 'CMS', role: 'core', width: 700, height: 500,
+      processNodes: [{ id: 'c1', x: 350, y: 450, width: 140, height: 48 }],
+      reuseCapNodes: [{ id: 'cms_gis', x: 200, y: 150, width: 140, height: 44 }],
+    },
+    {
+      id: 'PUBREC', role: 'core', width: 450, height: 500,
+      processNodes: [
+        { id: 'r1', x: 150, y: 450, width: 140, height: 48 },
+        { id: 'r2', x: 300, y: 450, width: 140, height: 48 },
+      ],
+    },
+    {
+      id: 'INGRESS_REF', role: 'perimeter', position: 'west', width: 220, height: 350,
+      actorNodes: [{ id: 'ing_app', x: 110, y: 150, width: 140, height: 44 }],
+      externalNodes: [{ id: 'ing_ext', x: 110, y: 280, width: 140, height: 48 }],
+    },
+    {
+      id: 'EGRESS_REF', role: 'perimeter', position: 'east', width: 220, height: 400,
+      actorNodes: [
+        { id: 'egr_app', x: 110, y: 140, width: 140, height: 44 },
+        { id: 'egr_pub', x: 110, y: 220, width: 140, height: 44 },
+      ],
+      externalNodes: [{ id: 'egr_data', x: 110, y: 340, width: 140, height: 48 }],
+    },
+    {
+      id: 'CONSULT_REF', role: 'perimeter', position: 'north', width: 680, height: 140,
+      actorNodes: [{ id: 'cons_pub', x: 200, y: 70, width: 140, height: 44 }],
+      externalNodes: [{ id: 'cons_map', x: 450, y: 70, width: 140, height: 48 }],
+    },
+  ];
+
+  const interEdgesWithNodes = [
+    { start: 'INGRESS_REF', end: 'PORTAL', srcNodeId: 'ing_app', dstNodeId: 'p1' },
+    { start: 'PORTAL', end: 'CMS', srcNodeId: 'p1', dstNodeId: 'c1' },
+    { start: 'CMS', end: 'PUBREC', srcNodeId: 'c1', dstNodeId: 'r1' },
+    { start: 'PUBREC', end: 'EGRESS_REF', srcNodeId: 'r1', dstNodeId: 'egr_app' },
+    { start: 'PUBREC', end: 'EGRESS_REF', srcNodeId: 'r1', dstNodeId: 'egr_pub' },
+    { start: 'PUBREC', end: 'EGRESS_REF', srcNodeId: 'r2', dstNodeId: 'egr_data' },
+    { start: 'CONSULT_REF', end: 'CMS', srcNodeId: 'cons_map', dstNodeId: 'cms_gis' },
+  ];
+
+  const placed = computeMacroLayout(coreContainersWithNodes, interEdgesWithNodes, { originX: 0, originY: 0 });
+  const ingress = placed.find(c => c.id === 'INGRESS_REF');
+  const egress = placed.find(c => c.id === 'EGRESS_REF');
+  const consultRef = placed.find(c => c.id === 'CONSULT_REF');
+  const tier0Y = 250; // originY + 500 / 2
+
+  // INGRESS_REF and EGRESS_REF must be placed barycentrically below tier0Y because their connected nodes are at y = 450
+  assert.ok(ingress.y > tier0Y, `INGRESS_REF Y (${ingress.y}) must be > tier0Y (${tier0Y}) based on connected process node at y = 450`);
+  assert.ok(egress.y > tier0Y, `EGRESS_REF Y (${egress.y}) must be > tier0Y (${tier0Y}) based on connected process nodes at y = 450`);
+
+  // CONSULT_REF X must be positioned barycentrically aligning cons_map with cms_gis
+  const cms = placed.find(c => c.id === 'CMS');
+  const cmsGisGlobalX = (cms.x - cms.width / 2) + 200;
+  const expectedConsultRefX = cmsGisGlobalX - (450 - 680 / 2);
+  assert.strictEqual(consultRef.x, expectedConsultRefX, 'CONSULT_REF X must align barycentrically with connected CMS GIS node');
+}
+
 console.log('✅ Task 3 macro-layout test passed (including perimeter container macro-layout and SYSTEM daylight clearance)!');
 
 

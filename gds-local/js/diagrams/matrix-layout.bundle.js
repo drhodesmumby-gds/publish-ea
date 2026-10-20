@@ -787,40 +787,213 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
       currentBranchX += w + CONFIG.coreSpineGapX;
     }
 
-    if (perimeterContainers.length > 0) {
-      const minTierX = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.x - (c.width || 400) / 2)) : originX;
-      const maxTierX = branchContainers.length > 0 ? Math.max(...branchContainers.map(c => c.x + (c.width || 400) / 2)) : originX + 400;
-      const minTierY = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.y - (c.height || 300) / 2)) : originY;
-      for (const c of perimeterContainers) {
-        const w = c.width || (c.position === 'north' ? 680 : 220);
-        const h = c.height || (c.position === 'north' ? 140 : 300);
-        c.width = w;
-        c.height = h;
-        const idLower = (c.id || '').toLowerCase();
-        let pos = c.position;
-        if (!pos) {
-          if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
-          else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
-          else pos = 'west';
+  // Position perimeter containers (when coreContainers.length === 0)
+  if (perimeterContainers.length > 0) {
+    const minTierX = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.x - (c.width || 400) / 2)) : originX;
+    const maxTierX = branchContainers.length > 0 ? Math.max(...branchContainers.map(c => c.x + (c.width || 400) / 2)) : originX + 400;
+    const minTierY = branchContainers.length > 0 ? Math.min(...branchContainers.map(c => c.y - (c.height || 300) / 2)) : originY;
+    for (const c of perimeterContainers) {
+      const w = c.width || (c.position === 'north' ? 680 : 220);
+      const h = c.height || (c.position === 'north' ? 140 : 300);
+      c.width = w;
+      c.height = h;
+      const idLower = (c.id || '').toLowerCase();
+      let pos = c.position;
+      if (!pos) {
+        if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
+        else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
+        else pos = 'west';
+      }
+
+      const connectionPointsY = [];
+      const connectionPointsX = [];
+
+      for (const edge of interContainerEdges) {
+        if (!edge) continue;
+        let otherCid = null;
+        let perimNodeId = null;
+        let otherNodeId = null;
+
+        if (edge.end === c.id) {
+          otherCid = edge.start;
+          perimNodeId = edge.dstNodeId || edge.endNodeId;
+          otherNodeId = edge.srcNodeId || edge.startNodeId;
+        } else if (edge.start === c.id) {
+          otherCid = edge.end;
+          perimNodeId = edge.srcNodeId || edge.startNodeId;
+          otherNodeId = edge.dstNodeId || edge.endNodeId;
         }
-        if (pos === 'west') {
-          c.x = minTierX - CONFIG.coreSpineGapX - w / 2;
-          c.y = tier0Y;
-          c.tier = 0;
-        } else if (pos === 'east') {
-          c.x = maxTierX + CONFIG.coreSpineGapX + w / 2;
-          c.y = tier0Y;
-          c.tier = 0;
-        } else if (pos === 'north') {
-          c.x = (minTierX + maxTierX) / 2;
-          const northSystemClearance = CONFIG.tierGapY + 80;
-          c.y = minTierY - northSystemClearance - h / 2;
-          c.tier = -1;
+
+        if (otherCid) {
+          const otherC = containerMap.get(otherCid);
+          if (otherC) {
+            let otherNode = null;
+            if (otherNodeId) {
+              const allOtherNodes = otherC.allNodes || [
+                ...(otherC.processNodes || []),
+                ...(otherC.domainCapNodes || []),
+                ...(otherC.reuseCapNodes || []),
+                ...(otherC.actorNodes || []),
+                ...(otherC.externalNodes || []),
+              ];
+              otherNode = allOtherNodes.find(n => n.id === otherNodeId);
+            }
+
+            let perimNode = null;
+            if (perimNodeId) {
+              const allPerimNodes = c.allNodes || [
+                ...(c.actorNodes || []),
+                ...(c.externalNodes || []),
+              ];
+              perimNode = allPerimNodes.find(n => n.id === perimNodeId);
+            }
+
+            if (otherNode && Number.isFinite(otherNode.x) && Number.isFinite(otherNode.y) && Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+              const otherLeft = otherC.x - (otherC.width || 400) / 2;
+              const otherTop = otherC.y - (otherC.height || 300) / 2;
+              const otherGlobalX = otherLeft + otherNode.x;
+              const otherGlobalY = otherTop + otherNode.y;
+
+              const deltaY = (perimNode && Number.isFinite(perimNode.y)) ? (perimNode.y - h / 2) : 0;
+              const deltaX = (perimNode && Number.isFinite(perimNode.x)) ? (perimNode.x - w / 2) : 0;
+
+              connectionPointsY.push(otherGlobalY - deltaY);
+              connectionPointsX.push(otherGlobalX - deltaX);
+            } else if (Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+              connectionPointsY.push(otherC.y);
+              connectionPointsX.push(otherC.x);
+            }
+          }
+        }
+      }
+
+      if (pos === 'west') {
+        c.x = minTierX - CONFIG.coreSpineGapX - w / 2;
+        c.y = connectionPointsY.length > 0
+          ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+          : tier0Y;
+        c.tier = 0;
+      } else if (pos === 'east') {
+        c.x = maxTierX + CONFIG.coreSpineGapX + w / 2;
+        c.y = connectionPointsY.length > 0
+          ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+          : tier0Y;
+        c.tier = 0;
+      } else if (pos === 'north') {
+        c.x = connectionPointsX.length > 0
+          ? (connectionPointsX.reduce((sum, x) => sum + x, 0) / connectionPointsX.length)
+          : (minTierX + maxTierX) / 2;
+        const northSystemClearance = CONFIG.tierGapY + 80;
+        c.y = minTierY - northSystemClearance - h / 2;
+        c.tier = -1;
+      }
+    }
+  }
+
+    // 6. Position perimeter containers (West, East, North) barycentrically based on connected nodes
+  for (const c of perimeterContainers) {
+    const w = c.width || (c.position === 'north' ? 680 : 220);
+    const h = c.height || (c.position === 'north' ? 140 : 300);
+    c.width = w;
+    c.height = h;
+
+    const idLower = (c.id || '').toLowerCase();
+    let pos = c.position;
+    if (!pos) {
+      if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
+      else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
+      else pos = 'west';
+    }
+
+    // Collect connection points for barycentric positioning
+    const connectionPointsY = [];
+    const connectionPointsX = [];
+
+    for (const edge of interContainerEdges) {
+      if (!edge) continue;
+      let otherCid = null;
+      let perimNodeId = null;
+      let otherNodeId = null;
+
+      if (edge.end === c.id) {
+        otherCid = edge.start;
+        perimNodeId = edge.dstNodeId || edge.endNodeId;
+        otherNodeId = edge.srcNodeId || edge.startNodeId;
+      } else if (edge.start === c.id) {
+        otherCid = edge.end;
+        perimNodeId = edge.srcNodeId || edge.startNodeId;
+        otherNodeId = edge.dstNodeId || edge.endNodeId;
+      }
+
+      if (otherCid) {
+        const otherC = containerMap.get(otherCid);
+        if (otherC) {
+          let otherNode = null;
+          if (otherNodeId) {
+            const allOtherNodes = otherC.allNodes || [
+              ...(otherC.processNodes || []),
+              ...(otherC.domainCapNodes || []),
+              ...(otherC.reuseCapNodes || []),
+              ...(otherC.actorNodes || []),
+              ...(otherC.externalNodes || []),
+            ];
+            otherNode = allOtherNodes.find(n => n.id === otherNodeId);
+          }
+
+          let perimNode = null;
+          if (perimNodeId) {
+            const allPerimNodes = c.allNodes || [
+              ...(c.actorNodes || []),
+              ...(c.externalNodes || []),
+            ];
+            perimNode = allPerimNodes.find(n => n.id === perimNodeId);
+          }
+
+          if (otherNode && Number.isFinite(otherNode.x) && Number.isFinite(otherNode.y) && Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+            const otherLeft = otherC.x - (otherC.width || 400) / 2;
+            const otherTop = otherC.y - (otherC.height || 300) / 2;
+            const otherGlobalX = otherLeft + otherNode.x;
+            const otherGlobalY = otherTop + otherNode.y;
+
+            const deltaY = (perimNode && Number.isFinite(perimNode.y)) ? (perimNode.y - h / 2) : 0;
+            const deltaX = (perimNode && Number.isFinite(perimNode.x)) ? (perimNode.x - w / 2) : 0;
+
+            connectionPointsY.push(otherGlobalY - deltaY);
+            connectionPointsX.push(otherGlobalX - deltaX);
+          } else if (Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+            connectionPointsY.push(otherC.y);
+            connectionPointsX.push(otherC.x);
+          }
         }
       }
     }
 
-    return Array.from(containerMap.values());
+    if (pos === 'west') {
+      const westGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
+      c.x = minCoreX - westGap - (w / 2);
+      c.y = connectionPointsY.length > 0
+        ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+        : tier0Y;
+      c.tier = 0;
+    } else if (pos === 'east') {
+      const eastGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
+      c.x = maxCoreX + eastGap + (w / 2);
+      c.y = connectionPointsY.length > 0
+        ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+        : tier0Y;
+      c.tier = 0;
+    } else if (pos === 'north') {
+      const middleCore = coreContainers.length > 0 ? coreContainers[Math.floor(coreContainers.length / 2)] : null;
+      c.x = connectionPointsX.length > 0
+        ? (connectionPointsX.reduce((sum, x) => sum + x, 0) / connectionPointsX.length)
+        : (middleCore ? middleCore.x : coreSpineCenterX);
+      const northSystemClearance = CONFIG.tierGapY + 80; // 128 + 80 = 208px, ensuring >= 48px daylight clearance above SYSTEM top
+      c.y = minCoreY - northSystemClearance - (h / 2);
+      c.tier = -1;
+    }
+  }
+
+  return Array.from(containerMap.values());
   }
 
   // 2. Order Core containers via topological sort on inter-container edges
@@ -881,40 +1054,6 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
   const maxCoreY = coreContainers.length > 0
     ? Math.max(...coreContainers.map(c => c.y + (c.height || 300) / 2))
     : (originY + 300);
-
-  // Position perimeter containers (West, East, North)
-  for (const c of perimeterContainers) {
-    const w = c.width || (c.position === 'north' ? 680 : 220);
-    const h = c.height || (c.position === 'north' ? 140 : 300);
-    c.width = w;
-    c.height = h;
-
-    const idLower = (c.id || '').toLowerCase();
-    let pos = c.position;
-    if (!pos) {
-      if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
-      else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
-      else pos = 'west';
-    }
-
-    if (pos === 'west') {
-      const westGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
-      c.x = minCoreX - westGap - (w / 2);
-      c.y = tier0Y;
-      c.tier = 0;
-    } else if (pos === 'east') {
-      const eastGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
-      c.x = maxCoreX + eastGap + (w / 2);
-      c.y = tier0Y;
-      c.tier = 0;
-    } else if (pos === 'north') {
-      const middleCore = coreContainers.length > 0 ? coreContainers[Math.floor(coreContainers.length / 2)] : null;
-      c.x = middleCore ? middleCore.x : coreSpineCenterX;
-      const northSystemClearance = CONFIG.tierGapY + 80; // 128 + 80 = 208px, ensuring >= 48px daylight clearance above SYSTEM top
-      c.y = minCoreY - northSystemClearance - (h / 2);
-      c.tier = -1;
-    }
-  }
 
   // 4. Calculate Anchors for Branch Containers
   const branchAnchors = new Map();
@@ -1067,6 +1206,109 @@ function computeMacroLayout(containers, interContainerEdges = [], { originX = 0,
       }
     }
     accumulatedY += tierH;
+  }
+
+  // 6. Position perimeter containers (West, East, North) barycentrically based on connected nodes
+  for (const c of perimeterContainers) {
+    const w = c.width || (c.position === 'north' ? 680 : 220);
+    const h = c.height || (c.position === 'north' ? 140 : 300);
+    c.width = w;
+    c.height = h;
+
+    const idLower = (c.id || '').toLowerCase();
+    let pos = c.position;
+    if (!pos) {
+      if (c.tier === -1 || idLower.includes('north') || idLower.includes('consult') || idLower.includes('ref')) pos = 'north';
+      else if (idLower.includes('east') || idLower.includes('egress') || idLower.includes('outbound')) pos = 'east';
+      else pos = 'west';
+    }
+
+    // Collect connection points for barycentric positioning
+    const connectionPointsY = [];
+    const connectionPointsX = [];
+
+    for (const edge of interContainerEdges) {
+      if (!edge) continue;
+      let otherCid = null;
+      let perimNodeId = null;
+      let otherNodeId = null;
+
+      if (edge.end === c.id) {
+        otherCid = edge.start;
+        perimNodeId = edge.dstNodeId || edge.endNodeId;
+        otherNodeId = edge.srcNodeId || edge.startNodeId;
+      } else if (edge.start === c.id) {
+        otherCid = edge.end;
+        perimNodeId = edge.srcNodeId || edge.startNodeId;
+        otherNodeId = edge.dstNodeId || edge.endNodeId;
+      }
+
+      if (otherCid) {
+        const otherC = containerMap.get(otherCid);
+        if (otherC) {
+          let otherNode = null;
+          if (otherNodeId) {
+            const allOtherNodes = otherC.allNodes || [
+              ...(otherC.processNodes || []),
+              ...(otherC.domainCapNodes || []),
+              ...(otherC.reuseCapNodes || []),
+              ...(otherC.actorNodes || []),
+              ...(otherC.externalNodes || []),
+            ];
+            otherNode = allOtherNodes.find(n => n.id === otherNodeId);
+          }
+
+          let perimNode = null;
+          if (perimNodeId) {
+            const allPerimNodes = c.allNodes || [
+              ...(c.actorNodes || []),
+              ...(c.externalNodes || []),
+            ];
+            perimNode = allPerimNodes.find(n => n.id === perimNodeId);
+          }
+
+          if (otherNode && Number.isFinite(otherNode.x) && Number.isFinite(otherNode.y) && Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+            const otherLeft = otherC.x - (otherC.width || 400) / 2;
+            const otherTop = otherC.y - (otherC.height || 300) / 2;
+            const otherGlobalX = otherLeft + otherNode.x;
+            const otherGlobalY = otherTop + otherNode.y;
+
+            const deltaY = (perimNode && Number.isFinite(perimNode.y)) ? (perimNode.y - h / 2) : 0;
+            const deltaX = (perimNode && Number.isFinite(perimNode.x)) ? (perimNode.x - w / 2) : 0;
+
+            connectionPointsY.push(otherGlobalY - deltaY);
+            connectionPointsX.push(otherGlobalX - deltaX);
+          } else if (Number.isFinite(otherC.x) && Number.isFinite(otherC.y)) {
+            connectionPointsY.push(otherC.y);
+            connectionPointsX.push(otherC.x);
+          }
+        }
+      }
+    }
+
+    if (pos === 'west') {
+      const westGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
+      c.x = minCoreX - westGap - (w / 2);
+      c.y = connectionPointsY.length > 0
+        ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+        : tier0Y;
+      c.tier = 0;
+    } else if (pos === 'east') {
+      const eastGap = Math.max(CONFIG.coreSpineGapX, CONFIG.containerPaddingX + 96);
+      c.x = maxCoreX + eastGap + (w / 2);
+      c.y = connectionPointsY.length > 0
+        ? (connectionPointsY.reduce((sum, y) => sum + y, 0) / connectionPointsY.length)
+        : tier0Y;
+      c.tier = 0;
+    } else if (pos === 'north') {
+      const middleCore = coreContainers.length > 0 ? coreContainers[Math.floor(coreContainers.length / 2)] : null;
+      c.x = connectionPointsX.length > 0
+        ? (connectionPointsX.reduce((sum, x) => sum + x, 0) / connectionPointsX.length)
+        : (middleCore ? middleCore.x : coreSpineCenterX);
+      const northSystemClearance = CONFIG.tierGapY + 80; // 128 + 80 = 208px, ensuring >= 48px daylight clearance above SYSTEM top
+      c.y = minCoreY - northSystemClearance - (h / 2);
+      c.tier = -1;
+    }
   }
 
   return Array.from(containerMap.values());
