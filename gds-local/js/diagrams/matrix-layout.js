@@ -3798,10 +3798,13 @@ export class CorridorLaneManager {
 
 /**
  * Extracts vertical line segments from a list of routed edges.
+ * Also records junction coordinates on each segment where other edges tap in.
  */
-export function extractVerticalSegments(edges = []) {
+export function extractVerticalSegments(edges = [], allEdges = edges) {
   const verticalSegments = [];
   const edgeList = Array.isArray(edges) ? edges : [];
+  const junctionSourceEdges = Array.isArray(allEdges) && allEdges.length > 0 ? allEdges : edgeList;
+
   for (const edge of edgeList) {
     if (!edge || !edge.points || edge.points.length < 2) continue;
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
@@ -3809,12 +3812,22 @@ export function extractVerticalSegments(edges = []) {
       const p1 = edge.points[i];
       const p2 = edge.points[i + 1];
       if (Math.abs(p1.x - p2.x) < 0.5 && Math.abs(p1.y - p2.y) >= 4) {
-        verticalSegments.push({
+        const vs = {
           edgeId: edgeKey,
           x: p1.x,
           minY: Math.min(p1.y, p2.y),
           maxY: Math.max(p1.y, p2.y),
-        });
+          junctions: new Set(),
+        };
+        for (const otherEdge of junctionSourceEdges) {
+          if (!otherEdge || !otherEdge.points) continue;
+          for (const pt of otherEdge.points) {
+            if (Math.abs(pt.x - vs.x) < 1 && pt.y >= vs.minY - 1 && pt.y <= vs.maxY + 1) {
+              vs.junctions.add(Math.round(pt.y));
+            }
+          }
+        }
+        verticalSegments.push(vs);
       }
     }
   }
@@ -3959,40 +3972,60 @@ export function deduplicateTrunksAndTaps(edges = []) {
       const trunkY = Math.round(pPrev.y);
       const key = `${edge.end}_${Math.round(pLast.x)}_${trunkY}_${dirY}`;
       if (!arrivalGroups.has(key)) arrivalGroups.set(key, []);
+
+      const pPreAnte = N >= 4 ? pts[N - 4] : null;
+      const hasAisleStem = Boolean(pPreAnte && Math.abs(pAnte.x - pPreAnte.x) < 0.5 && Math.abs(pAnte.y - pPreAnte.y) >= 4);
+      const aisleSpan = hasAisleStem ? Math.abs(pAnte.y - pPreAnte.y) : 0;
+      const horizSpan = Math.abs(pPrev.x - pAnte.x);
+      const totalSpan = horizSpan + aisleSpan;
+
       arrivalGroups.get(key).push({
         edgeKey,
         endX: pPrev.x,
         entryX: pAnte.x,
         dirX: pAnte.x < pPrev.x ? 'left' : (pAnte.x > pPrev.x ? 'right' : 'center'),
-        span: Math.abs(pPrev.x - pAnte.x),
+        span: horizSpan,
+        aisleSpan,
+        totalSpan,
+        hasAisleStem,
       });
     }
   }
 
   for (const group of arrivalGroups.values()) {
     if (group.length <= 1) continue;
-    const leftEdges = group.filter(e => e.dirX === 'left').sort((a, b) => b.span - a.span);
-    const rightEdges = group.filter(e => e.dirX === 'right').sort((a, b) => b.span - a.span);
-    const centerEdges = group.filter(e => e.dirX === 'center');
-    const dropCarrier = group.slice().sort((a, b) => b.span - a.span)[0].edgeKey;
+    const leftEdges = group.filter(e => e.dirX === 'left').sort((a, b) => b.totalSpan - a.totalSpan);
+    const rightEdges = group.filter(e => e.dirX === 'right').sort((a, b) => b.totalSpan - a.totalSpan);
+    const centerEdges = group.filter(e => e.dirX === 'center').sort((a, b) => b.totalSpan - a.totalSpan);
+    const dropCarrierEntry = group.slice().sort((a, b) => b.totalSpan - a.totalSpan)[0];
+    const dropCarrier = dropCarrierEntry.edgeKey;
 
     const leftCarrierKey = leftEdges.length > 0 ? leftEdges[0].edgeKey : null;
+    const leftCarrierEntry = leftEdges.length > 0 ? leftEdges[0] : null;
     for (const e of leftEdges) {
       const pts = renderPoints.get(e.edgeKey);
       if (!pts || pts.length < 3) continue;
       if (e.edgeKey === dropCarrier) {
-        // Master carrier: keeps arrival trunk and final drop
+        // Master carrier: keeps arrival trunk, aisle stem, and final drop
         continue;
       } else if (e.edgeKey === leftCarrierKey) {
         // Left carrier (when drop carrier came from right): keeps horizontal trunk into junction
         pts.pop(); // remove pLast (final drop), ends at junction pPrev
       } else {
-        // Tap: ends at pAnte (tap point into trunk)
-        pts.splice(pts.length - 2, 2);
+        const activeCarrier = (dropCarrierEntry.dirX === 'left') ? dropCarrierEntry : leftCarrierEntry;
+        const sharesAisle = e.hasAisleStem && activeCarrier && Math.abs(e.entryX - activeCarrier.entryX) < 1;
+        if (sharesAisle && pts.length >= 4) {
+          // Tap: terminates at pPreAnte where it meets the shared vertical aisle trunk
+          pts.splice(pts.length - 3, 3);
+        } else {
+          // Tap: ends at pAnte (tap point into horizontal trunk)
+          pts.splice(pts.length - 2, 2);
+        }
       }
     }
 
     const rightCarrierKey = rightEdges.length > 0 ? rightEdges[0].edgeKey : null;
+    const rightCarrierEntry = rightEdges.length > 0 ? rightEdges[0] : null;
     for (const e of rightEdges) {
       const pts = renderPoints.get(e.edgeKey);
       if (!pts || pts.length < 3) continue;
@@ -4001,7 +4034,13 @@ export function deduplicateTrunksAndTaps(edges = []) {
       } else if (e.edgeKey === rightCarrierKey) {
         pts.pop();
       } else {
-        pts.splice(pts.length - 2, 2);
+        const activeCarrier = (dropCarrierEntry.dirX === 'right') ? dropCarrierEntry : rightCarrierEntry;
+        const sharesAisle = e.hasAisleStem && activeCarrier && Math.abs(e.entryX - activeCarrier.entryX) < 1;
+        if (sharesAisle && pts.length >= 4) {
+          pts.splice(pts.length - 3, 3);
+        } else {
+          pts.splice(pts.length - 2, 2);
+        }
       }
     }
 
@@ -4142,8 +4181,12 @@ export function buildOrthogonalPathWithHops(edge, allEdgesOrVerticalSegments = [
       // Find interior crossings with vertical segments of other edges
       const crossings = [];
       const seenX = new Set();
+      const roundedY = Math.round(y);
       for (const vs of verticalSegments) {
         if (vs.edgeId === edgeKey) continue;
+        if (vs.junctions && (vs.junctions.has(roundedY) || vs.junctions.has(Math.floor(y)) || vs.junctions.has(Math.ceil(y)))) {
+          continue;
+        }
         if (vs.x > minX + endMargin && vs.x < maxX - endMargin && y > vs.minY + vertMargin && y < vs.maxY - vertMargin) {
           const roundedX = round(vs.x);
           if (!seenX.has(roundedX)) {
@@ -4220,7 +4263,7 @@ export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) 
     const pts = dedupRenderPoints.get(e.id) || dedupRenderPoints.get(edgeKey) || e.points;
     return { id: e.id, start: e.start, end: e.end, points: pts };
   });
-  const verticalSegments = extractVerticalSegments(dedupEdges);
+  const verticalSegments = extractVerticalSegments(dedupEdges, res.edges);
   const allPaths = Array.from(svgElem.querySelectorAll('g.edgePaths path, path.flowchart-link'));
   let updatedCount = 0;
 
