@@ -2473,15 +2473,41 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           const baseClearY = isInverted
             ? (Math.max(procBottom, contBottom) + 14)
             : (Math.min(procTop, contTop) - 14);
-          // Shallowest arch (closest to box) is assigned to the edge whose target is lowest in Y (or innermost),
-          // and leaves from the easternmost South port so vertical drops never cross horizontal bypass runs!
-          const archOrderIdx = (numBlocked - 1) - safeBIdx;
-          const trackOffset = archOrderIdx * 12;
+          const isEdgeDashed = (e) => {
+            const t = e?.type;
+            return t === 'external' || t === 'uses' || t === 'data' || Boolean(e?.isNonDirectional);
+          };
+
+          const dashedBlocked = blockedOutbounds.filter(e => isEdgeDashed(e));
+          const solidBlocked = blockedOutbounds.filter(e => !isEdgeDashed(e));
+          const hasBothTypes = dashedBlocked.length > 0 && solidBlocked.length > 0;
+          const isCurDashed = isEdgeDashed(edge);
+
+          // Unified Departure Trunk & No Cross-Type Confluence:
+          // Multiple edges of the same style family share a single departure port and stem.
+          // When both solid and dashed outbounds exist:
+          // - Dashed edges share an eastern port (+12px) turning at baseClearY (shallow arch).
+          // - Solid edges share a western port (-12px) turning at baseClearY + 14px (deeper arch).
+          // They nest cleanly with zero crossings and zero redundant parallel shafts.
+          let southPortX = coreNode.x;
+          let trackOffset = 0;
+
+          if (hasBothTypes) {
+            if (isCurDashed) {
+              southPortX = coreNode.x + 12;
+              trackOffset = 0;
+            } else {
+              southPortX = coreNode.x - 12;
+              trackOffset = 14;
+            }
+          } else {
+            southPortX = coreNode.x;
+            trackOffset = 0;
+          }
+
           const archY = isInverted
             ? (baseClearY + trackOffset)
             : (baseClearY - trackOffset);
-          const portPitch = 20;
-          const southPortX = coreNode.x + ((numBlocked - 1) * portPitch) / 2 - archOrderIdx * portPitch;
           const depY = isInverted ? (coreNode.y + coreH / 2) : (coreNode.y - coreH / 2);
 
           pts = [

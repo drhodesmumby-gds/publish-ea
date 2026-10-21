@@ -2651,7 +2651,7 @@ window.DM_DATA = {
     {
       "from": "pubrec_register",
       "to": "EGRESS_REF_public",
-      "type": "data",
+      "type": "external",
       "label": "Register inspection"
     },
     {
@@ -2667,7 +2667,7 @@ window.DM_DATA = {
     {
       "from": "cms_conditions",
       "to": "enforce_investigate",
-      "type": "data",
+      "type": "primary",
       "label": "Breach flagged"
     },
     {
