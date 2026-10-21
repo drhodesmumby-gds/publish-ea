@@ -289,6 +289,39 @@ export function computeContainerMicroLayout(container, { originX = 0, originY = 
   const hasReuse = reuseNodes.length > 0;
   const hasCaps = hasDom || hasReuse;
 
+  // Collapsed container micro-layout
+  if (!hasProc && !hasCaps) {
+    const cWidth = container.width || 160;
+    const cHeight = container.height || 80;
+    const centerX = originX + cWidth / 2;
+    const centerY = originY + cHeight / 2;
+    const ports = {
+      [container.id]: {
+        x: centerX,
+        y: centerY,
+        nodeId: container.id,
+        north: { x: centerX, y: originY },
+        south: { x: centerX, y: originY + cHeight },
+        west: { x: originX, y: centerY },
+        east: { x: originX + cWidth, y: centerY },
+      }
+    };
+    return {
+      ...container,
+      id: container.id,
+      isCollapsed: true,
+      x: centerX,
+      y: centerY,
+      width: cWidth,
+      height: cHeight,
+      processNodes: [],
+      domainCapNodes: [],
+      reuseCapNodes: [],
+      subgraphs: {},
+      ports,
+    };
+  }
+
   function packGrid(nodes, startX, startY, customCols = null) {
     if (nodes.length === 0) {
       return { nodes: [], width: 0, height: 0, colWidths: [], numCols: 0, numRows: 0 };
@@ -1027,6 +1060,10 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
   let currentCoreX = originX;
   const tier0Y = originY + maxCoreHeight / 2;
 
+  // Align collapsed core containers to the active process row of any expanded core container
+  const expandedCoreWithProc = coreContainers.find(c => !c.isCollapsed && c.processNodes && c.processNodes.length > 0);
+  const coreProcRowY = expandedCoreWithProc ? expandedCoreWithProc.processNodes[0].y : null;
+
   for (const id of orderedCoreIds) {
     const c = containerMap.get(id);
     const w = c.width || 400;
@@ -1034,7 +1071,7 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
     c.width = w;
     c.height = h;
     c.x = currentCoreX + w / 2;
-    c.y = tier0Y;
+    c.y = (c.isCollapsed && coreProcRowY !== null) ? coreProcRowY : tier0Y;
     c.tier = 0;
     currentCoreX += w + CONFIG.coreSpineGapX;
   }
@@ -1548,7 +1585,8 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
            id.endsWith('_DOM') || id.endsWith('_DOMAIN') || id.endsWith('_REUSE') ||
            id.endsWith('_ACTORS') || id.endsWith('_EXT');
   };
-  const containers = allNodes.filter(n => n && n.isGroup && n.id !== 'SYSTEM' && !isSubcompartment(n.id));
+  const KNOWN_CONTAINER_IDS = new Set(['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE', 'INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF']);
+  const containers = allNodes.filter(n => n && (n.isGroup || KNOWN_CONTAINER_IDS.has(n.id)) && n.id !== 'SYSTEM' && !isSubcompartment(n.id));
   const corridors = createDiagramCorridors(containers, allNodes);
 
   const hasTiers = corridors.hasTiers;
@@ -3079,18 +3117,34 @@ export function runMatrixLayout(data4Layout) {
     ? new Set(globalContainersList.map(c => c.id))
     : new Set();
 
+  const KNOWN_CONTAINER_IDS = new Set(['PORTAL', 'CMS', 'PUBREC', 'CONSULT', 'ENFORCE', 'INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF']);
+  const DEFAULT_CONTAINER_ROLES = {
+    PORTAL: 'core',
+    CMS: 'core',
+    PUBREC: 'core',
+    CONSULT: 'branch',
+    ENFORCE: 'branch',
+    INGRESS_REF: 'perimeter',
+    CONSULT_REF: 'perimeter',
+    EGRESS_REF: 'perimeter',
+  };
+  for (const cid of dmContainers) KNOWN_CONTAINER_IDS.add(cid);
+
   const containerSubgraphs = [];
   for (const [id, node] of Object.entries(nodesObj)) {
-    if (!node || !node.isGroup) continue;
+    if (!node) continue;
     if (isExcludedRoot(id)) continue;
     if (isCompartment(id)) continue;
 
     const matchesParent = node.parentId === 'DOMAIN' || node.parentId === 'SYSTEM';
-    const matchesKnown = dmContainers.has(id);
+    const matchesKnown = KNOWN_CONTAINER_IDS.has(id);
     const matchesRole = Boolean(node.role);
     const isTopLevel = !node.parentId;
 
-    if (matchesParent || matchesKnown || matchesRole || isTopLevel) {
+    if (node.isGroup || matchesKnown || (matchesParent && matchesRole)) {
+      if (!node.role && DEFAULT_CONTAINER_ROLES[id]) {
+        node.role = DEFAULT_CONTAINER_ROLES[id];
+      }
       containerSubgraphs.push(node);
     }
   }
@@ -3888,20 +3942,20 @@ export async function renderMatrixDiagram(data, svg, helpers, options) {
 
   // 5. Paint clusters (containers and subgraphs)
   for (const n of positionedNodes) {
-    if (n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+    if (n.isGroup && !nodeElements.has(n.id) && Number.isFinite(n.x) && Number.isFinite(n.y)) {
       try {
         await helpers?.insertCluster?.(clustersG, n);
       } catch (err) {}
     }
   }
 
-  // 6. Paint / position leaf nodes: translate already-inserted leaf node elements!
+  // 6. Paint / position leaf nodes & collapsed container nodes: translate already-inserted node elements!
   for (const n of positionedNodes) {
-    if (!n.isGroup && Number.isFinite(n.x) && Number.isFinite(n.y)) {
+    if (Number.isFinite(n.x) && Number.isFinite(n.y)) {
       const elem = nodeElements.get(n.id);
       if (elem && typeof elem.attr === 'function') {
         elem.attr('transform', `translate(${n.x}, ${n.y})`);
-      } else if (helpers?.insertNode) {
+      } else if (!n.isGroup && helpers?.insertNode) {
         try {
           const newElem = await helpers.insertNode(nodesG, n, { config: data.config });
           if (newElem && typeof newElem.attr === 'function') {
@@ -4691,6 +4745,7 @@ export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) 
 
       // Dual-coded accessibility styling
       const isCapUse = Boolean(edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses');
+      const isExternal = Boolean(!isCapUse && (edge.rawType === 'external' || edge.type === 'external' || edge.pattern === 'dotted' || edge.strokeType === 'dashed'));
       const isTap = Boolean(
         edge.points &&
         edge.points.length > 0 &&
@@ -4713,6 +4768,23 @@ export function applyOrthogonalHops(svgElem, layoutResult = null, options = {}) 
         const parentGroup = (typeof pathElem.closest === 'function' ? pathElem.closest('g.edgePath') : null) || pathElem.parentElement;
         if (parentGroup && typeof parentGroup.removeAttribute === 'function') {
           parentGroup.removeAttribute('marker-end');
+          parentGroup.removeAttribute('marker-start');
+        }
+      } else if (isExternal) {
+        pathElem.setAttribute('class', ((pathElem.getAttribute && pathElem.getAttribute('class')) || '') + ' edge-external');
+        if (pathElem.style) {
+          pathElem.style.stroke = '#505a5f';
+          pathElem.style.strokeWidth = '1.5px';
+          pathElem.style.strokeDasharray = '4 3';
+        }
+        // Departure arrow: attach outward marker ONLY if edge departs from a node border (not a mid-corridor tap)
+        if (depMarkerId && !isTap && typeof pathElem.setAttribute === 'function') {
+          pathElem.setAttribute('marker-start', `url(#${depMarkerId})`);
+        } else if (typeof pathElem.removeAttribute === 'function') {
+          pathElem.removeAttribute('marker-start');
+        }
+        const parentGroup = (typeof pathElem.closest === 'function' ? pathElem.closest('g.edgePath') : null) || pathElem.parentElement;
+        if (parentGroup && isTap && typeof parentGroup.removeAttribute === 'function') {
           parentGroup.removeAttribute('marker-start');
         }
       } else {

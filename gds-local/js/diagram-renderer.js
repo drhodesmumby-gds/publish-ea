@@ -144,8 +144,15 @@
     // Containers with components — subcontainer model groups by type
     var renderedSubcontainers = [];
     systemContainers.forEach(function(container) {
-      var compIds = container.componentIds || [];
+      var isCollapsed = containerState && containerState[container.id] === 'collapsed';
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
+      if (isCollapsed) {
+        lines.push('    end');
+        lines.push('');
+        return;
+      }
+
+      var compIds = container.componentIds || [];
 
       // Group visible components by type
       var groups = { process: [], reusable: [], domain: [] };
@@ -209,6 +216,8 @@
       ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], allEntities)
       : self.expandArchetypeRelationships(data.relationships || [], allEntities);
 
+    var emittedEdgeLines = [];
+    var seenEdgeKeys = new Set();
     effectiveRelationships.forEach(function(rel) {
       // Skip relationships where either end is hidden in this view
       var fromComp = self.findComponent(data, rel.from);
@@ -220,6 +229,20 @@
       if (toComp) {
         var tv = (toComp.views && toComp.views[viewMode]) || {};
         if (tv.visible === false) return;
+      }
+
+      // If either end is an internal component of a collapsed container, skip it
+      if (containerState) {
+        var uIdxFrom = rel.from.indexOf('_');
+        if (uIdxFrom > 0) {
+          var pCid = rel.from.substring(0, uIdxFrom);
+          if (containerState[pCid] === 'collapsed') return;
+        }
+        var uIdxTo = rel.to.indexOf('_');
+        if (uIdxTo > 0) {
+          var pCidTo = rel.to.substring(0, uIdxTo);
+          if (containerState[pCidTo] === 'collapsed') return;
+        }
       }
 
       // "Uses" edges: resolve within shared container, only render when expanded
@@ -246,7 +269,10 @@
           ? sharedContainer + '_' + toComp.id
           : rel.to;
         var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
-        if (uLine) lines.push('  ' + uLine);
+        if (uLine && emittedEdgeLines.indexOf(uLine) === -1) {
+          emittedEdgeLines.push(uLine);
+          lines.push('  ' + uLine);
+        }
       } else {
         if (fromComp && fromComp.containers.length > 1) {
           var expandedFromContainers = fromComp.containers.filter(function(cid) {
@@ -256,16 +282,30 @@
             expandedFromContainers = [fromComp.containers[0]];
           }
           expandedFromContainers.forEach(function(cid) {
-            var fId = cid + '_' + rel.from;
+            var fId = (containerState && containerState[cid] === 'collapsed') ? cid : (cid + '_' + rel.from);
             var tId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+            if (fId === tId) return;
+            var edgeKey = fId + '->' + tId + ':' + (rel.type || 'primary');
+            if (seenEdgeKeys.has(edgeKey)) return;
+            seenEdgeKeys.add(edgeKey);
             var line = self.renderRelationship(rel, viewMode, fId, tId);
-            if (line) lines.push('  ' + line);
+            if (line && emittedEdgeLines.indexOf(line) === -1) {
+              emittedEdgeLines.push(line);
+              lines.push('  ' + line);
+            }
           });
         } else {
           var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
           var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+          if (fromId === toId) return;
+          var edgeKey = fromId + '->' + toId + ':' + (rel.type || 'primary');
+          if (seenEdgeKeys.has(edgeKey)) return;
+          seenEdgeKeys.add(edgeKey);
           var line = self.renderRelationship(rel, viewMode, fromId, toId);
-          if (line) lines.push('  ' + line);
+          if (line && emittedEdgeLines.indexOf(line) === -1) {
+            emittedEdgeLines.push(line);
+            lines.push('  ' + line);
+          }
         }
       }
     });
@@ -281,6 +321,10 @@
 
     // Click callbacks (prefixed IDs for multi-container, skip hidden)
     systemContainers.forEach(function(container) {
+      if (containerState && containerState[container.id] === 'collapsed') {
+        lines.push('  click ' + container.id + ' call showDetail()');
+        return;
+      }
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -359,6 +403,7 @@
     var reusableIds = [];
     var domainIds = [];
     systemContainers.forEach(function(container) {
+      if (containerState && containerState[container.id] === 'collapsed') return;
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -666,13 +711,24 @@
     var comp = this.findComponent(data, rawId);
     // Not a component (actor or external) — use as-is
     if (!comp) return rawId;
+
+    // If single-container and that container is collapsed, resolve to container ID
+    if (containerState && comp.containers && comp.containers.length === 1 && containerState[comp.containers[0]] === 'collapsed') {
+      return comp.containers[0];
+    }
+
     // Single-container — no prefix needed
     if (comp.containers.length <= 1) return rawId;
+
     // Multi-container — find the first expanded container, or first container
     for (var i = 0; i < comp.containers.length; i++) {
-      if (containerState[comp.containers[i]] === 'expanded') {
+      if (containerState && containerState[comp.containers[i]] === 'expanded') {
         return comp.containers[i] + '_' + rawId;
       }
+    }
+    // If all collapsed, resolve to container ID of first collapsed container
+    if (containerState && comp.containers && comp.containers.length > 0 && containerState[comp.containers[0]] === 'collapsed') {
+      return comp.containers[0];
     }
     return comp.containers[0] + '_' + rawId;
   };
