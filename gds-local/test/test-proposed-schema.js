@@ -40,13 +40,13 @@ const typeCounts = { primary: 0, external: 0, uses: 0, data: 0 };
 for (const e of expandedProposed) {
   typeCounts[e.type] = (typeCounts[e.type] || 0) + 1;
 }
-assert.strictEqual(typeCounts.primary, 21, 'Must have 21 primary edges');
-assert.strictEqual(typeCounts.external, 8, 'Must have 8 external edges');
+assert.strictEqual(typeCounts.primary, 19, 'Must have 19 primary edges');
+assert.strictEqual(typeCounts.external, 10, 'Must have 10 external edges');
 assert.strictEqual(typeCounts.uses, 37, 'Must have 37 uses edges');
 assert.strictEqual(typeCounts.data, 0, 'Must have 0 data edges (data edge type retired)');
 console.log('✅ Proposed expansion verified (clean 3-type taxonomy):', typeCounts);
 
-console.log('=== Suite 3: Workflow Sequence 1-15 Verification ===');
+console.log('=== Suite 3: Workflow Sequence 1-15 & Governance Invariants ===');
 const primarySteps = expandedProposed
   .filter(e => e.type === 'primary' && typeof e.processOrder === 'number')
   .sort((a, b) => a.processOrder - b.processOrder);
@@ -61,7 +61,42 @@ for (let step = 1; step <= 15; step++) {
   assert.ok(orderMap.has(step), `Missing processOrder step ${step}`);
   console.log(`  Step ${step}: ${orderMap.get(step).join(' | ')}`);
 }
-console.log('✅ All 15 workflow steps sequentially validated!');
+
+// Statutory Egress & Casework Invariants
+assert.ok(expandedProposed.some(e => e.from === 'cms_determ' && e.to === 'EGRESS_REF_applicant' && e.processOrder === 11),
+  'Step 11 must be cms_determ -> EGRESS_REF_applicant (statutory Decision Notice dispatch)');
+assert.ok(!expandedProposed.some(e => e.from === 'pubrec_register' && (e.to === 'applicant' || e.to === 'EGRESS_REF_applicant')),
+  'pubrec_register must NOT connect to applicant (statutory separation of legal service and public register)');
+assert.ok(!expandedProposed.some(e => e.from === 'pubrec_register' && e.to === 'opendata'),
+  'pubrec_register must NOT connect to opendata (deduplicated to pubrec_data)');
+assert.ok(expandedProposed.some(e => e.from === 'pubrec_data' && e.to === 'opendata' && e.type === 'external'),
+  'pubrec_data must connect to opendata via external edge');
+
+// Reporting & BI Relocation Invariants
+const pubrecC = dmProposed.containers.find(c => c.id === 'PUBREC');
+const cmsC = dmProposed.containers.find(c => c.id === 'CMS');
+assert.ok(pubrecC && pubrecC.componentIds.includes('pubrec_reporting'), 'pubrec_reporting must be in PUBREC container');
+assert.ok(pubrecC && pubrecC.componentIds.includes('bi_reporting'), 'bi_reporting must be in PUBREC container');
+assert.ok(cmsC && !cmsC.componentIds.includes('cms_reporting'), 'cms_reporting must be removed from CMS container');
+assert.ok(cmsC && !cmsC.componentIds.includes('bi_reporting'), 'bi_reporting must be removed from CMS container');
+assert.ok(!expandedProposed.some(e => e.from === 'pubrec_reporting' && typeof e.processOrder === 'number'),
+  'pubrec_reporting must not be a sequential per-application process step');
+assert.ok(expandedProposed.some(e => e.from === 'pubrec_reporting' && e.to === 'bi_reporting' && e.type === 'uses'),
+  'pubrec_reporting must use bi_reporting in PUBREC');
+
+// Consultation Symmetry Invariants
+assert.ok(expandedProposed.some(e => e.from === 'consultees' && e.to === 'consult_statutory' && e.type === 'external'),
+  'consultees -> consult_statutory must be an external edge');
+assert.ok(expandedProposed.some(e => e.from === 'consult_statutory' && e.to === 'consultees' && e.type === 'external'),
+  'consult_statutory -> consultees must be an external dispatch edge');
+assert.ok(expandedProposed.some(e => e.from === 'consult_public' && (e.to === 'public' || e.to === 'CONSULT_REF_public') && e.type === 'external'),
+  'consult_public -> public must be an external notification edge');
+
+// Persona Relabeling
+const applicantActor = dmProposed.actors.find(a => a.id === 'applicant');
+assert.ok(applicantActor && applicantActor.label === 'Applicant / Agent', 'Applicant actor must be relabeled to Applicant / Agent');
+
+console.log('✅ All 15 workflow steps and governance invariants successfully validated!');
 
 console.log('=== Suite 4: Mermaid Generation & Full Layout Ray-Box Collision Audit ===');
 // Load DiagramRenderer

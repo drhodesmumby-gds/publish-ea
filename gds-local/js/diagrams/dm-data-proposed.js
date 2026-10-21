@@ -173,7 +173,8 @@
       "edges": [
         {
           "to": "consult_statutory",
-          "type": "primary"
+          "type": "external",
+          "label": "Consultation responses"
         }
       ]
     },
@@ -199,6 +200,11 @@
           "processOrder": 8
         },
         {
+          "to": "consultees",
+          "type": "external",
+          "label": "Consultation request [21-day notice]"
+        },
+        {
           "to": "notify_dispatch",
           "type": "uses"
         },
@@ -220,6 +226,11 @@
           "type": "primary",
           "label": "Public comments",
           "processOrder": 8
+        },
+        {
+          "to": "CONSULT_REF_public",
+          "type": "external",
+          "label": "Neighbour letters & site notices"
         },
         {
           "to": "public_engagement",
@@ -273,26 +284,26 @@
         {
           "to": "pubrec_register",
           "type": "primary",
-          "label": "Decisions",
+          "label": "Record determination",
           "processOrder": 10
         },
         {
-          "to": "cms_reporting",
+          "to": "EGRESS_REF_applicant",
           "type": "primary",
-          "label": "Performance metrics",
-          "processOrder": 12
+          "label": "Issue statutory decision notice",
+          "processOrder": 11
         },
         {
           "to": "pubrec_data",
           "type": "primary",
           "label": "Publish decision data",
-          "processOrder": 13
+          "processOrder": 12
         },
         {
           "to": "cms_conditions",
           "type": "primary",
           "label": "Track conditions",
-          "processOrder": 14
+          "processOrder": 13
         },
         {
           "to": "cms_workflow",
@@ -316,19 +327,9 @@
       "source": "pubrec_register",
       "edges": [
         {
-          "to": "EGRESS_REF_applicant",
-          "type": "primary",
-          "label": "Issue decision notice",
-          "processOrder": 11
-        },
-        {
           "to": "EGRESS_REF_public",
           "type": "external",
-          "label": "Register inspection"
-        },
-        {
-          "to": "opendata",
-          "type": "external"
+          "label": "Public register access"
         },
         {
           "to": "doc_mgmt",
@@ -345,7 +346,8 @@
       "edges": [
         {
           "to": "opendata",
-          "type": "external"
+          "type": "external",
+          "label": "Planning data export"
         },
         {
           "to": "api_gateway",
@@ -373,7 +375,8 @@
         {
           "to": "enforce_investigate",
           "type": "primary",
-          "label": "Breach flagged"
+          "label": "Breach flagged",
+          "processOrder": 14
         },
         {
           "to": "cms_workflow",
@@ -390,7 +393,7 @@
       ]
     },
     {
-      "source": "cms_reporting",
+      "source": "pubrec_reporting",
       "edges": [
         {
           "to": "bi_reporting",
@@ -436,6 +439,38 @@
     }
   ];
 
+  var proposedComponents = (baseData.components || []).map(function(comp) {
+    if (comp.id === 'cms_reporting') {
+      return Object.assign({}, comp, {
+        id: 'pubrec_reporting',
+        containers: ['PUBREC']
+      });
+    }
+    if (comp.id === 'bi_reporting') {
+      return Object.assign({}, comp, {
+        containers: ['PUBREC']
+      });
+    }
+    return comp;
+  });
+
+  var proposedActors = (baseData.actors || []).map(function(act) {
+    if (act.id === 'applicant') {
+      return Object.assign({}, act, {
+        label: 'Applicant / Agent',
+        containerOverrides: {
+          INGRESS_REF: {
+            label: 'Applicant / Agent (Submission)'
+          },
+          EGRESS_REF: {
+            label: 'Applicant / Agent (Decision Notice)'
+          }
+        }
+      });
+    }
+    return act;
+  });
+
   var proposedContainers = (baseData.containers || []).map(function(c) {
     if (c.id === 'PORTAL') {
       var cIds = (c.componentIds || []).slice();
@@ -447,11 +482,27 @@
       }
       return Object.assign({}, c, { componentIds: cIds });
     }
+    if (c.id === 'CMS') {
+      var cIds = (c.componentIds || []).filter(function(id) {
+        return id !== 'cms_reporting' && id !== 'bi_reporting';
+      });
+      return Object.assign({}, c, { componentIds: cIds });
+    }
+    if (c.id === 'PUBREC') {
+      var cIds = (c.componentIds || []).filter(function(id) {
+        return id !== 'cms_reporting' && id !== 'pubrec_reporting' && id !== 'bi_reporting';
+      });
+      cIds.push('pubrec_reporting');
+      cIds.push('bi_reporting');
+      return Object.assign({}, c, { componentIds: cIds });
+    }
     return c;
   });
 
   var DM_DATA_PROPOSED = Object.assign({}, baseData, {
     containers: proposedContainers,
+    components: proposedComponents,
+    actors: proposedActors,
     relationships: proposedRelationships
   });
 

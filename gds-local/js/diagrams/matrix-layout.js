@@ -1800,7 +1800,7 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       candidates.push((domRight + reuseLeft) / 2);
     }
     for (const [nId, p] of Object.entries(portMap || {})) {
-      if (p && Number.isFinite(p.aisleX)) {
+      if (p && Number.isFinite(p.aisleX) && excludePair.has(nId)) {
         const pNode = getItem(nodeMap, nId);
         if (!cid || (pNode && getNodeContainerId(pNode) === cid)) {
           candidates.push(p.aisleX);
@@ -1832,13 +1832,17 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   // Precompute deterministic port offsets for multi-edge node faces
   const getBranchNorthPortX = (node, mode, otherNode = null) => {
     const nid = node.id;
-    const hasNorthOutbound = edges.some(e => e && e.start === nid && getItem(nodeMap, e.end)?.y < node.y);
+    const northOutbounds = edges.filter(e => e && e.start === nid && getItem(nodeMap, e.end)?.y < node.y);
     const northInbounds = edges.filter(e => e && e.end === nid && getItem(nodeMap, e.start)?.y < node.y);
-    if (!hasNorthOutbound && northInbounds.length <= 1) {
+    const hasNorthOutbound = northOutbounds.length > 0;
+    if (northOutbounds.length + northInbounds.length <= 1) {
       return node.x;
     }
     if (mode === 'perim_in') {
       return node.x - 28;
+    }
+    if (mode === 'perim_out') {
+      return node.x - 14;
     }
     if (mode === 'core_in') {
       return hasNorthOutbound ? (node.x - 10) : (node.x + 12);
@@ -1861,6 +1865,11 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   };
 
   const getCoreSouthArrivalX = (coreNode, branchSrcNode) => {
+    const cid = coreNode.id;
+    const hasSouthOutbound = edges.some(e => e && e.start === cid && (getItem(nodeMap, e.end)?.y > coreNode.y + 20 || (getItem(nodeMap, e.end)?.x > coreNode.x && isHorizontalBlocked(coreNode.y, coreNode.x + (coreNode.width ?? 140) / 2, corridors.eastGutterCenterX ?? (coreNode.x + 200), new Set([cid, e.end])))));
+    if (hasSouthOutbound) {
+      return coreNode.x - 20;
+    }
     return coreNode.x;
   };
 
@@ -1906,20 +1915,32 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     return coreNode.y - ((outbounds.length - 1) * pitch) / 2 + idx * pitch;
   };
 
-  const getNorthPerimeterPortX = (northNode, otherNode) => {
-    const connected = edges
+  const getNorthPerimeterPortX = (northNode, otherNode, edgeKey = null) => {
+    const connectedEdges = edges
       .filter(e => e && (e.start === northNode.id || e.end === northNode.id))
-      .map(e => {
-        const otherId = e.start === northNode.id ? e.end : e.start;
-        return getItem(nodeMap, otherId);
-      })
-      .filter(n => n && Number.isFinite(n.x))
-      .sort((a, b) => a.x - b.x || String(a.id).localeCompare(String(b.id)));
-    if (connected.length <= 1) return northNode.x;
-    const idx = connected.findIndex(n => n.id === otherNode.id);
+      .sort((a, b) => {
+        const otherA = a.start === northNode.id ? a.end : a.start;
+        const otherB = b.start === northNode.id ? b.end : b.start;
+        const nodeA = getItem(nodeMap, otherA);
+        const nodeB = getItem(nodeMap, otherB);
+        const diffX = (nodeA?.x ?? 0) - (nodeB?.x ?? 0);
+        if (Math.abs(diffX) > 1) return diffX;
+        const isOutA = a.start === northNode.id ? 1 : 0;
+        const isOutB = b.start === northNode.id ? 1 : 0;
+        if (isOutA !== isOutB) return isOutA - isOutB;
+        return String(a.id || `${a.start}->${a.end}`).localeCompare(String(b.id || `${b.start}->${b.end}`));
+      });
+    if (connectedEdges.length <= 1) return northNode.x;
+    let idx = -1;
+    if (edgeKey) {
+      idx = connectedEdges.findIndex(e => (e.id || `${e.start}->${e.end}`) === edgeKey);
+    }
+    if (idx === -1 && otherNode) {
+      idx = connectedEdges.findIndex(e => e.start === otherNode.id || e.end === otherNode.id);
+    }
     if (idx === -1) return northNode.x;
-    const pitch = Math.min(20, Math.max(12, Math.floor(((northNode.width || 140) - 32) / Math.max(1, connected.length - 1))));
-    return northNode.x - ((connected.length - 1) * pitch) / 2 + idx * pitch;
+    const pitch = Math.min(24, Math.max(14, Math.floor(((northNode.width || 140) - 32) / Math.max(1, connectedEdges.length - 1))));
+    return northNode.x - ((connectedEdges.length - 1) * pitch) / 2 + idx * pitch;
   };
 
   const getNorthRefCoreAnchorX = (coreNode, northNode) => {
@@ -2026,8 +2047,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (perimEdge.kind === 'perimeter_north_cons') {
         const northNode = perimEdge.srcPos === 'north' ? src : dst;
         const branchNode = perimEdge.srcPos === 'north' ? dst : src;
-        const northPortX = getNorthPerimeterPortX(northNode, branchNode);
-        const branchAnchorX = getBranchNorthPortX(branchNode, 'perim_in', northNode);
+        const isOutbound = perimEdge.srcPos !== 'north';
+        const northPortX = getNorthPerimeterPortX(northNode, branchNode, edgeKey);
+        const branchAnchorX = getBranchNorthPortX(branchNode, isOutbound ? 'perim_out' : 'perim_in', northNode);
         const gutter = getNorthGutter((northPortX + branchAnchorX) / 2);
         if (Math.abs(northPortX - gutter.centerX) > 1) {
           corridors.northHighway.registerSegment({
@@ -2321,7 +2343,12 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const db = getItem(nodeMap, b.end);
     const branchA = (getContainerRole(getNodeContainerId(da)) === 'branch') ? da : sa;
     const branchB = (getContainerRole(getNodeContainerId(db)) === 'branch') ? db : sb;
-    return (branchA?.x ?? 0) - (branchB?.x ?? 0);
+    const diffX = (branchA?.x ?? 0) - (branchB?.x ?? 0);
+    if (Math.abs(diffX) > 1) return diffX;
+    const isOutA = (getContainerRole(getNodeContainerId(sa)) === 'branch') ? 1 : 0;
+    const isOutB = (getContainerRole(getNodeContainerId(sb)) === 'branch') ? 1 : 0;
+    if (isOutA !== isOutB) return isOutA - isOutB;
+    return String(a.id || `${a.start}->${a.end}`).localeCompare(String(b.id || `${b.start}->${b.end}`));
   });
 
   // --- Phase 2: Route waypoints ---
@@ -2479,25 +2506,52 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
             return t === 'external' || t === 'uses' || t === 'data' || Boolean(e?.isNonDirectional);
           };
 
-          const dashedBlocked = blockedOutbounds.filter(e => isEdgeDashed(e));
-          const solidBlocked = blockedOutbounds.filter(e => !isEdgeDashed(e));
+          // Find ALL perimeter east egress edges that use the South bypass corridor
+          const allBypassEastEdges = edges.filter(e => {
+            if (!e) return false;
+            const s = getItem(nodeMap, e.start);
+            const d = getItem(nodeMap, e.end);
+            if (!s || !d) return false;
+            const p = classifyPerimeterEdge(s, d, getNodeContainerId(s), getNodeContainerId(d));
+            if (!p || p.kind !== 'perimeter_east_egress') return false;
+            const cN = p.srcPos === 'east' ? d : s;
+            const eN = p.srcPos === 'east' ? s : d;
+            const cWidth = cN.width ?? 140;
+            const stX = cN.x + cWidth / 2;
+            const egCenter = corridors.eastGutterCenterX ?? ((stX + (eN.x - (eN.width ?? 140) / 2)) / 2);
+            return isHorizontalBlocked(cN.y, stX, egCenter, new Set([s.id, d.id]));
+          });
+
           const isCurDashed = isEdgeDashed(edge);
+          const allDashedBypass = allBypassEastEdges.filter(e => isEdgeDashed(e)).sort((a, b) => {
+            const ta = getItem(nodeMap, a.start === coreNode.id ? a.end : a.start);
+            const tb = getItem(nodeMap, b.start === coreNode.id ? b.end : b.start);
+            return (ta?.y ?? 0) - (tb?.y ?? 0);
+          });
+          const allSolidBypass = allBypassEastEdges.filter(e => !isEdgeDashed(e)).sort((a, b) => {
+            const ta = getItem(nodeMap, a.start === coreNode.id ? a.end : a.start);
+            const tb = getItem(nodeMap, b.start === coreNode.id ? b.end : b.start);
+            return (ta?.y ?? 0) - (tb?.y ?? 0);
+          });
 
           // Corridor Trunking & Concentric Nesting (Principle 4.1 & 4.2):
           // Invariant 1: Solid (primary) and Dashed (external/uses) flows never share a trunk.
-          // - Same-style edges share a unified departure stem and corridor trunk.
-          // - Concentric Nesting: Targets further from the bypass corridor take the outer track;
-          //   targets nearer take the inner track.
-          const southPortX = coreNode.x;
+          // Solid flows take outer tracks (higher offset from South corridor); dashed take inner tracks.
+          const southInbounds = edges.filter(e => e && e.end === coreNode.id && (getItem(nodeMap, e.start)?.y > coreNode.y + 20 || (getItem(nodeMap, e.start)?.x < coreNode.x && isHorizontalBlocked(coreNode.y, getItem(nodeMap, e.start)?.x, coreNode.x, new Set([coreNode.id, e.start])))));
+          const southPortX = southInbounds.length > 0 ? (coreNode.x + 20) : coreNode.x;
+
           let trackOffset = 0;
-          if (solidBlocked.length > 0 && dashedBlocked.length > 0) {
-            // Bypass corridor is South (baseClearY). Targets further North (lower target Y)
-            // have greater distance, so solid edge (applicant @ Y=380) takes outer track (offset 14).
-            // Dashed edges (public @ Y=475, opendata @ Y=626) share inner trunk (offset 0).
-            trackOffset = isCurDashed ? 0 : 14;
+          if (isCurDashed) {
+            const dIdx = allDashedBypass.findIndex(e => (e.id || `${e.start}->${e.end}`) === edgeKey);
+            const safeDIdx = dIdx >= 0 ? dIdx : 0;
+            const dashedOrder = (allDashedBypass.length - 1) - safeDIdx;
+            trackOffset = dashedOrder * 12;
           } else {
-            const archOrderIdx = (numBlocked - 1) - safeBIdx;
-            trackOffset = archOrderIdx * 12;
+            const sIdx = allSolidBypass.findIndex(e => (e.id || `${e.start}->${e.end}`) === edgeKey);
+            const safeSIdx = sIdx >= 0 ? sIdx : 0;
+            const solidOrder = (allSolidBypass.length - 1) - safeSIdx;
+            const dashedBase = allDashedBypass.length > 0 ? (allDashedBypass.length * 12) : 0;
+            trackOffset = dashedBase + solidOrder * 12;
           }
           const archY = isInverted
             ? (baseClearY + trackOffset)
@@ -2577,12 +2631,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (perimEdge.kind === 'perimeter_north_cons') {
         const northNode = perimEdge.srcPos === 'north' ? src : dst;
         const branchNode = perimEdge.srcPos === 'north' ? dst : src;
+        const isOutbound = perimEdge.srcPos !== 'north';
         const northH = northNode.height ?? 44;
         const branchH = branchNode.height ?? 48;
         const northDepartureY = northNode.y + northH / 2;
-        const northPortX = getNorthPerimeterPortX(northNode, branchNode);
+        const northPortX = getNorthPerimeterPortX(northNode, branchNode, edgeKey);
         const branchArrivalY = branchNode.y - branchH / 2;
-        const branchAnchorX = getBranchNorthPortX(branchNode, 'perim_in', northNode);
+        const branchAnchorX = getBranchNorthPortX(branchNode, isOutbound ? 'perim_out' : 'perim_in', northNode);
 
         const gutter = getNorthGutter((northPortX + branchAnchorX) / 2);
         const highwayY = corridors.northHighway.getCoordinate(edgeKey, corridors.northHighwayCenterY);
@@ -2617,9 +2672,13 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         if (branchLeft !== null && branchLeft > gutter.centerX - 24 && gutterTrackX > branchLeft - 18) {
           gutterTrackX = (branchLeft - 18) - ((numCons - 1) - consIdx) * 14;
         }
-        // Since x_0 < x_1 (consIdx 0 is West of consIdx 1), we need y_0 > y_1 (consIdx 0 turns BELOW consIdx 1)
-        // with at least 16px vertical spacing between turns and >= 20px above branchArrivalY!
-        const safeTurnY = Math.max(branchTop + 44, branchArrivalY - 22 - consIdx * 18);
+        // Topological nesting and daylight clearance:
+        // Turns are positioned in the daylight band between branchContainer top and its process compartment top
+        // (strictly above the process compartment border and strictly below the container top border).
+        const procGroup = allNodes.find(n => n && (n.id === branchNode.parentId || n.id === `${branchCid}_PROC`));
+        const procTop = procGroup ? (procGroup.y - (procGroup.height || 100) / 2) : (branchArrivalY - 40);
+        const maxTurnY = procTop - 18;
+        const safeTurnY = Math.max(branchTop + 24, maxTurnY - consIdx * 14);
 
         const northPts = [
           { x: northPortX, y: northDepartureY },
@@ -3318,7 +3377,7 @@ export function runMatrixLayout(data4Layout) {
       }
     }
 
-    return { ...edge, type: edgeType };
+    return { ...edge, rawType: edge.rawType || edge.type, type: edgeType };
   });
 
   // 4. Run Macro-Layout to place containers on tiers
