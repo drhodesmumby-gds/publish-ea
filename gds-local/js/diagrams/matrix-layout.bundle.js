@@ -2473,12 +2473,33 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           const baseClearY = isInverted
             ? (Math.max(procBottom, contBottom) + 14)
             : (Math.min(procTop, contTop) - 14);
-          // Unified Departure Trunk:
-          // All blocked outbound edges depart from the single center South port of the node.
-          // They drop down along a shared vertical stem and fan out smoothly into parallel horizontal tracks.
+          const isEdgeDashed = (e) => {
+            if (e?.pattern === 'dotted') return true;
+            if (e?.pattern === 'normal') return false;
+            const t = e?.rawType || e?.type;
+            return t === 'external' || t === 'uses' || t === 'data' || Boolean(e?.isNonDirectional);
+          };
+
+          const dashedBlocked = blockedOutbounds.filter(e => isEdgeDashed(e));
+          const solidBlocked = blockedOutbounds.filter(e => !isEdgeDashed(e));
+          const isCurDashed = isEdgeDashed(edge);
+
+          // Corridor Trunking & Concentric Nesting (Principle 4.1 & 4.2):
+          // Invariant 1: Solid (primary) and Dashed (external/uses) flows never share a trunk.
+          // - Same-style edges share a unified departure stem and corridor trunk.
+          // - Concentric Nesting: Targets further from the bypass corridor take the outer track;
+          //   targets nearer take the inner track.
           const southPortX = coreNode.x;
-          const archOrderIdx = (numBlocked - 1) - safeBIdx;
-          const trackOffset = archOrderIdx * 12;
+          let trackOffset = 0;
+          if (solidBlocked.length > 0 && dashedBlocked.length > 0) {
+            // Bypass corridor is South (baseClearY). Targets further North (lower target Y)
+            // have greater distance, so solid edge (applicant @ Y=380) takes outer track (offset 14).
+            // Dashed edges (public @ Y=475, opendata @ Y=626) share inner trunk (offset 0).
+            trackOffset = isCurDashed ? 0 : 14;
+          } else {
+            const archOrderIdx = (numBlocked - 1) - safeBIdx;
+            trackOffset = archOrderIdx * 12;
+          }
           const archY = isInverted
             ? (baseClearY + trackOffset)
             : (baseClearY - trackOffset);
@@ -4140,8 +4161,12 @@ function deduplicateTrunksAndTaps(edges = []) {
 
   const getEdgeStyleClass = (edge) => {
     if (!edge) return 'default';
-    if (edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses') return 'cap';
-    return 'dir';
+    if (edge.pattern === 'dotted') return 'dashed';
+    if (edge.pattern === 'normal') return 'solid';
+    if (edge.isNonDirectional || edge.type === 'capability_use' || edge.type === 'uses') return 'dashed';
+    if (edge.type === 'external' || edge.type === 'data') return 'dashed';
+    if (edge.type === 'primary' || edge.type === 'intra_process') return 'solid';
+    return edge.type || 'dir';
   };
 
   // 1. Group departure trunks by (startNode, roundedTrunkY, dirY, styleClass)
@@ -4191,8 +4216,16 @@ function deduplicateTrunksAndTaps(edges = []) {
         // Left carrier (when stem carrier went right): keeps left trunk from stem junction
         pts.shift(); // remove p0 (stem), starts at p1 (junction on trunk)
       } else {
-        // Tap: starts at p2 (tap point on trunk)
-        pts.splice(0, 2);
+        // Highway Exit Branch: starts on trunk with smooth lead-in to preserve continuous fillet curve
+        const p1 = pts[1];
+        const p2 = pts[2];
+        const leadIn = Math.min(Math.abs(p2.x - p1.x), 20);
+        if (leadIn >= 4) {
+          const pLead = { x: p2.x + leadIn, y: p1.y };
+          pts.splice(0, 2, pLead);
+        } else {
+          pts.splice(0, 2);
+        }
       }
     }
 
@@ -4207,8 +4240,16 @@ function deduplicateTrunksAndTaps(edges = []) {
         // Right carrier (when stem carrier went left): keeps right trunk from stem junction
         pts.shift(); // remove p0 (stem), starts at p1 (junction on trunk)
       } else {
-        // Tap: starts at p2 (tap point on trunk)
-        pts.splice(0, 2);
+        // Highway Exit Branch: starts on trunk with smooth lead-in to preserve continuous fillet curve
+        const p1 = pts[1];
+        const p2 = pts[2];
+        const leadIn = Math.min(Math.abs(p2.x - p1.x), 20);
+        if (leadIn >= 4) {
+          const pLead = { x: p2.x - leadIn, y: p1.y };
+          pts.splice(0, 2, pLead);
+        } else {
+          pts.splice(0, 2);
+        }
       }
     }
 
