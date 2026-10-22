@@ -54,23 +54,83 @@
     var lines = [];
     var self = this;
 
+    // Build config from elkConfig overrides (if set via dev controls)
+    var elkConf = this.elkConfig || {};
     lines.push('---');
     lines.push('config:');
+    if (this.layoutEngine) {
+      lines.push('  layout: ' + this.layoutEngine);
+    }
     lines.push('  flowchart:');
-    lines.push('    curve: stepBefore');
+    lines.push('    curve: ' + (this.flowchartCurve || 'stepBefore'));
+    if (Object.keys(elkConf).length > 0) {
+      lines.push('  elk:');
+      for (var k in elkConf) {
+        if (elkConf.hasOwnProperty(k)) lines.push('    ' + k + ': ' + elkConf[k]);
+      }
+    }
     lines.push('---');
-    lines.push('flowchart LR');
+    var direction = this.flowDirection || 'LR';
+    lines.push('flowchart ' + direction);
 
-    // Actors
-    data.actors.forEach(function(a) {
-      lines.push('  ' + a.id + '(["' + a.label + '"])');
+    // Partition containers into perimeter and system containers
+    var perimeterContainers = (data.containers || []).filter(function(c) { return c.role === 'perimeter'; });
+    var systemContainers = (data.containers || []).filter(function(c) { return c.role !== 'perimeter'; });
+
+    function renderPerimeterContainer(c) {
+      lines.push('  subgraph ' + c.id + '["' + c.label + '"]');
+      // Actors in this perimeter container
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      if (cActors.length > 0) {
+        lines.push('    subgraph ' + c.id + '_ACTORS["Actors"]');
+        cActors.forEach(function(a) {
+          var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+          var label = (a.containerOverrides && a.containerOverrides[c.id] && a.containerOverrides[c.id].label) || a.label;
+          lines.push('      ' + nodeId + '(["' + label + '"])');
+        });
+        lines.push('    end');
+      }
+      // External systems in this perimeter container
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      if (cExt.length > 0) {
+        lines.push('    subgraph ' + c.id + '_EXT["External Systems"]');
+        cExt.forEach(function(e) {
+          var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+          var label = (e.containerOverrides && e.containerOverrides[c.id] && e.containerOverrides[c.id].label) || e.label;
+          lines.push('      ' + nodeId + '["' + label + '"]');
+        });
+        lines.push('    end');
+      }
+      lines.push('  end');
+      lines.push('');
+    }
+
+    // Render perimeter containers outside SYSTEM boundary
+    perimeterContainers.forEach(renderPerimeterContainer);
+
+    // Fallback for unassigned free-floating actors (backward compatibility)
+    var perimeterIds = new Set(perimeterContainers.map(function(c) { return c.id; }));
+    var unassignedActors = (data.actors || []).filter(function(a) {
+      return !Array.isArray(a.containers) || a.containers.length === 0 || !a.containers.some(function(cid) { return perimeterIds.has(cid); });
     });
-    lines.push('');
+    if (unassignedActors.length > 0) {
+      unassignedActors.forEach(function(a) {
+        lines.push('  ' + a.id + '(["' + a.label + '"])');
+      });
+      lines.push('');
+    }
 
-    // External systems subgraph
-    if (data.external.length > 0) {
+    // Fallback for unassigned external systems (backward compatibility)
+    var unassignedExt = (data.external || []).filter(function(e) {
+      return !Array.isArray(e.containers) || e.containers.length === 0 || !e.containers.some(function(cid) { return perimeterIds.has(cid); });
+    });
+    if (unassignedExt.length > 0) {
       lines.push('  subgraph EXT["External Systems"]');
-      data.external.forEach(function(e) {
+      unassignedExt.forEach(function(e) {
         lines.push('    ' + e.id + '["' + e.label + '"]');
       });
       lines.push('  end');
@@ -83,9 +143,16 @@
 
     // Containers with components — subcontainer model groups by type
     var renderedSubcontainers = [];
-    data.containers.forEach(function(container) {
-      var compIds = container.componentIds || [];
+    systemContainers.forEach(function(container) {
+      var isCollapsed = containerState && containerState[container.id] === 'collapsed';
       lines.push('    subgraph ' + container.id + '["' + container.label + ' #91;Container#93;"]');
+      if (isCollapsed) {
+        lines.push('    end');
+        lines.push('');
+        return;
+      }
+
+      var compIds = container.componentIds || [];
 
       // Group visible components by type
       var groups = { process: [], reusable: [], domain: [] };
@@ -144,7 +211,14 @@
     lines.push('');
 
     // Relationships (resolve prefixed IDs, skip hidden endpoints)
-    data.relationships.forEach(function(rel) {
+    var allEntities = [].concat(data.components || [], data.actors || [], data.external || []);
+    var effectiveRelationships = (typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.expandArchetypeRelationships === 'function')
+      ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], allEntities)
+      : self.expandArchetypeRelationships(data.relationships || [], allEntities);
+
+    var emittedEdgeLines = [];
+    var seenEdgeKeys = new Set();
+    effectiveRelationships.forEach(function(rel) {
       // Skip relationships where either end is hidden in this view
       var fromComp = self.findComponent(data, rel.from);
       var toComp = self.findComponent(data, rel.to);
@@ -157,27 +231,82 @@
         if (tv.visible === false) return;
       }
 
+      // If either end is an internal component of a collapsed container, skip it
+      if (containerState) {
+        var uIdxFrom = rel.from.indexOf('_');
+        if (uIdxFrom > 0) {
+          var pCid = rel.from.substring(0, uIdxFrom);
+          if (containerState[pCid] === 'collapsed') return;
+        }
+        var uIdxTo = rel.to.indexOf('_');
+        if (uIdxTo > 0) {
+          var pCidTo = rel.to.substring(0, uIdxTo);
+          if (containerState[pCidTo] === 'collapsed') return;
+        }
+      }
+
       // "Uses" edges: resolve within shared container, only render when expanded
       if (rel.type === 'uses') {
         if (!fromComp || !toComp) return;
-        var sharedContainer = null;
-        for (var ci = 0; ci < data.containers.length; ci++) {
-          var cIds = data.containers[ci].componentIds || [];
-          if (cIds.indexOf(rel.from) !== -1 && cIds.indexOf(rel.to) !== -1) {
-            sharedContainer = data.containers[ci].id;
-            break;
+        var sharedContainer = rel.containerId || null;
+        if (!sharedContainer) {
+          for (var ci = 0; ci < data.containers.length; ci++) {
+            var cObj = data.containers[ci];
+            var cIds = cObj.componentIds || [];
+            var hasFrom = cIds.indexOf(rel.from) !== -1 || cIds.indexOf(fromComp.id) !== -1 || rel.from.indexOf(cObj.id + '_') === 0;
+            var hasTo = cIds.indexOf(rel.to) !== -1 || cIds.indexOf(toComp.id) !== -1 || rel.to.indexOf(cObj.id + '_') === 0;
+            if (hasFrom && hasTo) {
+              sharedContainer = cObj.id;
+              break;
+            }
           }
         }
         if (!sharedContainer || containerState[sharedContainer] !== 'expanded') return;
-        var uFromId = fromComp.containers.length > 1 ? sharedContainer + '_' + rel.from : rel.from;
-        var uToId = toComp.containers.length > 1 ? sharedContainer + '_' + rel.to : rel.to;
+        var uFromId = (fromComp.containers.length > 1 && rel.from.indexOf(sharedContainer + '_') !== 0)
+          ? sharedContainer + '_' + fromComp.id
+          : rel.from;
+        var uToId = (toComp.containers.length > 1 && rel.to.indexOf(sharedContainer + '_') !== 0)
+          ? sharedContainer + '_' + toComp.id
+          : rel.to;
         var uLine = self.renderRelationship(rel, viewMode, uFromId, uToId);
-        if (uLine) lines.push('  ' + uLine);
+        if (uLine && emittedEdgeLines.indexOf(uLine) === -1) {
+          emittedEdgeLines.push(uLine);
+          lines.push('  ' + uLine);
+        }
       } else {
-        var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
-        var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
-        var line = self.renderRelationship(rel, viewMode, fromId, toId);
-        if (line) lines.push('  ' + line);
+        if (fromComp && fromComp.containers.length > 1) {
+          var expandedFromContainers = fromComp.containers.filter(function(cid) {
+            return containerState[cid] === 'expanded';
+          });
+          if (expandedFromContainers.length === 0 && fromComp.containers.length > 0) {
+            expandedFromContainers = [fromComp.containers[0]];
+          }
+          expandedFromContainers.forEach(function(cid) {
+            var fId = (containerState && containerState[cid] === 'collapsed') ? cid : (cid + '_' + rel.from);
+            var tId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+            if (fId === tId) return;
+            var edgeKey = fId + '->' + tId + ':' + (rel.type || 'primary');
+            if (seenEdgeKeys.has(edgeKey)) return;
+            seenEdgeKeys.add(edgeKey);
+            var line = self.renderRelationship(rel, viewMode, fId, tId);
+            if (line && emittedEdgeLines.indexOf(line) === -1) {
+              emittedEdgeLines.push(line);
+              lines.push('  ' + line);
+            }
+          });
+        } else {
+          var fromId = self.resolveMermaidNodeId(data, rel.from, viewMode, containerState);
+          var toId = self.resolveMermaidNodeId(data, rel.to, viewMode, containerState);
+          if (fromId === toId) return;
+          var edgeKey = fromId + '->' + toId + ':' + (rel.type || 'primary');
+          if (seenEdgeKeys.has(edgeKey)) return;
+          seenEdgeKeys.add(edgeKey);
+          var line = self.renderRelationship(rel, viewMode, fromId, toId);
+          if (line && emittedEdgeLines.indexOf(line) === -1) {
+            emittedEdgeLines.push(line);
+            lines.push('  ' + line);
+          }
+        }
       }
     });
     lines.push('');
@@ -191,7 +320,11 @@
     lines.push('');
 
     // Click callbacks (prefixed IDs for multi-container, skip hidden)
-    data.containers.forEach(function(container) {
+    systemContainers.forEach(function(container) {
+      if (containerState && containerState[container.id] === 'collapsed') {
+        lines.push('  click ' + container.id + ' call showDetail()');
+        return;
+      }
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -201,6 +334,32 @@
         lines.push('  click ' + nodeId + ' call showDetail()');
       });
     });
+    perimeterContainers.forEach(function(c) {
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      cActors.forEach(function(a) {
+        var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      cExt.forEach(function(e) {
+        var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+        lines.push('  click ' + nodeId + ' call showDetail()');
+      });
+    });
+    if (unassignedActors && unassignedActors.length > 0) {
+      unassignedActors.forEach(function(a) {
+        lines.push('  click ' + a.id + ' call showDetail()');
+      });
+    }
+    if (unassignedExt && unassignedExt.length > 0) {
+      unassignedExt.forEach(function(e) {
+        lines.push('  click ' + e.id + ' call showDetail()');
+      });
+    }
     lines.push('');
 
     // ClassDefs — three component types
@@ -212,12 +371,39 @@
     lines.push('');
 
     // Class assignments (prefixed IDs for multi-container, skip hidden)
-    var personIds = data.actors.map(function(a) { return a.id; });
-    var externalIds = data.external.map(function(e) { return e.id; });
+    var personIds = [];
+    perimeterContainers.forEach(function(c) {
+      var cActors = (data.actors || []).filter(function(a) {
+        return Array.isArray(a.containers) && a.containers.indexOf(c.id) !== -1;
+      });
+      cActors.forEach(function(a) {
+        var nodeId = (Array.isArray(a.containers) && a.containers.length > 1) ? c.id + '_' + a.id : a.id;
+        if (personIds.indexOf(nodeId) === -1) personIds.push(nodeId);
+      });
+    });
+    unassignedActors.forEach(function(a) {
+      if (personIds.indexOf(a.id) === -1) personIds.push(a.id);
+    });
+
+    var externalIds = [];
+    perimeterContainers.forEach(function(c) {
+      var cExt = (data.external || []).filter(function(e) {
+        return Array.isArray(e.containers) && e.containers.indexOf(c.id) !== -1;
+      });
+      cExt.forEach(function(e) {
+        var nodeId = (Array.isArray(e.containers) && e.containers.length > 1) ? c.id + '_' + e.id : e.id;
+        if (externalIds.indexOf(nodeId) === -1) externalIds.push(nodeId);
+      });
+    });
+    unassignedExt.forEach(function(e) {
+      if (externalIds.indexOf(e.id) === -1) externalIds.push(e.id);
+    });
+
     var processIds = [];
     var reusableIds = [];
     var domainIds = [];
-    data.containers.forEach(function(container) {
+    systemContainers.forEach(function(container) {
+      if (containerState && containerState[container.id] === 'collapsed') return;
       (container.componentIds || []).forEach(function(compId) {
         var comp = self.findComponent(data, compId);
         if (!comp) return;
@@ -239,7 +425,9 @@
 
     // Subgraph styling - system boundary heavier than containers
     lines.push('  style SYSTEM fill:none,stroke:#0b0c0c,stroke-width:3px,stroke-dasharray:0');
-    lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    if (unassignedExt && unassignedExt.length > 0) {
+      lines.push('  style EXT fill:#f8f8f8,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:5');
+    }
     data.containers.forEach(function(container) {
       lines.push('  style ' + container.id + ' fill:#fafafa,stroke:#b1b4b6,stroke-width:1px');
     });
@@ -249,6 +437,7 @@
       lines.push('  style ' + subId + ' fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3');
     });
 
+    console.log(lines.join('\n'));
     return lines.join('\n');
   };
 
@@ -281,7 +470,7 @@
       label = rel.label || '';
     }
 
-    var arrow = (style === 'solid') ? '-->' : '-.->';
+    var arrow = (rel.type === 'uses') ? '-.-' : ((style === 'solid') ? '-->' : '-.->');
     if (label) {
       return fromId + ' ' + arrow + '|"' + label + '"| ' + toId;
     }
@@ -467,7 +656,11 @@
       // Auto-generated connections as 5th accordion section
       var inbound = [];
       var outbound = [];
-      data.relationships.forEach(function(rel) {
+      var effectiveRelationships = (typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.expandArchetypeRelationships === 'function')
+        ? window.MatrixLayout.expandArchetypeRelationships(data.relationships || [], data.components || [])
+        : self.expandArchetypeRelationships(data.relationships || [], data.components || []);
+
+      effectiveRelationships.forEach(function(rel) {
         if (rel.to === comp.id) {
           var resolved = self.resolveLabel(data, rel.from);
           var text = '<strong>' + self.escapeHtml(resolved.label) + '</strong>';
@@ -518,15 +711,238 @@
     var comp = this.findComponent(data, rawId);
     // Not a component (actor or external) — use as-is
     if (!comp) return rawId;
+
+    // If single-container and that container is collapsed, resolve to container ID
+    if (containerState && comp.containers && comp.containers.length === 1 && containerState[comp.containers[0]] === 'collapsed') {
+      return comp.containers[0];
+    }
+
     // Single-container — no prefix needed
     if (comp.containers.length <= 1) return rawId;
+
     // Multi-container — find the first expanded container, or first container
     for (var i = 0; i < comp.containers.length; i++) {
-      if (containerState[comp.containers[i]] === 'expanded') {
+      if (containerState && containerState[comp.containers[i]] === 'expanded') {
         return comp.containers[i] + '_' + rawId;
       }
     }
+    // If all collapsed, resolve to container ID of first collapsed container
+    if (containerState && comp.containers && comp.containers.length > 0 && containerState[comp.containers[0]] === 'collapsed') {
+      return comp.containers[0];
+    }
     return comp.containers[0] + '_' + rawId;
+  };
+
+  DiagramRenderer.prototype.expandArchetypeRelationships = function(relationships, components, activeContainers) {
+    if (!Array.isArray(relationships)) return [];
+    var compMap = {};
+    if (Array.isArray(components)) {
+      for (var ci = 0; ci < components.length; ci++) {
+        var c = components[ci];
+        if (c && c.id) compMap[c.id] = c;
+      }
+    }
+
+    var activeSet = activeContainers ? new Set(activeContainers) : null;
+
+    var resolveContainerForNode = function(nodeId) {
+      if (!nodeId) return null;
+      var comp = compMap[nodeId];
+      if (comp) {
+        if (Array.isArray(comp.containers) && comp.containers.length === 1) return comp.containers[0];
+        if (comp.containerId) return comp.containerId;
+      }
+      var underscoreIdx = nodeId.indexOf('_');
+      if (underscoreIdx > 0) {
+        var prefix = nodeId.substring(0, underscoreIdx);
+        if (!activeSet || activeSet.has(prefix)) return prefix;
+      }
+      return null;
+    };
+
+    var expanded = [];
+
+    for (var ri = 0; ri < relationships.length; ri++) {
+      var rel = relationships[ri];
+      if (!rel || typeof rel !== 'object') continue;
+
+      // 1. Archetype Source Block: { source: 'gis', edges: [...], containers: { CMS: [...] } }
+      var sourceId = rel.source || (rel.edges || (rel.containers && !rel.to && !rel.end) ? rel.from : null);
+      if (sourceId && (Array.isArray(rel.edges) || (rel.containers && typeof rel.containers === 'object'))) {
+        var fromComp = compMap[sourceId];
+        var isArchetype = Boolean(
+          fromComp &&
+          Array.isArray(fromComp.containers) &&
+          fromComp.containers.length > 1
+        );
+        var targetContainers = (isArchetype && fromComp)
+          ? fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); })
+          : (resolveContainerForNode(sourceId) ? [resolveContainerForNode(sourceId)] : (activeSet ? Array.from(activeSet) : []));
+
+        if (Array.isArray(rel.edges)) {
+          for (var ei = 0; ei < rel.edges.length; ei++) {
+            var subEdge = rel.edges[ei];
+            if (!subEdge || typeof subEdge !== 'object') continue;
+            var rawTo = subEdge.to || subEdge.end;
+            var toComp = compMap[rawTo];
+            for (var ti = 0; ti < targetContainers.length; ti++) {
+              var cId = targetContainers[ti];
+              var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
+                ? (cId + '_' + rawTo) : rawTo;
+              var copy = Object.assign({}, subEdge, {
+                from: instFrom,
+                to: instTo,
+                start: instFrom,
+                end: instTo,
+                archetypeId: sourceId
+              });
+              expanded.push(copy);
+            }
+          }
+        }
+
+        if (rel.containers && typeof rel.containers === 'object') {
+          for (var cId in rel.containers) {
+            if (activeSet && !activeSet.has(cId)) continue;
+            var cEdges = rel.containers[cId];
+            if (!Array.isArray(cEdges)) continue;
+            for (var cei = 0; cei < cEdges.length; cei++) {
+              var subEdge = cEdges[cei];
+              if (!subEdge || typeof subEdge !== 'object') continue;
+              var rawTo = subEdge.to || subEdge.end;
+              var toComp = compMap[rawTo];
+              var instFrom = isArchetype ? (cId + '_' + sourceId) : sourceId;
+              var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
+                ? (cId + '_' + rawTo) : rawTo;
+              var copy = Object.assign({}, subEdge, {
+                from: instFrom,
+                to: instTo,
+                start: instFrom,
+                end: instTo,
+                containerId: cId,
+                archetypeId: sourceId
+              });
+              expanded.push(copy);
+            }
+          }
+        }
+        continue;
+      }
+
+      // 2. Direct edge with optional additive container contexts
+      if (rel.containers && typeof rel.containers === 'object' && (rel.to || rel.end)) {
+        var rawFrom = rel.from || rel.start;
+        var rawTo = rel.to || rel.end;
+        var fromComp = compMap[rawFrom];
+        var isFromArchetype = Boolean(
+          fromComp &&
+          Array.isArray(fromComp.containers) &&
+          fromComp.containers.length > 1 &&
+          !fromComp.containers.some(function(cId) { return rawFrom.indexOf(cId + '_') === 0; })
+        );
+
+        if (isFromArchetype) {
+          var targetContainers = fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); });
+          for (var ti = 0; ti < targetContainers.length; ti++) {
+            var cId = targetContainers[ti];
+            var instFrom = cId + '_' + rawFrom;
+            var toComp = compMap[rawTo];
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
+              ? (cId + '_' + rawTo) : rawTo;
+            var copy = Object.assign({}, rel, {
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              archetypeId: rawFrom
+            });
+            delete copy.containers;
+            expanded.push(copy);
+          }
+        } else {
+          var copy = Object.assign({}, rel, { from: rawFrom, to: rawTo, start: rawFrom, end: rawTo });
+          delete copy.containers;
+          expanded.push(copy);
+        }
+
+        for (var cId in rel.containers) {
+          if (activeSet && !activeSet.has(cId)) continue;
+          var cEdges = rel.containers[cId];
+          if (!Array.isArray(cEdges)) continue;
+          for (var cei = 0; cei < cEdges.length; cei++) {
+            var subEdge = cEdges[cei];
+            if (!subEdge || typeof subEdge !== 'object') continue;
+            var rawTo = subEdge.to || subEdge.end;
+            var toComp = compMap[rawTo];
+            var instFrom = isFromArchetype ? (cId + '_' + rawFrom) : rawFrom;
+            var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.length > 1 && toComp.containers.indexOf(cId) !== -1)
+              ? (cId + '_' + rawTo) : rawTo;
+            var copy = Object.assign({}, subEdge, {
+              from: instFrom,
+              to: instTo,
+              start: instFrom,
+              end: instTo,
+              containerId: cId,
+              archetypeId: rawFrom
+            });
+            expanded.push(copy);
+          }
+        }
+        continue;
+      }
+
+      // 3. Standard direct relationship
+      var rawFrom = rel.from || rel.start;
+      var rawTo = rel.to || rel.end;
+      var fromComp = compMap[rawFrom];
+      var toComp = compMap[rawTo];
+
+      var isFromArchetype = Boolean(
+        fromComp &&
+        Array.isArray(fromComp.containers) &&
+        fromComp.containers.length > 1 &&
+        !fromComp.containers.some(function(cId) { return rawFrom.indexOf(cId + '_') === 0; })
+      );
+
+      if (isFromArchetype) {
+        var targetContainers = fromComp.containers.filter(function(cId) { return !activeSet || activeSet.has(cId); });
+        for (var ti = 0; ti < targetContainers.length; ti++) {
+          var cId = targetContainers[ti];
+          var instFrom = cId + '_' + rawFrom;
+          var toComp = compMap[rawTo];
+          var instTo = (toComp && Array.isArray(toComp.containers) && toComp.containers.indexOf(cId) !== -1)
+            ? (cId + '_' + rawTo) : rawTo;
+          var copy = Object.assign({}, rel, {
+            from: instFrom,
+            to: instTo,
+            start: instFrom,
+            end: instTo,
+            archetypeId: rawFrom
+          });
+          expanded.push(copy);
+        }
+      } else {
+        var instFrom = rawFrom;
+        var instTo = rawTo;
+        var isToArchetype = Boolean(
+          toComp &&
+          Array.isArray(toComp.containers) &&
+          toComp.containers.length > 1 &&
+          !toComp.containers.some(function(cId) { return rawTo.indexOf(cId + '_') === 0; })
+        );
+        if (isToArchetype) {
+          var srcContainer = resolveContainerForNode(instFrom);
+          if (srcContainer && toComp.containers.indexOf(srcContainer) !== -1) {
+            instTo = srcContainer + '_' + rawTo;
+          }
+        }
+        var copy = Object.assign({}, rel, { from: instFrom, to: instTo, start: instFrom, end: instTo });
+        expanded.push(copy);
+      }
+    }
+
+    return expanded;
   };
 
   DiagramRenderer.prototype.generateLegend = function(viewMode) {
@@ -556,13 +972,41 @@
 
   DiagramRenderer.prototype.resolveLabel = function(data, nodeId) {
     var i;
-    for (i = 0; i < data.actors.length; i++) {
-      if (data.actors[i].id === nodeId) return { label: data.actors[i].label, container: null };
+    for (i = 0; i < (data.actors || []).length; i++) {
+      var a = data.actors[i];
+      if (a.id === nodeId) {
+        var singleCid = (Array.isArray(a.containers) && a.containers.length === 1) ? a.containers[0] : null;
+        var oLabel = (singleCid && a.containerOverrides && a.containerOverrides[singleCid] && a.containerOverrides[singleCid].label) || a.label;
+        return { label: oLabel, container: singleCid };
+      }
+      if (Array.isArray(a.containers)) {
+        for (var ci = 0; ci < a.containers.length; ci++) {
+          var cid = a.containers[ci];
+          if (nodeId === cid + '_' + a.id) {
+            var oLabel = (a.containerOverrides && a.containerOverrides[cid] && a.containerOverrides[cid].label) || a.label;
+            return { label: oLabel, container: cid };
+          }
+        }
+      }
     }
-    for (i = 0; i < data.external.length; i++) {
-      if (data.external[i].id === nodeId) return { label: data.external[i].label, container: 'External' };
+    for (i = 0; i < (data.external || []).length; i++) {
+      var e = data.external[i];
+      if (e.id === nodeId) {
+        var singleCid = (Array.isArray(e.containers) && e.containers.length === 1) ? e.containers[0] : null;
+        var oLabel = (singleCid && e.containerOverrides && e.containerOverrides[singleCid] && e.containerOverrides[singleCid].label) || e.label;
+        return { label: oLabel, container: singleCid || 'External' };
+      }
+      if (Array.isArray(e.containers)) {
+        for (var ci = 0; ci < e.containers.length; ci++) {
+          var cid = e.containers[ci];
+          if (nodeId === cid + '_' + e.id) {
+            var oLabel = (e.containerOverrides && e.containerOverrides[cid] && e.containerOverrides[cid].label) || e.label;
+            return { label: oLabel, container: cid };
+          }
+        }
+      }
     }
-    for (i = 0; i < data.components.length; i++) {
+    for (i = 0; i < (data.components || []).length; i++) {
       if (data.components[i].id === nodeId) {
         var cont = this.findContainerForComponent(data, nodeId);
         return { label: data.components[i].label, container: cont ? cont.label : null };
@@ -682,6 +1126,120 @@
       }
     }
     return null;
+  };
+
+  DiagramRenderer.prototype.renderDevControls = function(targetEl) {
+    var self = this;
+    var s = '<select style="width:100%;font-size:12px;"';
+    var lbl = '<label style="display:block;font-size:12px;margin-bottom:2px;">';
+
+    function sel(id, label, opts) {
+      var h = lbl + '<strong>' + label + '</strong><br>' + s + ' id="' + id + '">';
+      h += '<option value="">(default)</option>';
+      for (var i = 0; i < opts.length; i++) h += '<option value="' + opts[i] + '">' + opts[i] + '</option>';
+      h += '</select></label>';
+      return h;
+    }
+
+    function boolSel(id, label, def) {
+      return lbl + '<strong>' + label + '</strong><br>' + s + ' id="' + id + '"><option value="">(default: ' + def + ')</option><option value="true">true</option><option value="false">false</option></select></label>';
+    }
+
+    var html = [];
+    html.push('<details class="govuk-details govuk-!-margin-top-4" data-module="govuk-details">');
+    html.push('<summary class="govuk-details__summary"><span class="govuk-details__summary-text">ELK Layout Dev Controls</span></summary>');
+    html.push('<div class="govuk-details__text" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 12px;align-items:start;">');
+
+    html.push(sel('dev-direction', 'Direction', ['LR', 'TB', 'RL', 'BT']));
+    html.push(sel('dev-preset', 'preset', ['default', 'legacy', 'modelOrder', 'depthFirst']));
+    html.push(sel('dev-layering', 'layeringStrategy', ['NETWORK_SIMPLEX', 'LONGEST_PATH', 'LONGEST_PATH_SOURCE', 'COFFMAN_GRAHAM', 'MIN_WIDTH', 'STRETCH_WIDTH', 'INTERACTIVE']));
+    html.push(lbl + '<strong>layeringLayerBound</strong><br><input type="number" id="dev-layerBound" value="" min="1" max="50" style="width:100%;font-size:12px;" placeholder="4 (COFFMAN_GRAHAM)"></label>');
+    html.push(sel('dev-nodePlacement', 'nodePlacementStrategy', ['SIMPLE', 'NETWORK_SIMPLEX', 'LINEAR_SEGMENTS', 'BRANDES_KOEPF']));
+    html.push(sel('dev-nodePlacementAlignment', 'nodePlacementAlignment', ['NONE', 'LEFTUP', 'LEFTDOWN', 'RIGHTUP', 'RIGHTDOWN', 'BALANCED']));
+    html.push(sel('dev-cycleBreaking', 'cycleBreakingStrategy', ['GREEDY', 'DEPTH_FIRST', 'INTERACTIVE', 'MODEL_ORDER', 'GREEDY_MODEL_ORDER']));
+    html.push(sel('dev-considerModelOrder', 'considerModelOrder', ['NONE', 'NODES_AND_EDGES', 'PREFER_EDGES', 'PREFER_NODES']));
+    html.push(boolSel('dev-mergeEdges', 'mergeEdges', 'false'));
+    html.push(boolSel('dev-forceNodeModelOrder', 'forceNodeModelOrder', 'false'));
+    html.push(boolSel('dev-keepEntryNodeOnTop', 'keepEntryNodeOnTop', 'false'));
+    html.push(boolSel('dev-orientFeedback', 'orientFeedbackEdges', 'true'));
+    html.push(boolSel('dev-straightenEdges', 'straightenEdges', 'true'));
+    html.push(sel('dev-lineHops', 'lineHops', ['true', 'false', 'arc', 'gap']));
+
+    html.push('<div style="grid-column:1/-1;margin-top:6px;">');
+    html.push('<button type="button" id="dev-apply" style="background:#1d70b8;color:#fff;border:none;padding:5px 14px;cursor:pointer;font-size:12px;">Apply &amp; Re-render</button>');
+    html.push(' <button type="button" id="dev-reset" style="background:#f3f2f1;color:#0b0c0c;border:1px solid #b1b4b6;padding:5px 14px;cursor:pointer;font-size:12px;">Reset all</button>');
+    html.push(' <span id="dev-status" style="font-size:11px;color:#505a5f;"></span>');
+    html.push('</div>');
+
+    html.push('</div></details>');
+    targetEl.innerHTML = html.join('\n');
+
+    var fields = {
+      string: ['dev-direction', 'dev-preset', 'dev-layering', 'dev-nodePlacement', 'dev-nodePlacementAlignment', 'dev-cycleBreaking', 'dev-considerModelOrder', 'dev-lineHops'],
+      bool: ['dev-mergeEdges', 'dev-forceNodeModelOrder', 'dev-keepEntryNodeOnTop', 'dev-orientFeedback', 'dev-straightenEdges'],
+      number: ['dev-layerBound']
+    };
+
+    var elkKeys = {
+      'dev-preset': 'preset',
+      'dev-layering': 'layeringStrategy',
+      'dev-nodePlacement': 'nodePlacementStrategy',
+      'dev-nodePlacementAlignment': 'nodePlacementAlignment',
+      'dev-cycleBreaking': 'cycleBreakingStrategy',
+      'dev-considerModelOrder': 'considerModelOrder',
+      'dev-lineHops': 'lineHops',
+      'dev-mergeEdges': 'mergeEdges',
+      'dev-forceNodeModelOrder': 'forceNodeModelOrder',
+      'dev-keepEntryNodeOnTop': 'keepEntryNodeOnTop',
+      'dev-orientFeedback': 'orientFeedbackEdges',
+      'dev-straightenEdges': 'straightenEdges',
+      'dev-layerBound': 'layeringLayerBound'
+    };
+
+    document.getElementById('dev-apply').addEventListener('click', function() {
+      var elkConf = {};
+      var dir = document.getElementById('dev-direction').value || 'LR';
+
+      fields.string.forEach(function(id) {
+        if (id === 'dev-direction') return;
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = val;
+      });
+      fields.bool.forEach(function(id) {
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = (val === 'true');
+      });
+      fields.number.forEach(function(id) {
+        var val = document.getElementById(id).value;
+        if (val && elkKeys[id]) elkConf[elkKeys[id]] = parseInt(val, 10);
+      });
+
+      // lineHops can be bool or string
+      if (elkConf.lineHops === 'true') elkConf.lineHops = true;
+      else if (elkConf.lineHops === 'false') elkConf.lineHops = false;
+
+      self.elkConfig = elkConf;
+      self.flowDirection = dir;
+
+      var status = document.getElementById('dev-status');
+      status.textContent = 'Rendering...';
+      self.render();
+      setTimeout(function() {
+        var summary = 'Dir: ' + dir;
+        if (Object.keys(elkConf).length) summary += ' | ' + JSON.stringify(elkConf);
+        status.textContent = summary;
+      }, 500);
+    });
+
+    document.getElementById('dev-reset').addEventListener('click', function() {
+      var allIds = fields.string.concat(fields.bool);
+      allIds.forEach(function(id) { var el = document.getElementById(id); if (el) el.selectedIndex = 0; });
+      fields.number.forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ''; });
+      self.elkConfig = {};
+      self.flowDirection = 'LR';
+      document.getElementById('dev-status').textContent = 'Reset';
+      self.render();
+    });
   };
 
   DiagramRenderer.prototype.toggleContainer = function(containerId) {
