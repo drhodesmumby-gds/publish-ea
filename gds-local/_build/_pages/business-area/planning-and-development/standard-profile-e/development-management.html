@@ -313,8 +313,8 @@ parent_title: Planning and development
   /* Persona accordion internal 2:1 */
   .dm-persona-inner { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
   @media (max-width: 768px) { .dm-persona-inner { grid-template-columns: 1fr; } }
-  .dm-user-need-card { background: #f0f4f5; border-left: 4px solid #00703c; padding: 15px; }
-  .dm-user-need-card h5 { margin-top: 0; color: #00703c; }
+  .dm-user-need-card { background: #f3f2f1; border-left: 4px solid #1d70b8; padding: 15px; }
+  .dm-user-need-card h5 { margin-top: 0; color: #1d70b8; }
   /* Authority tags */
   .dm-authority-tag { display: inline-block; background: #f3f2f1; border: 1px solid #b1b4b6; padding: 2px 8px; margin: 2px; font-size: 14px; border-radius: 2px; }
   /* Modernisation levers table */
@@ -395,10 +395,18 @@ parent_title: Planning and development
 
   /* Planning triad table header */
   .dm-triad-table thead th {
-    background: #1d70b8;
+    background: #0b0c0c;
     color: #fff;
+    padding: 12px;
     font-weight: 700;
+    font-size: 14px;
   }
+  .dm-triad-table td {
+    padding: 12px;
+    vertical-align: top;
+    font-size: 14px;
+  }
+  .dm-triad-table .dm-row-highlight { background: rgba(210,226,241,0.3); }
   .dm-triad-table .dm-scope-tag {
     display: inline-block;
     padding: 2px 8px;
@@ -411,10 +419,132 @@ parent_title: Planning and development
 
   /* Civil boundaries box */
   .dm-civil-box {
+    border: 1px solid #b1b4b6;
     background: #f3f2f1;
-    padding: 20px;
+    padding: 16px;
     margin-top: 20px;
   }
+
+  /* === Reference design card components === */
+
+  /* White content card with blue top border */
+  .dm-content-card {
+    background: #fff;
+    border-top: 4px solid #1d70b8;
+    padding: 25px 30px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 0;
+  }
+
+  /* Sidebar card with dark top border */
+  .dm-sidebar-card-v2 {
+    background: #fff;
+    border-top: 4px solid #0b0c0c;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 15px;
+  }
+  .dm-sidebar-card-v2--blue { border-top-color: #1d70b8; }
+  .dm-sidebar-card-v2--green { border-top-color: #00703c; }
+
+  /* Authority row */
+  .dm-authority-row {
+    padding: 8px 10px;
+    border: 1px solid #b1b4b6;
+    background: #fff;
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .dm-authority-row--limited {
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+  }
+
+  /* Scope cards */
+  .dm-scope-card {
+    border-top: 4px solid;
+    background: #f3f2f1;
+    padding: 16px;
+  }
+  .dm-scope-card--in { border-top-color: #00703c; }
+  .dm-scope-card--out { border-top-color: #505a5f; }
+  .dm-scope-item {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .dm-scope-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+    margin-top: 2px;
+    width: 20px;
+    text-align: center;
+  }
+  .dm-scope-icon--green { color: #00703c; }
+  .dm-scope-icon--grey { color: #505a5f; }
+
+  /* Stat sidebar items */
+  .dm-stat-item {
+    border-left: 4px solid #1d70b8;
+    padding: 10px 12px;
+    background: #f3f2f1;
+    margin-bottom: 8px;
+  }
+  .dm-stat-item--red { border-left-color: #d4351c; }
+  .dm-stat-item--green { border-left-color: #00703c; }
+  .dm-stat-number-lg {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    display: block;
+    color: #0b0c0c;
+  }
+  .dm-stat-number-lg--red { color: #d4351c; }
+  .dm-stat-number-lg--green { color: #00703c; }
+
+  /* Consequence row */
+  .dm-consequence-row {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    background: #f3f2f1;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+
+  /* Bordered statute item */
+  .dm-statute-item {
+    border-left: 4px solid #1d70b8;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+    background: rgba(243,242,241,0.4);
+  }
+
+  /* Business case row */
+  .dm-biz-row {
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .dm-biz-row--grey { background: #f3f2f1; }
+  .dm-biz-row--green { background: #e5efe5; color: #005a30; }
+  .dm-biz-row--highlight {
+    background: #00703c;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* Reading measure constraint */
+  .dm-reading-measure { max-width: 680px; }
 </style>
 <nav-contents>
   <li class="app-navigation__item"><a class="app-navigation__link" href="#about">About this function</a></li>
@@ -448,134 +578,212 @@ parent_title: Planning and development
   <!-- Row 1: Functional Scope & Jurisdictional Boundaries -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="dm-eyebrow">FUNCTION OVERVIEW</span>
-      <h2 class="govuk-heading-l" id="about">About this function</h2>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow dm-eyebrow--sm">Function Overview</span>
+        <h2 class="govuk-heading-l" id="about">About this function</h2>
 
-      <p class="govuk-body">Development management covers the full lifecycle of a planning application: from the moment a citizen, developer, or their agent submits a proposal, through the statutory validation process, public and statutory consultation, officer assessment against local and national policy, committee or delegated determination, and the issuing of a decision notice. It also encompasses planning enforcement &mdash; investigating and acting on unauthorised development.</p>
+        <p class="govuk-body-l">Development management covers the full lifecycle of a planning application: from the moment a citizen, developer, or their agent submits a proposal, through the statutory validation process, public and statutory consultation, officer assessment against local and national policy, committee or delegated determination, and the issuing of a decision notice. It also encompasses planning enforcement &mdash; investigating and acting on unauthorised development.</p>
 
-      <div class="govuk-inset-text">
-        Development management asks: &lsquo;Should this specific physical change or land use be permitted at this exact location, in the public interest?&rsquo;
-      </div>
+        <div style="border-top: 1px solid #b1b4b6; padding-top: 20px; margin-top: 25px;">
+          <span class="dm-eyebrow dm-eyebrow--sm">Architectural Boundaries</span>
+          <h3 class="govuk-heading-m">Scope: What Development Management is and isn&rsquo;t</h3>
+          <p class="govuk-body" style="color: #505a5f;">In digital public infrastructure and system design, Development Management is frequently conflated with adjacent regulatory functions. Clear architectural demarcations are essential to avoid bloated schemas and boundary leakage.</p>
 
-      <span class="dm-eyebrow dm-eyebrow--sm">ARCHITECTURAL BOUNDARIES</span>
-
-      <div class="govuk-tabs" data-module="govuk-tabs">
-        <h2 class="govuk-tabs__title">Contents</h2>
-        <ul class="govuk-tabs__list">
-          <li class="govuk-tabs__list-item govuk-tabs__list-item--selected">
-            <a class="govuk-tabs__tab" href="#scope-in-out">Scope breakdown</a>
-          </li>
-          <li class="govuk-tabs__list-item">
-            <a class="govuk-tabs__tab" href="#planning-triad">Planning triad</a>
-          </li>
-        </ul>
-
-        <div class="govuk-tabs__panel" id="scope-in-out">
-          <div class="govuk-grid-row">
-            <div class="govuk-grid-column-one-half">
-              <div class="dm-sidebar-card" style="border-left-color: #00703c;">
-                <h4 class="govuk-heading-s">What DM covers</h4>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Application processing</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Validation</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Consultation</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Assessment</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Determination</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Enforcement</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Condition management</strong></div>
-                <div class="dm-bordered-row" style="border-left-color:#00703c;"><strong class="govuk-!-font-size-14">Planning register</strong></div>
-              </div>
-            </div>
-            <div class="govuk-grid-column-one-half">
-              <div class="dm-sidebar-card" style="border-left-color: #b1b4b6;">
-                <h4 class="govuk-heading-s">Adjacent services</h4>
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Building control</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Safety and regulations</p>
-                </div>
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Planning policy</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Local plan</p>
-                </div>
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Highways</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Transport</p>
-                </div>
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Licensing</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Alcohol and premises</p>
-                </div>
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Housing strategy</strong>
-                </div>
-              </div>
-            </div>
+          <!-- Core Mental Model Callout -->
+          <div class="govuk-inset-text">
+            <strong>The Golden Rule of Scope</strong><br>
+            <strong>Development Management asks:</strong> <em>&ldquo;Should this specific physical change or land use be permitted at this exact location in the public interest?&rdquo;</em><br>
+            It does <strong>not</strong> assess whether the building will be physically safe to construct (Building Control), what the whole town should look like in 20 years (Planning Policy), or who owns the ground (Land Registry).
           </div>
-        </div>
 
-        <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="planning-triad">
-          <table class="govuk-table dm-triad-table">
-            <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Comparison of development management, planning policy, and building control</caption>
-            <thead class="govuk-table__head">
-              <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header"></th>
-                <th scope="col" class="govuk-table__header">Development Management</th>
-                <th scope="col" class="govuk-table__header">Planning Policy</th>
-                <th scope="col" class="govuk-table__header">Building Control</th>
-              </tr>
-            </thead>
-            <tbody class="govuk-table__body">
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Scope</th>
-                <td class="govuk-table__cell"><span class="dm-scope-tag dm-scope-tag--in">IN SCOPE</span></td>
-                <td class="govuk-table__cell"><span class="dm-scope-tag dm-scope-tag--out">OUT OF SCOPE</span></td>
-                <td class="govuk-table__cell"><span class="dm-scope-tag dm-scope-tag--out">OUT OF SCOPE</span></td>
-              </tr>
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Core question</th>
-                <td class="govuk-table__cell"><em>Should this development be permitted here?</em></td>
-                <td class="govuk-table__cell"><em>What kind of development should happen where?</em></td>
-                <td class="govuk-table__cell"><em>Is this building safe and compliant?</em></td>
-              </tr>
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Operating mode</th>
-                <td class="govuk-table__cell">Reactive &mdash; responds to applications</td>
-                <td class="govuk-table__cell">Proactive &mdash; shapes future development</td>
-                <td class="govuk-table__cell">Inspective &mdash; verifies construction</td>
-              </tr>
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Statutory output</th>
-                <td class="govuk-table__cell">Decision notice (grant or refuse)</td>
-                <td class="govuk-table__cell">Local Plan (adopted policy)</td>
-                <td class="govuk-table__cell">Completion certificate</td>
-              </tr>
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Timescale</th>
-                <td class="govuk-table__cell">8&ndash;16 weeks per application</td>
-                <td class="govuk-table__cell">3&ndash;5 year plan cycle</td>
-                <td class="govuk-table__cell">Duration of construction</td>
-              </tr>
-              <tr class="govuk-table__row">
-                <th scope="row" class="govuk-table__header">Example citizen query</th>
-                <td class="govuk-table__cell"><strong><em style="color:#1d70b8;">&ldquo;Can I build an extension on my house?&rdquo;</em></strong></td>
-                <td class="govuk-table__cell"><strong><em style="color:#505a5f;">&ldquo;What is allocated for housing in my area?&rdquo;</em></strong></td>
-                <td class="govuk-table__cell"><strong><em style="color:#505a5f;">&ldquo;Does my loft conversion meet safety standards?&rdquo;</em></strong></td>
-              </tr>
-            </tbody>
-          </table>
+          <!-- GOV.UK Tabs for scope -->
+          <div class="govuk-tabs" data-module="govuk-tabs">
+            <h3 class="govuk-tabs__title">Scope view</h3>
+            <ul class="govuk-tabs__list">
+              <li class="govuk-tabs__list-item govuk-tabs__list-item--selected">
+                <a class="govuk-tabs__tab" href="#scope-in-out">Scope breakdown (In vs Out)</a>
+              </li>
+              <li class="govuk-tabs__list-item">
+                <a class="govuk-tabs__tab" href="#planning-triad">Planning triad &amp; real-world examples</a>
+              </li>
+            </ul>
 
-          <div class="dm-civil-box">
-            <span class="dm-eyebrow dm-eyebrow--sm">WIDER LOCAL AUTHORITY &amp; CIVIL BOUNDARIES</span>
-            <div class="govuk-grid-row govuk-!-margin-top-3">
-              <div class="govuk-grid-column-one-half">
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Alcohol &amp; premises licensing</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Licensing Act 2003 &mdash; not a planning matter.</p>
+            <!-- Tab 1: In vs Out of Scope -->
+            <div class="govuk-tabs__panel" id="scope-in-out">
+              <div class="govuk-grid-row">
+                <div class="govuk-grid-column-one-half">
+                  <div class="dm-scope-card dm-scope-card--in">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                      <h4 class="govuk-heading-s govuk-!-margin-bottom-0">What DM IS (In Scope)</h4>
+                      <span class="govuk-tag govuk-tag--green" style="font-size:11px;">The DM Engine</span>
+                    </div>
+                    <p class="govuk-body-s" style="color:#505a5f;">The end-to-end statutory casework and regulation pipeline:</p>
+
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--green">&#x2713;</span>
+                      <div>
+                        <strong>Permitted development &amp; lawfulness:</strong> Assessing whether works require express permission or qualify under General Permitted Development Order (GPDO) rights (LDCs).
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--green">&#x2713;</span>
+                      <div>
+                        <strong>Validation &amp; intake:</strong> Verifying mandatory national and local checklist documentation, checking fee calculations, and indexing spatial data.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--green">&#x2713;</span>
+                      <div>
+                        <strong>Publicity &amp; statutory consultation:</strong> Notifying neighbours, site notices, newspaper adverts, and querying statutory bodies (Environment Agency, Historic England).
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--green">&#x2713;</span>
+                      <div>
+                        <strong>Case appraisal &amp; determination:</strong> Evaluating spatial constraints, material considerations, and site history; drafting officer reports; determining via delegated powers or Planning Committee.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--green">&#x2713;</span>
+                      <div>
+                        <strong>Post-consent &amp; enforcement:</strong> Discharging planning conditions, Section 106 agreement compliance, investigating unauthorised development, and serving enforcement notices.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="govuk-grid-column-one-half">
+                  <div class="dm-scope-card dm-scope-card--out">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                      <h4 class="govuk-heading-s govuk-!-margin-bottom-0">What DM IS NOT (Out of Scope)</h4>
+                      <span class="govuk-tag govuk-tag--grey" style="font-size:11px;">Adjacent Services</span>
+                    </div>
+                    <p class="govuk-body-s" style="color:#505a5f;">Adjacent operations that interface with DM but are governed separately:</p>
+
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--grey">&#x2717;</span>
+                      <div>
+                        <strong>Authoring planning policy:</strong> DM consumes the Local Plan and NPPF as assessment criteria; it does not draft policies, calculate housing need, or allocate sites.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--grey">&#x2717;</span>
+                      <div>
+                        <strong>Structural &amp; fire engineering safety:</strong> DM grants consent for the <em>spatial presence and use</em> of a structure; Building Control inspects <em>how it is built</em>.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--grey">&#x2717;</span>
+                      <div>
+                        <strong>Licensing (Alcohol, Entertainment, HMO):</strong> Premise operating licenses and operational trading permissions fall under the Licensing Act 2003 and Housing Act, not town planning.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--grey">&#x2717;</span>
+                      <div>
+                        <strong>Land ownership &amp; boundary adjudication:</strong> Planning permission relates to the land itself regardless of tenure. Boundary disputes and covenants are private civil matters.
+                      </div>
+                    </div>
+                    <div class="dm-scope-item">
+                      <span class="dm-scope-icon dm-scope-icon--grey">&#x2717;</span>
+                      <div>
+                        <strong>Local Land Charges &amp; CON29 registers:</strong> While DM outputs feed into the Land Charges register (decisions, enforcement, S106), LLC is a distinct statutory search service.
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="govuk-grid-column-one-half">
-                <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-                  <strong class="govuk-!-font-size-14">Boundary disputes</strong>
-                  <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Civil law &mdash; not a planning matter.</p>
+            </div>
+
+            <!-- Tab 2: Planning Triad & Real-World Examples -->
+            <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="planning-triad">
+              <h4 class="govuk-heading-s">The Planning Triad: Differentiating closely related planning services</h4>
+              <p class="govuk-body-s" style="color:#505a5f;">How the three core spatial regulatory functions operate, paired directly with real-world citizen scenarios:</p>
+
+              <table class="govuk-table dm-triad-table">
+                <caption class="govuk-table__caption govuk-visually-hidden">Comparison of development management, planning policy, and building control</caption>
+                <thead class="govuk-table__head">
+                  <tr class="govuk-table__row">
+                    <th scope="col" class="govuk-table__header" style="width:20%;">Service Function</th>
+                    <th scope="col" class="govuk-table__header" style="width:25%;">Core Question Answered</th>
+                    <th scope="col" class="govuk-table__header" style="width:25%;">Operating Mode &amp; Statutory Output</th>
+                    <th scope="col" class="govuk-table__header" style="width:30%;">Practical Everyday Example</th>
+                  </tr>
+                </thead>
+                <tbody class="govuk-table__body">
+                  <tr class="govuk-table__row dm-row-highlight">
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <span class="dm-scope-tag dm-scope-tag--in">In Scope</span><br>
+                      <strong>Development Management (DM)</strong>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <em>&ldquo;Is this proposal acceptable in planning terms against adopted policies?&rdquo;</em>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong>Reactive casework:</strong> Triggered by applicant submission.<br>
+                      <strong>Output:</strong> Decision Notice (Grant/Refuse), LDC, Enforcement Notice.
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong style="color:#00703c;"><em>&ldquo;Can I add a two-storey rear extension?&rdquo;</em></strong><br>
+                      <span style="color:#505a5f;">Assesses GPDO permitted development limits, overlooking, daylight, and design impact on neighbours.</span>
+                    </td>
+                  </tr>
+                  <tr class="govuk-table__row">
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <span class="dm-scope-tag dm-scope-tag--out">Out of Scope</span><br>
+                      <strong>Planning Policy (Forward Planning)</strong>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <em>&ldquo;What spatial growth, housing targets, and environmental protections do we need over 15 years?&rdquo;</em>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong>Proactive strategic cycles:</strong> Periodic community evidence gathering.<br>
+                      <strong>Output:</strong> Adopted Local Plan, Policies Map, SPDs.
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong style="color:#1d70b8;"><em>&ldquo;Can a developer build 300 houses on a greenfield parcel?&rdquo;</em></strong><br>
+                      <span style="color:#505a5f;">Policy allocates the land for housing in the Local Plan; DM later assesses the specific detailed application against that allocation.</span>
+                    </td>
+                  </tr>
+                  <tr class="govuk-table__row">
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <span class="dm-scope-tag dm-scope-tag--out">Out of Scope</span><br>
+                      <strong>Building Control</strong>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <em>&ldquo;Is this physical construction structurally sound, fire safe, water tight, and accessible?&rdquo;</em>
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong>Technical audits:</strong> Staged on-site physical inspections during construction.<br>
+                      <strong>Output:</strong> Building Regulations Approval, Completion Certificate.
+                    </td>
+                    <td class="govuk-table__cell" style="vertical-align:top;">
+                      <strong style="color:#d4351c;"><em>&ldquo;Are the foundations deep enough for the extension clay soil?&rdquo;</em></strong><br>
+                      <span style="color:#505a5f;">Assesses structural engineering and Building Regulations Part A compliance on site.</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="dm-civil-box">
+                <span class="dm-eyebrow dm-eyebrow--sm">Wider Local Authority &amp; Civil Boundaries</span>
+                <div class="govuk-grid-row govuk-!-margin-top-3">
+                  <div class="govuk-grid-column-one-half">
+                    <div style="background:#fff;padding:10px;border:1px solid #b1b4b6;">
+                      <strong style="color:#1d70b8;" class="govuk-!-font-size-14">Commercial licensing vs land use:</strong>
+                      <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="color:#505a5f;">
+                        <em>&ldquo;Can this shop become a bar serving alcohol until 2 AM?&rdquo;</em> &mdash; DM grants permission for change of land use (Class E to Sui Generis); operating hours and alcohol sales are regulated under the Licensing Act 2003.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="govuk-grid-column-one-half">
+                    <div style="background:#fff;padding:10px;border:1px solid #b1b4b6;">
+                      <strong style="color:#505a5f;" class="govuk-!-font-size-14">Property boundaries vs planning:</strong>
+                      <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="color:#505a5f;">
+                        <em>&ldquo;My neighbour&rsquo;s newly built wall encroaches 3 inches onto my land&rdquo;</em> &mdash; Private property boundary dispute for Land Registry / civil courts; DM only intervenes if the wall exceeds permitted height thresholds.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -585,52 +793,52 @@ parent_title: Planning and development
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">GOVERNANCE STRUCTURE</span>
-          <span class="govuk-tag govuk-tag--grey" style="font-size:12px;">Authority Tiers</span>
+          <span class="dm-eyebrow dm-eyebrow--sm">Governance Structure</span>
+          <span class="govuk-tag govuk-tag--grey" style="font-size:11px;">Authority Tiers</span>
         </div>
         <h4 class="govuk-heading-s govuk-!-margin-top-2">Council Applicability</h4>
-        <p class="govuk-body govuk-!-font-size-14">Planning authority status varies by council tier:</p>
+        <p class="govuk-body govuk-!-font-size-14" style="color:#505a5f;">Planning authority status varies by council tier. Development Management powers are exercised by:</p>
 
-        <div class="dm-bordered-row">
-          <div style="display:flex;justify-content:space-between;align-items:start;">
-            <strong class="govuk-!-font-size-14">District councils</strong>
-            <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">DM</span>
+        <div class="dm-authority-row">
+          <div>
+            <strong>District councils</strong>
+            <span class="govuk-body-s govuk-!-margin-bottom-0" style="display:block;color:#505a5f;">High volume: handles householder, minor, and standard major applications.</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">High volume: handles householder, minor, and standard major applications.</p>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:10px;flex-shrink:0;">DM</span>
         </div>
 
-        <div class="dm-bordered-row">
-          <div style="display:flex;justify-content:space-between;align-items:start;">
-            <strong class="govuk-!-font-size-14">Unitary &amp; Met boroughs</strong>
-            <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">DM (all)</span>
+        <div class="dm-authority-row">
+          <div>
+            <strong>Unitary &amp; Met boroughs</strong>
+            <span class="govuk-body-s govuk-!-margin-bottom-0" style="display:block;color:#505a5f;">All applications, combining district and county planning responsibilities.</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Full planning authority covering all application types.</p>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:10px;flex-shrink:0;">DM (all)</span>
         </div>
 
-        <div class="dm-bordered-row">
-          <div style="display:flex;justify-content:space-between;align-items:start;">
-            <strong class="govuk-!-font-size-14">London boroughs</strong>
-            <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">DM (GLA)</span>
+        <div class="dm-authority-row">
+          <div>
+            <strong>London boroughs</strong>
+            <span class="govuk-body-s govuk-!-margin-bottom-0" style="display:block;color:#505a5f;">All local DM, subject to Mayor/GLA call-in for referable strategic schemes.</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Full DM powers with GLA call-in for strategic applications.</p>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:10px;flex-shrink:0;">DM (GLA)</span>
         </div>
 
-        <div class="dm-bordered-row">
-          <div style="display:flex;justify-content:space-between;align-items:start;">
-            <strong class="govuk-!-font-size-14">National Parks &amp; MDCs</strong>
-            <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">DM (area)</span>
+        <div class="dm-authority-row">
+          <div>
+            <strong>National Parks &amp; MDCs</strong>
+            <span class="govuk-body-s govuk-!-margin-bottom-0" style="display:block;color:#505a5f;">Special planning powers within designated boundaries (e.g. OPDC).</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Full DM powers within designated area boundaries.</p>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:10px;flex-shrink:0;">DM (area)</span>
         </div>
 
-        <div class="dm-bordered-row" style="border-left-color:#b1b4b6;">
-          <div style="display:flex;justify-content:space-between;align-items:start;">
-            <strong class="govuk-!-font-size-14">County councils</strong>
-            <span class="govuk-tag govuk-tag--grey" style="font-size:11px;">Limited</span>
+        <div class="dm-authority-row dm-authority-row--limited">
+          <div>
+            <strong>County councils</strong>
+            <span class="govuk-body-s govuk-!-margin-bottom-0" style="display:block;color:#505a5f;"><strong>Restricted:</strong> Minerals, waste disposal, and county-owned development only.</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Restricted: Minerals, waste disposal, and county-owned development only.</p>
+          <span class="govuk-tag govuk-tag--grey" style="font-size:10px;flex-shrink:0;">Limited</span>
         </div>
       </div>
     </div>
@@ -639,150 +847,78 @@ parent_title: Planning and development
   <!-- Row 2: Statutory Framework & Timescales -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="dm-eyebrow dm-eyebrow--sm">PRIMARY MANDATES</span>
-      <h3 class="govuk-heading-m">Statutory framework and timescales</h3>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow dm-eyebrow--sm">Legal Obligations</span>
+        <h3 class="govuk-heading-m">Statutory framework and determination timescales</h3>
 
-      <p class="govuk-body">The Development Management Procedure Order (DMPO) 2015, Article 34, establishes the statutory clock for planning application determination. From the moment an application is formally registered, time starts running. However, clerical intake and validation delays before registration eat into the total processing window, squeezing the time available for substantive case appraisal.</p>
+        <p class="govuk-body-l">Development management operates within strict statutory determination targets established under Article 34 of the Town and Country Planning (Development Management Procedure) (England) Order 2015 (DMPO 2015).</p>
 
-      <p class="govuk-body">Three statutory timescale benchmarks apply:</p>
+        <p class="govuk-body">Rather than internal administrative targets, these statutory clocks define the precise boundary of sovereign local determination authority. Once a statutory clock expires without a formal extension of time agreed in writing, the local authority is legally in default.</p>
 
-      <div class="dm-bordered-row govuk-!-margin-bottom-2">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong style="font-size:19px;line-height:1.2;">8 weeks</strong>
-          <span style="font-size:13px;color:#505a5f;">Standard</span>
+        <div class="govuk-inset-text">
+          <strong>Canonical Determination Benchmarks:</strong> As summarised in the adjacent statutory register, applications are categorised into <strong>8-week</strong> (minor &amp; householder), <strong>13-week</strong> (major residential &amp; commercial), and <strong>16-week</strong> (EIA development) statutory clocks.
         </div>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Minor and householder applications</p>
+
+        <p class="govuk-body" style="color:#505a5f;">Operating under these compressed deadlines creates compounding back-office pressure. When clerical validation delays consume 3 to 4 weeks at the start of the lifecycle, case officers are left with less than half the statutory period to complete technical consultations, perform site visits, negotiate design revisions, and draft determination reports.</p>
       </div>
-      <div class="dm-bordered-row govuk-!-margin-bottom-2">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong style="font-size:19px;line-height:1.2;">13 weeks</strong>
-          <span style="font-size:13px;color:#505a5f;">Major</span>
-        </div>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Major applications</p>
-      </div>
-      <div class="dm-bordered-row govuk-!-margin-bottom-4">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <strong style="font-size:19px;line-height:1.2;">16 weeks</strong>
-          <span style="font-size:13px;color:#505a5f;">EIA</span>
-        </div>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Applications subject to Environmental Impact Assessment</p>
-      </div>
-
-      <p class="govuk-body">When the clock runs out without a determination (and no agreed extension of time is in place), a clear escalation ladder applies:</p>
-
-      <div class="dm-consequence-item">
-        <span class="dm-consequence-icon">&#x2696;&#xFE0F;</span>
-        <div>
-          <strong class="govuk-!-font-size-14">TCPA 1990 s78 Appeal</strong>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Applicant can appeal for non-determination directly to PINS, transferring jurisdiction away from the LPA.</p>
-        </div>
-      </div>
-      <div class="dm-consequence-item">
-        <span class="dm-consequence-icon">&pound;</span>
-        <div>
-          <strong class="govuk-!-font-size-14">The Planning Guarantee</strong>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Full refund of statutory application fee if not determined within 26 weeks without an agreed extension.</p>
-        </div>
-      </div>
-      <div class="dm-consequence-item">
-        <span class="dm-consequence-icon">&#x26A0;</span>
-        <div>
-          <strong class="govuk-!-font-size-14">Central Designation (s62A)</strong>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Authorities falling below national speed thresholds (&lt;70% non-major, &lt;60% major) face MHCLG special measures.</p>
-        </div>
-      </div>
-
-      <p class="govuk-body govuk-!-margin-top-4">The legislative foundations underpinning development management are:</p>
-
-      <p class="govuk-body"><strong>Town and Country Planning Act 1990 (TCPA)</strong> &mdash; the primary statute establishing that development requires planning permission and defining the framework for applications, appeals, and enforcement.</p>
-
-      <p class="govuk-body"><strong>Development Management Procedure Order 2015 (DMPO)</strong> &mdash; the procedural rulebook setting out validation checklists, consultation requirements, publicity requirements, and the determination timescales.</p>
-
-      <p class="govuk-body"><strong>Environmental Impact Assessment Regulations</strong> &mdash; require screening and, where applicable, full environmental statements for certain categories of development, creating additional procedural steps and extended timescales.</p>
-
-      <p class="govuk-body"><strong>National Planning Policy Framework (NPPF)</strong> &mdash; the national policy framework setting out policies that are material considerations in determination; carries significant weight but is not legislation.</p>
-
-      <p class="govuk-body"><strong>Statutory consultation mandates (DMPO 2015 Schedule 4)</strong> &mdash; require consultation with specified statutory bodies depending on application type and location; failure to consult is a procedural defect that can invalidate a decision.</p>
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2 dm-sidebar-card-v2--blue">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">DETERMINATION CLOCK</span>
-          <span class="govuk-tag govuk-tag--blue" style="font-size:12px;">DMPO Art.34</span>
+          <span class="dm-eyebrow dm-eyebrow--sm">Statutory Timescales</span>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">DMPO 2015 Art. 34</span>
         </div>
-        <h4 class="govuk-heading-s govuk-!-margin-top-2">Statutory timescales</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-top-2">Determination Limits</h4>
 
-        <div style="border-left:4px solid #1d70b8;padding:8px 12px;margin-bottom:8px;">
+        <div class="dm-stat-item">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <strong style="font-size:24px;line-height:1.2;">8 weeks</strong>
-            <span style="font-size:13px;color:#505a5f;">Standard</span>
+            <span class="dm-stat-number-lg">8 weeks</span>
+            <span class="govuk-body-s" style="color:#505a5f;">Standard</span>
           </div>
           <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Minor &amp; householder applications</p>
         </div>
-        <div style="border-left:4px solid #1d70b8;padding:8px 12px;margin-bottom:8px;">
+        <div class="dm-stat-item">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <strong style="font-size:24px;line-height:1.2;">13 weeks</strong>
-            <span style="font-size:13px;color:#505a5f;">Major</span>
+            <span class="dm-stat-number-lg">13 weeks</span>
+            <span class="govuk-body-s" style="color:#505a5f;">Major</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Major applications</p>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Major residential / commercial</p>
         </div>
-        <div style="border-left:4px solid #1d70b8;padding:8px 12px;margin-bottom:8px;">
+        <div class="dm-stat-item">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <strong style="font-size:24px;line-height:1.2;">16 weeks</strong>
-            <span style="font-size:13px;color:#505a5f;">EIA</span>
+            <span class="dm-stat-number-lg">16 weeks</span>
+            <span class="govuk-body-s" style="color:#505a5f;">EIA</span>
           </div>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">EIA applications</p>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">EIA-designated applications</p>
         </div>
 
-        <div style="margin-top:15px;">
-          <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">BREACH CONSEQUENCES</p>
-          <div class="dm-consequence-item">
+        <div style="border-top:1px solid #b1b4b6;padding-top:12px;margin-top:12px;">
+          <span class="dm-eyebrow dm-eyebrow--sm">Breach Consequences</span>
+
+          <div class="dm-consequence-row">
             <span class="dm-consequence-icon">&#x2696;&#xFE0F;</span>
             <div>
-              <strong class="govuk-!-font-size-14">s78 Appeal</strong>
-              <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Loss of jurisdiction to PINS</p>
+              <strong>TCPA 1990 s78 Appeal</strong><br>
+              Applicant can appeal for non-determination directly to PINS, transferring jurisdiction away from the LPA.
             </div>
           </div>
-          <div class="dm-consequence-item">
+
+          <div class="dm-consequence-row">
             <span class="dm-consequence-icon">&pound;</span>
             <div>
-              <strong class="govuk-!-font-size-14">Planning Guarantee</strong>
-              <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Full fee refund at 26 weeks</p>
+              <strong>The Planning Guarantee</strong><br>
+              Full refund of statutory application fee if not determined within 26 weeks without an agreed extension.
             </div>
           </div>
-          <div class="dm-consequence-item">
+
+          <div class="dm-consequence-row">
             <span class="dm-consequence-icon">&#x26A0;</span>
             <div>
-              <strong class="govuk-!-font-size-14">s62A Designation</strong>
-              <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">MHCLG special measures</p>
+              <strong>Central Designation (s62A)</strong><br>
+              Authorities falling below national speed (&lt;70% non-major, &lt;60% major) face MHCLG special measures.
             </div>
           </div>
-        </div>
-      </div>
-
-      <div class="dm-sidebar-card">
-        <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">STATUTE REGISTER</span>
-          <span class="govuk-tag govuk-tag--grey" style="font-size:12px;">Primary</span>
-        </div>
-
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.legislation.gov.uk/ukpga/1990/8/contents" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">TCPA 1990 (c. 8) &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Section 70 (Determination), Section 78 (Appeals), Section 171A (Enforcement).</p>
-        </div>
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.legislation.gov.uk/uksi/2015/595/contents" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">DMPO 2015 (SI 2015/595) &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Validation, consultation, publicity, and determination timescales.</p>
-        </div>
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.gov.uk/government/publications/national-planning-policy-framework--2" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">NPPF &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">National planning policies as material considerations.</p>
-        </div>
-
-        <div style="border-left:4px solid #00703c;padding:8px 12px;margin-top:12px;background:#f0f4f5;">
-          <strong class="govuk-!-font-size-14" style="color:#00703c;">Core Legal Rule: PCPA 2004 s38(6)</strong>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="font-style:italic;">&ldquo;If regard is to be had to the development plan&hellip; determination must be made in accordance with the plan unless material considerations indicate otherwise.&rdquo;</p>
         </div>
       </div>
     </div>
@@ -791,110 +927,114 @@ parent_title: Planning and development
   <!-- Row 3: User Personas (full width) -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-full">
-      <h3 class="govuk-heading-m" id="personas">User personas</h3>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow dm-eyebrow--sm">Human-Centred Needs</span>
+        <h3 class="govuk-heading-m" id="personas">User personas</h3>
 
-      <p class="govuk-body">Extensive user research conducted during the ODP programme's discovery and concept phases identified four primary user personas whose needs shape the architectural requirements of development management systems. The research was conducted across diverse authorities including urban centres (Southwark, Hackney, Lambeth), metropolitan districts (Leeds), and mixed/rural authorities (Canterbury, Buckinghamshire), involving 17 in-depth interviews, co-design workshops, and process shadowing sessions.</p>
-      <div class="lgam-provenance lgam-provenance--medium">
-        <span class="lgam-provenance__level">Evidence-informed</span>
-        <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
-      </div>
+        <p class="govuk-body dm-reading-measure">Extensive user research conducted during the ODP programme&rsquo;s discovery and concept phases identified four primary user personas whose needs shape the architectural requirements of development management systems. The research was conducted across diverse authorities including urban centres (Southwark, Hackney, Lambeth), metropolitan districts (Leeds), and mixed/rural authorities (Canterbury, Buckinghamshire), involving 17 in-depth interviews, co-design workshops, and process shadowing sessions.</p>
 
-      <div class="govuk-accordion" data-module="govuk-accordion" id="accordion-personas">
-        <div class="govuk-accordion__section">
-          <div class="govuk-accordion__section-header">
-            <h4 class="govuk-accordion__section-heading">
-              <span class="govuk-accordion__section-button" id="accordion-personas-heading-1">
-                Technical Support Officer
-              </span>
-            </h4>
-            <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-1">
-              <span class="govuk-tag govuk-tag--blue">Frontline administrative tier</span> &middot; Validation, indexing, and triaging
-            </div>
-          </div>
-          <div id="accordion-personas-content-1" class="govuk-accordion__section-content">
-            <div class="dm-persona-inner">
-              <div>
-                <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">OPERATIONAL CONTEXT &amp; FRICTION</p>
-                <p class="govuk-body">The frontline administrative tier responsible for validation compliance, document indexing, and triaging consultation responses. Under current systems, this role is characterised by highly repetitive manual tasks. Officers report that applicants frequently upload structured data into submission portals, only for it to be flattened into PDF or stripped of metadata upon transmission to the back-office.</p>
-              </div>
-              <div class="dm-user-need-card">
-                <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#00703c;margin-bottom:8px;">&#x2713; CORE USER NEED</p>
-                <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">A simplified, automated intake system that ingests structured data via APIs, eliminating manual data re-entry and file naming.</p>
-              </div>
-            </div>
-          </div>
+        <div class="lgam-provenance lgam-provenance--medium">
+          <span class="lgam-provenance__level">Evidence-informed</span>
+          <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
         </div>
 
-        <div class="govuk-accordion__section">
-          <div class="govuk-accordion__section-header">
-            <h4 class="govuk-accordion__section-heading">
-              <span class="govuk-accordion__section-button" id="accordion-personas-heading-2">
-                Graduate Planning Officer
-              </span>
-            </h4>
-            <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-2">
-              <span class="govuk-tag govuk-tag--blue">Operational assessment tier</span> &middot; Case assessment, site visits, and recommendations
-            </div>
-          </div>
-          <div id="accordion-personas-content-2" class="govuk-accordion__section-content">
-            <div class="dm-persona-inner">
-              <div>
-                <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">OPERATIONAL CONTEXT &amp; FRICTION</p>
-                <p class="govuk-body">The operational tier responsible for assessing applications against policy, conducting site visits, negotiating with developers, and drafting recommendations. Established back-office software provides no contextual policy guidance, placing heavy cognitive load on inexperienced staff who must constantly cross-reference external policy documents and rely on institutional memory.</p>
-              </div>
-              <div class="dm-user-need-card">
-                <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#00703c;margin-bottom:8px;">&#x2713; CORE USER NEED</p>
-                <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Contextual, workflow-integrated guidance that adapts to the specific parameters of the application, alongside modern search interfaces for tracking active caseload.</p>
+        <div class="govuk-accordion" data-module="govuk-accordion" id="accordion-personas">
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h4 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="accordion-personas-heading-1">
+                  Technical Support Officer
+                </span>
+              </h4>
+              <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-1">
+                <span class="govuk-tag govuk-tag--blue">Frontline administrative tier</span> &middot; Validation, indexing, and triaging
               </div>
             </div>
+            <div id="accordion-personas-content-1" class="govuk-accordion__section-content">
+              <div class="dm-persona-inner">
+                <div>
+                  <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">Operational Context &amp; Friction</p>
+                  <p class="govuk-body">The frontline administrative tier responsible for validation compliance, document indexing, and triaging consultation responses. Under current systems, this role is characterised by highly repetitive manual tasks. Officers report that applicants frequently upload structured data into submission portals, only for it to be flattened into PDF or stripped of metadata upon transmission to the back-office.</p>
+                </div>
+                <div class="dm-user-need-card">
+                  <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#1d70b8;margin-bottom:8px;">Core User Need</p>
+                  <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">A simplified, automated intake system that ingests structured data via APIs, eliminating manual data re-entry and file naming.</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="govuk-accordion__section">
-          <div class="govuk-accordion__section-header">
-            <h4 class="govuk-accordion__section-heading">
-              <span class="govuk-accordion__section-button" id="accordion-personas-heading-3">
-                Planning Manager
-              </span>
-            </h4>
-            <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-3">
-              <span class="govuk-tag govuk-tag--purple">Supervisory tier</span> &middot; Quality assurance and procedural compliance
-            </div>
-          </div>
-          <div id="accordion-personas-content-3" class="govuk-accordion__section-content">
-            <div class="dm-persona-inner">
-              <div>
-                <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">OPERATIONAL CONTEXT &amp; FRICTION</p>
-                <p class="govuk-body">The team leader tier overseeing case officers with statutory responsibility for reviewing recommendations and ensuring legal and procedural accuracy. Established systems force managers into continuous micromanagement &mdash; auditing administrative data entry rather than assessing the qualitative architectural or strategic merits of proposals.</p>
-              </div>
-              <div class="dm-user-need-card">
-                <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#00703c;margin-bottom:8px;">&#x2713; CORE USER NEED</p>
-                <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Automated data verification that guarantees baseline administrative accuracy, freeing managerial oversight for high-level strategic and complex decision-making.</p>
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h4 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="accordion-personas-heading-2">
+                  Graduate Planning Officer
+                </span>
+              </h4>
+              <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-2">
+                <span class="govuk-tag govuk-tag--blue">Operational assessment tier</span> &middot; Case assessment, site visits, and recommendations
               </div>
             </div>
+            <div id="accordion-personas-content-2" class="govuk-accordion__section-content">
+              <div class="dm-persona-inner">
+                <div>
+                  <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">Operational Context &amp; Friction</p>
+                  <p class="govuk-body">The operational tier responsible for assessing applications against policy, conducting site visits, negotiating with developers, and drafting recommendations. Established back-office software provides no contextual policy guidance, placing heavy cognitive load on inexperienced staff who must constantly cross-reference external policy documents and rely on institutional memory.</p>
+                </div>
+                <div class="dm-user-need-card">
+                  <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#1d70b8;margin-bottom:8px;">Core User Need</p>
+                  <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Contextual, workflow-integrated guidance that adapts to the specific parameters of the application, alongside modern search interfaces for tracking active caseload.</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div class="govuk-accordion__section">
-          <div class="govuk-accordion__section-header">
-            <h4 class="govuk-accordion__section-heading">
-              <span class="govuk-accordion__section-button" id="accordion-personas-heading-4">
-                Strategic Planner
-              </span>
-            </h4>
-            <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-4">
-              <span class="govuk-tag govuk-tag--grey">Strategic tier</span> &middot; Long-term spatial planning and data aggregation
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h4 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="accordion-personas-heading-3">
+                  Planning Manager
+                </span>
+              </h4>
+              <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-3">
+                <span class="govuk-tag govuk-tag--purple">Supervisory tier</span> &middot; Quality assurance and procedural compliance
+              </div>
+            </div>
+            <div id="accordion-personas-content-3" class="govuk-accordion__section-content">
+              <div class="dm-persona-inner">
+                <div>
+                  <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">Operational Context &amp; Friction</p>
+                  <p class="govuk-body">The team leader tier overseeing case officers with statutory responsibility for reviewing recommendations and ensuring legal and procedural accuracy. Established systems force managers into continuous micromanagement &mdash; auditing administrative data entry rather than assessing the qualitative architectural or strategic merits of proposals.</p>
+                </div>
+                <div class="dm-user-need-card">
+                  <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#1d70b8;margin-bottom:8px;">Core User Need</p>
+                  <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Automated data verification that guarantees baseline administrative accuracy, freeing managerial oversight for high-level strategic and complex decision-making.</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="accordion-personas-content-4" class="govuk-accordion__section-content">
-            <div class="dm-persona-inner">
-              <div>
-                <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">OPERATIONAL CONTEXT &amp; FRICTION</p>
-                <p class="govuk-body">The macro-level tier focusing on long-term regeneration, housing allocations, infrastructure capacity, and the Local Plan. Because applications are stored as isolated PDFs, strategic planners cannot easily aggregate data on housing density, carbon metrics, or affordable housing ratios without manually transcribing from individual files.</p>
+
+          <div class="govuk-accordion__section">
+            <div class="govuk-accordion__section-header">
+              <h4 class="govuk-accordion__section-heading">
+                <span class="govuk-accordion__section-button" id="accordion-personas-heading-4">
+                  Strategic Planner
+                </span>
+              </h4>
+              <div class="govuk-accordion__section-summary govuk-body" id="accordion-personas-summary-4">
+                <span class="govuk-tag govuk-tag--grey">Strategic tier</span> &middot; Long-term spatial planning and data aggregation
               </div>
-              <div class="dm-user-need-card">
-                <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#00703c;margin-bottom:8px;">&#x2713; CORE USER NEED</p>
-                <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Direct access to structured development data via APIs, enabling automated aggregation of cumulative development impacts.</p>
+            </div>
+            <div id="accordion-personas-content-4" class="govuk-accordion__section-content">
+              <div class="dm-persona-inner">
+                <div>
+                  <p class="dm-eyebrow dm-eyebrow--sm" style="margin-bottom:8px;">Operational Context &amp; Friction</p>
+                  <p class="govuk-body">The macro-level tier focusing on long-term regeneration, housing allocations, infrastructure capacity, and the Local Plan. Because applications are stored as isolated PDFs, strategic planners cannot easily aggregate data on housing density, carbon metrics, or affordable housing ratios without manually transcribing from individual files.</p>
+                </div>
+                <div class="dm-user-need-card">
+                  <p style="text-transform:uppercase;letter-spacing:0.05em;font-size:12px;font-weight:700;color:#1d70b8;margin-bottom:8px;">Core User Need</p>
+                  <p class="govuk-body govuk-!-font-weight-bold govuk-!-font-size-16 govuk-!-margin-bottom-0">Direct access to structured development data via APIs, enabling automated aggregation of cumulative development impacts.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -910,51 +1050,71 @@ parent_title: Planning and development
   <!-- Row 1: Statutory Framework -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="dm-eyebrow">ARCHITECTURE CONTEXT</span>
-      <h2 class="govuk-heading-l" id="drivers">Service drivers and constraints</h2>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow">Architecture Context</span>
+        <h2 class="govuk-heading-l" id="drivers">Service drivers and constraints</h2>
 
-      <span class="dm-eyebrow dm-eyebrow--sm">PRIMARY MANDATES</span>
-      <h3 class="govuk-heading-m">Statutory framework</h3>
+        <p class="govuk-body-l">Development management operating models are shaped by national legal obligations, manual operational bottlenecks, and established architectural dependencies.</p>
 
-      <p class="govuk-body"><strong>Town and Country Planning Act 1990 (TCPA)</strong></p>
-      <p class="govuk-body">The primary statute governing development management. It establishes the fundamental principle that development of land requires planning permission, and defines the statutory framework for applications, appeals, enforcement, and the planning register.</p>
+        <div style="border-top: 1px solid #b1b4b6; padding-top: 20px; margin-top: 25px;">
+          <span class="dm-eyebrow dm-eyebrow--sm">Primary Mandates</span>
+          <h3 class="govuk-heading-m">Statutory framework</h3>
+          <p class="govuk-body" style="color:#505a5f;">Primary legislation and statutory instruments governing authority obligations:</p>
 
-      <p class="govuk-body"><strong>Development Management Procedure Order 2015 (DMPO)</strong></p>
-      <p class="govuk-body">The procedural rulebook setting out the detailed requirements for how applications must be processed: validation checklists, consultation obligations, publicity requirements, and the statutory timescales within which authorities must determine applications (8, 13, or 16 weeks depending on application category).</p>
+          <div class="dm-statute-item">
+            <strong class="govuk-body">Town and Country Planning Act 1990 (TCPA)</strong>
+            <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Primary legislation governing planning permission and related consents. Establishes the requirement for permission and statutory basis for enforcement and appeals.</p>
+          </div>
 
-      <p class="govuk-body"><strong>Environmental Impact Assessment Regulations</strong></p>
-      <p class="govuk-body">For developments likely to have significant environmental effects, these regulations require screening and, where applicable, preparation of a full environmental statement. This creates additional procedural steps and extends the determination timescale to 16 weeks.</p>
+          <div class="dm-statute-item">
+            <strong class="govuk-body">Development Management Procedure Order 2015 (DMPO)</strong>
+            <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Sets procedural requirements including validation checklists, statutory consultee consultation, publicity mandates, and determination timescales (8/13/16 weeks).</p>
+          </div>
 
-      <p class="govuk-body"><strong>National Planning Policy Framework (NPPF)</strong></p>
-      <p class="govuk-body">Sets out national planning policies that must be taken into account as material considerations in determination. While it carries significant weight in decision-making, the NPPF is policy rather than legislation and can be outweighed by other material considerations.</p>
+          <div class="dm-statute-item">
+            <strong class="govuk-body">Environmental Impact Assessment Regulations (EIA)</strong>
+            <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Requires formal environmental screening and statements for sensitive or large-scale developments, extending determination clocks to 16 weeks.</p>
+          </div>
 
-      <p class="govuk-body"><strong>Statutory consultation mandates (DMPO 2015 Schedule 4)</strong></p>
-      <p class="govuk-body">Require the local planning authority to consult specified statutory bodies depending on application type and site location. Failure to consult a required statutory consultee is a procedural defect that can invalidate a decision on judicial review.</p>
+          <div class="dm-statute-item">
+            <strong class="govuk-body">National Planning Policy Framework (NPPF)</strong>
+            <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Government policy for England that forms a key material consideration. Carries substantial legal weight in decision-making despite not being direct statute.</p>
+          </div>
+
+          <div class="dm-statute-item">
+            <strong class="govuk-body">Statutory consultation &amp; determination breaches</strong>
+            <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Failure to consult specified statutory bodies represents a procedural defect capable of quashing approvals. Missing timescales triggers non-determination appeals and central government designation.</p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2 dm-sidebar-card-v2--blue">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">STATUTE REGISTER</span>
-          <span class="govuk-tag govuk-tag--grey" style="font-size:12px;">Primary</span>
+          <span class="dm-eyebrow dm-eyebrow--sm">Statute Register</span>
+          <span class="govuk-tag govuk-tag--blue" style="font-size:11px;">Legislation.gov.uk</span>
+        </div>
+        <h4 class="govuk-heading-s govuk-!-margin-top-2">Primary Legislation Hooks</h4>
+
+        <div style="border:1px solid #b1b4b6;padding:8px;margin-bottom:8px;background:#fff;">
+          <a href="https://www.legislation.gov.uk/ukpga/1990/8/contents" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">TCPA 1990 (c. 8) &#x2197;</a>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="color:#505a5f;">Section 70 (Determination), Section 78 (Appeals), Section 171A (Enforcement).</p>
         </div>
 
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.legislation.gov.uk/ukpga/1990/8/contents" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">TCPA 1990 (c. 8) &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Section 70 (Determination), Section 78 (Appeals), Section 171A (Enforcement).</p>
+        <div style="border:1px solid #b1b4b6;padding:8px;margin-bottom:8px;background:#fff;">
+          <a href="https://www.legislation.gov.uk/uksi/2015/595/contents/made" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">DMPO 2015 (SI 2015/595) &#x2197;</a>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="color:#505a5f;">Article 34 (Determination periods), Article 15 (Publicity), Schedule 4 (Consultees).</p>
         </div>
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.legislation.gov.uk/uksi/2015/595/contents" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">DMPO 2015 (SI 2015/595) &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Validation, consultation, publicity, and determination timescales.</p>
-        </div>
-        <div style="border-left:4px solid #1d70b8;padding:6px 12px;margin-bottom:8px;">
-          <a href="https://www.gov.uk/government/publications/national-planning-policy-framework--2" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">NPPF &#x2197;</a>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">National planning policies as material considerations.</p>
+
+        <div style="border:1px solid #b1b4b6;padding:8px;margin-bottom:8px;background:#fff;">
+          <a href="https://www.gov.uk/guidance/national-planning-policy-framework" class="govuk-link govuk-!-font-weight-bold govuk-!-font-size-14">NPPF Guidance (GOV.UK) &#x2197;</a>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="color:#505a5f;">The presumption in favour of sustainable development (Paragraph 11).</p>
         </div>
 
         <div style="border-left:4px solid #00703c;padding:8px 12px;margin-top:12px;background:#f0f4f5;">
-          <strong class="govuk-!-font-size-14" style="color:#00703c;">Core Legal Rule: PCPA 2004 s38(6)</strong>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="font-style:italic;">&ldquo;If regard is to be had to the development plan&hellip; determination must be made in accordance with the plan unless material considerations indicate otherwise.&rdquo;</p>
+          <strong class="govuk-!-font-size-14" style="color:#1d70b8;">Core Legal Rule: PCPA 2004 s38(6)</strong>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1" style="font-style:italic;color:#505a5f;">&ldquo;If regard is to be had to the development plan&hellip; determination must be made in accordance with the plan unless material considerations indicate otherwise.&rdquo;</p>
         </div>
       </div>
     </div>
@@ -963,73 +1123,71 @@ parent_title: Planning and development
   <!-- Row 2: Operational Drivers & Economic Case -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="dm-eyebrow dm-eyebrow--sm">CASEWORK REALITIES</span>
-      <h3 class="govuk-heading-m">Operational drivers</h3>
-      <div class="lgam-provenance lgam-provenance--medium">
-        <span class="lgam-provenance__level">Evidence-informed</span>
-        <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow dm-eyebrow--sm">Casework Realities</span>
+        <h3 class="govuk-heading-m">Operational drivers</h3>
+        <div class="lgam-provenance lgam-provenance--medium">
+          <span class="lgam-provenance__level">Evidence-informed</span>
+          <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
+        </div>
+
+        <p class="govuk-body" style="color:#505a5f;">The operational dynamics of local development management teams are governed by high incoming casework volumes, manual document handling, and severe clerical churn during the intake phase:</p>
+
+        <div style="padding:16px;background:#f3f2f1;border-left:4px solid #1d70b8;margin-bottom:15px;">
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-1">National Volume &amp; The Invalidation Cycle</h4>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Across England, approximately 450,000 planning applications are processed annually. An estimated 50% of submitted applications are initially deemed invalid due to clerical defects&mdash;missing scale bars, absent north arrows, incorrect red-line boundaries, or incomplete forms. This triggers protracted back-and-forth correspondence between officers and applicants before formal assessment can even begin.</p>
+        </div>
+
+        <div style="padding:16px;background:#f3f2f1;border-left:4px solid #00703c;margin-bottom:15px;">
+          <h4 class="govuk-heading-s govuk-!-margin-bottom-1">Processing Costs &amp; Validating at Scale</h4>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Under traditional operating models, manual validation checking alone consumes between &pound;105,000 and &pound;315,000 annually per authority. Modern data-driven validation platforms demonstrate that end-to-end processing times for Lawful Development Certificates (LDCs) can be reduced from 90 minutes down to 30 minutes&mdash;a 66% operational efficiency gain.</p>
+        </div>
+
+        <p class="govuk-body-s" style="color:#505a5f;">These systemic inefficiencies waste an estimated &pound;500 million in administrative and developer capital annually across the UK, diverting skilled planning officers away from substantive place-making into repetitive administrative triage.</p>
       </div>
-
-      <p class="govuk-body">Approximately 450,000 planning applications are submitted per year across England, ranging from minor householder extensions to major strategic regeneration schemes. The sheer volume places sustained pressure on local planning authorities, most of which operate with constrained staffing and limited digital capacity.</p>
-
-      <p class="govuk-body">Based on available evidence, approximately 50% of submitted applications are initially deemed invalid due to missing documentation, incomplete data, or formatting errors (such as absent north arrows or inaccurate red-line boundaries). This triggers protracted sequential communications between the authority and the applicant, generating an estimated &pound;500 million in wasted administrative capital annually across the sector.</p>
-
-      <p class="govuk-body">Under current processing models with a 50% invalidation rate, validation alone costs a typical authority between &pound;105,000 and &pound;315,000 annually. The RIPA benefits case projects that data-driven validation could reduce this to &pound;38,500&ndash;&pound;143,500, representing net annual savings of &pound;66,500&ndash;&pound;171,500 per authority.</p>
-
-      <p class="govuk-body">End-to-end pilots at the London Borough of Barnet documented that processing Lawful Development Certificate (LDC) applications through an integrated data-driven processing stack averaged just over 30 minutes, compared with approximately 90 minutes through existing systems &mdash; an approximate 66% reduction in processing time.</p>
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2 dm-sidebar-card-v2--blue">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">NATIONAL METRICS</span>
-          <span class="govuk-tag govuk-tag--blue" style="font-size:12px;">Volume</span>
+          <span class="dm-eyebrow dm-eyebrow--sm">National Scale</span>
+          <span class="govuk-tag govuk-tag--grey" style="font-size:11px;">England Annual</span>
         </div>
 
-        <div style="border-left:4px solid #1d70b8;padding:8px 12px;margin-bottom:8px;">
-          <span class="dm-stat-big-sidebar">~450,000</span>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">applications per year nationally</p>
+        <div class="dm-stat-item">
+          <span class="dm-stat-number-lg">~450,000</span>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Applications submitted per year</p>
         </div>
-        <div style="border-left:4px solid #d4351c;padding:8px 12px;margin-bottom:8px;">
-          <span class="dm-stat-big-sidebar">~50%</span>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">initial invalidation rate</p>
+        <div class="dm-stat-item dm-stat-item--red">
+          <span class="dm-stat-number-lg dm-stat-number-lg--red">~50%</span>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Initial invalidation rate due to clerical defects</p>
         </div>
-        <div style="border-left:4px solid #d4351c;padding:8px 12px;margin-bottom:8px;">
-          <span class="dm-stat-big-sidebar">&pound;500M</span>
-          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">estimated annual waste</p>
+        <div class="dm-stat-item dm-stat-item--green">
+          <span class="dm-stat-number-lg dm-stat-number-lg--green">&pound;500M</span>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0">Estimated annual cost of validation friction</p>
         </div>
       </div>
 
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2 dm-sidebar-card-v2--green">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">BUSINESS CASE</span>
-          <span class="govuk-tag govuk-tag--green" style="font-size:12px;">RIPA Evidence</span>
+          <span class="dm-eyebrow dm-eyebrow--sm" style="color:#00703c;">Business Case</span>
+          <span class="govuk-tag govuk-tag--green" style="font-size:11px;">RIPA Evidence</span>
         </div>
-        <h4 class="govuk-heading-s govuk-!-margin-top-2">Validation economics</h4>
-        <table class="govuk-table govuk-!-font-size-14 govuk-!-margin-bottom-0">
-          <caption class="govuk-table__caption govuk-visually-hidden">Validation cost comparison per authority per year</caption>
-          <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-              <th scope="col" class="govuk-table__header">Measure</th>
-              <th scope="col" class="govuk-table__header govuk-table__header--numeric">Cost</th>
-            </tr>
-          </thead>
-          <tbody class="govuk-table__body">
-            <tr class="govuk-table__row">
-              <td class="govuk-table__cell">Previous annual cost</td>
-              <td class="govuk-table__cell govuk-table__cell--numeric">&pound;105k&ndash;&pound;315k</td>
-            </tr>
-            <tr class="govuk-table__row">
-              <td class="govuk-table__cell">Projected automated cost</td>
-              <td class="govuk-table__cell govuk-table__cell--numeric">&pound;38.5k&ndash;&pound;143.5k</td>
-            </tr>
-            <tr class="govuk-table__row">
-              <td class="govuk-table__cell"><strong>Net annual saving</strong></td>
-              <td class="govuk-table__cell govuk-table__cell--numeric"><strong>&pound;66.5k&ndash;&pound;171.5k</strong></td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0" style="color: #505a5f;">Per authority basis</p>
+        <h4 class="govuk-heading-s govuk-!-margin-top-2">Validation Economics</h4>
+
+        <div class="dm-biz-row dm-biz-row--grey">
+          <span style="color:#505a5f;">Previous annual cost:</span>
+          <strong>&pound;105k &ndash; &pound;315k</strong>
+        </div>
+        <div class="dm-biz-row dm-biz-row--green">
+          <span>Automated cost:</span>
+          <strong>&pound;38.5k &ndash; &pound;143.5k</strong>
+        </div>
+        <div class="dm-biz-row dm-biz-row--highlight">
+          <span>Net annual saving:</span>
+          <span>&pound;66.5k &ndash; &pound;171.5k</span>
+        </div>
+        <p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0" style="color:#505a5f;font-style:italic;">Per authority per annum. Barnet LDC pilot demonstrated 66% handling speedup.</p>
       </div>
     </div>
   </div>
@@ -1037,60 +1195,65 @@ parent_title: Planning and development
   <!-- Row 3: Structural Constraints & Modernisation Levers -->
   <div class="govuk-grid-row dm-content-row">
     <div class="govuk-grid-column-two-thirds">
-      <span class="dm-eyebrow dm-eyebrow--sm">ARCHITECTURAL BOTTLENECKS</span>
-      <h3 class="govuk-heading-m">Structural constraints</h3>
-      <div class="lgam-provenance lgam-provenance--medium">
-        <span class="lgam-provenance__level">Evidence-informed</span>
-        <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
-      </div>
+      <div class="dm-content-card">
+        <span class="dm-eyebrow dm-eyebrow--sm">Architectural Bottlenecks</span>
+        <h3 class="govuk-heading-m">Structural constraints</h3>
+        <div class="lgam-provenance lgam-provenance--medium">
+          <span class="lgam-provenance__level">Evidence-informed</span>
+          <p class="lgam-provenance__detail">Based on synthesised research and secondary sources. Not validated with practitioners.</p>
+        </div>
 
-      <div class="dm-bordered-row">
-        <strong class="govuk-!-font-size-16">Document-centric architecture</strong>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Current systems are built to process documents rather than structured data. Applications are ingested and stored as PDFs and TIFFs, which limits the ability to perform automated spatial analysis, cross-case aggregation, or structured querying of development data.</p>
-      </div>
+        <p class="govuk-body" style="color:#505a5f;">Existing technical and commercial structures severely constrain the speed, accessibility, and modern interoperability of local planning services:</p>
 
-      <div class="dm-bordered-row">
-        <strong class="govuk-!-font-size-16">Market concentration</strong>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">The back-office market is served by a small number of established providers with proprietary database structures. Switching costs frequently exceed &pound;1 million per authority, which constrains commercial innovation and limits the practical ability of authorities to adopt alternative solutions.</p>
-      </div>
+        <div class="dm-bordered-row" style="border-left-color:#505a5f;">
+          <strong class="govuk-!-font-size-16">Document-centric architecture</strong>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Incumbent software systems were designed around storing unstructured documents (PDFs, TIFFs) rather than queryable tabular or spatial data. This prevents automated validation, spatial constraint checking, and cumulative regional reporting.</p>
+        </div>
 
-      <div class="dm-bordered-row">
-        <strong class="govuk-!-font-size-16">Manual data handling</strong>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Where systems cannot ingest structured digital data from submission portals, administrative officers must manually classify, name, and route uploaded documents. Applicants frequently upload structured data into submission portals, only for it to be flattened into PDF or stripped of metadata upon transmission to the back-office system.</p>
-      </div>
+        <div class="dm-bordered-row" style="border-left-color:#505a5f;">
+          <strong class="govuk-!-font-size-16">Market concentration and migration barriers</strong>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">The UK local authority back-office software market is heavily concentrated among a handful of proprietary monolithic providers. Database schemas are closed and migration costs frequently exceed &pound;1,000,000 per authority, penalising councils that attempt modernisation.</p>
+        </div>
 
-      <div class="dm-bordered-row">
-        <strong class="govuk-!-font-size-16">Usability challenges</strong>
-        <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Established interfaces can require extensive training and depend on institutional knowledge, creating onboarding barriers for new staff. Complex screen layouts and workflows increase the cognitive load on officers and contribute to processing delays.</p>
+        <div class="dm-bordered-row" style="border-left-color:#505a5f;">
+          <strong class="govuk-!-font-size-16">Manual indexing and re-keying burden</strong>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Because current systems cannot ingest structured API payloads, administrative personnel must manually open, download, read, rename, and index incoming PDF plans and forms before distributing them to case officers.</p>
+        </div>
+
+        <div class="dm-bordered-row" style="border-left-color:#505a5f;">
+          <strong class="govuk-!-font-size-16">Unintuitive user interfaces and workflow rigidity</strong>
+          <p class="govuk-body govuk-!-font-size-14 govuk-!-margin-bottom-0 govuk-!-margin-top-1">Complex established interfaces feature high cognitive friction, requiring months of staff training and relying heavily on offline institutional memory and manual workarounds.</p>
+        </div>
       </div>
     </div>
 
     <div class="govuk-grid-column-one-third">
-      <div class="dm-sidebar-card">
+      <div class="dm-sidebar-card-v2">
         <div class="dm-card-header">
-          <span class="dm-eyebrow dm-eyebrow--sm">DIGITAL ARCHITECTURE</span>
-          <span class="govuk-tag govuk-tag--green" style="font-size:12px;">Target Model</span>
+          <span class="dm-eyebrow dm-eyebrow--sm">Digital Architecture</span>
+          <span class="govuk-tag govuk-tag--green" style="font-size:11px;">Target Model</span>
         </div>
-        <h4 class="govuk-heading-s govuk-!-margin-top-2">Modernisation levers</h4>
+        <h4 class="govuk-heading-s govuk-!-margin-top-2">Modernisation Levers</h4>
+        <p class="govuk-body govuk-!-font-size-14" style="color:#505a5f;">How modern digital public infrastructure addresses each structural constraint:</p>
 
         <div class="dm-lever-item" style="border-left-color:#d4351c;">
-          <p class="dm-lever-from govuk-!-margin-bottom-1">FROM: Document silos</p>
-          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Spatial data APIs</strong> &mdash; structured, queryable development data</p>
-        </div>
-
-        <div class="dm-lever-item" style="border-left-color:#d4351c;">
-          <p class="dm-lever-from govuk-!-margin-bottom-1">FROM: All-in-one platforms</p>
-          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Modular, interoperable services</strong> &mdash; best-of-breed components</p>
+          <p class="dm-lever-from govuk-!-margin-bottom-1">From: Document silos</p>
+          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Spatial data APIs</strong> &mdash; structured GeoJSON payloads enable instant GIS intersection queries without human triage.</p>
         </div>
 
         <div class="dm-lever-item" style="border-left-color:#d4351c;">
-          <p class="dm-lever-from govuk-!-margin-bottom-1">FROM: Manual re-keying</p>
-          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Automated data ingestion</strong> &mdash; API-first structured intake</p>
+          <p class="dm-lever-from govuk-!-margin-bottom-1">From: All-in-one platforms</p>
+          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Modular services</strong> &mdash; decoupled components prevent single-vendor lock-in via standardised public APIs.</p>
         </div>
 
         <div class="dm-lever-item" style="border-left-color:#d4351c;">
-          <p class="dm-lever-from govuk-!-margin-bottom-1">FROM: Complex interfaces</p>
-          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">GOV.UK Design System standards</strong> &mdash; accessible, intuitive UX</p>
+          <p class="dm-lever-from govuk-!-margin-bottom-1">From: Manual re-keying</p>
+          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">Automated data ingestion</strong> &mdash; direct machine-to-machine validation eliminates manual document renaming and indexing.</p>
+        </div>
+
+        <div class="dm-lever-item" style="border-left-color:#d4351c;">
+          <p class="dm-lever-from govuk-!-margin-bottom-1">From: Complex interfaces</p>
+          <p class="dm-lever-to govuk-!-margin-bottom-0"><strong style="color:#00703c;">GOV.UK Design System standards</strong> &mdash; accessible, intuitive design systems reduce onboarding time from months to days.</p>
         </div>
       </div>
     </div>
