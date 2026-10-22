@@ -1654,8 +1654,26 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     return getGutter(prefX);
   }
 
+  const KNOWN_PERIMETER_IDS = new Set(['INGRESS_REF', 'CONSULT_REF', 'EGRESS_REF']);
+  const DEFAULT_CONTAINER_ROLES = {
+    PORTAL: 'core',
+    CMS: 'core',
+    PUBREC: 'core',
+    CONSULT: 'branch',
+    ENFORCE: 'branch',
+    INGRESS_REF: 'perimeter',
+    CONSULT_REF: 'perimeter',
+    EGRESS_REF: 'perimeter',
+  };
+  const DEFAULT_CONTAINER_POSITIONS = {
+    INGRESS_REF: 'west',
+    CONSULT_REF: 'north',
+    EGRESS_REF: 'east',
+  };
+
   const isPerimeterContainer = (cid) => {
     if (!cid) return false;
+    if (KNOWN_PERIMETER_IDS.has(cid) || DEFAULT_CONTAINER_ROLES[cid] === 'perimeter') return true;
     const c = containers.find(x => x && x.id === cid);
     if (c) return c.role === 'perimeter' || c.tier === -1;
     return false;
@@ -1664,7 +1682,11 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const getContainerRole = (cid) => {
     if (!cid) return null;
     const c = containers.find(x => x && x.id === cid);
-    if (c) return c.role || (c.tier === 0 ? 'core' : (c.tier > 0 ? 'branch' : (c.tier < 0 ? 'perimeter' : null)));
+    if (c?.role) return c.role;
+    if (c?.tier === 0) return 'core';
+    if (c?.tier > 0) return 'branch';
+    if (c?.tier < 0) return 'perimeter';
+    if (DEFAULT_CONTAINER_ROLES[cid]) return DEFAULT_CONTAINER_ROLES[cid];
     return null;
   };
 
@@ -1672,6 +1694,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     if (!cid) return null;
     const c = containers.find(x => x && x.id === cid);
     if (c?.position) return c.position;
+    if (DEFAULT_CONTAINER_POSITIONS[cid]) return DEFAULT_CONTAINER_POSITIONS[cid];
     if (c?.tier === -1) return 'north';
     const idLower = (cid || '').toLowerCase();
     if (idLower.includes('west') || idLower.includes('ingress') || idLower.includes('inbound')) return 'west';
@@ -1685,6 +1708,8 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
   const getNodeContainerId = (node) => {
     if (!node) return null;
     if (node.containerId) return node.containerId;
+    if (containers.some(c => c.id === node.id)) return node.id;
+    if (KNOWN_CONTAINER_IDS.has(node.id)) return node.id;
     if (node.parentId) {
       if (containers.some(c => c.id === node.parentId)) return node.parentId;
       for (const cid of sortedContainerIds) {
@@ -1877,17 +1902,18 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     if (northOutbounds.length + northInbounds.length <= 1) {
       return node.x;
     }
+    const isWide = (node.width || 140) >= 160;
     if (mode === 'perim_in') {
-      return node.x - 28;
+      return isWide ? (node.x - 48) : (node.x - 28);
     }
     if (mode === 'perim_out') {
-      return node.x - 14;
+      return isWide ? (node.x - 24) : (node.x - 14);
     }
     if (mode === 'core_in') {
-      return hasNorthOutbound ? (node.x - 10) : (node.x + 12);
+      return isWide ? (node.x + 8) : (hasNorthOutbound ? (node.x - 0) : (node.x + 12));
     }
     if (mode === 'core_out') {
-      let outX = node.x + 24;
+      let outX = isWide ? (node.x + 36) : (node.x + 24);
       const clashesWithCoreStem = edges.some(e => {
         if (!e || e.start === nid) return false;
         const s = getItem(nodeMap, e.start);
@@ -1896,7 +1922,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         return d.y > s.y + 20 && Math.abs(s.x - outX) < 12;
       });
       if (clashesWithCoreStem) {
-        outX = node.x + 40;
+        outX = isWide ? (node.x + 52) : (node.x + 40);
       }
       return outX;
     }
@@ -2069,7 +2095,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       } else if (perimEdge.kind === 'perimeter_north_ref') {
         const northNode = perimEdge.srcPos === 'north' ? src : dst;
         const coreNode = perimEdge.srcPos === 'north' ? dst : src;
-        const northPortX = getNorthPerimeterPortX(northNode, coreNode);
+        const northPortX = getNorthPerimeterPortX(northNode, coreNode, edgeKey);
         const rawCoreAnchorX = getNorthRefCoreAnchorX(coreNode, northNode);
         const coreCid = (perimEdge.srcPos === 'north' ? dstCid : srcCid) || coreNode.containerId;
         const coreAnchorY = coreNode.y - (coreNode.height ?? 44) / 2;
@@ -2612,7 +2638,7 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
         const northH = northNode.height ?? 44;
         const coreH = coreNode.height ?? 44;
         const northAnchorY = northNode.y + northH / 2;
-        const northPortX = getNorthPerimeterPortX(northNode, coreNode);
+        const northPortX = getNorthPerimeterPortX(northNode, coreNode, edgeKey);
         const coreAnchorY = coreNode.y - coreH / 2;
         const rawCoreAnchorX = getNorthRefCoreAnchorX(coreNode, northNode);
         const coreCid = (perimEdge.srcPos === 'north' ? dstCid : srcCid) || coreNode.containerId;
@@ -2712,12 +2738,19 @@ function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
           gutterTrackX = (branchLeft - 18) - ((numCons - 1) - consIdx) * 14;
         }
         // Topological nesting and daylight clearance:
-        // Turns are positioned in the daylight band between branchContainer top and its process compartment top
-        // (strictly above the process compartment border and strictly below the container top border).
-        const procGroup = allNodes.find(n => n && (n.id === branchNode.parentId || n.id === `${branchCid}_PROC`));
-        const procTop = procGroup ? (procGroup.y - (procGroup.height || 100) / 2) : (branchArrivalY - 40);
-        const maxTurnY = procTop - 18;
-        const safeTurnY = Math.max(branchTop + 24, maxTurnY - consIdx * 14);
+        // When branchContainer is collapsed, turns are positioned in the Inter-Tier Highway above the container.
+        // When expanded, turns are positioned in the daylight band between branchContainer top and its process compartment top.
+        const isCollapsedBranch = branchContainer?.isCollapsed || branchNode.isGroup || (branchNode.id === branchCid);
+        let safeTurnY;
+        if (isCollapsedBranch) {
+          const highwayBandY = corridors.interTierHighwayCenterY ?? (branchTop - 36);
+          safeTurnY = highwayBandY + 12 + consIdx * 14;
+        } else {
+          const procGroup = allNodes.find(n => n && (n.id === branchNode.parentId || n.id === `${branchCid}_PROC`));
+          const procTop = procGroup ? (procGroup.y - (procGroup.height || 100) / 2) : (branchArrivalY - 40);
+          const maxTurnY = procTop - 18;
+          safeTurnY = Math.max(branchTop + 24, maxTurnY - consIdx * 14);
+        }
 
         const northPts = [
           { x: northPortX, y: northDepartureY },

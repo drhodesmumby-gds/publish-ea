@@ -900,5 +900,91 @@ assert.strictEqual(capRouted.points.length, 5, 'Untyped capability edge has 5 co
   }
 }
 
+// =========================================================================
+// Suite 15: Collapsed Branch Container Perimeter Routing & Port Separation
+// =========================================================================
+{
+  const testNodes = {
+    // North perimeter
+    consultees: { id: 'consultees', x: 508, y: -260, width: 140, height: 44, containerId: 'CONSULT_REF' },
+    CONSULT_REF: { id: 'CONSULT_REF', isGroup: true, x: 508, y: -260, width: 300, height: 140, role: 'perimeter', position: 'north' },
+
+    // Core Tier 0
+    PORTAL: { id: 'PORTAL', isGroup: true, x: 80, y: 300, width: 160, height: 80, role: 'core', tier: 0, isCollapsed: true },
+    CMS: { id: 'CMS', isGroup: true, x: 600, y: 300, width: 600, height: 400, role: 'core', tier: 0 },
+    cms_delegation_scheme: { id: 'cms_delegation_scheme', x: 603, y: 200, width: 140, height: 44, containerId: 'CMS', type: 'domain' },
+    cms_alloc: { id: 'cms_alloc', x: 530, y: 350, width: 140, height: 48, containerId: 'CMS', type: 'process' },
+    cms_assess: { id: 'cms_assess', x: 680, y: 350, width: 140, height: 48, containerId: 'CMS', type: 'process' },
+
+    // Branch Tier 1 (Collapsed)
+    CONSULT: { id: 'CONSULT', isGroup: true, x: 640, y: 650, width: 160, height: 80, role: 'branch', tier: 1, isCollapsed: true },
+  };
+
+  const edges = [
+    { id: 'e_in', start: 'consultees', end: 'CONSULT', type: 'external' },
+    { id: 'e_out', start: 'CONSULT', end: 'consultees', type: 'external' },
+    { id: 'e_core_in', start: 'cms_alloc', end: 'CONSULT', type: 'primary' },
+    { id: 'e_core_out', start: 'CONSULT', end: 'cms_assess', type: 'primary' },
+  ];
+
+  const routed = routeMatrixEdges(edges, testNodes, {});
+  const eIn = routed.find(e => e.id === 'e_in');
+  const eOut = routed.find(e => e.id === 'e_out');
+  const eCoreIn = routed.find(e => e.id === 'e_core_in');
+  const eCoreOut = routed.find(e => e.id === 'e_core_out');
+
+  assert.ok(eIn && eOut && eCoreIn && eCoreOut, 'All 4 edges must be routed');
+
+  // 1. Gutter routing: vertical drop must use Gutter_PORTAL_CMS (X < CMS.x - CMS.width/2 = 300)
+  const cmsLeft = 600 - 600 / 2; // 300
+  const inGutterX = eIn.points.find((p, idx) => idx > 0 && p.x === eIn.points[idx - 1].x && Math.min(p.y, eIn.points[idx - 1].y) < 0 && Math.max(p.y, eIn.points[idx - 1].y) > 400)?.x;
+  const outGutterX = eOut.points.find((p, idx) => idx > 0 && p.x === eOut.points[idx - 1].x && Math.min(p.y, eOut.points[idx - 1].y) < 0 && Math.max(p.y, eOut.points[idx - 1].y) > 400)?.x;
+  assert.ok(inGutterX && inGutterX < cmsLeft, `Inbound consultation must route through west gutter (X < ${cmsLeft}), got ${inGutterX}`);
+  assert.ok(outGutterX && outGutterX < cmsLeft, `Outbound consultation must route through west gutter (X < ${cmsLeft}), got ${outGutterX}`);
+
+  // 2. No node piercing: ensure no segment passes through cms_delegation_scheme box
+  const delBox = { left: 603 - 70, right: 603 + 70, top: 200 - 22, bottom: 200 + 22 };
+  for (const e of [eIn, eOut]) {
+    for (let i = 0; i < e.points.length - 1; i++) {
+      const p1 = e.points[i];
+      const p2 = e.points[i + 1];
+      if (p1.x === p2.x) {
+        const x = p1.x;
+        const yMin = Math.min(p1.y, p2.y);
+        const yMax = Math.max(p1.y, p2.y);
+        const piercesX = x > delBox.left && x < delBox.right;
+        const piercesY = yMin < delBox.bottom && yMax > delBox.top;
+        assert.ok(!(piercesX && piercesY), `Edge ${e.id} must not pierce cms_delegation_scheme at X=${x}, Y=${yMin}..${yMax}`);
+      }
+    }
+  }
+
+  // 3. Turn above CONSULT: horizontal turn must be strictly above CONSULT top (650 - 40 = 610)
+  const consultTop = 650 - 40; // 610
+  const inTurnY = eIn.points[eIn.points.length - 2].y;
+  const outTurnY = eOut.points[1].y;
+  assert.ok(inTurnY < consultTop, `Inbound turn Y must be above CONSULT top (${consultTop}), got ${inTurnY}`);
+  assert.ok(outTurnY < consultTop, `Outbound turn Y must be above CONSULT top (${consultTop}), got ${outTurnY}`);
+
+  // 4. Port separation on consultees:
+  const pIn_consultee = eIn.points[0];
+  const pOut_consultee = eOut.points[eOut.points.length - 1];
+  assert.ok(Math.abs(pIn_consultee.x - pOut_consultee.x) >= 14, `Ports on consultees must be separated by >= 14px, got ${Math.abs(pIn_consultee.x - pOut_consultee.x)}px`);
+
+  // 5. Port separation on CONSULT:
+  const consultPorts = [
+    { id: 'in', x: eIn.points[eIn.points.length - 1].x },
+    { id: 'out', x: eOut.points[0].x },
+    { id: 'core_in', x: eCoreIn.points[eCoreIn.points.length - 1].x },
+    { id: 'core_out', x: eCoreOut.points[0].x },
+  ];
+  for (let i = 0; i < consultPorts.length; i++) {
+    for (let j = i + 1; j < consultPorts.length; j++) {
+      const diff = Math.abs(consultPorts[i].x - consultPorts[j].x);
+      assert.ok(diff >= 12, `Ports ${consultPorts[i].id} and ${consultPorts[j].id} on CONSULT must have >= 12px clearance, got ${diff}px`);
+    }
+  }
+}
+
 console.log('✅ Task 4 edge routing test passed (all suites, including quality review suites)!');
 
