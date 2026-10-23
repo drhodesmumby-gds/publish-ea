@@ -4,19 +4,18 @@ import vm from 'node:vm';
 import { runMatrixLayout, extractVerticalSegments, deduplicateTrunksAndTaps, expandArchetypeRelationships } from '../js/diagrams/matrix-layout.js';
 
 // =========================================================================
-// Load baseline dm-data.js and proposed dm-data-proposed.js
+// Load baseline dm-data-baseline.js and canonical dm-data.js
 // =========================================================================
-const baselineCode = fs.readFileSync('gds-local/js/diagrams/dm-data.js', 'utf8');
-const proposedCode = fs.readFileSync('gds-local/js/diagrams/dm-data-proposed.js', 'utf8');
+const baselineCode = fs.readFileSync('gds-local/js/diagrams/dm-data-baseline.js', 'utf8');
+const proposedCode = fs.readFileSync('gds-local/js/diagrams/dm-data.js', 'utf8');
 
 const sandbox = { window: {}, console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(baselineCode, sandbox);
+const dmBaseline = sandbox.window.DM_DATA_BASELINE || sandbox.window.DM_DATA;
 vm.runInContext(proposedCode, sandbox);
-
-const dmBaseline = sandbox.window.DM_DATA;
-const dmProposed = sandbox.window.DM_DATA_PROPOSED;
+const dmProposed = sandbox.window.DM_DATA;
 
 assert.ok(dmBaseline, 'Baseline DM_DATA must be defined');
 assert.ok(dmProposed, 'Proposed DM_DATA_PROPOSED must be defined');

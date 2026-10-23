@@ -1519,32 +1519,34 @@ parent_title: Planning and development
 <page-script>
 </script>
 <script src="../../../../js/diagrams/dm-data.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
-<script src="../../../../js/diagram-renderer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+<script src="../../../../js/diagrams/matrix-layout.bundle.js"></script>
+<script src="../../../../js/diagram-renderer.js"></script>
 <script>
+  // Register Matrix Layout engine with Mermaid
+  if (window.MatrixLayout && typeof window.MatrixLayout.registerMatrixLayout === 'function') {
+    window.MatrixLayout.registerMatrixLayout(mermaid);
+  }
+
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'loose',
     theme: 'base',
     themeVariables: {
-      primaryColor: '#f8f8f8',
-      primaryBorderColor: '#b1b4b6',
+      primaryColor: '#ffffff',
+      primaryBorderColor: '#0b0c0c',
       primaryTextColor: '#0b0c0c',
       lineColor: '#0b0c0c',
       secondaryColor: '#ffffff',
       tertiaryColor: '#f3f2f1',
       fontFamily: '"GDS Transport", Arial, sans-serif',
-      fontSize: '14px',
+      fontSize: '13px',
       clusterBkg: '#f8f8f8',
       clusterBorder: '#b1b4b6'
     },
     flowchart: {
-      padding: 20,
-      nodeSpacing: 30,
-      rankSpacing: 50,
-      htmlLabels: true,
-      curve: 'basis'
+      curve: 'linear'
     }
   });
 
@@ -1590,10 +1592,12 @@ parent_title: Planning and development
     var renderer = new DiagramRenderer({
       container: document.getElementById('dm-container-diagram'),
       data: data,
-      containers: data.containers.map(function(c) { return c.id; }),
+      containers: data.containers.filter(function(c) { return c.role !== 'perimeter'; }).map(function(c) { return c.id; }),
       defaultView: 'collapsed',
       onNodeClick: function(nodeId) { showDetail(nodeId); }
     });
+    renderer.layoutEngine = 'matrix';
+    renderer.flowchartCurve = 'linear';
     document.getElementById('dm-detail-target').innerHTML = renderer.generatePanels(data);
     renderer.init();
 

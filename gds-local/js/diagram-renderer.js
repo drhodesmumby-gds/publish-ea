@@ -34,7 +34,12 @@
 
     var self = this;
     this.containers.forEach(function(id) {
-      self.state[id] = self.defaultView;
+      var isPerimeter = (self.data && Array.isArray(self.data.containers))
+        ? self.data.containers.some(function(c) { return c && c.id === id && c.role === 'perimeter'; })
+        : (id.indexOf('_REF') !== -1);
+      if (!isPerimeter) {
+        self.state[id] = self.defaultView;
+      }
     });
   }
 
@@ -311,10 +316,15 @@
     });
     lines.push('');
 
-    // Container collapsed/expanded state
+    // Container collapsed/expanded state (only system containers)
     for (var cid in containerState) {
       if (containerState.hasOwnProperty(cid)) {
-        lines.push('  ' + cid + '@{ view: ' + containerState[cid] + ' }');
+        var isPerim = (data.containers && Array.isArray(data.containers))
+          ? data.containers.some(function(c) { return c && c.id === cid && c.role === 'perimeter'; })
+          : (cid.indexOf('_REF') !== -1);
+        if (!isPerim) {
+          lines.push('  ' + cid + '@{ view: ' + containerState[cid] + ' }');
+        }
       }
     }
     lines.push('');
@@ -1030,6 +1040,11 @@
     mermaid.render(renderTarget, source)
       .then(function(result) {
         self.container.innerHTML = result.svg;
+        var svgElem = self.container.querySelector('svg');
+        if (svgElem && typeof window !== 'undefined' && window.MatrixLayout && typeof window.MatrixLayout.applyOrthogonalHops === 'function') {
+          window.MatrixLayout.applyOrthogonalHops(svgElem, null, { cornerFillet: 10 });
+          svgElem.classList.add('active-matrix-svg');
+        }
         self.bindHandlers();
         self.initPanZoom();
         self.addZoomControls();
@@ -1101,8 +1116,11 @@
   DiagramRenderer.prototype.getClusterId = function(cluster) {
     var id = cluster.id || '';
     for (var i = 0; i < this.containers.length; i++) {
-      if (id.indexOf(this.containers[i]) !== -1) {
-        return this.containers[i];
+      var cid = this.containers[i];
+      if (id === cid) return cid;
+      var pattern = new RegExp('(?:^|-)' + cid + '(?:-|$)');
+      if (pattern.test(id)) {
+        return cid;
       }
     }
     return null;
@@ -1118,9 +1136,8 @@
   DiagramRenderer.prototype.getContainerIdFromNode = function(nodeId) {
     for (var i = 0; i < this.containers.length; i++) {
       var cid = this.containers[i];
-      // Exact suffix match: '-CID' followed by '-' (counter) or end-of-string,
-      // but NOT '_' (which indicates a subcontainer suffix like CMS_PROC)
-      var pattern = new RegExp('-' + cid + '(?:-|$)');
+      if (nodeId === cid) return cid;
+      var pattern = new RegExp('(?:^|-)' + cid + '(?:-|$)');
       if (pattern.test(nodeId)) {
         return cid;
       }

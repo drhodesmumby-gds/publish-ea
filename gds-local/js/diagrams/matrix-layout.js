@@ -1049,6 +1049,12 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
       if (coreInDegree.get(nextId) === 0) queue.push(nextId);
     }
   }
+  const CANONICAL_CORE_ORDER = ['PORTAL', 'CMS', 'PUBREC'];
+  for (const cid of CANONICAL_CORE_ORDER) {
+    if (coreContainers.some(c => c.id === cid) && !orderedCoreIds.includes(cid)) {
+      orderedCoreIds.push(cid);
+    }
+  }
   for (const c of coreContainers) {
     if (!orderedCoreIds.includes(c.id)) orderedCoreIds.push(c.id);
   }
@@ -1151,17 +1157,38 @@ export function computeMacroLayout(containers, interContainerEdges = [], { origi
     if (connectionPoints.length > 0) {
       anchorX = connectionPoints.reduce((sum, x) => sum + x, 0) / connectionPoints.length;
     } else if (connectedCoreIds.size > 0) {
-      let sumX = 0;
-      for (const coreId of connectedCoreIds) {
-        sumX += containerMap.get(coreId).x;
+      // If branch connects to a single core container but has no specific node connection points
+      // (e.g. parent is collapsed), distinguish upstream vs downstream branch positions:
+      if (connectedCoreIds.size === 1) {
+        const parentId = Array.from(connectedCoreIds)[0];
+        const parent = containerMap.get(parentId);
+        if (parent && Number.isFinite(parent.x)) {
+          const parentW = parent.width || 160;
+          const halfParentW = parentW / 2;
+          const halfGap = (CONFIG.coreSpineGapX || 48) / 2;
+          if (b.id === 'CONSULT') {
+            // Upstream assessment branch: bias West towards intake/validation gutter
+            anchorX = parent.x - halfParentW - halfGap;
+          } else if (b.id === 'ENFORCE') {
+            // Downstream enforcement branch: bias East towards records/publication gutter
+            anchorX = parent.x + halfParentW + halfGap;
+          } else {
+            anchorX = parent.x;
+          }
+        }
+      } else {
+        let sumX = 0;
+        for (const coreId of connectedCoreIds) {
+          sumX += containerMap.get(coreId).x;
+        }
+        anchorX = sumX / connectedCoreIds.size;
       }
-      anchorX = sumX / connectedCoreIds.size;
     }
 
-    // Parent Span Clamping: If a branch container connects exclusively to a single Core container
+    // Parent Span Clamping: If a single branch container connects exclusively to an expanded Core container
     // and fits within that parent's width, clamp anchorX so the branch container's left/right borders
     // do not protrude into the inter-container vertical gutters flanking the parent!
-    if (connectedCoreIds.size === 1) {
+    if (connectedCoreIds.size === 1 && connectionPoints.length > 0) {
       const parentId = Array.from(connectedCoreIds)[0];
       const parent = containerMap.get(parentId);
       const bW = b.width || 400;
@@ -2043,7 +2070,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const dstW = dst.width ?? 140;
     const dstH = dst.height ?? 44;
 
-    const isInterContainer = (src.containerId && dst.containerId && src.containerId !== dst.containerId);
+    const srcCid = getNodeContainerId(src);
+    const dstCid = getNodeContainerId(dst);
+    const isInterContainer = Boolean(srcCid && dstCid && srcCid !== dstCid);
     let edgeType = KNOWN_ARCH_TYPES.has(edge.type) ? edge.type : null;
     if (isInterContainer) {
       edgeType = 'inter_container';
@@ -2056,9 +2085,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
       } else if (
-        src.containerId &&
-        dst.containerId &&
-        src.containerId === dst.containerId &&
+        srcCid &&
+        dstCid &&
+        srcCid === dstCid &&
         isSrcProc &&
         (dst.type === 'process' || !dst.type)
       ) {
@@ -2071,9 +2100,6 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     }
 
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
-
-    const srcCid = getNodeContainerId(src);
-    const dstCid = getNodeContainerId(dst);
     const perimEdge = classifyPerimeterEdge(src, dst, srcCid, dstCid);
 
     if (perimEdge) {
@@ -2439,8 +2465,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const dstW = dst.width ?? 140;
     const dstH = dst.height ?? 44;
 
-    // Classify edge type if not explicitly provided
-    const isInterContainer = (src.containerId && dst.containerId && src.containerId !== dst.containerId);
+    const srcCid = getNodeContainerId(src);
+    const dstCid = getNodeContainerId(dst);
+    const isInterContainer = Boolean(srcCid && dstCid && srcCid !== dstCid);
     let edgeType = KNOWN_ARCH_TYPES.has(edge.type) ? edge.type : null;
     if (isInterContainer) {
       edgeType = 'inter_container';
@@ -2453,9 +2480,9 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
       if (isSrcProc && isDstCap) {
         edgeType = 'capability_use';
       } else if (
-        src.containerId &&
-        dst.containerId &&
-        src.containerId === dst.containerId &&
+        srcCid &&
+        dstCid &&
+        srcCid === dstCid &&
         isSrcProc &&
         (dst.type === 'process' || !dst.type)
       ) {
@@ -2470,8 +2497,6 @@ export function routeMatrixEdges(edges = [], nodeMap = {}, portMap = {}) {
     const edgeKey = edge.id || `${edge.start}->${edge.end}`;
     const excludePair = new Set([src.id, dst.id]);
 
-    const srcCid = getNodeContainerId(src);
-    const dstCid = getNodeContainerId(dst);
     const perimEdge = classifyPerimeterEdge(src, dst, srcCid, dstCid);
 
     if (perimEdge) {
@@ -3203,6 +3228,9 @@ export function runMatrixLayout(data4Layout) {
 
   function findContainerForNode(node) {
     if (!node) return null;
+    if (typeof node.id === 'string' && containerIdSet.has(node.id)) {
+      return node.id;
+    }
     if (node.containerId && containerIdSet.has(node.containerId)) {
       return node.containerId;
     }
@@ -3346,7 +3374,7 @@ export function runMatrixLayout(data4Layout) {
       const externalNodes = [];
 
       for (const [nId, node] of Object.entries(nodesObj)) {
-        if (node.isGroup) continue;
+        if (node.isGroup || containerIdSet.has(node.id)) continue;
         const cId = findContainerForNode(node);
         if (cId === cNode.id) {
           const isActor = node.type === 'actor' ||
@@ -3383,7 +3411,7 @@ export function runMatrixLayout(data4Layout) {
     const reuseNodes = [];
 
     for (const [nId, node] of Object.entries(nodesObj)) {
-      if (node.isGroup) continue;
+      if (node.isGroup || containerIdSet.has(node.id)) continue;
       const cId = findContainerForNode(node);
       if (cId === cNode.id) {
         const nRole = classifyNodeRole(node, cNode.id);

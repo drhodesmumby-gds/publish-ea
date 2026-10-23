@@ -7,7 +7,7 @@ window.DM_DATA = {
   "actors": [
     {
       "id": "applicant",
-      "label": "Applicant",
+      "label": "Applicant / Agent",
       "type": "actor",
       "containers": [
         "INGRESS_REF",
@@ -15,10 +15,10 @@ window.DM_DATA = {
       ],
       "containerOverrides": {
         "INGRESS_REF": {
-          "label": "Applicant (Submission)"
+          "label": "Applicant / Agent (Submission)"
         },
         "EGRESS_REF": {
-          "label": "Applicant (Decision Notice)"
+          "label": "Applicant / Agent (Decision Notice)"
         }
       }
     },
@@ -849,11 +849,11 @@ window.DM_DATA = {
       }
     },
     {
-      "id": "cms_reporting",
+      "id": "pubrec_reporting",
       "label": "Reporting and Statistics",
       "type": "process",
       "containers": [
-        "CMS"
+        "PUBREC"
       ],
       "detail": {
         "purpose": {
@@ -2319,7 +2319,7 @@ window.DM_DATA = {
       "label": "BI and reporting platform",
       "type": "reusable",
       "containers": [
-        "CMS"
+        "PUBREC"
       ],
       "lgam": {
         "layer": "Data and Information",
@@ -2432,8 +2432,8 @@ window.DM_DATA = {
       "role": "core",
       "componentIds": [
         "portal_intake",
-        "portal_fees",
         "portal_spatial",
+        "portal_fees",
         "portal_forms",
         "rules_check",
         "rules_engine",
@@ -2461,10 +2461,8 @@ window.DM_DATA = {
         "gis",
         "doc_mgmt",
         "cms_conditions",
-        "cms_reporting",
         "identity_access",
         "api_gateway",
-        "bi_reporting",
         "cms_policy_rules",
         "cms_delegation_scheme",
         "cms_condition_templates"
@@ -2511,7 +2509,9 @@ window.DM_DATA = {
         "api_gateway",
         "search_public_access",
         "gis",
-        "pubrec_data_schemas"
+        "pubrec_data_schemas",
+        "pubrec_reporting",
+        "bi_reporting"
       ]
     },
     {
@@ -2550,69 +2550,248 @@ window.DM_DATA = {
   ],
   "relationships": [
     {
-      "from": "INGRESS_REF_applicant",
-      "to": "portal_intake",
-      "type": "primary",
-      "processOrder": 1
+      "source": "applicant",
+      "containers": {
+        "INGRESS_REF": [
+          {
+            "to": "portal_intake",
+            "type": "primary",
+            "label": "Submit application",
+            "processOrder": 1
+          }
+        ]
+      }
     },
     {
-      "from": "natportal",
-      "to": "portal_intake",
-      "type": "external"
+      "source": "natportal",
+      "edges": [
+        {
+          "to": "portal_intake",
+          "type": "external"
+        }
+      ]
     },
     {
-      "from": "portal_intake",
-      "to": "rules_check",
-      "type": "primary",
-      "processOrder": 2
+      "source": "portal_intake",
+      "edges": [
+        {
+          "to": "portal_spatial",
+          "type": "primary",
+          "label": "Check constraints",
+          "processOrder": 2
+        },
+        {
+          "to": "portal_forms",
+          "type": "uses"
+        },
+        {
+          "to": "identity_access",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "rules_check",
-      "to": "cms_reg",
-      "type": "primary",
-      "label": "Validated",
-      "processOrder": 3
+      "source": "portal_spatial",
+      "edges": [
+        {
+          "to": "portal_fees",
+          "type": "primary",
+          "label": "Calculate & pay fee",
+          "processOrder": 3
+        },
+        {
+          "to": "portal_constraint_rules",
+          "type": "uses"
+        },
+        {
+          "to": "gis",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_reg",
-      "to": "cms_alloc",
-      "type": "primary",
-      "processOrder": 4
+      "source": "portal_fees",
+      "edges": [
+        {
+          "to": "rules_check",
+          "type": "primary",
+          "label": "Verify completeness",
+          "processOrder": 4
+        },
+        {
+          "to": "portal_fee_rules",
+          "type": "uses"
+        },
+        {
+          "to": "cms_payment",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_alloc",
-      "to": "consult_statutory",
-      "type": "primary",
-      "processOrder": 5
+      "source": "rules_check",
+      "edges": [
+        {
+          "to": "cms_reg",
+          "type": "primary",
+          "label": "Validated",
+          "processOrder": 5
+        },
+        {
+          "to": "portal_validation_checklist",
+          "type": "uses"
+        },
+        {
+          "to": "portal_forms",
+          "type": "uses"
+        },
+        {
+          "to": "rules_engine",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_alloc",
-      "to": "cms_assess",
-      "type": "primary",
-      "processOrder": 5
+      "source": "cms_reg",
+      "edges": [
+        {
+          "to": "cms_alloc",
+          "type": "primary",
+          "label": "Allocate case",
+          "processOrder": 6
+        },
+        {
+          "to": "cms_workflow",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "consult_statutory",
-      "to": "cms_assess",
-      "type": "primary",
-      "label": "Consultation responses"
+      "source": "cms_alloc",
+      "edges": [
+        {
+          "to": "consult_statutory",
+          "type": "primary",
+          "label": "Statutory consultation",
+          "processOrder": 7
+        },
+        {
+          "to": "consult_public",
+          "type": "primary",
+          "label": "Public notification",
+          "processOrder": 7
+        },
+        {
+          "to": "cms_assess",
+          "type": "primary",
+          "processOrder": 7
+        },
+        {
+          "to": "cms_workflow",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "consultees",
-      "to": "consult_statutory",
-      "type": "primary"
+      "source": "consultees",
+      "edges": [
+        {
+          "to": "consult_statutory",
+          "type": "external",
+          "label": "Consultation responses"
+        }
+      ]
     },
     {
-      "from": "CONSULT_REF_public",
-      "to": "consult_public",
-      "type": "primary",
-      "label": "Comments"
+      "source": "public",
+      "containers": {
+        "CONSULT_REF": [
+          {
+            "to": "consult_public",
+            "type": "primary",
+            "label": "Comments"
+          }
+        ]
+      }
     },
     {
-      "from": "cms_assess",
-      "to": "cms_determ",
-      "type": "primary",
-      "processOrder": 6
+      "source": "consult_statutory",
+      "edges": [
+        {
+          "to": "cms_assess",
+          "type": "primary",
+          "label": "Consultation responses",
+          "processOrder": 8
+        },
+        {
+          "to": "consultees",
+          "type": "external",
+          "label": "Consultation request [21-day notice]"
+        },
+        {
+          "to": "notify_dispatch",
+          "type": "uses"
+        },
+        {
+          "to": "inbound_messaging",
+          "type": "uses"
+        },
+        {
+          "to": "consult_consultee_rules",
+          "type": "uses"
+        }
+      ]
+    },
+    {
+      "source": "consult_public",
+      "edges": [
+        {
+          "to": "cms_assess",
+          "type": "primary",
+          "label": "Public comments",
+          "processOrder": 8
+        },
+        {
+          "to": "CONSULT_REF_public",
+          "type": "external",
+          "label": "Neighbour letters & site notices"
+        },
+        {
+          "to": "public_engagement",
+          "type": "uses"
+        },
+        {
+          "to": "portal_forms",
+          "type": "uses"
+        }
+      ]
+    },
+    {
+      "source": "cms_assess",
+      "edges": [
+        {
+          "to": "cms_determ",
+          "type": "primary",
+          "label": "Assess & recommend",
+          "processOrder": 9
+        },
+        {
+          "to": "titlereg",
+          "type": "external"
+        },
+        {
+          "to": "gis",
+          "type": "uses"
+        },
+        {
+          "to": "doc_mgmt",
+          "type": "uses"
+        },
+        {
+          "to": "cms_policy_rules",
+          "type": "uses"
+        }
+      ]
     },
     {
       "source": "gis",
@@ -2624,242 +2803,167 @@ window.DM_DATA = {
       ]
     },
     {
-      "from": "cms_assess",
-      "to": "titlereg",
-      "type": "external"
+      "source": "cms_determ",
+      "edges": [
+        {
+          "to": "pubrec_register",
+          "type": "primary",
+          "label": "Record determination",
+          "processOrder": 10
+        },
+        {
+          "to": "EGRESS_REF_applicant",
+          "type": "primary",
+          "label": "Issue statutory decision notice",
+          "processOrder": 11
+        },
+        {
+          "to": "pubrec_data",
+          "type": "primary",
+          "label": "Publish decision data",
+          "processOrder": 12
+        },
+        {
+          "to": "cms_conditions",
+          "type": "primary",
+          "label": "Track conditions",
+          "processOrder": 13
+        },
+        {
+          "to": "cms_workflow",
+          "type": "uses"
+        },
+        {
+          "to": "notify_dispatch",
+          "type": "uses"
+        },
+        {
+          "to": "doc_mgmt",
+          "type": "uses"
+        },
+        {
+          "to": "cms_delegation_scheme",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_determ",
-      "to": "pubrec_register",
-      "type": "primary",
-      "label": "Decisions",
-      "processOrder": 7
+      "source": "pubrec_register",
+      "edges": [
+        {
+          "to": "EGRESS_REF_public",
+          "type": "external",
+          "label": "Public register access"
+        },
+        {
+          "to": "doc_mgmt",
+          "type": "uses"
+        },
+        {
+          "to": "search_public_access",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_determ",
-      "to": "cms_conditions",
-      "type": "primary",
-      "processOrder": 8
+      "source": "pubrec_data",
+      "edges": [
+        {
+          "to": "opendata",
+          "type": "external",
+          "label": "Planning data export"
+        },
+        {
+          "to": "api_gateway",
+          "type": "uses"
+        },
+        {
+          "to": "pubrec_data_schemas",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "pubrec_register",
-      "to": "EGRESS_REF_applicant",
-      "type": "primary",
-      "label": "Decisions",
-      "processOrder": 7
+      "source": "pubrec_spatial",
+      "edges": [
+        {
+          "to": "gis",
+          "type": "uses",
+          "label": "Spatial record updates"
+        }
+      ]
     },
     {
-      "from": "pubrec_register",
-      "to": "EGRESS_REF_public",
-      "type": "external",
-      "label": "Register inspection"
+      "source": "cms_conditions",
+      "edges": [
+        {
+          "to": "enforce_investigate",
+          "type": "primary",
+          "label": "Breach flagged",
+          "processOrder": 14
+        },
+        {
+          "to": "cms_workflow",
+          "type": "uses"
+        },
+        {
+          "to": "notify_dispatch",
+          "type": "uses"
+        },
+        {
+          "to": "cms_condition_templates",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "pubrec_register",
-      "to": "opendata",
-      "type": "external"
+      "source": "pubrec_reporting",
+      "edges": [
+        {
+          "to": "bi_reporting",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "pubrec_data",
-      "to": "opendata",
-      "type": "external"
+      "source": "enforce_investigate",
+      "edges": [
+        {
+          "to": "enforce_action",
+          "type": "primary",
+          "label": "Action expedient",
+          "processOrder": 15
+        },
+        {
+          "to": "portal_forms",
+          "type": "uses"
+        },
+        {
+          "to": "doc_mgmt",
+          "type": "uses"
+        }
+      ]
     },
     {
-      "from": "cms_conditions",
-      "to": "enforce_investigate",
-      "type": "primary",
-      "label": "Breach flagged"
-    },
-    {
-      "from": "consult_public",
-      "to": "cms_assess",
-      "type": "primary",
-      "label": "Public comments"
-    },
-    {
-      "from": "portal_fees",
-      "to": "portal_fee_rules",
-      "type": "uses"
-    },
-    {
-      "from": "portal_fees",
-      "to": "cms_payment",
-      "type": "uses"
-    },
-    {
-      "from": "portal_spatial",
-      "to": "portal_constraint_rules",
-      "type": "uses"
-    },
-    {
-      "from": "portal_spatial",
-      "to": "gis",
-      "type": "uses"
-    },
-    {
-      "from": "rules_check",
-      "to": "portal_validation_checklist",
-      "type": "uses"
-    },
-    {
-      "from": "rules_check",
-      "to": "portal_forms",
-      "type": "uses"
-    },
-    {
-      "from": "rules_check",
-      "to": "rules_engine",
-      "type": "uses"
-    },
-    {
-      "from": "portal_intake",
-      "to": "portal_forms",
-      "type": "uses"
-    },
-    {
-      "from": "portal_intake",
-      "to": "identity_access",
-      "type": "uses"
-    },
-    {
-      "from": "cms_reg",
-      "to": "cms_workflow",
-      "type": "uses"
-    },
-    {
-      "from": "cms_alloc",
-      "to": "cms_workflow",
-      "type": "uses"
-    },
-    {
-      "from": "cms_assess",
-      "to": "gis",
-      "type": "uses"
-    },
-    {
-      "from": "cms_assess",
-      "to": "doc_mgmt",
-      "type": "uses"
-    },
-    {
-      "from": "cms_determ",
-      "to": "cms_workflow",
-      "type": "uses"
-    },
-    {
-      "from": "cms_determ",
-      "to": "notify_dispatch",
-      "type": "uses"
-    },
-    {
-      "from": "cms_determ",
-      "to": "doc_mgmt",
-      "type": "uses"
-    },
-    {
-      "from": "cms_conditions",
-      "to": "cms_workflow",
-      "type": "uses"
-    },
-    {
-      "from": "cms_conditions",
-      "to": "notify_dispatch",
-      "type": "uses"
-    },
-    {
-      "from": "cms_reporting",
-      "to": "bi_reporting",
-      "type": "uses"
-    },
-    {
-      "from": "consult_public",
-      "to": "public_engagement",
-      "type": "uses"
-    },
-    {
-      "from": "consult_public",
-      "to": "portal_forms",
-      "type": "uses"
-    },
-    {
-      "from": "consult_statutory",
-      "to": "notify_dispatch",
-      "type": "uses"
-    },
-    {
-      "from": "consult_statutory",
-      "to": "inbound_messaging",
-      "type": "uses"
-    },
-    {
-      "from": "consult_statutory",
-      "to": "consult_consultee_rules",
-      "type": "uses"
-    },
-    {
-      "from": "enforce_investigate",
-      "to": "portal_forms",
-      "type": "uses"
-    },
-    {
-      "from": "enforce_investigate",
-      "to": "doc_mgmt",
-      "type": "uses"
-    },
-    {
-      "from": "enforce_action",
-      "to": "notify_dispatch",
-      "type": "uses"
-    },
-    {
-      "from": "enforce_action",
-      "to": "doc_mgmt",
-      "type": "uses"
-    },
-    {
-      "from": "pubrec_register",
-      "to": "doc_mgmt",
-      "type": "uses"
-    },
-    {
-      "from": "pubrec_register",
-      "to": "search_public_access",
-      "type": "uses"
-    },
-    {
-      "from": "pubrec_data",
-      "to": "api_gateway",
-      "type": "uses"
-    },
-    {
-      "from": "pubrec_spatial",
-      "to": "gis",
-      "type": "uses"
-    },
-    {
-      "from": "cms_assess",
-      "to": "cms_policy_rules",
-      "type": "uses"
-    },
-    {
-      "from": "cms_determ",
-      "to": "cms_delegation_scheme",
-      "type": "uses"
-    },
-    {
-      "from": "cms_conditions",
-      "to": "cms_condition_templates",
-      "type": "uses"
-    },
-    {
-      "from": "enforce_action",
-      "to": "enforce_notice_templates",
-      "type": "uses"
-    },
-    {
-      "from": "pubrec_data",
-      "to": "pubrec_data_schemas",
-      "type": "uses"
+      "source": "enforce_action",
+      "edges": [
+        {
+          "to": "notify_dispatch",
+          "type": "uses"
+        },
+        {
+          "to": "doc_mgmt",
+          "type": "uses"
+        },
+        {
+          "to": "enforce_notice_templates",
+          "type": "uses"
+        }
+      ]
     }
   ]
 };
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = window.DM_DATA;
+}

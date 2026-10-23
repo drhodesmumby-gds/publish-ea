@@ -338,6 +338,58 @@ assert.strictEqual(bRight.tier, 1, 'B_RIGHT must share Tier 1 when separated by 
   assert.strictEqual(consultRef.x, expectedConsultRefX, 'CONSULT_REF X must align barycentrically with connected CMS GIS node');
 }
 
+// --- Test Suite 11: Collapsed Containers Macro-Layout & Topological Ordering ---
+{
+  const collapsedContainers = [
+    { id: 'PORTAL', role: 'core', width: 160, height: 80, isCollapsed: true },
+    { id: 'CMS', role: 'core', width: 160, height: 80, isCollapsed: true },
+    { id: 'PUBREC', role: 'core', width: 160, height: 80, isCollapsed: true },
+    { id: 'CONSULT', role: 'branch', width: 160, height: 80, isCollapsed: true },
+    { id: 'ENFORCE', role: 'branch', width: 160, height: 80, isCollapsed: true },
+    { id: 'INGRESS_REF', role: 'perimeter', position: 'west', width: 220, height: 300 },
+    { id: 'CONSULT_REF', role: 'perimeter', position: 'north', width: 680, height: 140 },
+    { id: 'EGRESS_REF', role: 'perimeter', position: 'east', width: 220, height: 300 },
+  ];
+
+  const collapsedInterEdges = [
+    { start: 'PORTAL', end: 'CMS' },
+    { start: 'CMS', end: 'PUBREC' },
+    { start: 'CMS', end: 'CONSULT' },
+    { start: 'CONSULT', end: 'CMS' },
+    { start: 'CMS', end: 'ENFORCE' },
+    { start: 'INGRESS_REF', end: 'PORTAL' },
+    { start: 'CONSULT_REF', end: 'CONSULT' },
+    { start: 'PUBREC', end: 'EGRESS_REF' },
+  ];
+
+  const placed = computeMacroLayout(collapsedContainers, collapsedInterEdges, { originX: 0, originY: 0 });
+
+  const portal = placed.find(c => c.id === 'PORTAL');
+  const cms = placed.find(c => c.id === 'CMS');
+  const pubrec = placed.find(c => c.id === 'PUBREC');
+  const consult = placed.find(c => c.id === 'CONSULT');
+  const enforce = placed.find(c => c.id === 'ENFORCE');
+  const ingress = placed.find(c => c.id === 'INGRESS_REF');
+  const egress = placed.find(c => c.id === 'EGRESS_REF');
+  const consultRef = placed.find(c => c.id === 'CONSULT_REF');
+
+  // 1. All core containers must sit on Tier 0 with strict left-to-right order
+  assert.strictEqual(portal.tier, 0, 'PORTAL must be on Tier 0');
+  assert.strictEqual(cms.tier, 0, 'CMS must be on Tier 0');
+  assert.strictEqual(pubrec.tier, 0, 'PUBREC must be on Tier 0');
+  assert.ok(portal.x < cms.x && cms.x < pubrec.x, 'Core spine must be horizontally ordered PORTAL -> CMS -> PUBREC');
+
+  // 2. Both branch containers must sit on Tier 1 side by side (zero Tier 2 stacking!)
+  assert.strictEqual(consult.tier, 1, 'CONSULT must be on Tier 1');
+  assert.strictEqual(enforce.tier, 1, 'ENFORCE must be on Tier 1 alongside CONSULT');
+  assert.ok(consult.x + consult.width / 2 < enforce.x - enforce.width / 2, 'CONSULT and ENFORCE must not overlap on Tier 1');
+
+  // 3. Perimeter containers must flank cleanly
+  assert.ok(ingress.x + ingress.width / 2 < portal.x - portal.width / 2, 'INGRESS_REF must sit West of PORTAL');
+  assert.ok(egress.x - egress.width / 2 > pubrec.x + pubrec.width / 2, 'EGRESS_REF must sit East of PUBREC');
+  assert.ok(consultRef.y + consultRef.height / 2 < cms.y - cms.height / 2, 'CONSULT_REF must sit North of CMS');
+}
+
 console.log('✅ Task 3 macro-layout test passed (including perimeter container macro-layout and SYSTEM daylight clearance)!');
 
 
