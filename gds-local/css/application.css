@@ -7658,18 +7658,34 @@
 
 /* ==========================================================================
    LGAM - DOMAIN LINK
-   A compact linked element showing an LGAM layer label + domain name.
+   A compact linked element showing an LGAM layer label + domain name
+   (and optional specific component name).
    The layer label uses the LGAM taxonomy colour. The domain name is
    a clickable link. The whole element is wrapped in an <a> tag.
 
-   Usage:
+   Usage (single-line domain link):
      <a href="#capabilities" class="lgam-domain-link lgam-domain-link--capabilities">
        <span class="lgam-domain-link__layer">Capabilities</span>
        <span class="lgam-domain-link__domain">Payments</span>
      </a>
 
+   Usage (two-line domain + component link):
+     <a href="#capabilities-payments-card" class="lgam-domain-link lgam-domain-link--capabilities">
+       <span class="lgam-domain-link__layer">Capabilities</span>
+       <span class="lgam-domain-link__content">
+         <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+           <span class="lgam-domain-link__domain-name">Payments</span>
+           <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+         </span>
+         <span class="lgam-domain-link__row lgam-domain-link__row--component">
+           <span class="lgam-domain-link__component-name">Card processing</span>
+           <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+         </span>
+       </span>
+     </a>
+
    Modifiers:
-     .lgam-domain-link--sm         — smaller variant (12px)
+     .lgam-domain-link--sm         — smaller variant (11px / 12px)
      .lgam-domain-link--[layer]    — layer colour (see list below)
    ========================================================================== */
 .lgam-domain-link {
@@ -7679,7 +7695,9 @@
   text-decoration: none;
   line-height: 1;
 }
-.lgam-domain-link:hover .lgam-domain-link__domain {
+.lgam-domain-link:hover .lgam-domain-link__domain,
+.lgam-domain-link:hover .lgam-domain-link__component-name,
+.lgam-domain-link:hover .lgam-domain-link__domain-name {
   text-decoration: underline;
 }
 .lgam-domain-link:focus {
@@ -7713,9 +7731,56 @@
   color: #505a5f;
 }
 
+/* Two-line component extension */
+.lgam-domain-link__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  background: #fff;
+}
+
+.lgam-domain-link__row {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.lgam-domain-link__row--domain {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #0b0c0c;
+  padding: 4px 10px;
+  gap: 6px;
+  border-bottom: 1px solid #e2e4e5;
+}
+
+.lgam-domain-link__row--component {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0b0c0c;
+  padding: 4px 10px;
+  gap: 6px;
+}
+
+.lgam-domain-link__chevron {
+  font-weight: 700;
+  font-size: 13px;
+  color: #505a5f;
+  line-height: 1;
+}
+
+.lgam-domain-link__arrow {
+  font-size: 14px;
+  color: #505a5f;
+  font-weight: 400;
+}
+
 /* Small variant */
 .lgam-domain-link--sm .lgam-domain-link__layer {
-  font-size: 12px;
+  font-size: 11px;
   padding: 4px 8px;
 }
 .lgam-domain-link--sm .lgam-domain-link__domain {
@@ -7724,6 +7789,20 @@
 }
 .lgam-domain-link--sm .lgam-domain-link__domain::after {
   font-size: 12px;
+}
+.lgam-domain-link--sm .lgam-domain-link__row--domain {
+  font-size: 11px;
+  padding: 3px 8px;
+  gap: 4px;
+}
+.lgam-domain-link--sm .lgam-domain-link__row--component {
+  font-size: 12px;
+  padding: 3px 8px;
+  gap: 4px;
+}
+.lgam-domain-link--sm .lgam-domain-link__chevron,
+.lgam-domain-link--sm .lgam-domain-link__arrow {
+  font-size: 11px;
 }
 
 /* Layer colour modifiers — using LGAM taxonomy colours */
