@@ -667,7 +667,8 @@
       },
       "lgam": {
         "layer": "Capabilities",
-        "domain": "Payments"
+        "domain": "Payments",
+        "capability": "Card payment processing"
       }
     },
     {
@@ -788,7 +789,8 @@
       },
       "lgam": {
         "layer": "Data and Information",
-        "domain": "Geospatial data"
+        "domain": "Geospatial data",
+        "capability": "Address lookup"
       }
     },
     {
