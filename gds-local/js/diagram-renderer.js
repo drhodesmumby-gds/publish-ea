@@ -603,7 +603,7 @@
         'Council Interfaces': 'council-interfaces',
         'Corporate Areas': 'corporate-areas'
       };
-      var anchor = layerAnchors[comp.lgam.layer] || '';
+      var anchor = comp.lgam.anchor || layerAnchors[comp.lgam.layer] || '';
       var cssClass = layerCssClasses[comp.lgam.layer] || '';
       var layerShort = comp.lgam.layer === 'Data and Information' ? 'Data' :
                        comp.lgam.layer === 'Foundational Technology' ? 'Technology' :
@@ -612,9 +612,27 @@
                        comp.lgam.layer === 'Corporate Areas' ? 'Corporate' :
                        comp.lgam.layer === 'Business Areas' ? 'Business' :
                        comp.lgam.layer;
+
+      var specific = comp.lgam.capability || comp.lgam.component;
+
       html.push('  <a href="../../../../index.html#' + anchor + '" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--' + cssClass + ' govuk-!-margin-top-2">');
       html.push('    <span class="lgam-domain-link__layer">' + self.escapeHtml(layerShort) + '</span>');
-      html.push('    <span class="lgam-domain-link__domain">' + self.escapeHtml(comp.lgam.domain) + '</span>');
+
+      if (specific) {
+        html.push('    <span class="lgam-domain-link__content">');
+        html.push('      <span class="lgam-domain-link__row lgam-domain-link__row--domain">');
+        html.push('        <span class="lgam-domain-link__domain-name">' + self.escapeHtml(comp.lgam.domain) + '</span>');
+        html.push('        <span class="lgam-domain-link__chevron" aria-hidden="true">›</span>');
+        html.push('      </span>');
+        html.push('      <span class="lgam-domain-link__row lgam-domain-link__row--component">');
+        html.push('        <span class="lgam-domain-link__component-name">' + self.escapeHtml(specific) + '</span>');
+        html.push('        <span class="lgam-domain-link__arrow" aria-hidden="true">→</span>');
+        html.push('      </span>');
+        html.push('    </span>');
+      } else {
+        html.push('    <span class="lgam-domain-link__domain">' + self.escapeHtml(comp.lgam.domain) + '</span>');
+      }
+
       html.push('  </a>');
     }
 
