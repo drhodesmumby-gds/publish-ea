@@ -2,4 +2,5 @@
 docs/
 node_modules/
 gds-local/_build/css/
+gds-local/tools/lgam-dev-tweak-extension/
 

@@ -41,6 +41,7 @@ console.log('=== Suite 1: Single-line path (only layer and domain) ===');
     comp.id
   );
 
+  assert.ok(html.includes('lgam-domain-link--clamp'), 'Should include lgam-domain-link--clamp');
   assert.ok(html.includes('lgam-domain-link--foundational-technology'), 'Should contain layer css class');
   assert.ok(html.includes('<span class="lgam-domain-link__layer">Technology</span>'), 'Should render short layer name');
   assert.ok(html.includes('<span class="lgam-domain-link__domain">Hosting Infrastructure</span>'), 'Should render single-line domain element');
@@ -73,6 +74,7 @@ console.log('=== Suite 2: Two-line path with comp.lgam.capability ===');
     comp.id
   );
 
+  assert.ok(html.includes('lgam-domain-link--clamp'), 'Should include lgam-domain-link--clamp');
   assert.ok(html.includes('lgam-domain-link--data'), 'Should contain layer css class');
   assert.ok(html.includes('href="../../../../index.html#custom-anchor"'), 'Should respect comp.lgam.anchor when present');
   assert.ok(html.includes('<span class="lgam-domain-link__layer">Data</span>'), 'Should render short layer name');
@@ -108,6 +110,7 @@ console.log('=== Suite 3: Two-line path with comp.lgam.component ===');
     comp.id
   );
 
+  assert.ok(html.includes('lgam-domain-link--clamp'), 'Should include lgam-domain-link--clamp');
   assert.ok(html.includes('href="../../../../index.html#capabilities"'), 'Should fall back to layer anchor');
   assert.ok(html.includes('<span class="lgam-domain-link__layer">Capabilities</span>'), 'Should render layer name');
   assert.ok(html.includes('class="lgam-domain-link__content"'), 'Must contain .lgam-domain-link__content');
