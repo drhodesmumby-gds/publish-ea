@@ -1,0 +1,230 @@
+/* ==========================================================================
+   LGAM - ENTITY LINK
+   2-part structured link for Standard Profile architecture entities
+   (Function, Application, Technology, Platform, Service, Data/Exchange,
+   External actor). Uses a tinted left category rail + internal 2px divider,
+   bold left label, and regular title on a crisp white body.
+
+   Usage:
+     <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--function">
+       <span class="lgam-entity-link__kind">Function</span>
+       <span class="lgam-entity-link__body">
+         <span class="lgam-entity-link__title">Validate application</span>
+         <span class="lgam-entity-link__meta">
+           <span class="lgam-entity-link__verb">validates</span>
+           <span class="lgam-entity-link__arrow" aria-hidden="true">&#8594;</span>
+         </span>
+       </span>
+     </button>
+
+   Modifiers:
+     .lgam-entity-link--sm
+     .lgam-entity-link--inline
+     .lgam-entity-link--function / --businessFunction
+     .lgam-entity-link--lac / --application
+     .lgam-entity-link--ltc / --technology
+     .lgam-entity-link--platform
+     .lgam-entity-link--service / --platformService
+     .lgam-entity-link--exchange / --referenceData
+     .lgam-entity-link--actor / --external
+   ========================================================================== */
+
+.lgam-entity-link {
+  display: grid;
+  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  border: 2px solid #1d70b8;
+  border-radius: var(--lgam-radius);
+  background: #ffffff;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  &:hover .lgam-entity-link__body {
+    background: #f8f8f8;
+  }
+
+  &:hover .lgam-entity-link__title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+}
+
+.lgam-entity-link__kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-left-std);
+  font-size: var(--lgam-font-std);
+  font-weight: 700;
+  line-height: var(--lgam-lh-std);
+  white-space: nowrap;
+  border-right: 2px solid #1d70b8;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lgam-entity-link__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-right-std);
+  min-width: 0;
+  font-size: var(--lgam-font-std);
+  font-weight: 400;
+  line-height: var(--lgam-lh-std);
+  color: #0b0c0c;
+  background: #ffffff;
+}
+
+.lgam-entity-link__title {
+  flex: 1 1 7.5rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: inherit;
+}
+
+.lgam-entity-link__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.lgam-entity-link__verb {
+  background: #f3f2f1;
+  color: #383f43;
+  border: 1px solid #b1b4b6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.lgam-entity-link__arrow {
+  color: #505a5f;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+/* Selected drawer state */
+.lgam-entity-link.is-drawer-selected {
+  border-color: #0b0c0c !important;
+
+  .lgam-entity-link__body {
+    background: #0b0c0c !important;
+    color: #ffffff !important;
+  }
+
+  .lgam-entity-link__title,
+  .lgam-entity-link__arrow {
+    color: #ffffff !important;
+    text-decoration: none;
+  }
+
+  .lgam-entity-link__verb {
+    background: #ffffff !important;
+    color: #0b0c0c !important;
+    border-color: #ffffff !important;
+  }
+}
+
+/* Small full-width & inline chip variants */
+.lgam-entity-link--sm {
+  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr);
+}
+
+.lgam-entity-link--inline {
+  display: inline-grid;
+  grid-template-columns: var(--lgam-rail-inline) auto;
+  width: auto;
+  max-width: 100%;
+
+  .lgam-entity-link__body {
+    flex-wrap: nowrap;
+  }
+
+  .lgam-entity-link__title {
+    flex: 0 1 auto;
+  }
+}
+
+.lgam-entity-link--sm,
+.lgam-entity-link--inline {
+  .lgam-entity-link__kind {
+    padding: var(--lgam-pad-left-sm);
+    font-size: var(--lgam-font-sm);
+    line-height: var(--lgam-lh-sm);
+  }
+
+  .lgam-entity-link__body {
+    padding: var(--lgam-pad-right-sm);
+    font-size: var(--lgam-font-sm);
+    line-height: var(--lgam-lh-sm);
+    gap: 4px 6px;
+  }
+}
+
+/* Entity type colour modifiers (soft tinted left pill + matching 2px border) */
+.lgam-entity-link--function,
+.lgam-entity-link--businessFunction {
+  border-color: #00703c;
+  .lgam-entity-link__kind { background: #cce2d8; color: #005a30; border-right-color: #00703c; }
+}
+
+.lgam-entity-link--lac,
+.lgam-entity-link--application {
+  border-color: #1d70b8;
+  .lgam-entity-link__kind { background: #dbeeff; color: #003078; border-right-color: #1d70b8; }
+}
+
+.lgam-entity-link--ltc,
+.lgam-entity-link--technology {
+  border-color: #4c2c92;
+  .lgam-entity-link__kind { background: #e8e2f8; color: #3d2375; border-right-color: #4c2c92; }
+}
+
+.lgam-entity-link--platform {
+  border-color: #10403c;
+  .lgam-entity-link__kind { background: #d5ecef; color: #004d5e; border-right-color: #10403c; }
+}
+
+.lgam-entity-link--service,
+.lgam-entity-link--platformService {
+  border-color: #505a5f;
+  .lgam-entity-link__kind { background: #f3f2f1; color: #0b0c0c; border-right-color: #505a5f; }
+}
+
+.lgam-entity-link--exchange,
+.lgam-entity-link--referenceData {
+  border-color: #b58900;
+  .lgam-entity-link__kind { background: #fff7bf; color: #594d00; border-right-color: #b58900; }
+}
+
+.lgam-entity-link--actor,
+.lgam-entity-link--external {
+  border-color: #f47738;
+  .lgam-entity-link__kind { background: #fef7e5; color: #6e3619; border-right-color: #f47738; }
+}

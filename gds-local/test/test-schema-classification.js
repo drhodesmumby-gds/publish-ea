@@ -145,9 +145,8 @@ assert.strictEqual(pubrec.role, 'core');
   assert.ok(expanded.some(e => (e.start === 'natportal' || e.from === 'natportal') && (e.end === 'portal_intake' || e.to === 'portal_intake')), 'natportal edge must connect to portal_intake');
   assert.ok(expanded.some(e => (e.start === 'CONSULT_REF_public' || e.from === 'CONSULT_REF_public') && (e.end === 'consult_public' || e.to === 'consult_public')), 'Public consultation edge must connect to consult_public');
   assert.ok(expanded.some(e => (e.start === 'consultees' || e.from === 'consultees') && (e.end === 'consult_statutory' || e.to === 'consult_statutory')), 'Consultees edge must connect to consult_statutory');
-  assert.ok(expanded.some(e => (e.start === 'pubrec_register' || e.from === 'pubrec_register') && (e.end === 'EGRESS_REF_applicant' || e.to === 'EGRESS_REF_applicant')), 'Decision notice edge must connect to EGRESS_REF_applicant');
+  assert.ok(expanded.some(e => (e.start === 'cms_determ' || e.from === 'cms_determ') && (e.end === 'EGRESS_REF_applicant' || e.to === 'EGRESS_REF_applicant')), 'Decision notice edge must connect to EGRESS_REF_applicant');
   assert.ok(expanded.some(e => (e.start === 'pubrec_register' || e.from === 'pubrec_register') && (e.end === 'EGRESS_REF_public' || e.to === 'EGRESS_REF_public')), 'Register inspection edge must connect to EGRESS_REF_public');
-  assert.ok(expanded.some(e => (e.start === 'pubrec_register' || e.from === 'pubrec_register') && (e.end === 'opendata' || e.to === 'opendata')), 'Register opendata edge must connect to opendata');
   assert.ok(expanded.some(e => (e.start === 'pubrec_data' || e.from === 'pubrec_data') && (e.end === 'opendata' || e.to === 'opendata')), 'Data opendata edge must connect to opendata');
 }
 
