@@ -1,0 +1,41 @@
+---
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph council["Council"]
+        db["`**Local database**`"]
+        admin["`**Admin officer**`"]
+    end
+
+    subgraph external["National regulator"]
+        bsr["`**BSR web portal**`"]
+    end
+
+    db -->|"CSV export"| admin
+    admin -->|"Manual upload"| bsr
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class admin anti
+    class db system
+    class bsr external
+
+    linkStyle 0 stroke:#d4351c,stroke-width:3px
+    linkStyle 1 stroke:#d4351c,stroke-width:3px

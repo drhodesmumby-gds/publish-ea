@@ -1,0 +1,52 @@
+---
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph user["Applicant"]
+        applicant["`**Applicant**`"]
+    end
+
+    subgraph council["Manual validation"]
+        form["`**Generic web form**
+        No location checks`"]
+        officer["`**Officer**
+        Manual validation`"]
+    end
+
+    subgraph external_sys["Separate systems"]
+        gis["`**GIS**
+        Separate system`"]
+    end
+
+    applicant --> form
+    form -->|"Submitted"| officer
+    officer <-->|"GIS lookup"| gis
+    officer -->|"Wrong type or fee: sent back (delay)"| applicant
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class applicant person
+    class officer anti
+    class form,gis system
+
+    linkStyle 0 stroke:#0b0c0c,stroke-width:3px
+    linkStyle 1 stroke:#505a5f,stroke-width:2px
+    linkStyle 2 stroke:#d4351c,stroke-width:3px
+    linkStyle 3 stroke:#d4351c,stroke-width:3px

@@ -8,343 +8,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d70b8">
   <link rel="stylesheet" href="../../../../css/application.css">
-
-  <style>
-
-    /* hub-testing presentation & GOV.UK Design System alignment (0 content changes) */
-    .govuk-accordion__section-heading-text-focus {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .phase-number {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      vertical-align: middle;
-      background: #1d70b8;
-      color: #ffffff;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      text-align: center;
-      line-height: 24px;
-      margin-right: 10px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* Consistent sharp GOV.UK callout cards across Anti-patterns, Best Practice & Technical differences */
-    .arch-box,
-    .feature-box {
-      border-radius: 0;
-      border-top: 4px solid #000080;
-      background: #f3f2f1;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .feature-box {
-      border-top-color: #1d70b8;
-    }
-
-    .arch-box--warning {
-      border-top-color: #d4351c;
-    }
-
-    .arch-box--question {
-      border-top-color: #f47738;
-    }
-
-    .arch-box--pattern {
-      border-top-color: #00703c;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .pattern-group {
-      background: #f3f2f1;
-      border-top: 4px solid #d4351c;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .pattern-group:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Multi-column responsive grids for Anti-patterns (2 or 3 cols), Real-world impact (2 cols), and Technical differences (2 cols) */
-    .ht-pattern-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 16px;
-      align-items: stretch;
-      margin-bottom: 20px;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .ht-pattern-grid .pattern-group {
-      margin-bottom: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .ht-pattern-grid .pattern-group .govuk-body:last-child {
-      margin-bottom: 0;
-    }
-
-    .ht-impact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 16px;
-      align-items: start;
-      margin-bottom: 0;
-    }
-
-    .ht-impact-grid > li {
-      margin-bottom: 0 !important;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .ht-arch-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    .ht-arch-grid > .arch-box {
-      margin-bottom: 0;
-    }
-
-    .feature-box:last-child,
-    .arch-box:last-child {
-      margin-bottom: 0;
-    }
-
-    .pattern-group .lgam-tag--anti,
-    .feature-box .govuk-tag--green {
-      display: inline-block;
-      max-width: none !important;
-      white-space: normal;
-      line-height: 1.3;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 4px 10px;
-      margin-bottom: 12px;
-      border-radius: 0;
-    }
-
-    /* SVG Diagram container */
-    .arch-diagram-container {
-      background: #ffffff;
-      border: 1px solid #b1b4b6;
-      border-radius: 0;
-      padding: 20px;
-      margin: 20px 0 0;
-      overflow-x: auto;
-    }
-
-    .arch-diagram-container svg {
-      display: block;
-      max-width: min(100%, 880px);
-      height: auto;
-      margin: 0 auto;
-    }
-
-    /* GDS-styled Mermaid diagram overrides */
-    .arch-diagram-container .ht-mermaid-svg svg {
-      display: block;
-      max-width: min(100%, 880px);
-      width: auto;
-      height: auto;
-      margin: 0 auto;
-      font-family: "GDS Transport", Arial, sans-serif;
-    }
-
-    .arch-diagram-container .ht-mermaid-svg .node rect {
-      rx: 3px;
-      ry: 3px;
-    }
-
-    /* Critical: never add padding to inline span.edgeLabel wrapping <p>, or CSS splits the inline box and pushes <p> below foreignObject */
-    .arch-diagram-container .ht-mermaid-svg .edgeLabel,
-    .arch-diagram-container .ht-mermaid-svg span.edgeLabel,
-    .arch-diagram-container .ht-mermaid-svg span.edgeLabel p,
-    .arch-diagram-container .ht-mermaid-svg span.nodeLabel p {
-      margin: 0 !important;
-      padding: 0 !important;
-      background-color: transparent !important;
-    }
-
-    .arch-diagram-container .ht-mermaid-svg .labelBkg {
-      background-color: #ffffff !important;
-      padding: 0 !important;
-    }
-
-    .arch-diagram-container .ht-mermaid-status {
-      margin: 0;
-      color: #505a5f;
-    }
-
-    .arch-diagram-container .ht-mermaid-status--error {
-      color: #d4351c;
-      font-weight: 700;
-    }
-
-    /* Unscoped (page-unique prefix) so Mermaid offscreen measurement matches final rendered metrics;
-       !important beats Mermaid's generated #id span { color: #0b0c0c } rule */
-    .ht-mmd-title {
-      font-family: "GDS Transport", Arial, sans-serif !important;
-      font-size: 14px !important;
-      font-weight: 700 !important;
-      color: #0b0c0c !important;
-      line-height: 1.25 !important;
-      display: inline-block;
-      white-space: nowrap;
-    }
-
-    .ht-mmd-sub,
-    #the-journey .ht-mermaid-svg .node span.ht-mmd-sub {
-      font-family: "GDS Transport", Arial, sans-serif !important;
-      font-size: 11.5px !important;
-      font-weight: 400 !important;
-      color: #505a5f !important;
-      line-height: 1.25 !important;
-      display: inline-block;
-      white-space: nowrap;
-      margin-top: 2px;
-    }
-
-    .ht-mmd-sub--warn,
-    #the-journey .ht-mermaid-svg .node span.ht-mmd-sub--warn {
-      color: #d4351c !important;
-    }
-
-    .ht-mmd-edge {
-      font-family: "GDS Transport", Arial, sans-serif !important;
-      font-size: 11.5px !important;
-      font-weight: 400 !important;
-      line-height: 1.25 !important;
-      color: #505a5f !important;
-      background-color: #ffffff !important;
-      display: inline-block;
-      padding: 1px 4px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .ht-mmd-edge--red {
-      color: #d4351c !important;
-      font-weight: 600 !important;
-    }
-
-    .ht-mmd-edge--blue {
-      color: #1d70b8 !important;
-      font-weight: 600 !important;
-    }
-
-    .ht-mmd-edge--green {
-      color: #00703c !important;
-      font-weight: 600 !important;
-    }
-
-    .ht-mmd-edge--muted {
-      color: #505a5f !important;
-    }
-
-    @media (min-width: 1180px) {
-      .app-main-content {
-        max-width: 1120px;
-        min-width: 0;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .app-main-content > *:not(style):not(script) {
-        max-width: 80%;
-        box-sizing: border-box;
-      }
-    }
-
-    /* LGAM Technology Stack (#lgam-stack) contextual link table alignment */
-    .ht-stack-table th:first-child,
-    .ht-stack-table td:first-child {
-      padding-left: 0;
-    }
-
-    .ht-stack-table th:last-child,
-    .ht-stack-table td:last-child {
-      padding-right: 0;
-    }
-
-    .ht-stack-table td {
-      vertical-align: middle;
-    }
-
-    .ht-stack-table .lgam-domain-card {
-      width: 100%;
-    }
-
-    /* LGAM layer colour accents on #accordion-lgam-stack sections (excludes bottom section spacing) */
-    #accordion-lgam-stack .govuk-accordion__section[class*="ht-stack-section--"] .govuk-accordion__section-header,
-    #accordion-lgam-stack .govuk-accordion__section[class*="ht-stack-section--"] .govuk-accordion__section-content {
-      border-left: 6px solid #1d70b8;
-      padding-left: 14px;
-    }
-
-    .govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
-      padding-bottom: 0;
-      margin-bottom: 30px;
-    }
-
-    @media (min-width: 40.0625em) {
-      .govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
-        margin-bottom: 50px;
-      }
-    }
-
-    #accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-content { border-left-color: #CC00CC !important; }
-    #accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-content { border-left-color: #800080 !important; }
-    #accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-content { border-left-color: #000080 !important; }
-    #accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-content { border-left-color: #0000FF !important; }
-    #accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-content { border-left-color: #696969 !important; }
-    #accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-content { border-left-color: #008080 !important; }
-    #accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-content { border-left-color: #6B6B00 !important; }
-    #accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-content { border-left-color: #CC0000 !important; }
-    #accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-content { border-left-color: #800000 !important; }
-
-    /* Phase Required LGAM Taxonomy Nodes: container-responsive grid (3 cols -> 2 cols -> 1 col based on available width) */
-    .ht-phase-nodes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    .ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm {
-      width: 100% !important;
-      max-width: none !important;
-      min-height: 44px;
-    }
-
-    .ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__domain {
-      white-space: normal;
-      overflow-wrap: break-word;
-      word-break: normal;
-    }
-
-  </style>
 </head>
 
 <body class="govuk-template__body">
@@ -397,7 +60,7 @@
       <ul class="app-navigation">
 
 <li class="app-navigation__item">
-            <a class="app-navigation__link" href="#about">About this journey</a>
+            <a class="app-navigation__link" href="#about">About Development Management</a>
           </li>
           <li class="app-navigation__item">
             <a class="app-navigation__link" href="#lgam-stack"
@@ -430,25 +93,19 @@
 
       <main class="app-main-content" id="main-content" role="main">
 
+<div class="ht-page">
 
-        <span class="govuk-caption-xl"
-          >LGAM Business Area: Planning & Development</span
-        >
-        <h1 class="govuk-heading-xl">Development Management</h1>
-
+        <span class="govuk-caption-xl">LGAM Business Area: Planning and Development</span>
+        <h1 class="govuk-heading-xl govuk-!-margin-bottom-5">Development Management</h1>
+        
+        <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible govuk-!-margin-top-5 govuk-!-margin-bottom-5">
+        
         <section id="about">
           <p class="govuk-body govuk-!-font-size-24">
-            This page covers the technical architecture supporting development
-            management. The architecture describes the lifecycle of an
-            individual planning application—from the citizen's initial
-            submission to the council's final legal determination.
-          </p>
-          <p class="govuk-body">
-            Because this service is highly transactional and public-facing, its
-            architecture needs to support high volumes of web traffic, complex
-            spatial rule evaluations, and heavy unstructured document
-            processing. It represents the bulk of a council's planning
-            technology expenditure.
+            Development management is the statutory council function that
+            assesses and decides planning applications — from household
+            extensions and changes of use to major housing and infrastructure
+            schemes.
           </p>
           <div class="govuk-inset-text">
             <h2 class="govuk-heading-s govuk-!-margin-bottom-2">
@@ -463,6 +120,23 @@
               blueprint or a single prescribed architecture.
             </p>
           </div>
+          <h3 class="govuk-heading-m">Development Management overview</h3>
+          <p class="govuk-body">
+            Planning officers check whether proposed development complies with
+            the council's Local Plan, national planning policy, and local
+            constraints (such as conservation areas, flood zones, and listed
+            buildings). The service manages each application from initial
+            submission and validation through public and statutory consultation,
+            site assessment, committee or delegated determination, and any
+            subsequent conditions monitoring or appeals to the Planning
+            Inspectorate.
+          </p>
+          <p class="govuk-body">
+            Because this service is transactional, legally regulated, and
+            public-facing, its supporting architecture needs to handle high
+            volumes of public web traffic, spatial rule checks, heavy
+            unstructured document processing, and strict statutory deadlines.
+          </p>
         </section>
 
         <hr
@@ -520,7 +194,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Face-to-face interactions at a council office, a user&#x27;s home or business, or another physical location.</div>
                             </details>
                           </div>
@@ -541,7 +215,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
                             </details>
                           </div>
@@ -562,7 +236,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Asynchronous written messages used for direct communication between users and the council.</div>
                             </details>
                           </div>
@@ -583,7 +257,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Physical postal mail used for formal notifications, legal correspondence, or providing a permanent physical record.</div>
                             </details>
                           </div>
@@ -604,7 +278,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Websites, web portals, apps, and online forms enabling users to self-serve and access information digitally.</div>
                             </details>
                           </div>
@@ -626,7 +300,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Indirect channels where users interact via a proxy, such as a local MP, an advocate, or local media.</div>
                             </details>
                           </div>
@@ -647,7 +321,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Remote video calls enabling face-to-face conversations without the need to travel to a council building.</div>
                             </details>
                           </div>
@@ -698,7 +372,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Machine-to-machine interfaces handling third-party integrations and smart device inputs.</div>
                             </details>
                           </div>
@@ -719,7 +393,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Customer service representatives or specialist officers handling queries.</div>
                             </details>
                           </div>
@@ -739,7 +413,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Primary council web portals, forms, webchat, and other digital content interfaces.</div>
                             </details>
                           </div>
@@ -791,7 +465,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to arrange and manage appointments or service slots, such as inspections and interviews with users.</div>
                             </details>
                           </div>
@@ -811,7 +485,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to send and receive messages when dealing with users and both internal and external stakeholders.</div>
                             </details>
                           </div>
@@ -832,7 +506,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to collect and check information provided by users, such as within applications, reports, and requests.</div>
                             </details>
                           </div>
@@ -853,7 +527,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to check and verify a user&#x27;s identity.</div>
                             </details>
                           </div>
@@ -874,7 +548,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools used to take and track payments made by users for services such as paying council taxes, and getting licences and permits.</div>
                             </details>
                           </div>
@@ -896,7 +570,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools used to send and receive text messages including SMS, for updates, reminders, and quick communications with users.</div>
                             </details>
                           </div>
@@ -916,7 +590,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to manage and track users&#x27; requests, applications, or casework as the users move through different processing stages.</div>
                             </details>
                           </div>
@@ -967,7 +641,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of elections, committee meetings, and support for elected councillors.</div>
                             </details>
                           </div>
@@ -988,7 +662,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of road maintenance, traffic, public transport planning, and parking.</div>
                             </details>
                           </div>
@@ -1009,7 +683,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The processing of alcohol, taxi, and trade licences, and environmental health enforcement.</div>
                             </details>
                           </div>
@@ -1060,7 +734,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The administration of strategic planning, performance monitoring, and business intelligence.</div>
                             </details>
                           </div>
@@ -1080,7 +754,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of press relations, public campaigns, and omnichannel content publishing.</div>
                             </details>
                           </div>
@@ -1100,7 +774,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of internal audits, risk, and constitutional compliance.</div>
                             </details>
                           </div>
@@ -1120,7 +794,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of customer service centres and general resident engagement.</div>
                             </details>
                           </div>
@@ -1140,7 +814,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The administration of accounting, treasury management, payroll, and budget setting.</div>
                             </details>
                           </div>
@@ -1161,7 +835,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of geographic identity system (GIS) data, mapping services, and gazetteers.</div>
                             </details>
                           </div>
@@ -1182,7 +856,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The provision of legal advice, litigation services, and data protection (GDPR) compliance.</div>
                             </details>
                           </div>
@@ -1233,7 +907,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities that enable systems to process and understand human language, powering applications like chatbots, virtual assistants, and language translation.</div>
                             </details>
                           </div>
@@ -1253,7 +927,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Code-generation assistants, content or image generation services, and AI copilots integrated into productivity suites to help draft documents, analyse data, or provide creative suggestions.</div>
                             </details>
                           </div>
@@ -1274,7 +948,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Software bots and AI-driven automation to mimic human tasks in systems, streamline workflows, and handle repetitive processes.</div>
                             </details>
                           </div>
@@ -1294,7 +968,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Collaboration and communication tools that support day-to-day work, including enterprise email and calendaring systems, video conferencing, voice (telephony/VoIP), and unified communication platforms.</div>
                             </details>
                           </div>
@@ -1314,7 +988,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Management of end-user computing devices and their supporting infrastructure.</div>
                             </details>
                           </div>
@@ -1335,7 +1009,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to manage and share organisational knowledge and leverage internal professional networks or communities of practice.</div>
                             </details>
                           </div>
@@ -1356,7 +1030,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Team collaboration workspaces and productivity suites for content creation and sharing. This includes cloud file storage and office productivity applications.</div>
                             </details>
                           </div>
@@ -1377,7 +1051,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Processes and tools to catalogue and manage the organisation&#x27;s application estatetracking each application&#x27;s purpose, lifecycle stage, and fit to needs.</div>
                             </details>
                           </div>
@@ -1398,7 +1072,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to run day-to-day IT operations and support services, including a central IT service desk for incident and request handling. This includes monitoring IT systems, managing incidents and changes, and utilising ITSM tools.</div>
                             </details>
                           </div>
@@ -1418,7 +1092,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Core IT infrastructure providing computing power, data storage, and network connectivity for all systems. This includes on-premises data centre and cloud hosting, and network services (LAN/WAN) that connect environments.</div>
                             </details>
                           </div>
@@ -1468,7 +1142,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools and processes for extracting, transforming, and loading data between systems, supporting both batch ETL and real-time ELT pipelines.</div>
                             </details>
                           </div>
@@ -1486,11 +1160,34 @@
                           <span class="lgam-domain-card__layer">Integration</span>
                           <div class="lgam-domain-card__content">
                             <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Event-driven and streaming integration</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Platforms for capturing and distributing real-time event streams, enabling responsive, event-driven architectures.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Publishing case lifecycle events (such as registration,
+                        consultation opening, and final decisions) to trigger
+                        notifications, public register updates, and downstream
+                        data publication.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
                               <span class="lgam-domain-card__domain-text">File transfer management</span>
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Managed File Transfer (MFT) solutions to securely exchange files between systems or with external partners, ensuring scheduling, auditing, and integrity of bulk data transfers.</div>
                             </details>
                           </div>
@@ -1511,7 +1208,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Secure by design integration architecture and governance processes supported by integration platforms and tools. These establish common integration patterns, standards, and reusable components for consistency and incorporate security &amp; privacy by design principles (e.g. authentication, encryption, policy enforcement) into integration solutions.</div>
                             </details>
                           </div>
@@ -1531,7 +1228,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities for business-to-business (B2B) and partner data exchange, including supporting EDI standards, secure partner API connections, and external data-sharing agreements.</div>
                             </details>
                           </div>
@@ -1583,7 +1280,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to secure applications and data through secure development practices, data protection controls, and continuous security testing. This involves application security testing (SAST/DAST) during development, enforcing data classification &amp; encryption, protecting APIs, and monitoring for application-level threats.</div>
                             </details>
                           </div>
@@ -1603,7 +1300,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to verify identities and control access to systems that may use Zero Trust principles. This includes authentication and authorisation services (e.g. single sign-on, multi-factor authentication) to ensure only the right users/devices get appropriate access.</div>
                             </details>
                           </div>
@@ -1624,7 +1321,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Continuous security monitoring and incident management via a Security Operations Centre (SOC). SOC capabilities often include SIEM (Security Information &amp; Event Management) tools and threat detection platforms to maintain real-time visibility of the security posture.</div>
                             </details>
                           </div>
@@ -1674,7 +1371,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">BI and analytics platforms for aggregating data and creating reports, dashboards, and visualisations to inform decision-making. This includes interactive data exploration, performance metrics, and trend analysis .</div>
                             </details>
                           </div>
@@ -1695,7 +1392,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools for managing data assets consistently and ethically throughout their lifecycle.</div>
                             </details>
                           </div>
@@ -1715,7 +1412,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Data storage platforms for structured and unstructured data, providing scalable databases, data warehouses, and data lakes for analytical and operational needs.</div>
                             </details>
                           </div>
@@ -1735,7 +1432,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Enterprise document management and records archiving capabilities to organise, store, and retain unstructured information throughout their lifecycle.</div>
                             </details>
                           </div>
@@ -1756,7 +1453,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to search and index data and content. This may involve enterprise search engines, indexing services, and taxonomy/metadata tagging.</div>
                             </details>
                           </div>
@@ -1777,7 +1474,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Data for mapping, geospatial analysis, and location based services.</div>
                             </details>
                           </div>
@@ -1885,9 +1582,13 @@
                       <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#public-channels" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--public-channels"><span class="lgam-domain-link__layer">Channels</span><span class="lgam-domain-link__domain">Third-party channels</span></a>
                       <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Forms</span></a>
-                      <a href="../../../../index.html#security" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--security"><span class="lgam-domain-link__layer">Security</span><span class="lgam-domain-link__domain">Identity and access management (IAM)</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Identity</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Payments</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Geographical</span></a>
                       <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
 
@@ -1926,9 +1627,10 @@
                       class="arch-diagram-container"
                       aria-label="Baseline process flow diagram showing generic portal ingestion"
                       data-mermaid-id="phase1-anti"
-                      data-mermaid-src="dm-phase1-anti.mmd"
+                      data-mermaid-src="diagrams/development-management/phase1-anti.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Baseline process flow diagram showing generic portal ingestion</p></noscript>
                     </div>
                   </div>
 
@@ -1994,9 +1696,10 @@
                       class="arch-diagram-container"
                       aria-label="Target state diagram showing rules engine API branching"
                       data-mermaid-id="phase1-target"
-                      data-mermaid-src="dm-phase1-target.mmd"
+                      data-mermaid-src="diagrams/development-management/phase1-target.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Target state diagram showing rules engine API branching</p></noscript>
                     </div>
                   </div>
                 </div>
@@ -2051,8 +1754,13 @@
                       <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">API gateways</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
                       <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Payments</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Geographical</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data governance and quality</span></a>
                       <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
@@ -2091,9 +1799,10 @@
                       class="arch-diagram-container"
                       aria-label="Baseline process flow showing manual polygon and fee entry"
                       data-mermaid-id="phase2-anti"
-                      data-mermaid-src="dm-phase2-anti.mmd"
+                      data-mermaid-src="diagrams/development-management/phase2-anti.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Baseline process flow showing manual polygon and fee entry</p></noscript>
                     </div>
                   </div>
 
@@ -2154,9 +1863,10 @@
                       class="arch-diagram-container"
                       aria-label="Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment."
                       data-mermaid-id="phase2-target"
-                      data-mermaid-src="dm-phase2-target.mmd"
+                      data-mermaid-src="diagrams/development-management/phase2-target.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment.</p></noscript>
                     </div>
                   </div>
                 </div>
@@ -2206,9 +1916,12 @@
                       <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
                       <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
                       <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Partner (B2B) integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
 
@@ -2249,9 +1962,10 @@
                       class="arch-diagram-container"
                       aria-label="Baseline process showing resource contention on a single database"
                       data-mermaid-id="phase3-anti"
-                      data-mermaid-src="dm-phase3-anti.mmd"
+                      data-mermaid-src="diagrams/development-management/phase3-anti.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Baseline process showing resource contention on a single database</p></noscript>
                     </div>
                   </div>
 
@@ -2306,9 +2020,10 @@
                       class="arch-diagram-container"
                       aria-label="Target state diagram showing decoupled read replicas and API Gateways"
                       data-mermaid-id="phase3-target"
-                      data-mermaid-src="dm-phase3-target.mmd"
+                      data-mermaid-src="diagrams/development-management/phase3-target.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Target state diagram showing decoupled read replicas and API Gateways</p></noscript>
                     </div>
                   </div>
                 </div>
@@ -2362,8 +2077,13 @@
                       <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
                       <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Event-driven and streaming integration</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Partner (B2B) integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data governance and quality</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
                     </div>
                   </div>
 
@@ -2403,9 +2123,10 @@
                       class="arch-diagram-container"
                       aria-label="Anti-pattern diagram showing case officer assembling decision notices and appeal bundles by hand for the Planning Inspectorate"
                       data-mermaid-id="phase4-anti"
-                      data-mermaid-src="dm-phase4-anti.mmd"
+                      data-mermaid-src="diagrams/development-management/phase4-anti.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing case officer assembling decision notices and appeal bundles by hand for the Planning Inspectorate</p></noscript>
                     </div>
                   </div>
 
@@ -2473,9 +2194,10 @@
                       class="arch-diagram-container"
                       aria-label="Best practice diagram showing decision recorded as structured data in case management, automatically triggering the decision notice, notifications, public register, Planning Data Platform publication, and Planning Inspectorate access"
                       data-mermaid-id="phase4-target"
-                      data-mermaid-src="dm-phase4-target.mmd"
+                      data-mermaid-src="diagrams/development-management/phase4-target.mmd"
                     >
                       <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing decision recorded as structured data in case management, automatically triggering the decision notice, notifications, public register, Planning Data Platform publication, and Planning Inspectorate access</p></noscript>
                     </div>
                   </div>
                 </div>
@@ -2685,6 +2407,7 @@
           -->
           </div>
         </section>
+</div>
 
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
         <p class="govuk-body-s" style="color:#505a5f;">
@@ -2737,10 +2460,7 @@
     window.GOVUKFrontend.initAll();
   </script>
 
-  <script>
-
-</script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -2908,9 +2628,6 @@
   }
 })();
 </script>
-<script>
-
-  </script>
 
   <dialog id="lgam-feedback-dialog" class="lgam-feedback-dialog" aria-labelledby="feedback-modal-title" aria-modal="true">
     <div class="lgam-feedback-dialog__header">

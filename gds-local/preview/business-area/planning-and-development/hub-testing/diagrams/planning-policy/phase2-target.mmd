@@ -1,0 +1,51 @@
+---
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph lake["Data lake"]
+        spatial["`**Spatial DB**`"]
+        demo["`**Demographics**`"]
+    end
+
+    subgraph pipeline["Reproducible pipeline"]
+        script["`**Analytical pipeline**
+        Version-controlled script`"]
+    end
+
+    subgraph outputs["Published outputs"]
+        dash["`**Interactive dashboards**`"]
+        geojson["`**GeoJSON site output**`"]
+    end
+
+    spatial --> script
+    demo --> script
+    script -->|"Auto-generate"| dash
+    script -->|"Auto-generate"| geojson
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class script better
+    class spatial,demo,geojson system
+    class dash live
+
+    linkStyle 0 stroke:#1d70b8,stroke-width:2px
+    linkStyle 1 stroke:#1d70b8,stroke-width:2px
+    linkStyle 2 stroke:#00703c,stroke-width:3px
+    linkStyle 3 stroke:#00703c,stroke-width:3px

@@ -1,0 +1,168 @@
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof mermaid === 'undefined') return;
+
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'loose',
+    look: 'classic',
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#ffffff',
+      primaryBorderColor: '#0b0c0c',
+      primaryTextColor: '#0b0c0c',
+      lineColor: '#0b0c0c',
+      secondaryColor: '#f3f2f1',
+      tertiaryColor: '#f3f2f1',
+      edgeLabelBackground: '#ffffff',
+      fontFamily: '"GDS Transport", Arial, sans-serif',
+      fontSize: '14px'
+    },
+    flowchart: {
+      htmlLabels: true,
+      curve: 'stepBefore',
+      wrappingWidth: 220,
+      padding: 14,
+      nodeSpacing: 32,
+      rankSpacing: 56,
+      useMaxWidth: true
+    }
+  });
+
+  function tintMermaidArrowheads(svgEl) {
+    if (!svgEl) return;
+    var defs = svgEl.querySelector('defs');
+    if (!defs) return;
+    var defaultStroke = 'rgb(11, 12, 12)';
+
+    svgEl.querySelectorAll('path[marker-end], path[marker-start]').forEach(function (path) {
+      var stroke = window.getComputedStyle(path).stroke;
+      if (!stroke || stroke === 'none' || stroke === defaultStroke) return;
+      var colorKey = stroke.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+      ['marker-end', 'marker-start'].forEach(function (attr) {
+        var val = path.getAttribute(attr);
+        if (!val) return;
+        var m = val.match(/url\((?:["'])?#([^"')]+)(?:["'])?\)/);
+        if (!m) return;
+        var baseId = m[1];
+        var tintedId = baseId + '--' + colorKey;
+        if (!svgEl.getElementById(tintedId)) {
+          var origMarker = svgEl.getElementById(baseId);
+          if (!origMarker) return;
+          var clone = origMarker.cloneNode(true);
+          clone.setAttribute('id', tintedId);
+          clone.querySelectorAll('path, polygon, circle').forEach(function (shape) {
+            shape.style.fill = stroke;
+            shape.style.stroke = stroke;
+          });
+          defs.appendChild(clone);
+        }
+        path.setAttribute(attr, 'url(#' + tintedId + ')');
+      });
+    });
+  }
+
+  function isVisible(el) {
+    return !!(el && el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+  }
+
+  function renderDiagram(container) {
+    if (!container || container.dataset.mermaidState === 'pending' || container.dataset.mermaidState === 'done') {
+      return;
+    }
+    var src = container.dataset.mermaidSrc;
+    if (!src) return;
+
+    container.dataset.mermaidState = 'pending';
+    var baseId = container.dataset.mermaidId || ('diag-' + Math.random().toString(36).slice(2, 8));
+    var renderId = 'ht-mmd-svg-' + baseId;
+    var ariaLabel = container.getAttribute('aria-label') || 'Architecture diagram';
+
+    window.fetch(src, { cache: 'no-cache' })
+      .then(function (resp) {
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status + ' loading ' + src);
+        }
+        return resp.text();
+      })
+      .then(function (source) {
+        return mermaid.render(renderId, source.trim());
+      })
+      .then(function (result) {
+        var host = document.createElement('div');
+        host.className = 'ht-mermaid-svg';
+        host.setAttribute('role', 'img');
+        host.setAttribute('aria-label', ariaLabel);
+        host.innerHTML = result.svg;
+        container.replaceChildren(host);
+        container.dataset.mermaidState = 'done';
+
+        var svgEl = host.querySelector('svg');
+        if (svgEl) {
+          svgEl.setAttribute('aria-hidden', 'true');
+          tintMermaidArrowheads(svgEl);
+        }
+      })
+      .catch(function (err) {
+        container.dataset.mermaidState = 'error';
+        console.error('Mermaid render failed for ' + baseId + ':', err);
+        var msg = window.location.protocol === 'file:'
+          ? 'Unable to load external diagram file (' + src + ') over file://. Serve the preview folder over HTTP.'
+          : 'Unable to load diagram (' + src + ').';
+        var errP = document.createElement('p');
+        errP.className = 'govuk-body-s ht-mermaid-status ht-mermaid-status--error';
+        errP.textContent = msg;
+        container.replaceChildren(errP);
+      });
+  }
+
+  function renderVisibleDiagrams() {
+    document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (container) {
+      if (isVisible(container)) {
+        renderDiagram(container);
+      }
+    });
+  }
+
+  function initMermaidDiagrams() {
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && isVisible(entry.target)) {
+            renderDiagram(entry.target);
+          }
+        });
+      }, { threshold: 0.01 });
+
+      document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (box) {
+        observer.observe(box);
+      });
+    }
+
+    var journey = document.getElementById('accordion-journey');
+    if (journey) {
+      journey.addEventListener('click', function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(renderVisibleDiagrams);
+        });
+      });
+    }
+
+    window.addEventListener('hashchange', function () {
+      window.requestAnimationFrame(renderVisibleDiagrams);
+    });
+
+    renderVisibleDiagrams();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaidDiagrams);
+  } else {
+    initMermaidDiagrams();
+  }
+})();
+</script>

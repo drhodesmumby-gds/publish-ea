@@ -526,9 +526,17 @@
   -moz-osx-font-smoothing: grayscale;
 
   &:not(.lgam-domain-card--contextual) {
-    display: grid;
-    grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: stretch;
+
+    > .lgam-domain-card__layer {
+      flex: 1 0 var(--lgam-rail-std);
+    }
+
+    > .lgam-domain-card__content {
+      flex: 9999 1 11rem;
+    }
   }
 }
 
@@ -541,6 +549,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  min-width: 0;
   box-sizing: border-box;
   padding: var(--lgam-pad-left-std);
   background-color: #000080;
@@ -636,6 +645,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   padding: 6px 10px;
   font-family: "GDS Transport", arial, sans-serif;
   font-size: 14px;
@@ -644,6 +654,11 @@
   color: #1d70b8;
   cursor: pointer;
   user-select: none;
+
+  span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 
   &::-webkit-details-marker {
     display: none;

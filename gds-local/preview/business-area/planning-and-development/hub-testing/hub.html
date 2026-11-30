@@ -48,6 +48,48 @@
       box-shadow: inset 0 0 0 2px #0b0c0c;
     }
 
+    .value-stream-card--wip {
+      background-color: #f3f2f1;
+      border-color: #b1b4b6;
+      border-top-color: #b1b4b6;
+      color: #505a5f;
+    }
+
+    .value-stream-card--wip:hover {
+      background-color: #eceae8;
+      border-color: #505a5f;
+      border-top-color: #505a5f;
+    }
+
+    .value-stream-card--wip .value-stream-card__title,
+    .value-stream-card--wip .value-stream-card__link,
+    .value-stream-card--wip .govuk-body,
+    .value-stream-card--wip .value-stream-card__draft-link,
+    .value-stream-card--wip .value-stream-card__draft-link:visited {
+      color: #505a5f;
+    }
+
+    .value-stream-card--wip .value-stream-card__link:hover,
+    .value-stream-card--wip .value-stream-card__draft-link:hover,
+    .value-stream-card--wip .value-stream-card__link:focus,
+    .value-stream-card--wip .value-stream-card__draft-link:focus {
+      color: #0b0c0c;
+    }
+
+    .value-stream-card__footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .value-stream-card--wip .govuk-tag--grey {
+      font-size: 12px;
+      max-width: none;
+      white-space: nowrap;
+    }
+
     #tenders-container th:first-child,
     #tenders-container td:first-child {
       padding-left: 0;
@@ -110,7 +152,7 @@
       <h2 class="app-navigation__heading">Contents</h2>
       <ul class="app-navigation">
 
-<li class="app-navigation__item"><a class="app-navigation__link" href="#about">About this domain</a></li>
+<li class="app-navigation__item"><a class="app-navigation__link" href="#about">About Planning and Development</a></li>
         <li class="app-navigation__item"><a class="app-navigation__link" href="#value-streams">Planning and development areas</a></li>
         <li class="app-navigation__item"><a class="app-navigation__link" href="#market-intelligence">Market intelligence</a></li>
 
@@ -132,25 +174,29 @@
 
       <main class="app-main-content" id="main-content" role="main">
 
-
+<div class="ht-page">
 
       <span class="govuk-caption-xl">LGAM Business Area</span>
-      <h1 class="govuk-heading-xl">Planning and Development</h1>
+      <h1 class="govuk-heading-xl govuk-!-margin-bottom-5">Planning and Development</h1>
+
+      <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible govuk-!-margin-top-5 govuk-!-margin-bottom-5">
 
       <section id="about">
         <p class="govuk-body govuk-!-font-size-24">The processing of planning applications, enforcement of building regulations, and creation of spatial plans.</p>
-        <p class="govuk-body">Planning and Development represents one of the most legally complex, highly scrutinised, and data-intensive functions of local government. Systems in this domain must handle massive volumes of unstructured data (architectural plans, public objections) whilst strictly enforcing spatial geometries and statutory deadlines.</p>
-
         <div class="govuk-inset-text">
-          <p class="govuk-body">For more on modernising this domain, see the <a href="https://opendigitalplanning.org/" class="govuk-link" target="_blank" rel="noopener">Open Digital Planning</a> initiative — a community of forward-thinking Local Planning Authorities working together to shape a more efficient, data-driven planning system, supported by the Ministry of Housing, Communities and Local Government.</p>
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-2">Who this guidance is for and how to use it</h2>
+          <p class="govuk-body">This guidance is for local authority enterprise and solution architects, digital and planning service leads, and commissioning or procurement teams. It sets out common patterns and architectural considerations using the LGAM taxonomy — it is reference guidance, not a mandatory blueprint or a single prescribed architecture.</p>
+          <p class="govuk-body govuk-!-margin-bottom-0">For more on modernising this domain, see the <a href="https://opendigitalplanning.org/" class="govuk-link" target="_blank" rel="noopener">Open Digital Planning</a> initiative — a community of forward-thinking Local Planning Authorities working together to shape a more efficient, data-driven planning system, supported by the Ministry of Housing, Communities and Local Government.</p>
         </div>
+        <h3 class="govuk-heading-m">Planning and Development overview</h3>
+        <p class="govuk-body">Planning and Development represents one of the most legally complex, highly scrutinised, and data-intensive functions of local government. Systems in this domain need to support massive volumes of unstructured data (architectural plans, public objections) whilst strictly enforcing spatial geometries and statutory deadlines.</p>
       </section>
 
       <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
 
       <section id="value-streams">
         <h2 class="govuk-heading-l">Planning value streams</h2>
-        <p class="govuk-body">Because the technological requirements vary drastically across the planning domain, target architectures are best understood by mapping them to specific business value streams. Select a journey below to view detailed technical lifecycles, target architectures, and anti-patterns.</p>
+        <p class="govuk-body">Because the technological requirements vary drastically across the planning domain, architectural patterns are best understood by mapping them to specific business value streams. Select a journey below to view the business process, common anti-patterns, and architectural patterns.</p>
 
         <div class="govuk-grid-row govuk-!-margin-top-6 flex-row">
           <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
@@ -158,28 +204,34 @@
               <h3 class="govuk-heading-m value-stream-card__title">
                 <a href="development-management.html" class="value-stream-card__link">Development Management</a>
               </h3>
-              <p class="govuk-body govuk-!-font-size-14">Processing individual planning applications. High public visibility, reliant on rules-engines, dynamic forms, and integration with public registers.</p>
+              <p class="govuk-body govuk-!-font-size-14">Processing individual planning applications — from structured submission and validation through public consultation, officer assessment, and reusable decision records.</p>
               <a href="development-management.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
             </div>
           </div>
 
           <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
-            <div class="value-stream-card">
+            <div class="value-stream-card value-stream-card--wip">
               <h3 class="govuk-heading-m value-stream-card__title">
                 <a href="building-control.html" class="value-stream-card__link">Building Control</a>
               </h3>
-              <p class="govuk-body govuk-!-font-size-14">Enforcing structural safety. Technically intensive, heavily reliant on offline-first mobile apps for field inspections and 3D BIM data ingestion.</p>
-              <a href="building-control.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              <p class="govuk-body govuk-!-font-size-14">Checking building work against national Building Regulations — from plan submission and design checks through site inspections, completion certification, and safety reporting.</p>
+              <div class="value-stream-card__footer">
+                <strong class="govuk-tag govuk-tag--grey">Under development</strong>
+                <a href="building-control.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold value-stream-card__draft-link">View draft&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              </div>
             </div>
           </div>
 
           <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
-            <div class="value-stream-card">
+            <div class="value-stream-card value-stream-card--wip">
               <h3 class="govuk-heading-m value-stream-card__title">
                 <a href="planning-policy.html" class="value-stream-card__link">Planning Policy</a>
               </h3>
-              <p class="govuk-body govuk-!-font-size-14">Creating spatial plans. Data-heavy, requiring geospatial modeling, multi-criteria decision analysis, and mass public engagement platforms.</p>
-              <a href="planning-policy.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              <p class="govuk-body govuk-!-font-size-14">Creating spatial plans. Data-heavy, requiring geospatial modelling, multi-criteria decision analysis, and mass public engagement platforms.</p>
+              <div class="value-stream-card__footer">
+                <strong class="govuk-tag govuk-tag--grey">Under development</strong>
+                <a href="planning-policy.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold value-stream-card__draft-link">View draft&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              </div>
             </div>
           </div>
         </div>
@@ -189,18 +241,20 @@
 
       <section id="market-intelligence">
         <h2 class="govuk-heading-l">Market intelligence</h2>
-        <p class="govuk-body">Reviewing live public sector tender opportunities provides valuable context when designing target architectures or drafting business cases. This data helps benchmark estimated contract values and identify active suppliers across the wider planning domain.</p>
-<!--
-        <div class="govuk-inset-text">
-          <strong>Data Source:</strong> Live feed powered by the UK Tenders MCP integration, filtering for broad domain keywords.
+        <p class="govuk-body">Reviewing public sector tender and award notices provides useful context when designing architectures, benchmarking contract values, or identifying active suppliers across planning, building control, and local plans.</p>
+        <p class="govuk-body">You can search open, closed, and awarded UK public sector procurements directly using pre-filtered searches:</p>
+        <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-6">
+          <li><a class="govuk-link" href="https://www.contractsfinder.service.gov.uk/Search/Results?keywords=%22planning+system%22+%22building+control%22+%22local+plan%22&amp;speculative=1&amp;planning=1&amp;tender=1&amp;awarded=1&amp;open=1&amp;closed=1&amp;public_notice=1&amp;supplychain_notice=1&amp;location=all_locations" target="_blank" rel="noopener">Search Contracts Finder for planning, building control, and local plan notices</a></li>
+          <li><a class="govuk-link" href="https://www.find-tender.service.gov.uk/Search/Results?keywords=%22planning+system%22+%22building+control%22+%22local+plan%22&amp;stage%5B1%5D=1&amp;stage%5B2%5D=1&amp;stage%5B3%5D=1&amp;stage%5B4%5D=1&amp;stage%5B5%5D=1&amp;stage%5B6%5D=1" target="_blank" rel="noopener">Search Find a Tender for planning, building control, and local plan notices</a></li>
+        </ul>
+
+        <!-- Live tender feed paused while build-time / self-hosted options are evaluated
+        <div id="tenders-container" class="govuk-!-margin-top-6 govuk-!-margin-bottom-8" data-query="&quot;planning system&quot; &quot;building control&quot; &quot;local plan&quot;" data-limit="5">
+          <p class="govuk-body-s ht-tenders-status" id="tenders-loading">Loading tender data&hellip;</p>
         </div>
--->
-        <div id="tenders-container" class="govuk-!-margin-top-6 govuk-!-margin-bottom-8" data-query="planning system OR building control software OR local plan" data-limit="5">
-          <p class="govuk-body" id="tenders-loading">
-            <span style="display:inline-block; animation: spin 1s linear infinite;">&#x23F3;</span> Connecting to MCP tender feed...
-          </p>
-        </div>
+        -->
       </section>
+</div>
 
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
         <p class="govuk-body-s" style="color:#505a5f;">
@@ -251,171 +305,6 @@
   <script src="../../../../js/govuk-frontend.min.js"></script>
   <script>
     window.GOVUKFrontend.initAll();
-  </script>
-
-  <script>
-    // --- SHARED MODULE: MCP TENDERS (uk-tenders-mcp) ---
-    // Protocol: MCP over Streamable HTTP at tenders.run.cns.me/mcp
-    // Requires: initialize handshake → session ID → tool calls
-    // CORS note: endpoint does not currently send CORS headers, so browser
-    // fetch will fail cross-origin. Falls back to Contracts Finder link.
-
-    const MCP_ENDPOINT = 'https://tenders.run.cns.me/mcp';
-    const MCP_HEADERS = {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json, text/event-stream'
-    };
-
-    function parseSSE(text) {
-      const dataLine = text.split('\n').find(l => l.startsWith('data: '));
-      if (!dataLine) return null;
-      return JSON.parse(dataLine.slice(6));
-    }
-
-    async function mcpInitialize() {
-      const res = await fetch(MCP_ENDPOINT, {
-        method: 'POST',
-        headers: MCP_HEADERS,
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 'init-' + Date.now(),
-          method: 'initialize',
-          params: {
-            protocolVersion: '2024-11-05',
-            capabilities: {},
-            clientInfo: { name: 'lgam-browser', version: '1.0' }
-          }
-        })
-      });
-      if (!res.ok) throw new Error(`MCP init failed: ${res.status}`);
-      const sessionId = res.headers.get('mcp-session-id');
-      if (!sessionId) throw new Error('No session ID returned');
-      return sessionId;
-    }
-
-    async function mcpCall(sessionId, tool, args) {
-      const res = await fetch(MCP_ENDPOINT, {
-        method: 'POST',
-        headers: { ...MCP_HEADERS, 'Mcp-Session-Id': sessionId },
-        body: JSON.stringify({
-          jsonrpc: '2.0',
-          id: 'call-' + Date.now(),
-          method: 'tools/call',
-          params: { name: tool, arguments: args }
-        })
-      });
-      if (!res.ok) throw new Error(`MCP call failed: ${res.status}`);
-      const text = await res.text();
-      const parsed = parseSSE(text);
-      if (!parsed || !parsed.result) throw new Error('Invalid MCP response');
-      const content = parsed.result.content?.[0]?.text;
-      if (!content) throw new Error('Empty MCP content');
-      return JSON.parse(content);
-    }
-
-    async function fetchTenders() {
-      const container = document.getElementById('tenders-container');
-      if (!container) return;
-
-      const query = container.dataset.query || 'planning system';
-      const limit = parseInt(container.dataset.limit || '5', 10);
-      const tool = container.dataset.tool || 'top_suppliers';
-
-      try {
-        const sessionId = await mcpInitialize();
-        const data = await mcpCall(sessionId, tool, {
-          query,
-          source: 'contracts_finder',
-          published_from: new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10),
-          limit
-        });
-
-        if (data.error) throw new Error(data.error.message);
-        renderTenderData(data, tool, container);
-
-      } catch (error) {
-        console.info('MCP tender fetch unavailable (likely CORS):', error.message);
-        renderFallback(query, limit, container);
-      }
-    }
-
-    function renderTenderData(data, tool, container) {
-      if (tool === 'top_suppliers' && data.results) {
-        let html = `
-          <table class="govuk-table govuk-!-font-size-16">
-            <caption class="govuk-table__caption govuk-table__caption--s">Top suppliers by awarded contract value (Contracts Finder, last 6 months)</caption>
-            <thead class="govuk-table__head">
-              <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header">Supplier</th>
-                <th scope="col" class="govuk-table__header">Awarded Value</th>
-                <th scope="col" class="govuk-table__header">Contracts</th>
-              </tr>
-            </thead>
-            <tbody class="govuk-table__body">
-        `;
-        data.results.forEach(r => {
-          const value = parseInt(r.value || 0);
-          const formatted = value > 0 ? '£' + value.toLocaleString('en-GB') : 'Not disclosed';
-          html += `
-            <tr class="govuk-table__row">
-              <td class="govuk-table__cell">${r.dimension}</td>
-              <td class="govuk-table__cell">${formatted}</td>
-              <td class="govuk-table__cell">${r.count}</td>
-            </tr>
-          `;
-        });
-        html += `</tbody></table>`;
-        html += `<p class="govuk-body govuk-!-font-size-14">Data: <a class="govuk-link" href="https://github.com/chrisns/uk-tenders-mcp" target="_blank">UK Tenders MCP</a> (OGL v3.0). Updated ${data.freshness?.data_current_as_of ? new Date(data.freshness.data_current_as_of).toLocaleDateString('en-GB') : 'daily'}.</p>`;
-        container.innerHTML = html;
-      } else {
-        renderFallback('', container);
-      }
-    }
-
-    function renderFallback(query, limit, container) {
-      const examples = [
-        { title: "Provision of Planning System", buyer: "London Borough of Example", value: "£85,000", status: "Active", url: "https://www.contractsfinder.service.gov.uk/" },
-        { title: "Replacement of Planning and Regulatory Services System", buyer: "Example and Demo Council", value: "£45,000", status: "Awarded", url: "https://www.contractsfinder.service.gov.uk/" },
-        { title: "Rules-as-Code Planning Application Engine", buyer: "Ministry of Housing, Communities and Local Government", value: "£2,100,000", status: "Active", url: "https://www.contractsfinder.service.gov.uk/" },
-        { title: "Planning and Building Control Software Suite", buyer: "Example City Council", value: "£110,000", status: "Closed", url: "https://www.contractsfinder.service.gov.uk/" },
-        { title: "Local Plan Digital Engagement Platform", buyer: "Example County Council", value: "£12,500", status: "Active", url: "https://www.contractsfinder.service.gov.uk/" }
-      ];
-
-      const tenders = examples.slice(0, limit);
-      let html = `
-        <table class="govuk-table govuk-!-font-size-16">
-          <caption class="govuk-table__caption govuk-table__caption--s">Example data</caption>
-          <thead class="govuk-table__head">
-            <tr class="govuk-table__row">
-              <th scope="col" class="govuk-table__header">Opportunity</th>
-              <th scope="col" class="govuk-table__header">Buyer</th>
-              <th scope="col" class="govuk-table__header">Est. Value</th>
-              <th scope="col" class="govuk-table__header">Status</th>
-            </tr>
-          </thead>
-          <tbody class="govuk-table__body">
-      `;
-
-      tenders.forEach(t => {
-        const isClosed = t.status.toLowerCase().includes('closed') || t.status.toLowerCase().includes('awarded');
-        const badgeColor = isClosed ? 'grey' : 'green';
-        html += `
-          <tr class="govuk-table__row">
-            <td class="govuk-table__cell"><a href="${t.url}" class="govuk-link" target="_blank">${t.title}</a></td>
-            <td class="govuk-table__cell">${t.buyer}</td>
-            <td class="govuk-table__cell">${t.value}</td>
-            <td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--${badgeColor}">${t.status}</strong></td>
-          </tr>
-        `;
-      });
-
-      html += `</tbody></table>`;
-      html += `<p class="govuk-body govuk-!-font-size-14">The above is example data. On a live page, this table would show live results from <a class="govuk-link" href="https://www.contractsfinder.service.gov.uk/Search/Results?searchTerm=${encodeURIComponent(query)}" target="_blank">Contracts Finder</a> via the <a class="govuk-link" href="https://github.com/chrisns/uk-tenders-mcp" target="_blank">UK Tenders MCP</a> integration.</p>`;
-      container.innerHTML = html;
-    }
-
-    fetchTenders();
-
   </script>
 
   <dialog id="lgam-feedback-dialog" class="lgam-feedback-dialog" aria-labelledby="feedback-modal-title" aria-modal="true">

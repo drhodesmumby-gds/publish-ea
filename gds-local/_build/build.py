@@ -203,9 +203,13 @@ def build_page(target_filename, front_matter, blocks, is_preview=False):
             partial_name = f"script-{module}.html"
             partial_path = os.path.join(PARTIALS_DIR, partial_name)
             if os.path.exists(partial_path):
-                parts.append("\n  <script>\n")
-                parts.append(read_partial(partial_name))
-                parts.append("\n  </script>\n")
+                partial_content = read_partial(partial_name)
+                if partial_content.lstrip().startswith("<script"):
+                    parts.append("\n  " + partial_content.strip() + "\n")
+                else:
+                    parts.append("\n  <script>\n")
+                    parts.append(partial_content)
+                    parts.append("\n  </script>\n")
 
     # Feedback modal dialog (progressive enhancement)
     parts.append("""
@@ -609,10 +613,17 @@ def main():
         os.makedirs(os.path.dirname(mmd_preview), exist_ok=True)
         shutil.copy2(mmd_src, mmd_preview)
         src_dir = os.path.dirname(mmd_rel)
-        for target_dir in sorted(published_dirs.get(src_dir, ())):
-            mmd_root = os.path.join(GDS_LOCAL_DIR, target_dir, os.path.basename(mmd_rel))
-            os.makedirs(os.path.dirname(mmd_root), exist_ok=True)
-            shutil.copy2(mmd_src, mmd_root)
+        for pub_src_dir, target_dirs in sorted(published_dirs.items()):
+            is_same_dir = src_dir == pub_src_dir
+            is_sub_dir = pub_src_dir and src_dir.startswith(pub_src_dir + os.sep)
+            is_root_sub = pub_src_dir == "" and src_dir != ""
+            if not (is_same_dir or is_sub_dir or is_root_sub):
+                continue
+            rel_inside = os.path.relpath(mmd_rel, pub_src_dir) if pub_src_dir else mmd_rel
+            for target_dir in sorted(target_dirs):
+                mmd_root = os.path.join(GDS_LOCAL_DIR, target_dir, rel_inside)
+                os.makedirs(os.path.dirname(mmd_root), exist_ok=True)
+                shutil.copy2(mmd_src, mmd_root)
         print(f"  [diagram]    {mmd_rel}")
 
     # Update index.html links (published + modified get links, draft doesn't)
