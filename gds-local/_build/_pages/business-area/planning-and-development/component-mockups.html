@@ -1,0 +1,2601 @@
+---
+title: LGAM component comparison and mockups
+caption: Planning and development
+status: draft
+parent: standard-profile-e/development-management.html
+parent_title: Development management
+description: Interactive comparison and mockups for contextual LGAM node definitions, unified constraint links, and Standard Profile architecture entity links.
+---
+<style>
+  @media (min-width: 1180px) {
+    .app-main-content {
+      max-width: 1200px;
+      min-width: 0;
+    }
+  }
+
+  .app-main-content {
+    min-width: 0;
+  }
+
+  .mock-section {
+    padding-top: 32px;
+    margin-top: 32px;
+    border-top: 2px solid #b1b4b6;
+  }
+
+  .mock-section:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: 0;
+  }
+
+  .mock-eyebrow {
+    display: block;
+    margin: 0 0 4px;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #505a5f;
+  }
+
+  .mock-compare-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 16px 0 24px;
+  }
+
+  @media (min-width: 860px) {
+    .mock-compare-grid--2col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .mock-panel {
+    background: #f3f2f1;
+    border: 1px solid #b1b4b6;
+    border-top: 4px solid #1d70b8;
+    border-radius: 0;
+    padding: 16px;
+    min-width: 0;
+  }
+
+  .mock-panel--current {
+    border-top-color: #505a5f;
+  }
+
+  .mock-panel--recommended {
+    border-top-color: #00703c;
+  }
+
+  .mock-panel--alt {
+    border-top-color: #4c2c92;
+  }
+
+  .mock-panel__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .mock-panel__title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0b0c0c;
+  }
+
+  .mock-panel__desc {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #383f43;
+  }
+
+  .mock-surface {
+    background: #ffffff;
+    border: 1px solid #d8dde0;
+    padding: 14px;
+    min-width: 0;
+  }
+
+  .mock-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mock-wrap-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .mock-table th:first-child,
+  .mock-table td:first-child {
+    padding-left: 0;
+  }
+
+  .mock-table th:last-child,
+  .mock-table td:last-child {
+    padding-right: 0;
+  }
+
+  .mock-table td {
+    vertical-align: top;
+  }
+
+  .mock-stack-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  @media (min-width: 780px) {
+    .mock-stack-split {
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  .mock-group-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #505a5f;
+    margin: 12px 0 6px;
+    display: block;
+  }
+
+  .mock-group-label:first-child {
+    margin-top: 0;
+  }
+
+  /* Live click feedback readout bar */
+  .mock-live-status {
+    background: #eef4fa;
+    border: 1px solid #1d70b8;
+    border-left: 5px solid #1d70b8;
+    padding: 10px 14px;
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: #0b0c0c;
+  }
+
+  /* ========================================================================
+     PART 1 CANDIDATES: Contextual LGAM Node Links with Canonical Definitions
+     ======================================================================== */
+
+  /* 1A: Inline definition inside .lgam-domain-link--contextual */
+  .mock-ctx-def {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 12px;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 5px solid #CC00CC;
+    border-radius: 0;
+    width: 100%;
+    box-sizing: border-box;
+    color: #0b0c0c;
+  }
+
+  .mock-ctx-def--cap { border-left-color: #000080; }
+  .mock-ctx-def--pc { border-left-color: #CC00CC; }
+
+  .mock-ctx-def__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0b0c0c;
+  }
+
+  .mock-ctx-def__arrow {
+    color: #1d70b8;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .mock-ctx-def__text {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #505a5f;
+  }
+
+  .mock-ctx-def:hover {
+    background: #f8f8f8;
+    border-color: #0b0c0c;
+  }
+
+  .mock-ctx-def:hover .mock-ctx-def__title {
+    text-decoration: underline;
+    color: #1d70b8;
+  }
+
+  .mock-ctx-def:focus,
+  .mock-ctx-def:focus-visible,
+  .govuk-template__body a.mock-ctx-def:focus,
+  .govuk-template__body a.mock-ctx-def:focus-visible {
+    outline: 3px solid #ffdd00 !important;
+    outline-offset: 0 !important;
+    background: #ffffff !important;
+    color: #0b0c0c !important;
+    box-shadow: inset 0 0 0 2px #0b0c0c !important;
+  }
+
+  /* 1B: Split link + sibling <details> disclosure inside shared frame */
+  .mock-ctx-split {
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 5px solid #CC00CC;
+    border-radius: 0;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .mock-ctx-split--cap { border-left-color: #000080; }
+
+  .mock-ctx-split__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    text-decoration: none;
+    color: #0b0c0c;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .mock-ctx-split__link:hover {
+    background: #f8f8f8;
+    color: #1d70b8;
+    text-decoration: underline;
+  }
+
+  .mock-ctx-split__link:focus,
+  .mock-ctx-split__link:focus-visible,
+  .govuk-template__body a.mock-ctx-split__link:focus,
+  .govuk-template__body a.mock-ctx-split__link:focus-visible {
+    outline: 3px solid #ffdd00 !important;
+    outline-offset: -3px !important;
+    background: #ffdd00 !important;
+    color: #0b0c0c !important;
+    box-shadow: inset 0 0 0 2px #0b0c0c !important;
+  }
+
+  .mock-ctx-split__details {
+    margin: 0 !important;
+    border-top: 1px solid #e2e4e5;
+    background: #fafafa;
+  }
+
+  .mock-ctx-split__summary {
+    padding: 5px 10px 5px 24px !important;
+    font-size: 12.5px !important;
+    color: #1d70b8 !important;
+    display: block !important;
+  }
+
+  .mock-ctx-split__details .govuk-details__summary::before {
+    left: 10px;
+    top: 50%;
+    margin-top: -5px;
+  }
+
+  .mock-ctx-split__details .govuk-details__text {
+    margin: 0 10px 8px 10px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+    border-left-width: 3px !important;
+    background: #ffffff;
+    color: #383f43;
+  }
+
+  /* 1C: Split link + Popover definition trigger */
+  .mock-ctx-popwrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 5px solid #CC00CC;
+    border-radius: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .mock-ctx-popwrap--cap { border-left-color: #000080; }
+
+  .mock-ctx-popwrap__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    text-decoration: none;
+    color: #0b0c0c;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .mock-ctx-popwrap__link:hover {
+    background: #f8f8f8;
+    color: #1d70b8;
+    text-decoration: underline;
+  }
+
+  .mock-ctx-popwrap__link:focus,
+  .mock-ctx-popwrap__link:focus-visible,
+  .govuk-template__body a.mock-ctx-popwrap__link:focus,
+  .govuk-template__body a.mock-ctx-popwrap__link:focus-visible {
+    outline: 3px solid #ffdd00 !important;
+    outline-offset: -3px !important;
+    background: #ffdd00 !important;
+    color: #0b0c0c !important;
+    box-shadow: inset 0 0 0 2px #0b0c0c !important;
+  }
+
+  .mock-ctx-popbtn {
+    border: 0;
+    border-left: 1px solid #d8dde0;
+    background: #f3f2f1;
+    color: #0b0c0c;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mock-ctx-popbtn:hover {
+    background: #e2e4e5;
+  }
+
+  .mock-ctx-popbtn:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: -3px;
+    background: #ffdd00;
+    color: #0b0c0c;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+
+  .mock-lgam-popover {
+    margin: 0;
+    padding: 0;
+    border: 2px solid #0b0c0c;
+    border-top: 4px solid #CC00CC;
+    background: #ffffff;
+    color: #0b0c0c;
+    width: min(22rem, calc(100vw - 24px));
+    max-width: 22rem;
+    box-shadow: none;
+    position: fixed;
+    inset: auto;
+    z-index: 1200;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+
+  .mock-lgam-popover--cap {
+    border-top-color: #000080;
+  }
+
+  .mock-lgam-popover[popover] {
+    display: none;
+  }
+
+  .mock-lgam-popover[popover]:is(:popover-open, .\:popover-open),
+  .mock-lgam-popover.is-fallback-open {
+    display: block;
+  }
+
+  .mock-lgam-popover__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #f3f2f1;
+    border-bottom: 1px solid #b1b4b6;
+  }
+
+  .mock-lgam-popover__layer {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #505a5f;
+    display: block;
+  }
+
+  .mock-lgam-popover__title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0b0c0c;
+    margin: 2px 0 0;
+  }
+
+  .mock-lgam-popover__close {
+    border: 1px solid #505a5f;
+    background: #ffffff;
+    color: #0b0c0c;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mock-lgam-popover__close:hover {
+    background: #e8e8e8;
+  }
+
+  .mock-lgam-popover__body {
+    padding: 10px 12px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #0b0c0c;
+  }
+
+  /* 1D: Two-zone mini-card cousin of .lgam-layer-card */
+  .mock-ctx-minicard {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 5px solid #CC00CC;
+    border-radius: 0;
+    color: #0b0c0c;
+  }
+
+  .mock-ctx-minicard--cap { border-left-color: #000080; }
+
+  .mock-ctx-minicard__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    background: #f8f8f8;
+    border-bottom: 1px solid #e2e4e5;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0b0c0c;
+  }
+
+  .mock-ctx-minicard__arrow {
+    color: #1d70b8;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .mock-ctx-minicard__body {
+    display: block;
+    padding: 8px 10px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #383f43;
+  }
+
+  .mock-ctx-minicard:hover {
+    border-color: #0b0c0c;
+  }
+
+  .mock-ctx-minicard:hover .mock-ctx-minicard__title {
+    color: #1d70b8;
+    text-decoration: underline;
+  }
+
+  .mock-ctx-minicard:focus,
+  .mock-ctx-minicard:focus-visible,
+  .govuk-template__body a.mock-ctx-minicard:focus,
+  .govuk-template__body a.mock-ctx-minicard:focus-visible {
+    outline: 3px solid #ffdd00 !important;
+    outline-offset: 0 !important;
+    background: #ffffff !important;
+    color: #0b0c0c !important;
+    box-shadow: inset 0 0 0 2px #0b0c0c !important;
+  }
+
+  /* ========================================================================
+     PART 2 CANDIDATES: Current Divergence & Unified .lgam-constraint-link
+     ======================================================================== */
+
+  /* Current Copy A (development-management.html) */
+  .mock-con-copy-a {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    border: 1px solid #b1b4b6;
+    background: #ffffff;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-con-copy-a__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .mock-con-copy-a__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1d70b8;
+  }
+  .mock-con-copy-a--leg .mock-con-copy-a__kind { background: #003078; }
+  .mock-con-copy-a--time .mock-con-copy-a__kind { background: #854d0e; }
+  .mock-con-copy-a--std .mock-con-copy-a__kind { background: #005a70; }
+  .mock-con-copy-a--rule .mock-con-copy-a__kind { background: #1d70b8; }
+  .mock-con-copy-a--gov .mock-con-copy-a__kind { background: #334155; }
+
+  /* Current Copy B (diagram-renderer.js) */
+  .mock-con-copy-b {
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 26%, 7.25rem) minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    border: 2px solid #0b0c0c;
+    background: #ffffff;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-con-copy-b__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .mock-con-copy-b__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0b0c0c;
+  }
+  .mock-con-copy-b--leg { border-color: #4c2c92; }
+  .mock-con-copy-b--leg .mock-con-copy-b__kind { background: #4c2c92; }
+  .mock-con-copy-b--time { border-color: #6e5100; }
+  .mock-con-copy-b--time .mock-con-copy-b__kind { background: #6e5100; }
+  .mock-con-copy-b--std { border-color: #10403c; }
+  .mock-con-copy-b--std .mock-con-copy-b__kind { background: #10403c; }
+  .mock-con-copy-b--rule { border-color: #003078; }
+  .mock-con-copy-b--rule .mock-con-copy-b__kind { background: #003078; }
+  .mock-con-copy-b--gov { border-color: #505a5f; }
+  .mock-con-copy-b--gov .mock-con-copy-b__kind { background: #505a5f; }
+
+  /* Option 2A: .lgam-domain-link twin (2px subtype frame + dark title) */
+  .mock-con-2a {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    border: 2px solid #4c2c92;
+    background: #ffffff;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-con-2a__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+    background: #4c2c92;
+  }
+  .mock-con-2a__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0b0c0c;
+  }
+  .mock-con-2a:hover { background: #f8f8f8; }
+  .mock-con-2a:hover .mock-con-2a__title { text-decoration: underline; }
+  .mock-con-2a--leg { border-color: #4c2c92; }
+  .mock-con-2a--leg .mock-con-2a__kind { background: #4c2c92; }
+  .mock-con-2a--time { border-color: #6e5100; }
+  .mock-con-2a--time .mock-con-2a__kind { background: #6e5100; }
+  .mock-con-2a--std { border-color: #10403c; }
+  .mock-con-2a--std .mock-con-2a__kind { background: #10403c; }
+  .mock-con-2a--rule { border-color: #003078; }
+  .mock-con-2a--rule .mock-con-2a__kind { background: #003078; }
+  .mock-con-2a--gov { border-color: #383f43; }
+  .mock-con-2a--gov .mock-con-2a__kind { background: #383f43; }
+
+  /* Option 2B: Neutral-framed GOV.UK action link */
+  .mock-con-2b {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    border: 1px solid #b1b4b6;
+    background: #ffffff;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-con-2b__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .mock-con-2b__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1d70b8;
+  }
+  .mock-con-2b__arrow { color: #505a5f; flex-shrink: 0; }
+  .mock-con-2b:hover { border-color: #0b0c0c; background: #f8f8f8; }
+  .mock-con-2b:hover .mock-con-2b__title { color: #003078; text-decoration: underline; }
+  .mock-con-2b--leg .mock-con-2b__kind { background: #4c2c92; }
+  .mock-con-2b--time .mock-con-2b__kind { background: #6e5100; }
+  .mock-con-2b--std .mock-con-2b__kind { background: #10403c; }
+  .mock-con-2b--rule .mock-con-2b__kind { background: #003078; }
+  .mock-con-2b--gov .mock-con-2b__kind { background: #383f43; }
+
+  /* Option 2C: Contextual grouped constraint strip (no repeated subtype rail) */
+  .mock-con-2c {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d8dde0;
+    border-left: 5px solid #4c2c92;
+    background: #ffffff;
+    padding: 6px 10px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #1d70b8;
+  }
+  .mock-con-2c--time { border-left-color: #6e5100; }
+  .mock-con-2c--std { border-left-color: #10403c; }
+  .mock-con-2c:hover { background: #f8f8f8; border-color: #0b0c0c; color: #003078; }
+  .mock-con-2c:hover .mock-con-2c__title { text-decoration: underline; }
+
+  /* Shared button focus for constraint mockups */
+  .mock-con-copy-a:focus-visible,
+  .mock-con-copy-b:focus-visible,
+  .mock-con-2a:focus-visible,
+  .mock-con-2b:focus-visible,
+  .mock-con-2c:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+
+  /* ========================================================================
+     PART 3 CANDIDATES: Fragmented Chips vs Unified Standard Profile Entities
+     ======================================================================== */
+
+  /* Current legacy chips reproduced safely in isolation */
+  .mock-old-ex-chip {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 3px solid #1d70b8;
+    color: #1d70b8;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mock-old-ex-verb {
+    background: #f3f2f1;
+    color: #383f43;
+    border: 1px solid #b1b4b6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .mock-old-fw-chip {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: #1d70b8;
+    border: 1px solid #1d70b8;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mock-old-cap-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: #1d70b8;
+    border: 1px solid #1d70b8;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mock-old-sys-pill {
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: #4c2c92;
+    border: 1px solid #4c2c92;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mock-old-party-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1d70b8;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Option 3A: Structured two-part link with tinted GOV.UK kind badges */
+  .mock-ent-3a {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    width: 100%;
+    box-sizing: border-box;
+    align-items: stretch;
+    border: 1px solid #b1b4b6;
+    background: #ffffff;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-ent-3a__kind {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    border-right: 1px solid #d8dde0;
+  }
+  .mock-ent-3a__body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 10px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d70b8;
+  }
+  .mock-ent-3a__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mock-ent-3a:hover { border-color: #0b0c0c; background: #f8f8f8; }
+  .mock-ent-3a:hover .mock-ent-3a__title { text-decoration: underline; color: #003078; }
+
+  .mock-ent-tint--fn .mock-ent-3a__kind { background: #cce2d8; color: #005a30; }
+  .mock-ent-tint--lac .mock-ent-3a__kind { background: #dbeeff; color: #003078; }
+  .mock-ent-tint--ltc .mock-ent-3a__kind { background: #e8e2f8; color: #3d2375; }
+  .mock-ent-tint--plat .mock-ent-3a__kind { background: #d5ecef; color: #004d5e; }
+  .mock-ent-tint--svc .mock-ent-3a__kind { background: #f3f2f1; color: #383f43; }
+  .mock-ent-tint--ex .mock-ent-3a__kind { background: #fff7bf; color: #594d00; }
+  .mock-ent-tint--actor .mock-ent-3a__kind { background: #fef7e5; color: #6e3619; }
+
+  /* Option 3B: Unified 4px left-rail action card/chip */
+  .mock-ent-3b {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #b1b4b6;
+    border-left: 4px solid #1d70b8;
+    background: #ffffff;
+    padding: 6px 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: "GDS Transport", arial, sans-serif;
+  }
+  .mock-ent-3b__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .mock-ent-3b__kicker {
+    font-size: 11px;
+    font-weight: 700;
+    color: #505a5f;
+    line-height: 1.2;
+  }
+  .mock-ent-3b__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d70b8;
+    line-height: 1.3;
+  }
+  .mock-ent-3b__right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .mock-ent-3b:hover { border-color: #0b0c0c; background: #f8f8f8; }
+  .mock-ent-3b:hover .mock-ent-3b__title { text-decoration: underline; color: #003078; }
+
+  .mock-rail--fn { border-left-color: #00703c; }
+  .mock-rail--lac { border-left-color: #1d70b8; }
+  .mock-rail--ltc { border-left-color: #4c2c92; }
+  .mock-rail--plat { border-left-color: #10403c; }
+  .mock-rail--svc { border-left-color: #505a5f; }
+  .mock-rail--ex { border-left-color: #b58900; }
+  .mock-rail--actor { border-left-color: #f47738; }
+
+  /* Option 3C: Paired two-density family (.lgam-entity-chip + .lgam-entity-row) */
+  .mock-ent-3c-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 4px solid #1d70b8;
+    padding: 4px 8px;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1d70b8;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mock-ent-3c-chip:hover {
+    background: #f3f2f1;
+    border-color: #0b0c0c;
+    color: #003078;
+    text-decoration: underline;
+  }
+  .mock-ent-3c-chip__kind {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #505a5f;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .mock-ent-3c-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 4px solid #1d70b8;
+    padding: 6px 10px;
+    font-family: "GDS Transport", arial, sans-serif;
+    cursor: pointer;
+    text-align: left;
+  }
+  .mock-ent-3c-row:hover {
+    background: #f8f8f8;
+    border-color: #0b0c0c;
+  }
+  .mock-ent-3c-row__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1d70b8;
+  }
+  .mock-ent-3c-row:hover .mock-ent-3c-row__title {
+    color: #003078;
+    text-decoration: underline;
+  }
+
+  .mock-verb-pill {
+    background: #f3f2f1;
+    color: #383f43;
+    border: 1px solid #b1b4b6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  .mock-ent-3a:focus-visible,
+  .mock-ent-3b:focus-visible,
+  .mock-ent-3c-chip:focus-visible,
+  .mock-ent-3c-row:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    background: #ffdd00;
+    color: #0b0c0c;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+
+  .mock-insp-mini {
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 4px solid #1d70b8;
+    padding: 12px;
+  }
+  .mock-insp-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 6px 10px;
+    align-items: start;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e4e5;
+  }
+  .mock-insp-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .mock-insp-row__label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #505a5f;
+    padding-top: 4px;
+  }
+
+  /* ========================================================================
+     REFINED CANDIDATES (Aligned to feedback)
+     ======================================================================== */
+
+  /* Refined 1: 1B/1D Hybrid contextual link + clean 14px <details> toggle */
+  .mock-ctx-hybrid {
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-left: 5px solid #CC00CC;
+    border-radius: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .mock-ctx-hybrid--cap {
+    border-left-color: #000080;
+  }
+  .mock-ctx-hybrid__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    background: #f8f8f8;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0b0c0c;
+    text-decoration: none;
+  }
+  .mock-ctx-hybrid__arrow {
+    color: #1d70b8;
+    font-weight: 400;
+    flex-shrink: 0;
+  }
+  .mock-ctx-hybrid__head:hover {
+    background: #f0f0f0;
+    color: #1d70b8;
+  }
+  .mock-ctx-hybrid__head:hover .mock-ctx-hybrid__title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .mock-ctx-hybrid__head:focus,
+  .mock-ctx-hybrid__head:focus-visible,
+  .govuk-template__body a.mock-ctx-hybrid__head:focus,
+  .govuk-template__body a.mock-ctx-hybrid__head:focus-visible {
+    outline: 3px solid #ffdd00 !important;
+    outline-offset: -3px !important;
+    background: #ffdd00 !important;
+    color: #0b0c0c !important;
+    box-shadow: inset 0 0 0 2px #0b0c0c !important;
+  }
+  .mock-ctx-hybrid__details {
+    margin: 0;
+    border-top: 1px solid #e2e4e5;
+    background: #ffffff;
+  }
+  .mock-ctx-hybrid__summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 10px;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #1d70b8;
+    cursor: pointer;
+    user-select: none;
+  }
+  .mock-ctx-hybrid__summary::-webkit-details-marker {
+    display: none;
+  }
+  .mock-ctx-hybrid__summary::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 4.5px 0 4.5px 7px;
+    border-color: transparent transparent transparent #1d70b8;
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+  }
+  .mock-ctx-hybrid__details[open] > .mock-ctx-hybrid__summary::before {
+    transform: rotate(90deg);
+  }
+  .mock-ctx-hybrid__summary:hover {
+    color: #003078;
+    background: #f8f8f8;
+  }
+  .mock-ctx-hybrid__summary:hover span {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .mock-ctx-hybrid__summary:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: -3px;
+    background: #ffdd00;
+    color: #0b0c0c;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+  .mock-ctx-hybrid__summary:focus-visible::before {
+    border-left-color: #0b0c0c;
+  }
+  .mock-ctx-hybrid__body {
+    padding: 2px 10px 10px 24px;
+    font-family: "GDS Transport", arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #383f43;
+  }
+</style>
+
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#overview">Overview &amp; visual grammar</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#refined-candidates">Refined candidates (aligned)</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#contextual-definitions">1. Contextual links + definitions</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#constraint-links">2. Unified constraint links</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#entity-links">3. Architecture entity links</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#system-view">4. Full family side-by-side</a></li>
+</nav-contents>
+
+<main-content>
+  <section id="overview">
+    <p class="govuk-body-l">Side-by-side interactive prototypes exploring how LGAM taxonomy links, canonical node definitions, statutory constraints, and architecture entities can fit together cleanly without visual clutter or colliding styling.</p>
+
+    <div class="govuk-inset-text govuk-!-margin-bottom-4">
+      <p class="govuk-body govuk-!-margin-bottom-0">This is a scratchpad draft page to test ergonomics and visual hierarchy in the browser before modifying shared SCSS or rebuilding existing pages.</p>
+    </div>
+
+    <div class="mock-live-status" id="mock-live-readout" aria-live="polite">
+      <strong>Interactive test readout:</strong> Click any mockup button below to verify hover, keyboard focus, popover, or action states.
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       REFINED CANDIDATES (Aligned to feedback)
+       ====================================================================== -->
+  <section class="mock-section" id="refined-candidates">
+    <span class="mock-eyebrow">Refined alignment &middot; Ready for final review</span>
+    <h2 class="govuk-heading-l">Refined candidates aligned to your feedback</h2>
+    <p class="govuk-body">Combines the <strong>1B/1D hybrid</strong> contextual node disclosure (with proper <code class="govuk-!-font-size-16">14px</code> disclosure toggle typography), <strong>2A with consistent bold/regular weight</strong> matching <code class="govuk-!-font-size-16">.lgam-domain-link</code>, and <strong>3A aligned to the exact <code class="govuk-!-font-size-16">2px</code> frame and weight grammar</strong>.</p>
+
+    <!-- Promoted Component: .lgam-domain-card (full-height layer rail & contextual) -->
+    <div class="mock-panel mock-panel--recommended govuk-!-margin-bottom-5">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">Promoted <code class="govuk-!-font-size-16">.lgam-domain-card</code> (<code class="govuk-!-font-size-16">.lgam-domain-link</code> + <code class="govuk-!-font-size-16">LGAM definition</code> disclosure)</h3>
+        <strong class="govuk-tag govuk-tag--green">Shared SCSS live</strong>
+      </div>
+      <p class="mock-panel__desc">Live shared <code class="govuk-!-font-size-16">.lgam-domain-card</code> from <code class="govuk-!-font-size-16">_lgam-domain-link.scss</code>: fuses the full-height left layer rail with the domain navigation row and <code class="govuk-!-font-size-16">14px</code> <code class="govuk-!-font-size-16">&lt;details&gt;</code> definition drawer inside one sharp <code class="govuk-!-font-size-16">2px</code> layer-coloured border — in both <strong>full-height layer rail</strong> form (Combo A) and <strong><code class="govuk-!-font-size-16">--contextual</code></strong> form (Combo B).</p>
+
+      <div class="mock-compare-grid mock-compare-grid--2col" style="margin: 0;">
+        <div class="mock-surface">
+          <span class="mock-group-label">Combo A: .lgam-domain-card (full-height layer rail + definition toggle)</span>
+          <div class="mock-stack govuk-!-margin-bottom-4">
+            <div class="lgam-domain-card lgam-domain-card--capabilities">
+              <span class="lgam-domain-card__layer">Capabilities</span>
+              <div class="lgam-domain-card__content">
+                <a href="../../../index.html#capabilities" class="lgam-domain-card__domain">
+                  <span class="lgam-domain-card__domain-text">Workflow</span>
+                  <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <details class="lgam-domain-card__details" open>
+                  <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                  <div class="lgam-domain-card__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+                </details>
+              </div>
+            </div>
+          </div>
+
+          <span class="mock-group-label">Combo A (always-visible): .lgam-domain-card--static (no toggle)</span>
+          <div class="mock-stack govuk-!-margin-bottom-4">
+            <div class="lgam-domain-card lgam-domain-card--static lgam-domain-card--capabilities">
+              <span class="lgam-domain-card__layer">Capabilities</span>
+              <div class="lgam-domain-card__content">
+                <a href="../../../index.html#capabilities" class="lgam-domain-card__domain">
+                  <span class="lgam-domain-card__domain-text">Workflow</span>
+                  <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                </a>
+                <div class="lgam-domain-card__definition">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+              </div>
+            </div>
+          </div>
+
+          <span class="mock-group-label">Combo A inside a Public Channels table</span>
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell" style="width: 58%;">
+                  <div class="lgam-domain-card lgam-domain-card--public-channels">
+                    <span class="lgam-domain-card__layer">Channels</span>
+                    <div class="lgam-domain-card__content">
+                      <a href="../../../index.html#public-channels" class="lgam-domain-card__domain">
+                        <span class="lgam-domain-card__domain-text">In person</span>
+                        <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="lgam-domain-card__details" open>
+                        <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                        <div class="lgam-domain-card__body">Face-to-face interactions at a council office, a user's home or business, or another physical location.</div>
+                      </details>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-app meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="lgam-domain-card lgam-domain-card--public-channels">
+                    <span class="lgam-domain-card__layer">Channels</span>
+                    <div class="lgam-domain-card__content">
+                      <a href="../../../index.html#public-channels" class="lgam-domain-card__domain">
+                        <span class="lgam-domain-card__domain-text">Phone</span>
+                        <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="lgam-domain-card__details">
+                        <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                        <div class="lgam-domain-card__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
+                      </details>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="lgam-domain-card lgam-domain-card--public-channels">
+                    <span class="lgam-domain-card__layer">Channels</span>
+                    <div class="lgam-domain-card__content">
+                      <a href="../../../index.html#public-channels" class="lgam-domain-card__domain">
+                        <span class="lgam-domain-card__domain-text">Email</span>
+                        <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="lgam-domain-card__details">
+                        <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                        <div class="lgam-domain-card__body">Asynchronous written messages used for direct communication between users and the council.</div>
+                      </details>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Pre-application discussions, consultation chasing and case updates.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mock-surface">
+          <span class="mock-group-label">Combo B: .lgam-domain-card--contextual (layer already in heading)</span>
+          <div class="mock-stack govuk-!-margin-bottom-4">
+            <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--capabilities">
+              <a href="../../../index.html#capabilities" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+                <span class="lgam-domain-card__domain-text">Workflow</span>
+                <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+              <details class="lgam-domain-card__details" open>
+                <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                <div class="lgam-domain-card__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+              </details>
+            </div>
+          </div>
+
+          <span class="mock-group-label">Combo B (always-visible): .lgam-domain-card--contextual.lgam-domain-card--static (no toggle)</span>
+          <div class="mock-stack govuk-!-margin-bottom-4">
+            <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--static lgam-domain-card--capabilities">
+              <a href="../../../index.html#capabilities" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+                <span class="lgam-domain-card__domain-text">Workflow</span>
+                <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+              <div class="lgam-domain-card__definition">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+            </div>
+          </div>
+
+          <span class="mock-group-label">Combo B inside a Public Channels table</span>
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell" style="width: 55%;">
+                  <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--public-channels">
+                    <a href="../../../index.html#public-channels" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+                      <span class="lgam-domain-card__domain-text">In person</span>
+                      <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="lgam-domain-card__details" open>
+                      <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                      <div class="lgam-domain-card__body">Face-to-face interactions at a council office, a user's home or business, or another physical location.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-app meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--public-channels">
+                    <a href="../../../index.html#public-channels" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+                      <span class="lgam-domain-card__domain-text">Phone</span>
+                      <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="lgam-domain-card__details">
+                      <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                      <div class="lgam-domain-card__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--public-channels">
+                    <a href="../../../index.html#public-channels" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+                      <span class="lgam-domain-card__domain-text">Email</span>
+                      <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="lgam-domain-card__details">
+                      <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                      <div class="lgam-domain-card__body">Asynchronous written messages used for direct communication between users and the council.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Pre-application discussions, consultation chasing and case updates.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel A: Refined 1 (1B/1D Hybrid) -->
+    <div class="mock-panel mock-panel--recommended govuk-!-margin-bottom-5">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">Refined 1 (1B/1D hybrid): Two-zone node card + <code class="govuk-!-font-size-16">14px</code> definition toggle</h3>
+        <strong class="govuk-tag govuk-tag--green">1B + 1D hybrid</strong>
+      </div>
+      <p class="mock-panel__desc">Pairs the quiet <code class="govuk-!-font-size-16">#f8f8f8</code> clickable title strip from <strong>1D</strong> with a hairline-separated <code class="govuk-!-font-size-16">14px</code> <code class="govuk-!-font-size-16">&lt;details&gt;</code> toggle (<code class="govuk-!-font-size-16">LGAM definition</code>) below. Shown open on <em>In person</em> and collapsed on the remaining rows alongside <code class="govuk-!-font-size-16">.lgam-layer-card</code>.</p>
+      <div class="mock-surface">
+        <div class="mock-stack-split">
+          <div>
+            <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+              <thead class="govuk-table__head">
+                <tr class="govuk-table__row">
+                  <th scope="col" class="govuk-table__header" style="width: 48%;">LGAM node</th>
+                  <th scope="col" class="govuk-table__header" style="width: 52%;">What this means for Development Management</th>
+                </tr>
+              </thead>
+              <tbody class="govuk-table__body">
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <div class="mock-ctx-hybrid">
+                      <a href="../../../index.html#public-channels" class="mock-ctx-hybrid__head">
+                        <span class="mock-ctx-hybrid__title">In person</span>
+                        <span class="mock-ctx-hybrid__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="mock-ctx-hybrid__details" open>
+                        <summary class="mock-ctx-hybrid__summary"><span>LGAM definition</span></summary>
+                        <div class="mock-ctx-hybrid__body">Face-to-face interactions at a council office, a user's home or business, or another physical location.</div>
+                      </details>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+                </tr>
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <div class="mock-ctx-hybrid">
+                      <a href="../../../index.html#public-channels" class="mock-ctx-hybrid__head">
+                        <span class="mock-ctx-hybrid__title">Phone</span>
+                        <span class="mock-ctx-hybrid__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="mock-ctx-hybrid__details">
+                        <summary class="mock-ctx-hybrid__summary"><span>LGAM definition</span></summary>
+                        <div class="mock-ctx-hybrid__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
+                      </details>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+                </tr>
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <div class="mock-ctx-hybrid">
+                      <a href="../../../index.html#public-channels" class="mock-ctx-hybrid__head">
+                        <span class="mock-ctx-hybrid__title">Email</span>
+                        <span class="mock-ctx-hybrid__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="mock-ctx-hybrid__details">
+                        <summary class="mock-ctx-hybrid__summary"><span>LGAM definition</span></summary>
+                        <div class="mock-ctx-hybrid__body">Asynchronous written messages used for direct communication between users and the council.</div>
+                      </details>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell">Pre-application discussions, consultation chasing and case updates.</td>
+                </tr>
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <div class="mock-ctx-hybrid mock-ctx-hybrid--cap">
+                      <a href="../../../index.html#capabilities" class="mock-ctx-hybrid__head">
+                        <span class="mock-ctx-hybrid__title">Workflow</span>
+                        <span class="mock-ctx-hybrid__arrow" aria-hidden="true">&rarr;</span>
+                      </a>
+                      <details class="mock-ctx-hybrid__details">
+                        <summary class="mock-ctx-hybrid__summary"><span>LGAM definition</span></summary>
+                        <div class="mock-ctx-hybrid__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+                      </details>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell">Core casework routing, statutory determination clocks, and officer task queues.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside aria-label="LGAM layer: Public Channels">
+            <a href="../../../index.html#public-channels" class="lgam-layer-card lgam-layer-card--public-channels">
+              <span class="lgam-layer-card__header">
+                <span class="lgam-layer-card__title">Public Channels</span>
+                <span class="lgam-layer-card__arrow" aria-hidden="true">&rarr;</span>
+              </span>
+              <span class="govuk-visually-hidden">: </span>
+              <span class="lgam-layer-card__body">Public channels are how service users interact with councils.</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <!-- Panel B: Refined 2A -->
+      <div class="mock-panel mock-panel--recommended">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Refined 2A: <code class="govuk-!-font-size-16">.lgam-constraint-link</code></h3>
+          <strong class="govuk-tag govuk-tag--green">Shared SCSS live</strong>
+        </div>
+        <p class="mock-panel__desc">Live shared <code class="govuk-!-font-size-16">.lgam-constraint-link</code> from <code class="govuk-!-font-size-16">_lgam-constraint-link.scss</code>: matches <code class="govuk-!-font-size-16">.lgam-domain-link</code> typography verbatim (<code class="govuk-!-font-size-16">2px</code> subtype frame, bold left kind pill, regular (<code class="govuk-!-font-size-16">400</code>) right title + <code class="govuk-!-font-size-16">&rarr;</code>) in standard (<code class="govuk-!-font-size-16">14px</code>) and <code class="govuk-!-font-size-16">--sm</code> (<code class="govuk-!-font-size-16">12px</code>) sizes right under real LGAM domain links.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">Standard size (14px bold badge, 14px regular title)</span>
+          <div class="mock-stack">
+            <a href="../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--clamp lgam-domain-link--data" style="width: 100% !important;">
+              <span class="lgam-domain-link__layer">Data</span>
+              <span class="lgam-domain-link__domain">Document and records management</span>
+            </a>
+            <button type="button" class="lgam-constraint-link lgam-constraint-link--legislation" data-mock-action="Refined 2A (std): Town and Country Planning Act 1990">
+              <span class="lgam-constraint-link__kind">Legislation</span>
+              <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">Town and Country Planning Act 1990</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="lgam-constraint-link lgam-constraint-link--time-requirement" data-mock-action="Refined 2A (std): 8/13/16-week determination clock">
+              <span class="lgam-constraint-link__kind">Time limit</span>
+              <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">8/13/16-week determination clock</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+
+          <span class="mock-group-label">Small variant (--sm: 12px bold badge, 12px regular title)</span>
+          <div class="mock-stack">
+            <a href="../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data" style="width: 100% !important;">
+              <span class="lgam-domain-link__layer">Data</span>
+              <span class="lgam-domain-link__domain">Geospatial data</span>
+            </a>
+            <button type="button" class="lgam-constraint-link lgam-constraint-link--sm lgam-constraint-link--data-standard" data-mock-action="Refined 2A (sm): 1App application schema">
+              <span class="lgam-constraint-link__kind">Data standard</span>
+              <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">1App application schema</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="lgam-constraint-link lgam-constraint-link--sm lgam-constraint-link--rule-schedule" data-mock-action="Refined 2A (sm): Adopted Local Plan policies">
+              <span class="lgam-constraint-link__kind">Rule schedule</span>
+              <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">Adopted Local Plan policies</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="lgam-constraint-link lgam-constraint-link--sm lgam-constraint-link--governance" data-mock-action="Refined 2A (sm): PII & signature redaction">
+              <span class="lgam-constraint-link__kind">Governance</span>
+              <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">PII &amp; signature redaction</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel C: Refined 3A -->
+      <div class="mock-panel mock-panel--recommended">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Refined 3A: <code class="govuk-!-font-size-16">.lgam-entity-link</code> (2px unified frame)</h3>
+          <strong class="govuk-tag govuk-tag--green">Shared SCSS live</strong>
+        </div>
+        <p class="mock-panel__desc">Live shared <code class="govuk-!-font-size-16">.lgam-entity-link</code> from <code class="govuk-!-font-size-16">_lgam-entity-link.scss</code>: aligns to the exact <code class="govuk-!-font-size-16">2px</code> outer border, <code class="govuk-!-font-size-16">2px</code> internal divider, bold left kind pill (soft GOV.UK tint), and regular (<code class="govuk-!-font-size-16">400</code>) right title + <code class="govuk-!-font-size-16">&rarr;</code> — supporting both full-width exchange rows and compact <code class="govuk-!-font-size-16">--inline</code> Inspector chips.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">Full-width exchange table / stack rows (14px title + verb)</span>
+          <div class="mock-stack">
+            <button type="button" class="lgam-entity-link lgam-entity-link--lac" data-mock-action="Refined 3A Row: Application Submission Gatekeeping">
+              <span class="lgam-entity-link__kind">Application</span>
+              <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Application Submission Gatekeeping</span><span class="lgam-entity-link__meta"><span class="lgam-entity-link__verb">receives</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="lgam-entity-link lgam-entity-link--ltc" data-mock-action="Refined 3A Row: Rules engine">
+              <span class="lgam-entity-link__kind">Technology</span>
+              <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Rules engine</span><span class="lgam-entity-link__meta"><span class="lgam-entity-link__verb">validates</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="lgam-entity-link lgam-entity-link--actor" data-mock-action="Refined 3A Row: Commercial Submission Portal">
+              <span class="lgam-entity-link__kind">External</span>
+              <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Commercial Submission Portal</span><span class="lgam-entity-link__meta"><span class="lgam-entity-link__verb">submits</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span></span>
+            </button>
+          </div>
+
+          <span class="mock-group-label">Compact --inline variant (dense Inspector traceability rows)</span>
+          <div class="mock-insp-mini">
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">Serves functions</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--function" data-mock-action="Refined 3A Inline: Validate application">
+                  <span class="lgam-entity-link__kind">Function</span>
+                  <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Validate application</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+                </button>
+                <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--function" data-mock-action="Refined 3A Inline: Register statutory case">
+                  <span class="lgam-entity-link__kind">Function</span>
+                  <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Register statutory case</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+                </button>
+              </div>
+            </div>
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">Deployed &amp; uses</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--platform" data-mock-action="Refined 3A Inline: Geospatial platform">
+                  <span class="lgam-entity-link__kind">Platform</span>
+                  <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Geospatial platform</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+                </button>
+                <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--service" data-mock-action="Refined 3A Inline: Spatial query">
+                  <span class="lgam-entity-link__kind">Service</span>
+                  <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Spatial query</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+                </button>
+                <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--exchange" data-mock-action="Refined 3A Inline: Application Submission">
+                  <span class="lgam-entity-link__kind">Exchange</span>
+                  <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Application Submission</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel D: All 4 families in one harmonious stack -->
+    <div class="mock-panel mock-panel--alt">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">All four concepts together using the unified visual grammar</h3>
+        <strong class="govuk-tag govuk-tag--purple">2px system harmony</strong>
+      </div>
+      <p class="mock-panel__desc">Every two-part component shares crisp <code class="govuk-!-font-size-16">2px</code> borders, <code class="govuk-!-font-size-16">0px</code> corners, a bold left category badge, and a regular (<code class="govuk-!-font-size-16">400</code>) dark title + <code class="govuk-!-font-size-16">&rarr;</code>, while preserving distinct roles through saturated LGAM layer fills vs deep statutory fills vs soft entity tints.</p>
+      <div class="mock-compare-grid mock-compare-grid--2col" style="margin: 0;">
+        <div class="mock-surface mock-stack">
+          <span class="mock-group-label">LGAM taxonomy &amp; node definitions (&lt;a&gt;)</span>
+          <a href="../../../index.html#capabilities" class="lgam-layer-card lgam-layer-card--capabilities">
+            <span class="lgam-layer-card__header">
+              <span class="lgam-layer-card__title">Capabilities</span>
+              <span class="lgam-layer-card__arrow" aria-hidden="true">&rarr;</span>
+            </span>
+            <span class="govuk-visually-hidden">: </span>
+            <span class="lgam-layer-card__body">Capabilities used by council's interfaces to help them meet the needs of their service users.</span>
+          </a>
+          <a href="../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--clamp lgam-domain-link--capabilities" style="width: 100% !important;">
+            <span class="lgam-domain-link__layer">Capabilities</span>
+            <span class="lgam-domain-link__domain">Workflow</span>
+          </a>
+          <div class="lgam-domain-card lgam-domain-card--capabilities">
+            <span class="lgam-domain-card__layer">Capabilities</span>
+            <div class="lgam-domain-card__content">
+              <a href="../../../index.html#capabilities" class="lgam-domain-card__domain">
+                <span class="lgam-domain-card__domain-text">Workflow</span>
+                <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+              </a>
+              <details class="lgam-domain-card__details" open>
+                <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                <div class="lgam-domain-card__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+              </details>
+            </div>
+          </div>
+          <div class="lgam-domain-card lgam-domain-card--contextual lgam-domain-card--capabilities">
+            <a href="../../../index.html#capabilities" class="lgam-domain-card__domain lgam-domain-card__domain--contextual">
+              <span class="lgam-domain-card__domain-text">Workflow</span>
+              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <details class="lgam-domain-card__details" open>
+              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+              <div class="lgam-domain-card__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+            </details>
+          </div>
+        </div>
+
+        <div class="mock-surface mock-stack">
+          <span class="mock-group-label">Governing constraints &amp; architecture entities (&lt;button&gt;)</span>
+          <button type="button" class="lgam-constraint-link lgam-constraint-link--legislation" data-mock-action="Harmony check: Town and Country Planning Act 1990">
+            <span class="lgam-constraint-link__kind">Legislation</span>
+            <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">Town and Country Planning Act 1990</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+          </button>
+          <button type="button" class="lgam-constraint-link lgam-constraint-link--time-requirement" data-mock-action="Harmony check: 8/13/16-week determination clock">
+            <span class="lgam-constraint-link__kind">Time limit</span>
+            <span class="lgam-constraint-link__body"><span class="lgam-constraint-link__title">8/13/16-week determination clock</span><span class="lgam-constraint-link__arrow" aria-hidden="true">&rarr;</span></span>
+          </button>
+          <button type="button" class="lgam-entity-link lgam-entity-link--lac" data-mock-action="Harmony check: Application Submission Gatekeeping">
+            <span class="lgam-entity-link__kind">Application</span>
+            <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Application Submission Gatekeeping</span><span class="lgam-entity-link__meta"><span class="lgam-entity-link__verb">receives</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span></span>
+          </button>
+          <div class="mock-wrap-chips" style="margin-top: 2px;">
+            <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--function" data-mock-action="Harmony check: Validate application">
+              <span class="lgam-entity-link__kind">Function</span>
+              <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Validate application</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--ltc" data-mock-action="Harmony check: Rules engine">
+              <span class="lgam-entity-link__kind">Technology</span>
+              <span class="lgam-entity-link__body"><span class="lgam-entity-link__title">Rules engine</span><span class="lgam-entity-link__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       PART 1: CONTEXTUAL LGAM LINKS WITH CANONICAL NODE DEFINITIONS (Earlier comparison)
+       ====================================================================== -->
+  <section class="mock-section" id="contextual-definitions">
+    <span class="mock-eyebrow">Part 1 &middot; Hub-testing LGAM stack</span>
+    <h2 class="govuk-heading-l">Contextual LGAM links with canonical node definitions</h2>
+    <p class="govuk-body">Inside the LGAM technology stack accordion, <code class="govuk-!-font-size-16">.lgam-domain-link--contextual</code> sits next to what each node means for Development Management. Right now the node's generic LGAM definition (for example, what LGAM means by <em>In person</em> or <em>Workflow</em>) is only visible if you click through to the catalogue index.</p>
+
+    <!-- Baseline -->
+    <div class="mock-panel mock-panel--current govuk-!-margin-bottom-5">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">Current baseline in hub-testing</h3>
+        <strong class="govuk-tag govuk-tag--grey">Current state</strong>
+      </div>
+      <p class="mock-panel__desc">Clean scannable table alongside the new <code class="govuk-!-font-size-16">.lgam-layer-card</code>, but the node's own LGAM definition is absent until you leave the page.</p>
+      <div class="mock-surface">
+        <div class="mock-stack-split">
+          <div>
+            <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+              <thead class="govuk-table__head">
+                <tr class="govuk-table__row">
+                  <th scope="col" class="govuk-table__header" style="width: 42%;">LGAM node</th>
+                  <th scope="col" class="govuk-table__header" style="width: 58%;">What this means for Development Management</th>
+                </tr>
+              </thead>
+              <tbody class="govuk-table__body">
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <a href="../../../index.html#public-channels" class="lgam-domain-link--contextual lgam-domain-link--public-channels"><span class="contextual-comp">In person <span class="contextual-arrow" aria-hidden="true">&rarr;</span></span></a>
+                  </td>
+                  <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+                </tr>
+                <tr class="govuk-table__row">
+                  <td class="govuk-table__cell">
+                    <a href="../../../index.html#public-channels" class="lgam-domain-link--contextual lgam-domain-link--public-channels"><span class="contextual-comp">Phone <span class="contextual-arrow" aria-hidden="true">&rarr;</span></span></a>
+                  </td>
+                  <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <aside aria-label="LGAM layer: Public Channels">
+            <a href="../../../index.html#public-channels" class="lgam-layer-card lgam-layer-card--public-channels">
+              <span class="lgam-layer-card__header">
+                <span class="lgam-layer-card__title">Public Channels</span>
+                <span class="lgam-layer-card__arrow" aria-hidden="true">&rarr;</span>
+              </span>
+              <span class="govuk-visually-hidden">: </span>
+              <span class="lgam-layer-card__body">Public channels are how service users interact with councils.</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <!-- Option 1A -->
+      <div class="mock-panel mock-panel--recommended">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 1A: Inline definition subcopy</h3>
+          <strong class="govuk-tag govuk-tag--green">Zero clicks</strong>
+        </div>
+        <p class="mock-panel__desc">Adds the canonical definition directly below the node title inside the white <code class="govuk-!-font-size-16">5px</code>-striped link card. Immediately readable without opening extra controls, and naturally aligns with the DM summary beside it.</p>
+        <div class="mock-surface">
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header" style="width: 54%;">LGAM node &amp; canonical definition</th>
+                <th scope="col" class="govuk-table__header" style="width: 46%;">In Development Management</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#public-channels" class="mock-ctx-def mock-ctx-def--pc">
+                    <span class="mock-ctx-def__top">
+                      <span class="mock-ctx-def__title">In person</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="mock-ctx-def__text">Face-to-face interactions at a council office, a user's home or business, or another physical location.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#public-channels" class="mock-ctx-def mock-ctx-def--pc">
+                    <span class="mock-ctx-def__top">
+                      <span class="mock-ctx-def__title">Email</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="mock-ctx-def__text">Asynchronous written messages used for direct communication between users and the council.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Pre-application discussions, consultation chasing and case updates.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#capabilities" class="mock-ctx-def mock-ctx-def--cap">
+                    <span class="mock-ctx-def__top">
+                      <span class="mock-ctx-def__title">Workflow</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="mock-ctx-def__text">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Core casework routing, statutory determination clocks, and officer task queues.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Option 1B -->
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 1B: Link + inline &lt;details&gt;</h3>
+          <strong class="govuk-tag govuk-tag--blue">Progressive</strong>
+        </div>
+        <p class="mock-panel__desc">Keeps compact table rows by default while letting readers expand the canonical LGAM definition in place via native GOV.UK <code class="govuk-!-font-size-16">&lt;details&gt;</code> (kept strictly as a sibling to the <code class="govuk-!-font-size-16">&lt;a&gt;</code>).</p>
+        <div class="mock-surface">
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header" style="width: 52%;">LGAM node</th>
+                <th scope="col" class="govuk-table__header" style="width: 48%;">In Development Management</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-split">
+                    <a href="../../../index.html#public-channels" class="mock-ctx-split__link">
+                      <span>In person</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="govuk-details mock-ctx-split__details" data-module="govuk-details" open>
+                      <summary class="govuk-details__summary mock-ctx-split__summary"><span class="govuk-details__summary-text">LGAM definition</span></summary>
+                      <div class="govuk-details__text">Face-to-face interactions at a council office, a user's home or business, or another physical location.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-split">
+                    <a href="../../../index.html#public-channels" class="mock-ctx-split__link">
+                      <span>Phone</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="govuk-details mock-ctx-split__details" data-module="govuk-details">
+                      <summary class="govuk-details__summary mock-ctx-split__summary"><span class="govuk-details__summary-text">LGAM definition</span></summary>
+                      <div class="govuk-details__text">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-split mock-ctx-split--cap">
+                    <a href="../../../index.html#capabilities" class="mock-ctx-split__link">
+                      <span>Workflow</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <details class="govuk-details mock-ctx-split__details" data-module="govuk-details">
+                      <summary class="govuk-details__summary mock-ctx-split__summary"><span class="govuk-details__summary-text">LGAM definition</span></summary>
+                      <div class="govuk-details__text">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</div>
+                    </details>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Core casework routing, statutory determination clocks, and officer task queues.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Option 1C -->
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 1C: Split link + Popover definition</h3>
+          <strong class="govuk-tag govuk-tag--turquoise">Interactive</strong>
+        </div>
+        <p class="mock-panel__desc">Keeps single-line table rhythm while attaching a native light-dismiss <code class="govuk-!-font-size-16">[popover]</code> trigger button (<code class="govuk-!-font-size-16">Definition</code>). Note: click-triggered <code class="govuk-!-font-size-16">popover</code> is broadly supported, whereas hover <code class="govuk-!-font-size-16">interestfor</code> still lacks Safari/Firefox support.</p>
+        <div class="mock-surface">
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header" style="width: 52%;">LGAM node</th>
+                <th scope="col" class="govuk-table__header" style="width: 48%;">In Development Management</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-popwrap">
+                    <a href="../../../index.html#public-channels" class="mock-ctx-popwrap__link">
+                      <span>In person</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <button type="button" class="mock-ctx-popbtn" commandfor="mock-pop-inperson" command="toggle-popover" aria-expanded="false" aria-controls="mock-pop-inperson">Definition</button>
+                  </div>
+                  <div id="mock-pop-inperson" class="mock-lgam-popover" popover>
+                    <div class="mock-lgam-popover__head">
+                      <div>
+                        <span class="mock-lgam-popover__layer">Public Channels</span>
+                        <p class="mock-lgam-popover__title">In person</p>
+                      </div>
+                      <button type="button" class="mock-lgam-popover__close" commandfor="mock-pop-inperson" command="hide-popover" aria-label="Close definition">Close</button>
+                    </div>
+                    <div class="mock-lgam-popover__body">
+                      <p class="govuk-body-s govuk-!-margin-bottom-2">Face-to-face interactions at a council office, a user's home or business, or another physical location.</p>
+                      <p class="govuk-body-s govuk-!-margin-bottom-0"><a class="govuk-link" href="../../../index.html#public-channels">View in LGAM catalogue &rarr;</a></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-popwrap">
+                    <a href="../../../index.html#public-channels" class="mock-ctx-popwrap__link">
+                      <span>Phone</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <button type="button" class="mock-ctx-popbtn" commandfor="mock-pop-phone" command="toggle-popover" aria-expanded="false" aria-controls="mock-pop-phone">Definition</button>
+                  </div>
+                  <div id="mock-pop-phone" class="mock-lgam-popover" popover>
+                    <div class="mock-lgam-popover__head">
+                      <div>
+                        <span class="mock-lgam-popover__layer">Public Channels</span>
+                        <p class="mock-lgam-popover__title">Phone</p>
+                      </div>
+                      <button type="button" class="mock-lgam-popover__close" commandfor="mock-pop-phone" command="hide-popover" aria-label="Close definition">Close</button>
+                    </div>
+                    <div class="mock-lgam-popover__body">
+                      <p class="govuk-body-s govuk-!-margin-bottom-2">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</p>
+                      <p class="govuk-body-s govuk-!-margin-bottom-0"><a class="govuk-link" href="../../../index.html#public-channels">View in LGAM catalogue &rarr;</a></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Enquiries from applicants, agents and neighbours.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <div class="mock-ctx-popwrap mock-ctx-popwrap--cap">
+                    <a href="../../../index.html#capabilities" class="mock-ctx-popwrap__link">
+                      <span>Workflow</span>
+                      <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+                    </a>
+                    <button type="button" class="mock-ctx-popbtn" commandfor="mock-pop-workflow" command="toggle-popover" aria-expanded="false" aria-controls="mock-pop-workflow">Definition</button>
+                  </div>
+                  <div id="mock-pop-workflow" class="mock-lgam-popover mock-lgam-popover--cap" popover>
+                    <div class="mock-lgam-popover__head">
+                      <div>
+                        <span class="mock-lgam-popover__layer">Capabilities</span>
+                        <p class="mock-lgam-popover__title">Workflow</p>
+                      </div>
+                      <button type="button" class="mock-lgam-popover__close" commandfor="mock-pop-workflow" command="hide-popover" aria-label="Close definition">Close</button>
+                    </div>
+                    <div class="mock-lgam-popover__body">
+                      <p class="govuk-body-s govuk-!-margin-bottom-2">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</p>
+                      <p class="govuk-body-s govuk-!-margin-bottom-0"><a class="govuk-link" href="../../../index.html#capabilities">View in LGAM catalogue &rarr;</a></p>
+                    </div>
+                  </div>
+                </td>
+                <td class="govuk-table__cell">Core casework routing, statutory determination clocks, and officer task queues.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Option 1D -->
+      <div class="mock-panel mock-panel--alt">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 1D: Two-zone contextual mini-card</h3>
+          <strong class="govuk-tag govuk-tag--purple">Matches .lgam-layer-card</strong>
+        </div>
+        <p class="mock-panel__desc">Echoes the two-zone structure of <code class="govuk-!-font-size-16">.lgam-layer-card</code> (header strip + white definition body), but keeps a quiet <code class="govuk-!-font-size-16">#f8f8f8</code> header + <code class="govuk-!-font-size-16">5px</code> left rail so it never overpowers the layer card on the right.</p>
+        <div class="mock-surface">
+          <table class="govuk-table mock-table govuk-!-margin-bottom-0">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header" style="width: 54%;">LGAM node &amp; definition</th>
+                <th scope="col" class="govuk-table__header" style="width: 46%;">In Development Management</th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body">
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#public-channels" class="mock-ctx-minicard">
+                    <span class="mock-ctx-minicard__head">
+                      <span class="mock-ctx-minicard__title">In person</span>
+                      <span class="mock-ctx-minicard__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="govuk-visually-hidden">: </span>
+                    <span class="mock-ctx-minicard__body">Face-to-face interactions at a council office, a user's home or business, or another physical location.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Site visits, public planning committees and face-to-face pre-application meetings.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#public-channels" class="mock-ctx-minicard">
+                    <span class="mock-ctx-minicard__head">
+                      <span class="mock-ctx-minicard__title">Email</span>
+                      <span class="mock-ctx-minicard__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="govuk-visually-hidden">: </span>
+                    <span class="mock-ctx-minicard__body">Asynchronous written messages used for direct communication between users and the council.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Pre-application discussions, consultation chasing and case updates.</td>
+              </tr>
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">
+                  <a href="../../../index.html#capabilities" class="mock-ctx-minicard mock-ctx-minicard--cap">
+                    <span class="mock-ctx-minicard__head">
+                      <span class="mock-ctx-minicard__title">Workflow</span>
+                      <span class="mock-ctx-minicard__arrow" aria-hidden="true">&rarr;</span>
+                    </span>
+                    <span class="govuk-visually-hidden">: </span>
+                    <span class="mock-ctx-minicard__body">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</span>
+                  </a>
+                </td>
+                <td class="govuk-table__cell">Core casework routing, statutory determination clocks, and officer task queues.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--s">Comparison of contextual LGAM definition variants</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">Option</th>
+          <th scope="col" class="govuk-table__header">Scannability</th>
+          <th scope="col" class="govuk-table__header">Vertical height</th>
+          <th scope="col" class="govuk-table__header">Interaction / support notes</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">1A: Inline subcopy</th>
+          <td class="govuk-table__cell">Zero clicks; reader compares LGAM meaning vs DM meaning side-by-side at a glance.</td>
+          <td class="govuk-table__cell">Medium (+2–3 lines per row)</td>
+          <td class="govuk-table__cell">Single <code class="govuk-!-font-size-16">&lt;a&gt;</code>; pure CSS, works everywhere, zero JS.</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">1B: Inline &lt;details&gt;</th>
+          <td class="govuk-table__cell">Hidden until clicked; fast when scanning names only.</td>
+          <td class="govuk-table__cell">Compact collapsed; pushes table rows down when open.</td>
+          <td class="govuk-table__cell">Pure HTML, Baseline Widely Available; two tab stops per row.</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">1C: Native [popover]</th>
+          <td class="govuk-table__cell">Definition on demand without shifting table layout.</td>
+          <td class="govuk-table__cell">Compact (single-line rows).</td>
+          <td class="govuk-table__cell">Two controls per row; small JS positioning/fallback needed for older browsers.</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">1D: Two-zone mini-card</th>
+          <td class="govuk-table__cell">Zero clicks; clearly separates the clickable node header from definition prose.</td>
+          <td class="govuk-table__cell">Slightly taller than 1A due to header bar padding.</td>
+          <td class="govuk-table__cell">Direct visual sibling to <code class="govuk-!-font-size-16">.lgam-layer-card</code>; single <code class="govuk-!-font-size-16">&lt;a&gt;</code>, zero JS.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ======================================================================
+       PART 2: UNIFYING & PROMOTING .lgam-constraint-link
+       ====================================================================== -->
+  <section class="mock-section" id="constraint-links">
+    <span class="mock-eyebrow">Part 2 &middot; Gap 1: Statutory governance links</span>
+    <h2 class="govuk-heading-l">Promoting &amp; unifying <code class="govuk-!-font-size-27">.lgam-constraint-link</code></h2>
+    <p class="govuk-body">Today, <code class="govuk-!-font-size-16">.lgam-constraint-link</code> is defined independently in the DM page CSS and in <code class="govuk-!-font-size-16">diagram-renderer.js</code> with slightly different modifier naming (camelCase vs kebab-case), border weights, and subtype colours.</p>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <div class="mock-panel mock-panel--current">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Current Copy A: DM page CSS</h3>
+          <strong class="govuk-tag govuk-tag--grey">1px border &middot; blue link text</strong>
+        </div>
+        <p class="mock-panel__desc">Used in Section 2 &amp; Section 3b (<code class="govuk-!-font-size-16">1px solid #b1b4b6</code>, camelCase modifiers like <code class="govuk-!-font-size-16">--dataStandard</code>, blue GOV.UK link title).</p>
+        <div class="mock-surface">
+          <div class="mock-stack">
+            <button type="button" class="mock-con-copy-a mock-con-copy-a--leg" data-mock-action="Constraint (Copy A): Town and Country Planning Act 1990">
+              <span class="mock-con-copy-a__kind">Legislation</span>
+              <span class="mock-con-copy-a__body"><span>Town and Country Planning Act 1990</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-a mock-con-copy-a--time" data-mock-action="Constraint (Copy A): 8/13/16-week determination clock">
+              <span class="mock-con-copy-a__kind">Time limit</span>
+              <span class="mock-con-copy-a__body"><span>8/13/16-week determination clock</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-a mock-con-copy-a--std" data-mock-action="Constraint (Copy A): BS 7666 / UPRN & OS Grid">
+              <span class="mock-con-copy-a__kind">Data standard</span>
+              <span class="mock-con-copy-a__body"><span>BS 7666 / UPRN &amp; OS Grid</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-a mock-con-copy-a--rule" data-mock-action="Constraint (Copy A): Adopted Local Plan policies">
+              <span class="mock-con-copy-a__kind">Rule schedule</span>
+              <span class="mock-con-copy-a__body"><span>Adopted Local Plan policies</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-a mock-con-copy-a--gov" data-mock-action="Constraint (Copy A): PII & signature redaction">
+              <span class="mock-con-copy-a__kind">Governance</span>
+              <span class="mock-con-copy-a__body"><span>PII &amp; signature redaction</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mock-panel mock-panel--current">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Current Copy B: Inspector JS CSS</h3>
+          <strong class="govuk-tag govuk-tag--grey">2px coloured border &middot; dark text</strong>
+        </div>
+        <p class="mock-panel__desc">Used inside Inspector panels (<code class="govuk-!-font-size-16">2px</code> subtype border, kebab-case modifiers like <code class="govuk-!-font-size-16">--data-standard</code>, different palette e.g. purple for legislation).</p>
+        <div class="mock-surface">
+          <div class="mock-stack">
+            <button type="button" class="mock-con-copy-b mock-con-copy-b--leg" data-mock-action="Constraint (Copy B): Town and Country Planning Act 1990">
+              <span class="mock-con-copy-b__kind">Legislation</span>
+              <span class="mock-con-copy-b__body"><span>Town and Country Planning Act 1990</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-b mock-con-copy-b--time" data-mock-action="Constraint (Copy B): 8/13/16-week determination clock">
+              <span class="mock-con-copy-b__kind">Time limit</span>
+              <span class="mock-con-copy-b__body"><span>8/13/16-week determination clock</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-b mock-con-copy-b--std" data-mock-action="Constraint (Copy B): BS 7666 / UPRN & OS Grid">
+              <span class="mock-con-copy-b__kind">Data standard</span>
+              <span class="mock-con-copy-b__body"><span>BS 7666 / UPRN &amp; OS Grid</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-b mock-con-copy-b--rule" data-mock-action="Constraint (Copy B): Adopted Local Plan policies">
+              <span class="mock-con-copy-b__kind">Rule schedule</span>
+              <span class="mock-con-copy-b__body"><span>Adopted Local Plan policies</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-copy-b mock-con-copy-b--gov" data-mock-action="Constraint (Copy B): PII & signature redaction">
+              <span class="mock-con-copy-b__kind">Governance</span>
+              <span class="mock-con-copy-b__body"><span>PII &amp; signature redaction</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <!-- Option 2A -->
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 2A: Full .lgam-domain-link twin</h3>
+          <strong class="govuk-tag govuk-tag--blue">Symmetric grid</strong>
+        </div>
+        <p class="mock-panel__desc">Adopts the exact <code class="govuk-!-font-size-16">2px</code> coloured frame of <code class="govuk-!-font-size-16">.lgam-domain-link</code>. Shown directly beneath real LGAM domain links so you can test whether they look cohesive or too similar.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">LGAM domains (above for comparison)</span>
+          <div class="mock-stack">
+            <a href="../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data">
+              <span class="lgam-domain-link__layer">Data</span>
+              <span class="lgam-domain-link__domain">Document and records management</span>
+            </a>
+          </div>
+          <span class="mock-group-label">Option 2A governing constraints</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-con-2a mock-con-2a--leg" data-mock-action="Option 2A: Town and Country Planning Act 1990">
+              <span class="mock-con-2a__kind">Legislation</span>
+              <span class="mock-con-2a__body"><span class="mock-con-2a__title">Town and Country Planning Act 1990</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2a mock-con-2a--time" data-mock-action="Option 2A: 8/13/16-week determination clock">
+              <span class="mock-con-2a__kind">Time limit</span>
+              <span class="mock-con-2a__body"><span class="mock-con-2a__title">8/13/16-week determination clock</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2a mock-con-2a--std" data-mock-action="Option 2A: 1App application schema">
+              <span class="mock-con-2a__kind">Data standard</span>
+              <span class="mock-con-2a__body"><span class="mock-con-2a__title">1App application schema</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2a mock-con-2a--rule" data-mock-action="Option 2A: Adopted Local Plan policies">
+              <span class="mock-con-2a__kind">Rule schedule</span>
+              <span class="mock-con-2a__body"><span class="mock-con-2a__title">Adopted Local Plan policies</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2a mock-con-2a--gov" data-mock-action="Option 2A: PII & signature redaction">
+              <span class="mock-con-2a__kind">Governance</span>
+              <span class="mock-con-2a__body"><span class="mock-con-2a__title">PII &amp; signature redaction</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option 2B + 2C -->
+      <div class="mock-panel mock-panel--recommended">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 2B + 2C: Neutral frame + Contextual</h3>
+          <strong class="govuk-tag govuk-tag--green">Recommended split</strong>
+        </div>
+        <p class="mock-panel__desc">Reserves <code class="govuk-!-font-size-16">2px</code> saturated frames strictly for external LGAM navigation (<code class="govuk-!-font-size-16">&lt;a&gt;</code>), while in-page constraint drawers (<code class="govuk-!-font-size-16">&lt;button&gt;</code>) use a crisp <code class="govuk-!-font-size-16">1px #b1b4b6</code> border + GOV.UK blue title. Option 2C drops the repeated left badge inside grouped headings.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">LGAM domains (above for comparison)</span>
+          <div class="mock-stack">
+            <a href="../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data">
+              <span class="lgam-domain-link__layer">Data</span>
+              <span class="lgam-domain-link__domain">Document and records management</span>
+            </a>
+          </div>
+          <span class="mock-group-label">Option 2B governing constraints</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-con-2b mock-con-2b--leg" data-mock-action="Option 2B: Town and Country Planning Act 1990">
+              <span class="mock-con-2b__kind">Legislation</span>
+              <span class="mock-con-2b__body"><span class="mock-con-2b__title">Town and Country Planning Act 1990</span><span class="mock-con-2b__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2b mock-con-2b--time" data-mock-action="Option 2B: 8/13/16-week determination clock">
+              <span class="mock-con-2b__kind">Time limit</span>
+              <span class="mock-con-2b__body"><span class="mock-con-2b__title">8/13/16-week determination clock</span><span class="mock-con-2b__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-con-2b mock-con-2b--std" data-mock-action="Option 2B: 1App application schema">
+              <span class="mock-con-2b__kind">Data standard</span>
+              <span class="mock-con-2b__body"><span class="mock-con-2b__title">1App application schema</span><span class="mock-con-2b__arrow" aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+          <span class="mock-group-label">Option 2C contextual (under grouped Inspector subheading: Legislation)</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-con-2c" data-mock-action="Option 2C: DMPO 2015 SI 2015/595">
+              <span class="mock-con-2c__title">Town and Country Planning (DMPO) 2015</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+            <button type="button" class="mock-con-2c" data-mock-action="Option 2C: Environment Act 2021">
+              <span class="mock-con-2c__title">Environment Act 2021 (Biodiversity Net Gain)</span>
+              <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       PART 3: UNIFYING STANDARD PROFILE ENTITY LINKS
+       ====================================================================== -->
+  <section class="mock-section" id="entity-links">
+    <span class="mock-eyebrow">Part 3 &middot; Gap 2: Functions, LACs, LTCs, Platforms, Services &amp; Parties</span>
+    <h2 class="govuk-heading-l">Unified Standard Profile entity links</h2>
+    <p class="govuk-body">Standard Profile views currently mix five separate ad-hoc interactive chip and button patterns across exchange tables, Inspector accordions, and lineage drawers.</p>
+
+    <!-- Current fragmentation -->
+    <div class="mock-panel mock-panel--current govuk-!-margin-bottom-5">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">Current fragmentation across DM &amp; Inspector</h3>
+        <strong class="govuk-tag govuk-tag--grey">5 separate styles</strong>
+      </div>
+      <div class="mock-surface">
+        <div class="mock-wrap-chips" style="gap: 10px 14px;">
+          <button type="button" class="mock-old-party-link" data-mock-action="Legacy party link: Commercial Submission Portal">Party text button</button>
+          <button type="button" class="mock-old-fw-chip" data-mock-action="Legacy .fw-conn-chip: Validate application package">.fw-conn-chip</button>
+          <button type="button" class="mock-old-cap-pill" data-mock-action="Legacy .tab6-cap-pill: Application Submission Gatekeeping">.tab6-cap-pill--clickable</button>
+          <button type="button" class="mock-old-sys-pill" data-mock-action="Legacy .tab6-sys-pill: Spatial database">.tab6-sys-pill</button>
+          <div style="width: 19rem; max-width: 100%;">
+            <button type="button" class="mock-old-ex-chip" data-mock-action="Legacy .dm-ex-comp-chip: Completeness Validation Rules">
+              <span style="text-decoration: underline;">Completeness Validation Rules</span>
+              <span class="mock-old-ex-verb">validates</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <!-- Option 3A -->
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 3A: Two-part link with tinted kind badge</h3>
+          <strong class="govuk-tag govuk-tag--blue">Tinted badge</strong>
+        </div>
+        <p class="mock-panel__desc">Soft GOV.UK tinted left badges keep saturated colours free for LGAM taxonomy layers, while retaining a uniform structured row anatomy.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">Exchange row: Handling components + verbs</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-ent-3a mock-ent-tint--lac" data-mock-action="Option 3A: Application Submission Gatekeeping">
+              <span class="mock-ent-3a__kind">Application</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Application Submission Gatekeeping</span><span class="mock-ent-3a__meta"><span class="mock-verb-pill">receives</span><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="mock-ent-3a mock-ent-tint--ltc" data-mock-action="Option 3A: Rules engine">
+              <span class="mock-ent-3a__kind">Technology</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Rules engine</span><span class="mock-ent-3a__meta"><span class="mock-verb-pill">validates</span><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="mock-ent-3a mock-ent-tint--plat" data-mock-action="Option 3A: Geospatial platform">
+              <span class="mock-ent-3a__kind">Platform</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Geospatial platform</span><span class="mock-ent-3a__meta"><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="mock-ent-3a mock-ent-tint--fn" data-mock-action="Option 3A: Submit and validate application">
+              <span class="mock-ent-3a__kind">Function</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Submit and validate application</span><span class="mock-ent-3a__meta"><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="mock-ent-3a mock-ent-tint--svc" data-mock-action="Option 3A: Spatial query and intersection">
+              <span class="mock-ent-3a__kind">Service</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Spatial query and intersection</span><span class="mock-ent-3a__meta"><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+            <button type="button" class="mock-ent-3a mock-ent-tint--actor" data-mock-action="Option 3A: Commercial Submission Portal">
+              <span class="mock-ent-3a__kind">External</span>
+              <span class="mock-ent-3a__body"><span class="mock-ent-3a__title">Commercial Submission Portal</span><span class="mock-ent-3a__meta"><span class="mock-verb-pill">submits</span><span aria-hidden="true">&rarr;</span></span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Option 3B -->
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">Option 3B: Unified 4px left-rail cards</h3>
+          <strong class="govuk-tag govuk-tag--turquoise">Single pattern</strong>
+        </div>
+        <p class="mock-panel__desc">Evolves <code class="govuk-!-font-size-16">.dm-ex-comp-chip</code> across the entire app: crisp <code class="govuk-!-font-size-16">4px</code> entity-type stripe, small kicker label above the blue action link, and optional right-aligned verb.</p>
+        <div class="mock-surface">
+          <span class="mock-group-label">Exchange row: Handling components + verbs</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-ent-3b mock-rail--lac" data-mock-action="Option 3B: Application Submission Gatekeeping">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">Application component</span>
+                <span class="mock-ent-3b__title">Application Submission Gatekeeping</span>
+              </span>
+              <span class="mock-ent-3b__right"><span class="mock-verb-pill">receives</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-ent-3b mock-rail--ltc" data-mock-action="Option 3B: Rules engine">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">Technology component</span>
+                <span class="mock-ent-3b__title">Rules engine</span>
+              </span>
+              <span class="mock-ent-3b__right"><span class="mock-verb-pill">validates</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-ent-3b mock-rail--plat" data-mock-action="Option 3B: Geospatial platform">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">Platform</span>
+                <span class="mock-ent-3b__title">Geospatial platform</span>
+              </span>
+              <span class="mock-ent-3b__right"><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-ent-3b mock-rail--fn" data-mock-action="Option 3B: Submit and validate application">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">Business function</span>
+                <span class="mock-ent-3b__title">Submit and validate application</span>
+              </span>
+              <span class="mock-ent-3b__right"><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-ent-3b mock-rail--svc" data-mock-action="Option 3B: Spatial query and intersection">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">Platform service</span>
+                <span class="mock-ent-3b__title">Spatial query and intersection</span>
+              </span>
+              <span class="mock-ent-3b__right"><span aria-hidden="true">&rarr;</span></span>
+            </button>
+            <button type="button" class="mock-ent-3b mock-rail--actor" data-mock-action="Option 3B: Commercial Submission Portal">
+              <span class="mock-ent-3b__text">
+                <span class="mock-ent-3b__kicker">External system</span>
+                <span class="mock-ent-3b__title">Commercial Submission Portal</span>
+              </span>
+              <span class="mock-ent-3b__right"><span class="mock-verb-pill">submits</span><span aria-hidden="true">&rarr;</span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option 3C -->
+    <div class="mock-panel mock-panel--recommended">
+      <div class="mock-panel__head">
+        <h3 class="mock-panel__title">Option 3C: Two-density paired system (inline chips + full-width rows)</h3>
+        <strong class="govuk-tag govuk-tag--green">Handles dense &amp; tabular views</strong>
+      </div>
+      <p class="mock-panel__desc">Inspector traceability rows often contain 4–8 related items in a narrow sticky column, where full-width stacked boxes become overly tall. Option 3C pairs compact inline <code class="govuk-!-font-size-16">.lgam-entity-chip</code> tokens for multi-item Inspector lists with full-width <code class="govuk-!-font-size-16">.lgam-entity-row</code> items for exchange tables and narrow single-item links.</p>
+      <div class="mock-compare-grid mock-compare-grid--2col" style="margin: 0;">
+        <div class="mock-surface">
+          <span class="mock-group-label">Mini Inspector traceability (dense multi-chip wraps)</span>
+          <div class="mock-insp-mini">
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">Serves functions</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="mock-ent-3c-chip mock-rail--fn" data-mock-action="Option 3C Chip: Validate application">
+                  <span class="mock-ent-3c-chip__kind">Fn</span><span>Validate application</span>
+                </button>
+                <button type="button" class="mock-ent-3c-chip mock-rail--fn" data-mock-action="Option 3C Chip: Register statutory case">
+                  <span class="mock-ent-3c-chip__kind">Fn</span><span>Register statutory case</span>
+                </button>
+              </div>
+            </div>
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">Deployed onto</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="mock-ent-3c-chip mock-rail--ltc" data-mock-action="Option 3C Chip: Rules engine">
+                  <span class="mock-ent-3c-chip__kind">Tech</span><span>Rules engine</span>
+                </button>
+                <button type="button" class="mock-ent-3c-chip mock-rail--plat" data-mock-action="Option 3C Chip: Geospatial platform">
+                  <span class="mock-ent-3c-chip__kind">Plat</span><span>Geospatial platform</span>
+                </button>
+              </div>
+            </div>
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">Uses / used by</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="mock-ent-3c-chip mock-rail--lac" data-mock-action="Option 3C Chip: Fee Calculation Engine">
+                  <span class="mock-ent-3c-chip__kind">App</span><span>Fee Calculation Engine</span>
+                </button>
+                <button type="button" class="mock-ent-3c-chip mock-rail--svc" data-mock-action="Option 3C Chip: Spatial query">
+                  <span class="mock-ent-3c-chip__kind">Svc</span><span>Spatial query</span>
+                </button>
+                <button type="button" class="mock-ent-3c-chip mock-rail--ex" data-mock-action="Option 3C Chip: Application Submission">
+                  <span class="mock-ent-3c-chip__kind">Ex</span><span>Application Submission</span>
+                </button>
+              </div>
+            </div>
+            <div class="mock-insp-row">
+              <div class="mock-insp-row__label">External actors</div>
+              <div class="mock-wrap-chips">
+                <button type="button" class="mock-ent-3c-chip mock-rail--actor" data-mock-action="Option 3C Chip: Planning Agent">
+                  <span class="mock-ent-3c-chip__kind">Actor</span><span>Planning Agent</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-surface">
+          <span class="mock-group-label">Mini Section 3b exchange table cell (full-width rows)</span>
+          <div class="mock-stack">
+            <button type="button" class="mock-ent-3c-row mock-rail--actor" data-mock-action="Option 3C Row: Commercial Submission Portal">
+              <span><span class="mock-ent-3c-chip__kind" style="margin-right: 6px;">External</span><span class="mock-ent-3c-row__title">Commercial Submission Portal</span></span>
+              <span class="mock-verb-pill">submits</span>
+            </button>
+            <button type="button" class="mock-ent-3c-row mock-rail--lac" data-mock-action="Option 3C Row: Application Submission Gatekeeping">
+              <span><span class="mock-ent-3c-chip__kind" style="margin-right: 6px;">App</span><span class="mock-ent-3c-row__title">Application Submission Gatekeeping</span></span>
+              <span class="mock-verb-pill">receives</span>
+            </button>
+            <button type="button" class="mock-ent-3c-row mock-rail--lac" data-mock-action="Option 3C Row: Completeness Validation Rules">
+              <span><span class="mock-ent-3c-chip__kind" style="margin-right: 6px;">App</span><span class="mock-ent-3c-row__title">Completeness Validation Rules</span></span>
+              <span class="mock-verb-pill">validates</span>
+            </button>
+            <button type="button" class="mock-ent-3c-row mock-rail--ltc" data-mock-action="Option 3C Row: Content & Artifact Archival Repository">
+              <span><span class="mock-ent-3c-chip__kind" style="margin-right: 6px;">Tech</span><span class="mock-ent-3c-row__title">Content &amp; Artifact Archival Repository</span></span>
+              <span class="mock-verb-pill">stores</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       PART 4: FULL SYSTEM VIEW SIDE-BY-SIDE
+       ====================================================================== -->
+  <section class="mock-section" id="system-view">
+    <span class="mock-eyebrow">Part 4 &middot; Visual grammar check</span>
+    <h2 class="govuk-heading-l">Full component family together</h2>
+    <p class="govuk-body">How the four concepts sit side-by-side when unified around a single visual grammar: <strong>saturated 2px layer colours</strong> denote external LGAM taxonomy navigation (<code class="govuk-!-font-size-16">&lt;a&gt;</code>), while <strong>neutral 1px frames + subtle subtype accents</strong> denote in-page Standard Profile inspection (<code class="govuk-!-font-size-16">&lt;button&gt;</code>).</p>
+
+    <div class="mock-compare-grid mock-compare-grid--2col">
+      <div class="mock-panel">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">1. LGAM Taxonomy Layer &amp; Nodes</h3>
+          <strong class="govuk-tag govuk-tag--purple">Navigation (&lt;a&gt;)</strong>
+        </div>
+        <div class="mock-surface mock-stack">
+          <a href="../../../index.html#capabilities" class="lgam-layer-card lgam-layer-card--capabilities">
+            <span class="lgam-layer-card__header">
+              <span class="lgam-layer-card__title">Capabilities</span>
+              <span class="lgam-layer-card__arrow" aria-hidden="true">&rarr;</span>
+            </span>
+            <span class="govuk-visually-hidden">: </span>
+            <span class="lgam-layer-card__body">Capabilities used by council's interfaces to help them meet the needs of their service users.</span>
+          </a>
+          <a href="../../../index.html#capabilities" class="mock-ctx-def mock-ctx-def--cap">
+            <span class="mock-ctx-def__top">
+              <span class="mock-ctx-def__title">Workflow</span>
+              <span class="mock-ctx-def__arrow" aria-hidden="true">&rarr;</span>
+            </span>
+            <span class="mock-ctx-def__text">Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages.</span>
+          </a>
+          <a href="../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities">
+            <span class="lgam-domain-link__layer">Capabilities</span>
+            <span class="lgam-domain-link__domain">Workflow</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="mock-panel mock-panel--recommended">
+        <div class="mock-panel__head">
+          <h3 class="mock-panel__title">2. Constraints &amp; Architecture Entities</h3>
+          <strong class="govuk-tag govuk-tag--green">In-page inspect (&lt;button&gt;)</strong>
+        </div>
+        <div class="mock-surface mock-stack">
+          <button type="button" class="mock-con-2b mock-con-2b--leg" data-mock-action="System check: Town and Country Planning Act 1990">
+            <span class="mock-con-2b__kind">Legislation</span>
+            <span class="mock-con-2b__body"><span class="mock-con-2b__title">Town and Country Planning Act 1990</span><span class="mock-con-2b__arrow" aria-hidden="true">&rarr;</span></span>
+          </button>
+          <button type="button" class="mock-con-2b mock-con-2b--std" data-mock-action="System check: 1App application schema">
+            <span class="mock-con-2b__kind">Data standard</span>
+            <span class="mock-con-2b__body"><span class="mock-con-2b__title">1App application schema</span><span class="mock-con-2b__arrow" aria-hidden="true">&rarr;</span></span>
+          </button>
+          <button type="button" class="mock-ent-3c-row mock-rail--lac" data-mock-action="System check: Application Submission Gatekeeping">
+            <span><span class="mock-ent-3c-chip__kind" style="margin-right: 6px;">App</span><span class="mock-ent-3c-row__title">Application Submission Gatekeeping</span></span>
+            <span class="mock-verb-pill">receives</span>
+          </button>
+          <div class="mock-wrap-chips" style="margin-top: 4px;">
+            <button type="button" class="mock-ent-3c-chip mock-rail--fn" data-mock-action="System check: Validate application">
+              <span class="mock-ent-3c-chip__kind">Fn</span><span>Validate application</span>
+            </button>
+            <button type="button" class="mock-ent-3c-chip mock-rail--ltc" data-mock-action="System check: Rules engine">
+              <span class="mock-ent-3c-chip__kind">Tech</span><span>Rules engine</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table class="govuk-table govuk-!-margin-bottom-0">
+      <caption class="govuk-table__caption govuk-table__caption--m">Decisions to confirm before writing shared SCSS</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header" style="width: 28%;">Area</th>
+          <th scope="col" class="govuk-table__header" style="width: 34%;">Recommended direction</th>
+          <th scope="col" class="govuk-table__header" style="width: 38%;">Open question</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Hub-testing stack links</th>
+          <td class="govuk-table__cell">Option 1A (inline definition subcopy) or 1D (two-zone mini-card)</td>
+          <td class="govuk-table__cell">Always show the canonical node definition inline (1A/1D) vs reveal on demand (1B details / 1C popover)?</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header"><code class="govuk-!-font-size-16">.lgam-constraint-link</code></th>
+          <td class="govuk-table__cell">Option 2B (neutral 1px frame + subtype colour) + Option 2C in grouped lists</td>
+          <td class="govuk-table__cell">Keep neutral 1px border (2B) to distinguish from 2px LGAM taxonomy links, or use matching 2px subtype borders (2A)?</td>
+        </tr>
+        <tr class="govuk-table__row">
+          <th scope="row" class="govuk-table__header">Standard Profile entities</th>
+          <td class="govuk-table__cell">Option 3C (paired inline chip + full-width row)</td>
+          <td class="govuk-table__cell">Prefer short kicker/prefix text (<code class="govuk-!-font-size-16">App</code>, <code class="govuk-!-font-size-16">Tech</code>, <code class="govuk-!-font-size-16">Fn</code>) or tinted left blocks (Option 3A)?</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main-content>
+
+<page-script>
+(function() {
+  var readout = document.getElementById('mock-live-readout');
+
+  function announce(msg) {
+    if (!readout) return;
+    readout.innerHTML = '<strong>Interactive test readout:</strong> ' + msg.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  document.addEventListener('click', function(e) {
+    var actionBtn = e.target.closest('[data-mock-action]');
+    if (actionBtn) {
+      announce('Activated "' + actionBtn.getAttribute('data-mock-action') + '"');
+    }
+  });
+
+  // Progressive-enhancement positioning + fallback for Option 1C [popover] controls
+  var supportsPopover = typeof HTMLElement !== 'undefined' && ('popover' in HTMLElement.prototype);
+  var supportsInvoker = typeof HTMLButtonElement !== 'undefined' && ('commandForElement' in HTMLButtonElement.prototype);
+  var popovers = Array.prototype.slice.call(document.querySelectorAll('.mock-lgam-popover'));
+
+  function positionPopover(btn, pop) {
+    if (!btn || !pop) return;
+    var rect = btn.getBoundingClientRect();
+    var popWidth = Math.min(352, window.innerWidth - 24);
+    var left = Math.min(Math.max(12, rect.left), window.innerWidth - popWidth - 12);
+    var top = rect.bottom + 6;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function closeAllFallbackPopovers(except) {
+    popovers.forEach(function(p) {
+      if (p !== except) {
+        p.classList.remove('is-fallback-open');
+      }
+    });
+    document.querySelectorAll('.mock-ctx-popbtn').forEach(function(b) {
+      var targetId = b.getAttribute('commandfor');
+      var isTarget = except && except.id === targetId;
+      if (!isTarget) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  popovers.forEach(function(pop) {
+    var trigger = document.querySelector('.mock-ctx-popbtn[commandfor="' + pop.id + '"]');
+    if (supportsPopover) {
+      pop.addEventListener('toggle', function(ev) {
+        var isOpen = ev.newState === 'open';
+        if (trigger) {
+          trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (isOpen) positionPopover(trigger, pop);
+        }
+        if (isOpen) {
+          announce('Opened definition popover for ' + (pop.querySelector('.mock-lgam-popover__title')?.textContent || pop.id));
+        }
+      });
+    }
+  });
+
+  if (!supportsInvoker || !supportsPopover) {
+    document.addEventListener('click', function(e) {
+      var cmdBtn = e.target.closest('button[commandfor][command]');
+      if (cmdBtn) {
+        var target = document.getElementById(cmdBtn.getAttribute('commandfor'));
+        var cmd = cmdBtn.getAttribute('command');
+        if (!target) return;
+
+        if (supportsPopover && typeof target.togglePopover === 'function') {
+          if (cmd === 'toggle-popover') target.togglePopover();
+          else if (cmd === 'hide-popover' && typeof target.hidePopover === 'function') target.hidePopover();
+          else if (cmd === 'show-popover' && typeof target.showPopover === 'function') target.showPopover();
+          return;
+        }
+
+        // Manual fallback when Popover API is unavailable
+        if (cmd === 'hide-popover') {
+          target.classList.remove('is-fallback-open');
+          var openBtn = document.querySelector('.mock-ctx-popbtn[commandfor="' + target.id + '"]');
+          if (openBtn) {
+            openBtn.setAttribute('aria-expanded', 'false');
+            openBtn.focus();
+          }
+        } else if (cmd === 'toggle-popover') {
+          var willOpen = !target.classList.contains('is-fallback-open');
+          closeAllFallbackPopovers(willOpen ? target : null);
+          if (willOpen) {
+            positionPopover(cmdBtn, target);
+            target.classList.add('is-fallback-open');
+            cmdBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            cmdBtn.setAttribute('aria-expanded', 'false');
+          }
+        }
+      } else if (!supportsPopover && !e.target.closest('.mock-lgam-popover')) {
+        closeAllFallbackPopovers(null);
+      }
+    });
+
+    if (!supportsPopover) {
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeAllFallbackPopovers(null);
+        }
+      });
+    }
+  }
+})();
+</page-script>

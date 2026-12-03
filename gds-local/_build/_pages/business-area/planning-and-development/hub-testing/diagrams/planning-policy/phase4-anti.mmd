@@ -1,0 +1,51 @@
+---
+title: "Phase 4 - Gateways and examination\nAnti-patterns"
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph council["Council"]
+        officer["`**Officer**
+        Manual preparation & edits`"]
+        bundle["`**Static export**
+        PDF bundle`"]
+    end
+
+    subgraph pins["Examination"]
+        portal["`**PINS portal**
+        Manual upload`"]
+        inspector["`**Inspector**
+        Reviews static documents`"]
+    end
+
+    officer --> bundle
+    bundle --> portal
+    portal -->|"Inspector access"| inspector
+    inspector -->|"Changes document (separate file)"| officer
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class officer anti
+    class bundle system
+    class portal,inspector external
+
+    linkStyle 0 stroke:#d4351c,stroke-width:3px
+    linkStyle 1 stroke:#d4351c,stroke-width:3px
+    linkStyle 2 stroke:#505a5f,stroke-width:2px
+    linkStyle 3 stroke:#d4351c,stroke-width:3px

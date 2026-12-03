@@ -30,15 +30,17 @@
    ========================================================================== */
 
 .lgam-entity-link {
-  display: grid;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
+  overflow: hidden;
   border: 2px solid #1d70b8;
   border-radius: var(--lgam-radius);
-  background: #ffffff;
+  background-color: #1d70b8;
   padding: 0;
   margin: 0;
   text-decoration: none;
@@ -65,6 +67,7 @@
 }
 
 .lgam-entity-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,12 +78,12 @@
   font-weight: 700;
   line-height: var(--lgam-lh-std);
   white-space: nowrap;
-  border-right: 2px solid #1d70b8;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .lgam-entity-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -97,7 +100,7 @@
 }
 
 .lgam-entity-link__title {
-  flex: 1 1 7.5rem;
+  flex: 1 1 5.5rem;
   min-width: 0;
   overflow-wrap: break-word;
   color: inherit;
@@ -132,6 +135,7 @@
 /* Selected drawer state */
 .lgam-entity-link.is-drawer-selected {
   border-color: #0b0c0c !important;
+  background-color: #0b0c0c !important;
 
   .lgam-entity-link__body {
     background: #0b0c0c !important;
@@ -153,12 +157,19 @@
 
 /* Small full-width & inline chip variants */
 .lgam-entity-link--sm {
-  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr);
+  .lgam-entity-link__kind {
+    flex: 1 0 var(--lgam-rail-sm);
+  }
+
+  .lgam-entity-link__body {
+    flex: 9999 1 var(--lgam-body-min-sm);
+  }
 }
 
 .lgam-entity-link--inline {
   display: inline-grid;
   grid-template-columns: var(--lgam-rail-inline) auto;
+  gap: 2px;
   width: auto;
   max-width: 100%;
 
@@ -187,44 +198,51 @@
   }
 }
 
-/* Entity type colour modifiers (soft tinted left pill + matching 2px border) */
+/* Entity type colour modifiers (soft tinted left pill + matching 2px border/gap divider) */
 .lgam-entity-link--function,
 .lgam-entity-link--businessFunction {
   border-color: #00703c;
-  .lgam-entity-link__kind { background: #cce2d8; color: #005a30; border-right-color: #00703c; }
+  background-color: #00703c;
+  .lgam-entity-link__kind { background: #cce2d8; color: #005a30; }
 }
 
 .lgam-entity-link--lac,
 .lgam-entity-link--application {
   border-color: #1d70b8;
-  .lgam-entity-link__kind { background: #dbeeff; color: #003078; border-right-color: #1d70b8; }
+  background-color: #1d70b8;
+  .lgam-entity-link__kind { background: #dbeeff; color: #003078; }
 }
 
 .lgam-entity-link--ltc,
 .lgam-entity-link--technology {
   border-color: #4c2c92;
-  .lgam-entity-link__kind { background: #e8e2f8; color: #3d2375; border-right-color: #4c2c92; }
+  background-color: #4c2c92;
+  .lgam-entity-link__kind { background: #e8e2f8; color: #3d2375; }
 }
 
 .lgam-entity-link--platform {
   border-color: #10403c;
-  .lgam-entity-link__kind { background: #d5ecef; color: #004d5e; border-right-color: #10403c; }
+  background-color: #10403c;
+  .lgam-entity-link__kind { background: #d5ecef; color: #004d5e; }
 }
 
 .lgam-entity-link--service,
 .lgam-entity-link--platformService {
   border-color: #505a5f;
-  .lgam-entity-link__kind { background: #f3f2f1; color: #0b0c0c; border-right-color: #505a5f; }
+  background-color: #505a5f;
+  .lgam-entity-link__kind { background: #f3f2f1; color: #0b0c0c; }
 }
 
 .lgam-entity-link--exchange,
 .lgam-entity-link--referenceData {
   border-color: #b58900;
-  .lgam-entity-link__kind { background: #fff7bf; color: #594d00; border-right-color: #b58900; }
+  background-color: #b58900;
+  .lgam-entity-link__kind { background: #fff7bf; color: #594d00; }
 }
 
 .lgam-entity-link--actor,
 .lgam-entity-link--external {
   border-color: #f47738;
-  .lgam-entity-link__kind { background: #fef7e5; color: #6e3619; border-right-color: #f47738; }
+  background-color: #f47738;
+  .lgam-entity-link__kind { background: #fef7e5; color: #6e3619; }
 }

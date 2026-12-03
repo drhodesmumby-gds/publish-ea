@@ -1,0 +1,48 @@
+---
+title: "Phase 5 - Certifications and notices\nAnti-patterns"
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph council["Council"]
+        casesys["`**Case system**
+        Completion records (internal only)`"]
+        officer["`**Officer**
+        Manual reply`"]
+    end
+
+    subgraph external["External"]
+        conveyancer["`**Conveyancer**
+        Paid intermediary`"]
+        buyer["`**Buyer or owner**`"]
+    end
+
+    casesys -->|"Internal only"| officer
+    officer -->|"Paid search"| conveyancer
+    conveyancer -->|"Delay (no direct public access)"| buyer
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class buyer,officer person
+    class conveyancer external
+    class casesys anti
+
+    linkStyle 0 stroke:#d4351c,stroke-width:3px
+    linkStyle 1 stroke:#d4351c,stroke-width:3px
+    linkStyle 2 stroke:#d4351c,stroke-width:3px

@@ -307,17 +307,19 @@
     .dm-canvas__header {
       max-width: calc((100% - 30px) * 2 / 3);
     }
-    .dm-row--split {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-      gap: 30px;
-      align-items: start;
-    }
     .dm-row--split-even {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 30px;
       align-items: stretch;
     }
     .dm-row { margin-bottom: 30px; }
+  }
+  @container dm-canvas (min-width: 960px) {
+    .dm-row--split {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 30px;
+      align-items: start;
+    }
   }
 
   /* Cards */
@@ -420,7 +422,7 @@
   /* Comparison table: scrolls horizontally rather than squashing */
   .dm-table-scroll { overflow-x: auto; margin-bottom: 30px; }
   .dm-table-scroll:focus-visible { outline: 3px solid #ffdd00; outline-offset: 0; }
-  .dm-table-scroll .govuk-table { min-width: 600px; margin-bottom: 0; }
+  .dm-table-scroll .govuk-table { min-width: 680px; margin-bottom: 0; }
   .dm-table-scroll .govuk-table__header,
   .dm-table-scroll .govuk-table__cell { vertical-align: top; padding-left: 10px; }
   .dm-table-scroll .govuk-table__header:first-child:not([colspan]),
@@ -653,6 +655,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    width: 100%;
     max-width: 22rem;
   }
   .dm-char-links__group {
@@ -1671,8 +1674,9 @@
     color: #ffffff;
   }
 
+  .dm-table-scroll .govuk-table.dm-exchanges-table,
   .dm-exchanges-table {
-    min-width: 1020px;
+    min-width: 880px;
     width: 100%;
     margin-bottom: 0;
   }
@@ -2828,7 +2832,7 @@
   <div class="app-content-wrapper">
     <nav class="app-sidebar" aria-label="Page navigation">
       <a href="index.html" class="govuk-back-link govuk-!-margin-bottom-4 govuk-!-margin-top-0">Back to Planning and development</a>
-      <h2 class="app-navigation__heading">Contents</h2>
+      <h2 class="app-navigation__heading">Development management</h2>
       <ul class="app-navigation">
 
   <li class="app-navigation__item"><a class="app-navigation__link" href="#about">About this function</a></li>
@@ -2960,10 +2964,10 @@
                 <caption class="govuk-table__caption govuk-visually-hidden" id="triad-table-caption">Comparison of development management, planning policy, and building control</caption>
                 <thead class="govuk-table__head">
                   <tr class="govuk-table__row">
-                    <th scope="col" class="govuk-table__header" style="width: 22%;">Service function</th>
-                    <th scope="col" class="govuk-table__header" style="width: 24%;">Core question answered</th>
-                    <th scope="col" class="govuk-table__header" style="width: 24%;">Operating mode and statutory output</th>
-                    <th scope="col" class="govuk-table__header" style="width: 30%;">Practical everyday example</th>
+                    <th scope="col" class="govuk-table__header" style="width: 26%;">Service function</th>
+                    <th scope="col" class="govuk-table__header" style="width: 23%;">Core question answered</th>
+                    <th scope="col" class="govuk-table__header" style="width: 23%;">Operating mode and statutory output</th>
+                    <th scope="col" class="govuk-table__header" style="width: 28%;">Practical everyday example</th>
                   </tr>
                 </thead>
                 <tbody class="govuk-table__body">
@@ -3547,9 +3551,9 @@
             <caption class="govuk-table__caption govuk-visually-hidden" id="char-table-caption">How service characteristics shape architecture and integration boundaries</caption>
             <thead class="govuk-table__head">
               <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header" style="width: 24%;">Service characteristic &amp; technical distinction</th>
-                <th scope="col" class="govuk-table__header" style="width: 44%;">How it shapes architecture &amp; integration boundaries</th>
-                <th scope="col" class="govuk-table__header" style="width: 32%;">LGAM domains &amp; governing constraints</th>
+                <th scope="col" class="govuk-table__header" style="width: 22%;">Service characteristic &amp; technical distinction</th>
+                <th scope="col" class="govuk-table__header" style="width: 42%;">How it shapes architecture &amp; integration boundaries</th>
+                <th scope="col" class="govuk-table__header" style="width: 36%;">LGAM domains &amp; governing constraints</th>
               </tr>
             </thead>
             <tbody class="govuk-table__body">
@@ -4173,22 +4177,22 @@
             <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Material information exchanges (SP7) across development management</caption>
             <thead class="govuk-table__head">
               <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 24%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 22%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="exchange">Information exchange &amp; record <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 14%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 11%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="producer">Producer <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 10%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 8%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="relationship">Relationship <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 14%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 11%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="recipient">Recipient <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 19%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 25%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="components">Handling components <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
-                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 19%;">
+                <th scope="col" class="govuk-table__header" aria-sort="none" style="width: 23%;">
                   <button type="button" class="dm-sort-btn" data-sort-col="constraints">Standards &amp; constraints <span class="dm-sort-indicator" aria-hidden="true">&harr;</span></button>
                 </th>
               </tr>
@@ -5129,9 +5133,9 @@
             <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">External dependencies directory grouped by entity category</caption>
             <thead class="govuk-table__head">
               <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header" style="width: 25%;">Partner / system &amp; connecting capability</th>
-                <th scope="col" class="govuk-table__header" style="width: 14%;">Direction</th>
-                <th scope="col" class="govuk-table__header" style="width: 31%;">Role in development management</th>
+                <th scope="col" class="govuk-table__header" style="width: 28%;">Partner / system &amp; connecting capability</th>
+                <th scope="col" class="govuk-table__header" style="width: 12%;">Direction</th>
+                <th scope="col" class="govuk-table__header" style="width: 30%;">Role in development management</th>
                 <th scope="col" class="govuk-table__header" style="width: 30%;">Data exchanged</th>
               </tr>
             </thead>
