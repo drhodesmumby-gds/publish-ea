@@ -24,6 +24,8 @@ import shutil
 import subprocess
 import sys
 
+import check_artefacts
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
 PARTIALS_DIR = os.path.join(SCRIPT_DIR, "_partials")
@@ -610,6 +612,8 @@ def main():
     print(f"Building {len(page_files)} page(s)...\n")
 
     pages_meta = []
+    # Every path written into preview/, so check_artefacts can flag anything else.
+    preview_written = {"directory.html"}
 
     published_targets = {}
     published_dirs = {}
@@ -626,6 +630,7 @@ def main():
         os.makedirs(os.path.dirname(preview_path), exist_ok=True)
         with open(preview_path, "w", encoding="utf-8") as f:
             f.write(preview_output)
+        preview_written.add(filename)
 
         # Only write to root for published pages
         root_path = os.path.join(GDS_LOCAL_DIR, target)
@@ -680,6 +685,7 @@ def main():
                 os.makedirs(os.path.dirname(old_preview), exist_ok=True)
                 with open(old_preview, "w", encoding="utf-8") as f:
                     f.write(redirect_html)
+                preview_written.add(old_path)
                 if status == "published":
                     old_root = os.path.join(GDS_LOCAL_DIR, old_path)
                     os.makedirs(os.path.dirname(old_root), exist_ok=True)
@@ -696,6 +702,7 @@ def main():
         diag_preview = os.path.join(PREVIEW_DIR, diag_rel)
         os.makedirs(os.path.dirname(diag_preview), exist_ok=True)
         shutil.copy2(diag_src, diag_preview)
+        preview_written.add(diag_rel)
         src_dir = os.path.dirname(diag_rel)
         for pub_src_dir, target_dirs in sorted(published_dirs.items()):
             is_same_dir = src_dir == pub_src_dir
@@ -724,16 +731,25 @@ def main():
         if os.path.exists(hand_path):
             # Working copy exists — use it for preview (root stays as published)
             shutil.copy2(hand_path, preview_path)
+            preview_written.add(filename)
             print(f"  [modified]   {filename} (preview from _hand/, root unchanged)")
         elif os.path.exists(root_path):
             # No working copy — root IS the current version, copy to preview
             shutil.copy2(root_path, preview_path)
+            preview_written.add(filename)
             print(f"  [published]  {filename} (copied to preview)")
         else:
             print(f"  [skip]       {filename} (not found)")
 
     # Generate preview link index
     generate_preview_index(pages_meta)
+
+    # Warn about testing artefacts (never fails the build)
+    print("\nArtefact check:")
+    unexpected = check_artefacts.check_preview(PREVIEW_DIR, preview_written)
+    strays = check_artefacts.check_strays(GDS_LOCAL_DIR)
+    if not unexpected and not strays:
+        print("  [ok]         no stray artefacts")
 
     print(f"\nPreview: {PREVIEW_DIR}/")
     print("Done.")

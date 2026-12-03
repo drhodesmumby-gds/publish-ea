@@ -1,0 +1,18 @@
+# Testing artefacts and agent working files — never commit.
+# See AGENTS.md, "Testing artefacts".
+
+# Local scratch area for screenshots, harnesses, experiments and research
+.scratch/
+
+# Agent working notes (plans, specs, reviews, brainstorm state)
+.superpowers/
+docs/superpowers/
+
+# Browser automation and test tool output
+.playwright-mcp/
+chrome-data/
+test-results/
+playwright-report/
+*.heapsnapshot
+*.trace.json
+*.trace.json.gz
