@@ -1,0 +1,53 @@
+---
+title: "Phase 1 - Submission\nAnti-patterns"
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph user["User"]
+        applicant["`**Applicant**`"]
+    end
+
+    subgraph intake["Submission & manual handling"]
+        form["`**Basic form**`"]
+        officer["`**Officer**
+        Manual downloads`"]
+    end
+
+    subgraph storage["Separate storage"]
+        workflow["`**Workflow DB**`"]
+        jdrive["`**Local J: drive**
+        Unmanaged files`"]
+    end
+
+    applicant --> form
+    form --> workflow
+    applicant -->|"File-sharing (CAD)"| officer
+    officer --> jdrive
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class applicant person
+    class officer anti
+    class form,workflow,jdrive system
+
+    linkStyle 0 stroke:#0b0c0c,stroke-width:3px
+    linkStyle 1 stroke:#505a5f,stroke-width:2px
+    linkStyle 2 stroke:#d4351c,stroke-width:3px
+    linkStyle 3 stroke:#d4351c,stroke-width:3px

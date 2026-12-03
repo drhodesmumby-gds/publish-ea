@@ -1,0 +1,47 @@
+---
+title: "Phase 1 - Scoping and early participation\nReference patterns"
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph team["Planning policy team"]
+        officers["`**Managers and officers**`"]
+    end
+
+    subgraph platform["Plan-making platform"]
+        tool["`**Plan-making tool**
+        Documents, activity, audit log`"]
+    end
+
+    subgraph external["Stakeholders"]
+        stakeholders["`**Stakeholders**
+        Public, members, PINS`"]
+    end
+
+    officers --> tool
+    tool -->|"Shared progress"| stakeholders
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class officers person
+    class tool better
+    class stakeholders external
+
+    linkStyle 0 stroke:#0b0c0c,stroke-width:3px
+    linkStyle 1 stroke:#00703c,stroke-width:3px

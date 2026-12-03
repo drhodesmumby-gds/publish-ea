@@ -1,0 +1,195 @@
+---
+title: Planning and Development
+variant: Technology and architecture view
+caption: LGAM Business Area
+status: draft
+parent: "{{ prefix }}index.html#business-areas"
+parent_title: Business Areas
+description: Planning Hub overview focused on technology, data, and architecture in line with Rewiring the State.
+---
+<style>
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .flex-row > .govuk-grid-column-one-third {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .value-stream-card {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #b1b4b6;
+      border-top: 4px solid #1d70b8;
+      border-radius: 0;
+      padding: 20px;
+      background-color: #ffffff;
+    }
+
+    .value-stream-card:hover {
+      background-color: #f8f8f8;
+      border-color: #0b0c0c;
+      border-top-color: #1d70b8;
+      box-shadow: none;
+    }
+
+    .value-stream-card:focus-within {
+      outline: 3px solid #ffdd00;
+      outline-offset: 0;
+      box-shadow: inset 0 0 0 2px #0b0c0c;
+    }
+
+    .value-stream-card--wip {
+      background-color: #f3f2f1;
+      border-color: #b1b4b6;
+      border-top-color: #b1b4b6;
+      color: #505a5f;
+    }
+
+    .value-stream-card--wip:hover {
+      background-color: #eceae8;
+      border-color: #505a5f;
+      border-top-color: #505a5f;
+    }
+
+    .value-stream-card--wip .value-stream-card__title,
+    .value-stream-card--wip .value-stream-card__link,
+    .value-stream-card--wip .govuk-body,
+    .value-stream-card--wip .value-stream-card__draft-link,
+    .value-stream-card--wip .value-stream-card__draft-link:visited {
+      color: #505a5f;
+    }
+
+    .value-stream-card--wip .value-stream-card__link:hover,
+    .value-stream-card--wip .value-stream-card__draft-link:hover,
+    .value-stream-card--wip .value-stream-card__link:focus,
+    .value-stream-card--wip .value-stream-card__draft-link:focus {
+      color: #0b0c0c;
+    }
+
+    .value-stream-card__footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .value-stream-card--wip .govuk-tag--grey {
+      font-size: 12px;
+      max-width: none;
+      white-space: nowrap;
+    }
+
+    #tenders-container th:first-child,
+    #tenders-container td:first-child {
+      padding-left: 0;
+    }
+
+    #tenders-container th:last-child,
+    #tenders-container td:last-child {
+      padding-right: 0;
+    }
+</style>
+
+<nav-contents>
+<li class="app-navigation__item"><a class="app-navigation__link" href="#about">About</a></li>
+        <li class="app-navigation__item"><a class="app-navigation__link" href="#value-streams">Service areas</a></li>
+        <li class="app-navigation__item"><a class="app-navigation__link" href="#market-intelligence">Market intelligence</a></li>
+</nav-contents>
+
+<main-content>
+<div class="ht-page">
+      <div class="ht-version-banner" role="region" aria-label="Preview version switcher">
+        <strong class="govuk-tag govuk-tag--blue">Preview</strong>
+        <span>Viewing: <strong>Technology &amp; architecture focus</strong> &middot; <a class="govuk-link" href="hub.html">Switch to full domain context version</a></span>
+      </div>
+
+      <span class="govuk-caption-xl">LGAM Business Area</span>
+      <h1 class="govuk-heading-xl govuk-!-margin-bottom-5">Planning and Development</h1>
+
+      <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible govuk-!-margin-top-5 govuk-!-margin-bottom-5">
+
+      <section id="about">
+        <p class="govuk-body govuk-!-font-size-24">The processing of planning applications, enforcement of building regulations, and creation of spatial plans.</p>
+        <div class="govuk-inset-text">
+          <h2 class="govuk-heading-s govuk-!-margin-bottom-2">Who this guidance is for and how to use it</h2>
+          <p class="govuk-body govuk-!-margin-bottom-0">This guidance is for local authority enterprise and solution architects, digital and planning service leads, and commissioning or procurement teams. It sets out common patterns and architectural considerations using the LGAM taxonomy — it is reference guidance, not a mandatory blueprint or a single prescribed architecture.</p>
+        </div>
+        <h3 class="govuk-heading-m">Planning and Development overview</h3>
+        <p class="govuk-body">Planning and Development is one of the most highly scrutinised and data-intensive functions of local government. Systems in this domain need to handle large volumes of unstructured documents (architectural plans, public comments) alongside tightly coupled spatial geometries and fixed determination timescales.</p>
+        <p class="govuk-body">Moving away from closed, fragmented silos towards open data standards and interoperable systems helps councils build and share reliable local information across services and strategic authorities — supporting the focus on timely, accurate place-based data for local decision-making in the <a href="https://www.gov.uk/government/publications/rewiring-the-state-cabinet-statement/rewiring-the-state-cabinet-statement-html" class="govuk-link" target="_blank" rel="noopener">Rewiring the State Cabinet Statement</a>.</p>
+      </section>
+
+      <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+      <section id="value-streams">
+        <h2 class="govuk-heading-l">Service areas</h2>
+        <p class="govuk-body">Because the technological requirements vary drastically across the planning domain, architectural patterns are best understood by mapping them to specific business value streams. Select a journey below to view the business process, common anti-patterns, and architectural patterns.</p>
+
+        <div class="govuk-grid-row govuk-!-margin-top-6 flex-row">
+          <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
+            <div class="value-stream-card">
+              <h3 class="govuk-heading-m value-stream-card__title">
+                <a href="development-management-tech.html" class="value-stream-card__link">Development Management</a>
+              </h3>
+              <p class="govuk-body govuk-!-font-size-14">Processing individual planning applications — from structured submission and validation through public consultation, officer assessment, and reusable decision records.</p>
+              <a href="development-management-tech.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View detail&nbsp;<span aria-hidden="true">&rarr;</span></a>
+            </div>
+          </div>
+
+          <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
+            <div class="value-stream-card value-stream-card--wip">
+              <h3 class="govuk-heading-m value-stream-card__title">
+                <a href="building-control.html" class="value-stream-card__link">Building Control</a>
+              </h3>
+              <p class="govuk-body govuk-!-font-size-14">Checking building work against national Building Regulations — from plan submission and design checks through site inspections, completion certification, and safety reporting.</p>
+              <div class="value-stream-card__footer">
+                <strong class="govuk-tag govuk-tag--grey">Under development</strong>
+                <a href="building-control.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold value-stream-card__draft-link">View draft&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="govuk-grid-column-one-third govuk-!-margin-bottom-4">
+            <div class="value-stream-card value-stream-card--wip">
+              <h3 class="govuk-heading-m value-stream-card__title">
+                <a href="planning-policy.html" class="value-stream-card__link">Planning Policy</a>
+              </h3>
+              <p class="govuk-body govuk-!-font-size-14">Creating spatial plans. Data-heavy, requiring geospatial modelling, multi-criteria decision analysis, and mass public engagement platforms.</p>
+              <div class="value-stream-card__footer">
+                <strong class="govuk-tag govuk-tag--grey">Under development</strong>
+                <a href="planning-policy.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold value-stream-card__draft-link">View draft&nbsp;<span aria-hidden="true">&rarr;</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+      <section id="market-intelligence">
+        <h2 class="govuk-heading-l">Market intelligence</h2>
+        <p class="govuk-body">Reviewing public sector tender and award notices provides useful context when designing architectures, benchmarking contract values, or identifying active suppliers across planning, building control, and local plans.</p>
+        <p class="govuk-body">You can search open, closed, and awarded UK public sector procurements directly using pre-filtered searches:</p>
+        <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-6">
+          <li><a class="govuk-link" href="https://www.contractsfinder.service.gov.uk/Search/Results?keywords=%22planning+system%22+%22building+control%22+%22local+plan%22&amp;speculative=1&amp;planning=1&amp;tender=1&amp;awarded=1&amp;open=1&amp;closed=1&amp;public_notice=1&amp;supplychain_notice=1&amp;location=all_locations" target="_blank" rel="noopener">Search Contracts Finder for planning, building control, and local plan notices</a></li>
+          <li><a class="govuk-link" href="https://www.find-tender.service.gov.uk/Search/Results?keywords=%22planning+system%22+%22building+control%22+%22local+plan%22&amp;stage%5B1%5D=1&amp;stage%5B2%5D=1&amp;stage%5B3%5D=1&amp;stage%5B4%5D=1&amp;stage%5B5%5D=1&amp;stage%5B6%5D=1" target="_blank" rel="noopener">Search Find a Tender for planning, building control, and local plan notices</a></li>
+        </ul>
+
+        <!-- Live tender feed paused while build-time / self-hosted options are evaluated
+        <div id="tenders-container" class="govuk-!-margin-top-6 govuk-!-margin-bottom-8" data-query="&quot;planning system&quot; &quot;building control&quot; &quot;local plan&quot;" data-limit="5">
+          <p class="govuk-body-s ht-tenders-status" id="tenders-loading">Loading tender data&hellip;</p>
+        </div>
+        -->
+      </section>
+</div>
+</main-content>
+
+<!-- Live tenders script module paused (previously loaded via page-modules: tenders) -->

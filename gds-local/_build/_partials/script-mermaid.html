@@ -1,0 +1,500 @@
+<dialog id="ht-diagram-dialog" class="ht-diagram-dialog" closedby="any" aria-labelledby="ht-diagram-dialog-title">
+  <div class="ht-diagram-dialog__header">
+    <h1 class="govuk-heading-m govuk-!-margin-bottom-0" id="ht-diagram-dialog-title">Architecture diagram</h1>
+    <div class="ht-diagram-dialog__controls">
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="out" aria-label="Zoom out">&minus;</button>
+      <span class="ht-diagram-dialog__zoom-level" id="ht-diagram-zoom-level" aria-live="polite">100%</span>
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="reset">Reset</button>
+      <form method="dialog" class="ht-diagram-dialog__close-form">
+        <button type="submit" class="ht-diagram-dialog__close" autofocus aria-label="Close diagram">&times;</button>
+      </form>
+    </div>
+  </div>
+  <div class="ht-diagram-dialog__viewport" id="ht-diagram-dialog-viewport" tabindex="0"></div>
+  <div class="ht-diagram-dialog__footer">
+    <div class="ht-diagram-dialog__links">
+      <a class="govuk-link" id="ht-diagram-dialog-svg" href="#" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+      <a class="govuk-link" id="ht-diagram-dialog-mmd" href="#" download>Download Mermaid source (.mmd)</a>
+    </div>
+    <p class="govuk-body-s govuk-!-margin-bottom-0 ht-diagram-dialog__hint">Scroll or drag to pan. Press Esc or click outside to close.</p>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var hasMermaid = typeof mermaid !== 'undefined';
+
+  if (hasMermaid) {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      look: 'classic',
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#ffffff',
+        primaryBorderColor: '#0b0c0c',
+        primaryTextColor: '#0b0c0c',
+        lineColor: '#0b0c0c',
+        secondaryColor: '#f3f2f1',
+        tertiaryColor: '#f3f2f1',
+        edgeLabelBackground: '#ffffff',
+        fontFamily: '"GDS Transport", Arial, sans-serif',
+        fontSize: '14px'
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: 'stepBefore',
+        wrappingWidth: 220,
+        padding: 14,
+        nodeSpacing: 32,
+        rankSpacing: 56,
+        useMaxWidth: true
+      }
+    });
+  }
+
+  function tintMermaidArrowheads(svgEl) {
+    if (!svgEl) return;
+    var defs = svgEl.querySelector('defs');
+    if (!defs) return;
+    var defaultStroke = 'rgb(11, 12, 12)';
+
+    svgEl.querySelectorAll('path[marker-end], path[marker-start]').forEach(function (path) {
+      var stroke = window.getComputedStyle(path).stroke;
+      if (!stroke || stroke === 'none' || stroke === defaultStroke) return;
+      var colorKey = stroke.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+      ['marker-end', 'marker-start'].forEach(function (attr) {
+        var val = path.getAttribute(attr);
+        if (!val) return;
+        var m = val.match(/url\((?:["'])?#([^"')]+)(?:["'])?\)/);
+        if (!m) return;
+        var baseId = m[1];
+        var tintedId = baseId + '--' + colorKey;
+        if (!svgEl.getElementById(tintedId)) {
+          var origMarker = svgEl.getElementById(baseId);
+          if (!origMarker) return;
+          var clone = origMarker.cloneNode(true);
+          clone.setAttribute('id', tintedId);
+          clone.querySelectorAll('path, polygon, circle').forEach(function (shape) {
+            shape.style.fill = stroke;
+            shape.style.stroke = stroke;
+          });
+          defs.appendChild(clone);
+        }
+        path.setAttribute(attr, 'url(#' + tintedId + ')');
+      });
+    });
+  }
+
+  function formatMultilineTitle(svgEl) {
+    if (!svgEl) return;
+    var titleEl = svgEl.querySelector('.flowchartTitleText');
+    if (!titleEl) return;
+    var raw = titleEl.textContent || '';
+    if (raw.indexOf('\n') === -1) return;
+    var lines = raw.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (lines.length < 2) return;
+
+    var x = titleEl.getAttribute('x') || '0';
+    var y = parseFloat(titleEl.getAttribute('y') || '0');
+    var extraTop = (lines.length - 1) * 20 + 6;
+    titleEl.setAttribute('y', String(y - (extraTop - 4)));
+
+    var vb = svgEl.getAttribute('viewBox');
+    if (vb) {
+      var parts = vb.trim().split(/\s+/).map(Number);
+      if (parts.length === 4 && parts.every(function (n) { return !isNaN(n); })) {
+        parts[1] -= extraTop;
+        parts[3] += extraTop;
+        svgEl.setAttribute('viewBox', parts.join(' '));
+      }
+    }
+
+    titleEl.textContent = '';
+    lines.forEach(function (line, idx) {
+      var tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      tspan.setAttribute('x', x);
+      tspan.setAttribute('dy', idx === 0 ? '0' : '20');
+      tspan.setAttribute('class', idx === 0 ? 'ht-svg-title-main' : 'ht-svg-title-sub');
+      tspan.textContent = line;
+      titleEl.appendChild(tspan);
+    });
+  }
+
+  function isVisible(el) {
+    return !!(el && el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+  }
+
+  function enableZoomButton(container) {
+    var figure = container.closest('.ht-diagram');
+    if (!figure) return;
+    var zoomBtn = figure.querySelector('[data-diagram-zoom]');
+    if (zoomBtn) {
+      zoomBtn.hidden = false;
+    }
+  }
+
+  function renderSvgFallback(container, reason) {
+    var svgSrc = container.dataset.diagramSvg;
+    var ariaLabel = container.getAttribute('aria-label') || 'Architecture diagram';
+
+    if (svgSrc) {
+      var img = document.createElement('img');
+      img.src = svgSrc;
+      img.alt = ariaLabel;
+      img.className = 'ht-diagram-fallback-img';
+      img.loading = 'lazy';
+      img.addEventListener('load', function () {
+        enableZoomButton(container);
+      });
+      img.addEventListener('error', function () {
+        var errP = document.createElement('p');
+        errP.className = 'govuk-body-s ht-mermaid-status ht-mermaid-status--error';
+        errP.textContent = reason || ('Unable to load diagram (' + svgSrc + ').');
+        container.replaceChildren(errP);
+      });
+      container.replaceChildren(img);
+      container.dataset.mermaidState = 'done';
+      return;
+    }
+
+    var errP = document.createElement('p');
+    errP.className = 'govuk-body-s ht-mermaid-status ht-mermaid-status--error';
+    errP.textContent = reason || 'Unable to load diagram.';
+    container.replaceChildren(errP);
+    container.dataset.mermaidState = 'error';
+  }
+
+  function renderDiagram(container) {
+    if (!container || container.dataset.mermaidState === 'pending' || container.dataset.mermaidState === 'done') {
+      return;
+    }
+    var src = container.dataset.mermaidSrc;
+    if (!src) return;
+
+    if (!hasMermaid || window.location.protocol === 'file:') {
+      renderSvgFallback(container, 'Unable to load live Mermaid diagram over file://.');
+      return;
+    }
+
+    container.dataset.mermaidState = 'pending';
+    var baseId = container.dataset.mermaidId || ('diag-' + Math.random().toString(36).slice(2, 8));
+    var renderId = 'ht-mmd-svg-' + baseId;
+    var ariaLabel = container.getAttribute('aria-label') || 'Architecture diagram';
+
+    window.fetch(src, { cache: 'no-cache' })
+      .then(function (resp) {
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status + ' loading ' + src);
+        }
+        return resp.text();
+      })
+      .then(function (source) {
+        return mermaid.render(renderId, source.trim());
+      })
+      .then(function (result) {
+        var host = document.createElement('div');
+        host.className = 'ht-mermaid-svg';
+        host.setAttribute('role', 'img');
+        host.setAttribute('aria-label', ariaLabel);
+        host.innerHTML = result.svg;
+        container.replaceChildren(host);
+        container.dataset.mermaidState = 'done';
+
+        var svgEl = host.querySelector('svg');
+        if (svgEl) {
+          svgEl.setAttribute('aria-hidden', 'true');
+          tintMermaidArrowheads(svgEl);
+          formatMultilineTitle(svgEl);
+        }
+        enableZoomButton(container);
+      })
+      .catch(function (err) {
+        console.warn('Live Mermaid render fell back to pre-rendered SVG for ' + baseId + ':', err);
+        renderSvgFallback(container, 'Unable to load diagram (' + src + ').');
+      });
+  }
+
+  function renderVisibleDiagrams() {
+    document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (container) {
+      if (isVisible(container)) {
+        renderDiagram(container);
+      }
+    });
+  }
+
+  // --- Diagram zoom modal (<dialog>) ---
+  var dialog = document.getElementById('ht-diagram-dialog');
+  var titleEl = document.getElementById('ht-diagram-dialog-title');
+  var viewportEl = document.getElementById('ht-diagram-dialog-viewport');
+  var zoomLevelEl = document.getElementById('ht-diagram-zoom-level');
+  var dialogSvgLink = document.getElementById('ht-diagram-dialog-svg');
+  var dialogMmdLink = document.getElementById('ht-diagram-dialog-mmd');
+
+  var zoomPercent = 100;
+  var baseWidthPx = 880;
+  var activeGraphic = null;
+
+  function deriveDialogTitle(figure, container) {
+    var svgTitle = container.querySelector('svg title');
+    if (svgTitle && svgTitle.textContent.trim()) {
+      return svgTitle.textContent.trim();
+    }
+    var section = figure.closest('.govuk-accordion__section');
+    var headingText = section ? (section.querySelector('.govuk-accordion__section-heading-text-focus') || section.querySelector('.govuk-accordion__section-heading-text')) : null;
+    var phaseBtn = headingText || (section ? section.querySelector('.govuk-accordion__section-button') : null);
+    var panel = figure.closest('.govuk-tabs__panel');
+    var tabLink = panel ? document.querySelector('.govuk-tabs__tab[href="#' + panel.id + '"]') : null;
+    if (phaseBtn && tabLink) {
+      var phaseTitle = phaseBtn.textContent.replace(/\s+/g, ' ').trim().replace(/,\s*(Show|Hide).*$/i, '').trim();
+      return phaseTitle + ' — ' + tabLink.textContent.trim();
+    }
+    return container.getAttribute('aria-label') || 'Architecture diagram';
+  }
+
+  function namespaceSvgIds(svgEl) {
+    var prefix = 'ht-zoom-';
+    var idMap = {};
+    svgEl.querySelectorAll('[id]').forEach(function (el) {
+      var oldId = el.getAttribute('id');
+      if (oldId && oldId.indexOf(prefix) !== 0) {
+        var newId = prefix + oldId;
+        idMap[oldId] = newId;
+        el.setAttribute('id', newId);
+      }
+    });
+    if (Object.keys(idMap).length === 0) return;
+
+    svgEl.querySelectorAll('*').forEach(function (el) {
+      Array.prototype.forEach.call(el.attributes, function (attr) {
+        if (attr.value.indexOf('url(#') !== -1) {
+          attr.value = attr.value.replace(/url\((['"]?)#([^'")]+)\1\)/g, function (full, q, refId) {
+            return idMap[refId] ? 'url(' + q + '#' + idMap[refId] + q + ')' : full;
+          });
+        } else if ((attr.name === 'href' || attr.name === 'xlink:href') && attr.value.charAt(0) === '#') {
+          var targetId = attr.value.slice(1);
+          if (idMap[targetId]) {
+            attr.value = '#' + idMap[targetId];
+          }
+        }
+      });
+    });
+
+    svgEl.querySelectorAll('style').forEach(function (styleEl) {
+      Object.keys(idMap).forEach(function (oldId) {
+        var escaped = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        styleEl.textContent = styleEl.textContent.replace(new RegExp('#' + escaped + '(?![a-zA-Z0-9_-])', 'g'), '#' + idMap[oldId]);
+      });
+    });
+  }
+
+  function applyZoom() {
+    if (!activeGraphic) return;
+    var scaled = Math.round(baseWidthPx * (zoomPercent / 100));
+    activeGraphic.style.width = scaled + 'px';
+    activeGraphic.style.maxWidth = 'none';
+    activeGraphic.style.height = 'auto';
+    if (zoomLevelEl) {
+      zoomLevelEl.textContent = zoomPercent + '%';
+    }
+  }
+
+  function openDiagramDialog(figure) {
+    if (!dialog || !viewportEl || typeof dialog.showModal !== 'function') return;
+    var container = figure.querySelector('.arch-diagram-container');
+    if (!container) return;
+
+    var sourceSvg = container.querySelector('.ht-mermaid-svg svg');
+    var sourceImg = container.querySelector('.ht-diagram-fallback-img');
+    var graphic = null;
+
+    if (sourceSvg) {
+      graphic = sourceSvg.cloneNode(true);
+      namespaceSvgIds(graphic);
+      graphic.removeAttribute('aria-hidden');
+      graphic.classList.add('ht-diagram-dialog__graphic');
+    } else if (sourceImg) {
+      graphic = sourceImg.cloneNode(true);
+      graphic.className = 'ht-diagram-dialog__graphic';
+    }
+
+    if (!graphic) return;
+
+    graphic.setAttribute('draggable', 'false');
+
+    if (titleEl) {
+      titleEl.textContent = deriveDialogTitle(figure, container);
+    }
+
+    var svgLink = figure.querySelector('.ht-diagram-toolbar a[href$=".svg"]');
+    var mmdLink = figure.querySelector('.ht-diagram-toolbar a[download]');
+    if (dialogSvgLink && svgLink) {
+      dialogSvgLink.href = svgLink.getAttribute('href');
+    }
+    if (dialogMmdLink && mmdLink) {
+      dialogMmdLink.href = mmdLink.getAttribute('href');
+      dialogMmdLink.setAttribute('download', mmdLink.getAttribute('download') || '');
+    }
+
+    viewportEl.replaceChildren(graphic);
+    activeGraphic = graphic;
+
+    dialog.showModal();
+
+    var availWidth = Math.max(320, viewportEl.clientWidth - 48);
+    var intrinsicWidth = sourceSvg
+      ? (sourceSvg.viewBox && sourceSvg.viewBox.baseVal && sourceSvg.viewBox.baseVal.width) || sourceSvg.getBoundingClientRect().width
+      : (sourceImg.naturalWidth || sourceImg.getBoundingClientRect().width);
+    baseWidthPx = intrinsicWidth ? Math.min(Math.max(intrinsicWidth, 640), Math.max(availWidth, intrinsicWidth)) : availWidth;
+    if (baseWidthPx > availWidth) {
+      baseWidthPx = availWidth;
+    }
+
+    zoomPercent = 100;
+    applyZoom();
+    viewportEl.scrollTop = 0;
+    viewportEl.scrollLeft = 0;
+  }
+
+  function initDiagramDialog() {
+    if (!dialog) return;
+
+    document.addEventListener('click', function (e) {
+      var zoomTrigger = e.target.closest('[data-diagram-zoom]');
+      if (zoomTrigger) {
+        var fig = zoomTrigger.closest('.ht-diagram');
+        if (fig) openDiagramDialog(fig);
+        return;
+      }
+
+      var ctrl = e.target.closest('#ht-diagram-dialog [data-zoom]');
+      if (ctrl) {
+        var action = ctrl.getAttribute('data-zoom');
+        if (action === 'in') {
+          zoomPercent = Math.min(250, zoomPercent + 25);
+        } else if (action === 'out') {
+          zoomPercent = Math.max(50, zoomPercent - 25);
+        } else if (action === 'reset') {
+          zoomPercent = 100;
+        }
+        applyZoom();
+      }
+    });
+
+    // Drag-to-pan inside dialog viewport
+    if (viewportEl) {
+      var isPanning = false;
+      var panStartX = 0;
+      var panStartY = 0;
+      var startScrollLeft = 0;
+      var startScrollTop = 0;
+
+      viewportEl.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+      });
+
+      viewportEl.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        isPanning = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        startScrollLeft = viewportEl.scrollLeft;
+        startScrollTop = viewportEl.scrollTop;
+        viewportEl.classList.add('is-panning');
+        if (viewportEl.setPointerCapture) {
+          try { viewportEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!isPanning) return;
+        viewportEl.scrollLeft = startScrollLeft - (e.clientX - panStartX);
+        viewportEl.scrollTop = startScrollTop - (e.clientY - panStartY);
+      });
+
+      function stopPanning(e) {
+        if (!isPanning) return;
+        isPanning = false;
+        viewportEl.classList.remove('is-panning');
+        if (e && viewportEl.releasePointerCapture) {
+          try { viewportEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+
+      window.addEventListener('pointerup', stopPanning);
+      window.addEventListener('pointercancel', stopPanning);
+    }
+
+    // Light-dismiss fallback for browsers without native closedby="any" (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      var outside = function (e, dlg) {
+        var r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      var pressedOutside = false;
+      dialog.addEventListener('pointerdown', function (e) {
+        pressedOutside = outside(e, dialog);
+      });
+      dialog.addEventListener('pointerup', function (e) {
+        if (pressedOutside && outside(e, dialog)) {
+          dialog.close();
+        }
+        pressedOutside = false;
+      });
+    }
+
+    dialog.addEventListener('close', function () {
+      dialog.returnValue = '';
+      activeGraphic = null;
+      if (viewportEl) {
+        viewportEl.replaceChildren();
+      }
+    });
+  }
+
+  function initMermaidDiagrams() {
+    initDiagramDialog();
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && isVisible(entry.target)) {
+            renderDiagram(entry.target);
+          }
+        });
+      }, { threshold: 0.01 });
+
+      document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (box) {
+        observer.observe(box);
+      });
+    }
+
+    var journey = document.getElementById('accordion-journey');
+    if (journey) {
+      journey.addEventListener('click', function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(renderVisibleDiagrams);
+        });
+      });
+    }
+
+    window.addEventListener('hashchange', function () {
+      window.requestAnimationFrame(renderVisibleDiagrams);
+    });
+
+    renderVisibleDiagrams();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaidDiagrams);
+  } else {
+    initMermaidDiagrams();
+  }
+})();
+</script>

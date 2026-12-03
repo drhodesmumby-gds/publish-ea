@@ -1,0 +1,2418 @@
+---
+title: Planning Policy
+caption: LGAM Business Area
+status: draft
+parent: hub.html
+parent_title: Planning and Development
+description: Reconstructed hub-testing Planning Policy page with LGAM domain links and GOV.UK alignment refinements.
+---
+
+<nav-contents>
+<li class="app-navigation__item">
+            <a class="app-navigation__link" href="#about">About</a>
+          </li>
+          <li class="app-navigation__item">
+            <a class="app-navigation__link" href="#lgam-stack"
+              >The LGAM technology stack</a
+            >
+          </li>
+          <li class="app-navigation__item">
+            <a class="app-navigation__link" href="#the-journey"
+              >Business process</a>
+          </li>
+          <li class="app-navigation__item">
+            <a class="app-navigation__link" href="#target-data"
+              >Target data models</a
+            >
+          </li>
+          <li class="app-navigation__item">
+            <a
+              class="app-navigation__link"
+              href="#what-makes-planning-policy-different"
+              >What makes it different</a>
+          </li>
+</nav-contents>
+
+<main-content>
+<div class="ht-page">
+
+        <span class="govuk-caption-xl"
+          >LGAM Business Area: Planning and Development</span
+        >
+        <h1 class="govuk-heading-xl govuk-!-margin-bottom-5">Planning Policy</h1>
+
+        <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible govuk-!-margin-top-5 govuk-!-margin-bottom-5">
+
+        <section id="about">
+          <p class="govuk-body govuk-!-font-size-24">
+            The technical architecture required to gather spatial evidence,
+            engage citizens at scale, and formulate the statutory Local Plan.
+          </p>
+          <div class="govuk-inset-text">
+            <h2 class="govuk-heading-s govuk-!-margin-bottom-2">
+              Who this guidance is for and how to use it
+            </h2>
+            <p class="govuk-body govuk-!-margin-bottom-0">
+              This page is for local authority enterprise and solution
+              architects, digital and planning policy service leads, and
+              commissioning or procurement teams. It sets out common patterns
+              and architectural considerations for plan-making using the LGAM
+              taxonomy — it is reference guidance, not a mandatory blueprint or
+              a single prescribed architecture.
+            </p>
+          </div>
+          <h3 class="govuk-heading-m">Planning Policy overview</h3>
+          <p class="govuk-body">
+            Creating a Local Plan is a multi-year, data-intensive endeavour.
+            Unlike the transactional nature of Development Management, Planning
+            Policy architecture focuses on big data analytics, geospatial
+            modelling (e.g., finding land suitable for housing), and mass
+            citizen engagement platforms designed to capture sentiment rather
+            than just simple form inputs.
+          </p>
+          <p class="govuk-body">
+            Details of the policy making process can be found on the
+            <a
+              class="govuk-link"
+              href="https://www.gov.uk/government/collections/create-or-update-a-local-plan-using-the-new-system"
+              >create and update your local plan</a
+            >
+            webpages.
+          </p>
+        </section>
+
+        <hr
+          class="govuk-section-break govuk-section-break--xl govuk-section-break--visible"
+        />
+
+        <section id="lgam-stack">
+          <h2 class="govuk-heading-l">The LGAM technology stack</h2>
+          <p class="govuk-body">
+            Delivering a Local Plan requires orchestrating analytical and
+            engagement capabilities.
+          </p>
+
+          <div
+            class="govuk-accordion govuk-!-margin-bottom-8"
+            data-module="govuk-accordion"
+            id="accordion-lgam-stack"
+          >
+            <div class="govuk-accordion__section ht-stack-section--public-channels">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-1"
+                  >
+                    Public Channels
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-1">Public channels are how service users interact with councils.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-1"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">In person</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Face-to-face interactions at a council office, a user&#x27;s home or business, or another physical location.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Public engagement events as part of consultations.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Phone</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Public enquiries about the local plan.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Email</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities used to send and receive messages when dealing with users and both internal and external stakeholders. Example platforms GOV.UK Notify GovDelivery (Granicus) Mailchimp --&gt;</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Public enquiries about the local plan.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Letter</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Physical postal mail used for formal notifications, legal correspondence, or providing a permanent physical record.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Notifying people about the proposed plan consultation.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Online</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Websites, web portals, apps, and online forms enabling users to self-serve and access information digitally.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Notices, call for sites, publication of documents and
+                        every plan consultation.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Social media</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Social networking platforms used to broadcast information, answer queries, and engage with the community.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Promoting plan consultations to reach more people.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Third-party channels</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Indirect channels where users interact via a proxy, such as a local MP, an advocate, or local media.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Political engagement with the plan-making process and
+                        key issues.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--public-channels">
+                          <span class="lgam-domain-card__layer">Channels</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#public-channels" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Video</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Remote video calls enabling face-to-face conversations without the need to travel to a council building.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Meetings with prescribed bodies and virtual examination
+                        hearings.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--council-interfaces">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-2"
+                  >
+                    Council Interfaces
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-2">Interfaces through which councils deliver services and information.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-2"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--council-interfaces">
+                          <span class="lgam-domain-card__layer">Interfaces</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#council-interfaces" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">API gateways</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Machine-to-machine interfaces handling third-party integrations and smart device inputs.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Exposing adopted Local Plan policies, spatial
+                        constraints, and examination checkpoints as
+                        machine-readable endpoints for Development Management,
+                        inspectors, and external tools.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--council-interfaces">
+                          <span class="lgam-domain-card__layer">Interfaces</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#council-interfaces" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Human</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Customer service representatives or specialist officers handling queries.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Officers supporting neighbourhood forums and answering
+                        plan enquiries.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--council-interfaces">
+                          <span class="lgam-domain-card__layer">Interfaces</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#council-interfaces" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Websites</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Primary council web portals, forms, webchat, and other digital content interfaces.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Notices, the Gateway 1 summary, consultations, the
+                        examination library, the adopted plan and monitoring
+                        reports.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--capabilities">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-3"
+                  >
+                    Capabilities
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-3">Capabilities used by council's interfaces to help them meet the needs of their service users.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-3"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--capabilities">
+                          <span class="lgam-domain-card__layer">Capabilities</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#capabilities" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Booking</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities used to arrange and manage appointments or service slots, such as inspections and interviews with users.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Scheduling examination hearings.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--capabilities">
+                          <span class="lgam-domain-card__layer">Capabilities</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#capabilities" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Email</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities used to send and receive messages when dealing with users and both internal and external stakeholders. Example platforms GOV.UK Notify GovDelivery (Granicus) Mailchimp --&gt;</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Engaging prescribed bodies, neighbourhood forums and
+                        giving policy advice to DM.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--capabilities">
+                          <span class="lgam-domain-card__layer">Capabilities</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#capabilities" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Forms</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities used to collect and check information provided by users, such as within applications, reports, and requests.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Call for sites process and consultation submissions.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--capabilities">
+                          <span class="lgam-domain-card__layer">Capabilities</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#capabilities" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Workflow</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities used to manage and track users&#x27; requests, applications, or casework as the users move through different processing stages.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Workflow is managed via bespoke project management.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--business-areas">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-4"
+                  >
+                    Business Areas
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-4">Business areas cover the specific functions each council must provide. Each area features individual technology components designed for a specific need.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-4"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--business-areas">
+                          <span class="lgam-domain-card__layer">Business</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#business-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Democratic services</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The management of elections, committee meetings, and support for elected councillors.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Plan progress review and adoption at full council and
+                        committee meetings.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--business-areas">
+                          <span class="lgam-domain-card__layer">Business</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#business-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Planning and development</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The processing of planning applications, building control, and local spatial planning. View Planning Hub detail →</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Policy team consulted by DM, an internal dependency
+                        within the business area.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--corporate-areas">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-5"
+                  >
+                    Corporate Areas
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-5">Corporate areas are required functions not specific to councils, each with their own individual technology components.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-5"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Business planning and performance</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The administration of strategic planning, performance monitoring, and business intelligence.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Gateway progression, meeting 30 month timelines,
+                        monitoring reports and plan review.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Communications and PR</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The management of press relations, public campaigns, and omnichannel content publishing.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Publicising the notice to commence and plan
+                        consultations.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Corporate governance and risk</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The management of internal audits, risk, and constitutional compliance.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Constitutional process for adopting the plan.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Financial</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The administration of accounting, treasury management, payroll, and budget setting.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Funding evidence studies.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Geographical</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The management of geographic identity system (GIS) data, mapping services, and gazetteers.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Call-for-sites mapping, site assessment, the policies
+                        map and area-based land charges.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Legal and compliance</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The provision of legal advice, litigation services, and data protection (GDPR) compliance.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Redacting consultation responses, advising on compliance
+                        with regulations and defending legal challenges.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--corporate-areas">
+                          <span class="lgam-domain-card__layer">Corporate</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#corporate-areas" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Procurement (B2B)</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">The management of contracts, supply chains, and purchasing of goods and services.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Commissioning evidence studies and environmental
+                        assessments from consultants.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--foundational-technology">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-6"
+                  >
+                    Foundational Technology
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-6">Technology platforms and capabilities that underpin council service delivery.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-6"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Conversational AI</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities that enable systems to process and understand human language, powering applications like chatbots, virtual assistants, and language translation.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Chatbot for local plan enquiries.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Generative AI</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Code-generation assistants, content or image generation services, and AI copilots integrated into productivity suites to help draft documents, analyse data, or provide creative suggestions.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Summarising large volumes of representations and
+                        drafting policy.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Unified communications</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Collaboration and communication tools that support day-to-day work, including enterprise email and calendaring systems, video conferencing, voice (telephony/VoIP), and unified communication platforms.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Meetings with neighbouring councils and prescribed
+                        bodies.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Productivity</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Team collaboration workspaces and productivity suites for content creation and sharing. This includes cloud file storage and office productivity applications.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Shared workspace for drafting the plan, policies and
+                        supplementary plans, especially when working on joint
+                        local plans across organisation boundaries.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Application portfolio</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Processes and tools to catalogue and manage the organisation&#x27;s application estatetracking each application&#x27;s purpose, lifecycle stage, and fit to needs.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Recording the policy, consultation and plan-data
+                        systems.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--foundational-technology">
+                          <span class="lgam-domain-card__layer">Technology</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#foundational-technology" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Compute, storage, and network services</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Core IT infrastructure providing computing power, data storage, and network connectivity for all systems. This includes on-premises data centre and cloud hosting, and network services (LAN/WAN) that connect environments.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Hosting the policy and consultation systems.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--integration">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-7"
+                  >
+                    Integration
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-7">Integrations ensure systems, applications, and data sources can seamlessly connect and share information to provide consistent data and unified digital experiences across the organisation.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-7"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">API management and gateways</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Platforms and services for designing, publishing, securing, and monitoring APIs, often combined with API developer portals/catalogues for discovery and governance.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Publishing and governing rules-as-code APIs so
+                        Development Management services and external consumers
+                        can query adopted spatial constraints reliably.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Data integration and pipelines (ETL/ELT)</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Tools and processes for extracting, transforming, and loading data between systems, supporting both batch ETL and real-time ELT pipelines.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Publishing timetable, plan, policies map and register
+                        datasets; pulling in completions data.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Event-driven and streaming integration</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Platforms for capturing and distributing real-time event streams, enabling responsive, event-driven architectures.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Notifying downstream systems (such as Development
+                        Management submission forms and public registers)
+                        automatically when a Local Plan or spatial constraint
+                        layer is adopted or updated.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">File transfer management</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Managed File Transfer (MFT) solutions to securely exchange files between systems or with external partners, ensuring scheduling, auditing, and integrity of bulk data transfers.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Sending gateway and examination submissions to PINS.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Integration governance and tooling</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Secure by design integration architecture and governance processes supported by integration platforms and tools. These establish common integration patterns, standards, and reusable components for consistency and incorporate security &amp; privacy by design principles (e.g. authentication, encryption, policy enforcement) into integration solutions.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Integration standards for the policy and consultation
+                        systems.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Partner (B2B) integration</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities for business-to-business (B2B) and partner data exchange, including supporting EDI standards, secure partner API connections, and external data-sharing agreements.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        PINS gateways and examination, and the HMLR register for
+                        area-based charges.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--security">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-8"
+                  >
+                    Security
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-8">Security encompasses all capabilities, tools, and practices that protect the organisation's people, data, systems, and services from threats and ensure resilience against disruption.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-8"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--security">
+                          <span class="lgam-domain-card__layer">Security</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#security" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Application and data security</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities to secure applications and data through secure development practices, data protection controls, and continuous security testing. This involves application security testing (SAST/DAST) during development, enforcing data classification &amp; encryption, protecting APIs, and monitoring for application-level threats.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Protecting consultation and personal data.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--security">
+                          <span class="lgam-domain-card__layer">Security</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#security" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Security operations and monitoring (SOC)</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Continuous security monitoring and incident management via a Security Operations Centre (SOC). SOC capabilities often include SIEM (Security Information &amp; Event Management) tools and threat detection platforms to maintain real-time visibility of the security posture.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Security monitoring of the policy and consultation
+                        systems.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+            <div class="govuk-accordion__section ht-stack-section--data">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span
+                    class="govuk-accordion__section-button"
+                    id="accordion-lgam-stack-heading-9"
+                  >
+                    Data and Information
+                  </span>
+                </h3>
+                <div class="govuk-accordion__section-summary govuk-body" id="accordion-lgam-stack-summary-9">Data and information management encompasses the capabilities, tools, and practices that equip the organisation to collect, manage, understand, and utilise its data and information assets in an effective manner.</div>
+              </div>
+              <div
+                id="accordion-lgam-stack-content-9"
+                class="govuk-accordion__section-content"
+              >
+                <table class="govuk-table ht-stack-table govuk-!-margin-bottom-0">
+                  <thead class="govuk-table__head">
+                    <tr class="govuk-table__row">
+                      <th scope="col" class="govuk-table__header" style="width: 40%;">LGAM node</th>
+                      <th scope="col" class="govuk-table__header" style="width: 60%;">
+                        What this means for Planning Policy
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="govuk-table__body">
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Business intelligence and analytics</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">BI and analytics platforms for aggregating data and creating reports, dashboards, and visualisations to inform decision-making. This includes interactive data exploration, performance metrics, and trend analysis .</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Site assessment, land supply, the monitoring report, the
+                        IFS and plan review.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Data catalogue &amp; metadata management</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Systems for cataloguing data assets and managing metadata across the organisation, enabling data discovery and understanding. This includes data dictionaries, metadata repositories, and lineage tracking.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Metadata for plan and timetable datasets.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Data governance and quality</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Tools for managing data assets consistently and ethically throughout their lifecycle.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Data standards for the plan timetable, and records
+                        retention.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Data science and predictive analytics</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Advanced analytics capabilities for statistical analysis, predictive modelling, and data mining to identify patterns, forecast outcomes, and support data-driven decisions.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Site assessment and housing land supply forecasting.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Data storage and warehousing</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Data storage platforms for structured and unstructured data, providing scalable databases, data warehouses, and data lakes for analytical and operational needs.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Brownfield land and self-build registers.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Document and records management</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Enterprise document management and records archiving capabilities to organise, store, and retain unstructured information throughout their lifecycle.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Evidence base, representations, gateway and examination
+                        documents, and the plan itself.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Enterprise search and data indexing</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Capabilities to search and index data and content. This may involve enterprise search engines, indexing services, and taxonomy/metadata tagging.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Searching and theming representations.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--data">
+                          <span class="lgam-domain-card__layer">Data</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#data-information" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Geospatial data</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Data for mapping, geospatial analysis, and location based services.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Call for sites, site assessment, the policies map,
+                        supplementary plans, registers and area-based charges.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+                        </div>
+          </div>
+        </section>
+
+        <hr
+          class="govuk-section-break govuk-section-break--xl govuk-section-break--visible"
+        />
+
+        <section id="the-journey">
+          <h2 class="govuk-heading-l">Business process</h2>
+          <p class="govuk-body">
+            This section outlines the process of building the Local Plan. Expand
+            each phase to compare common anti-patterns against target architectural
+            patterns.
+          </p>
+
+          <div
+            class="govuk-accordion"
+            data-module="govuk-accordion"
+            id="accordion-journey"
+          >
+            <!-- Phase 1 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">1</span> Scoping and early
+                    participation</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase1-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase1-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase1-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase1-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> Plan-making teams must run a
+                      scoping consultation and invite feedback throughout the
+                      plan-making process. They also need to set up project
+                      management practices.
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Business planning and performance</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Communications and PR</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase1-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: Plan-making without tracking</span
+                      >
+                      <p class="govuk-body">
+                        A plan-making process which uses individual documents
+                        and fragmented information means manual work is required
+                        to find and access key information, as well as to
+                        provide transparency on the plan-making process to
+                        stakeholders.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing a manager tracking plan-making by hand across separate documents, spreadsheets, and email, leaving stakeholders without clear visibility"
+                      data-mermaid-id="phase1-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase1-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing a manager tracking plan-making by hand across separate documents, spreadsheets, and email, leaving stakeholders without clear visibility</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase1-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Plan-making workflow tool
+                      </h4>
+                      <p class="govuk-body">
+                        By using a dedicated tool for plan-making, documents,
+                        activities and audit logs can be held in one place. It
+                        removes the manual burden of tracking progress and
+                        supports transparency with key stakeholders.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Reduced work to provide updates to
+                            stakeholders</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Fewer officers spend time writing reports and
+                            preparing summaries of progress.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Best practice diagram showing managers and officers using a shared plan-making tool holding documents, activity, and audit logs to share progress with stakeholders"
+                      data-mermaid-id="phase1-target"
+                      data-mermaid-src="diagrams/planning-policy/phase1-target.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing managers and officers using a shared plan-making tool holding documents, activity, and audit logs to share progress with stakeholders</p></noscript>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 2 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">2</span> Evidence base and site
+                    selection</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase2-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase2-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase2-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase2-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> Policy officers must gather
+                      massive amounts of demographic, environmental, and
+                      economic data. They model this data to predict future
+                      housing needs and identify physical plots of land suitable
+                      for development (the Strategic Housing Land Availability
+                      Assessment - SHLAA).
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Business intelligence and analytics</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data catalogue &amp; metadata management</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data science and predictive analytics</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data storage and warehousing</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase2-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: Manual desktop spatial clicks</span
+                      >
+                      <p class="govuk-body">
+                        Conducting complex site allocation through undocumented,
+                        manual operations within desktop GIS software. The
+                        analyst manually intersects layers (e.g., "Remove flood
+                        zones, add brownfield"). If the underlying flood data
+                        updates next week, the entire manual clicking process
+                        must be repeated, and errors are untraceable.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing a GIS analyst manually combining static shapefiles and ONS CSVs via desktop clicking to produce an unreproducible static PDF map"
+                      data-mermaid-id="phase2-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase2-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing a GIS analyst manually combining static shapefiles and ONS CSVs via desktop clicking to produce an unreproducible static PDF map</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase2-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Reproducible Analytical Pipelines (RAP)
+                      </h4>
+                      <p class="govuk-body">
+                        Target architectures treat the Local Plan evidence base
+                        as code. Data teams use scripted analytical pipelines or
+                        enterprise ETL tools to create documented,
+                        version-controlled pipelines. These scripts
+                        automatically pull live data from the Corporate Data
+                        Lake and OS APIs, execute the spatial math
+                        (Multi-Criteria Decision Analysis), and output the
+                        results dynamically.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Legal Defensibility</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            When developers challenge the Local Plan at
+                            Examination, the council can demonstrably prove the
+                            exact mathematical weighting and data lineage used
+                            to allocate a specific site, removing human bias.
+                          </p>
+                        </li>
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Iterative Efficiency</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            If the housing target changes by 5%, the policy team
+                            simply updates one variable in the script and reruns
+                            the entire spatial model in minutes, rather than
+                            spending weeks manually re-drawing maps.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Best practice diagram showing a data lake feeding a version-controlled analytical pipeline that auto-generates interactive dashboards and GeoJSON site outputs"
+                      data-mermaid-id="phase2-target"
+                      data-mermaid-src="diagrams/planning-policy/phase2-target.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing a data lake feeding a version-controlled analytical pipeline that auto-generates interactive dashboards and GeoJSON site outputs</p></noscript>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 3 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">3</span> Consultation</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase3-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase3-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase3-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase3-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> The council must consult the
+                      public on the draft plan. Citizens, developers, and
+                      statutory bodies review proposed zoning changes and
+                      provide feedback, generating thousands of responses that
+                      must be logged, categorised, and addressed.
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Forms</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Communications and PR</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase3-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: The PDF and Inbox</span
+                      >
+                      <p class="govuk-body">
+                        Publishing the draft Local Plan as a massive, 300-page
+                        static PDF on the council website and asking citizens to
+                        email their feedback to a generic inbox. This creates a
+                        data-sorting nightmare for officers, who must manually
+                        read, categorize, and copy-paste thousands of
+                        unstructured emails into a spreadsheet.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing citizens reading PDFs and emailing a shared inbox, requiring manual copy and paste into a master spreadsheet"
+                      data-mermaid-id="phase3-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase3-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing citizens reading PDFs and emailing a shared inbox, requiring manual copy and paste into a master spreadsheet</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase3-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Geospatial Engagement Platforms
+                      </h4>
+                      <p class="govuk-body">
+                        Modern planning policy uses dedicated digital engagement platforms. The plan
+                        is presented as an interactive web map. Citizens click
+                        on specific zones to leave feedback. The platform
+                        immediately forces the feedback into structured JSON,
+                        attaching exact geographic coordinates and categorizing
+                        sentiment before the data ever reaches the policy team.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Democratic Reach</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Significantly increases public participation by
+                            lowering the barrier to entry (from reading a
+                            300-page PDF to interacting with a mobile-friendly
+                            map).
+                          </p>
+                        </li>
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Administrative Savings</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Eliminates hundreds of hours of manual
+                            administrative sorting. Sentiment dashboards allow
+                            officers to instantly see the primary areas of
+                            contention across the borough.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Best practice diagram showing a consultation platform with an interactive web map capturing structured geographic input into a GeoJSON database and sentiment dashboard"
+                      data-mermaid-id="phase3-target"
+                      data-mermaid-src="diagrams/planning-policy/phase3-target.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing a consultation platform with an interactive web map capturing structured geographic input into a GeoJSON database and sentiment dashboard</p></noscript>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 4 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">4</span> Gateways and
+                    examination</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase4-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase4-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase4-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase4-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> Policy teams need to share
+                      their work in progress and complete plans at formal
+                      checkpoints with inspectors from the Planning Inspectorate
+                      (<abbr title="Planning Inspectorate">PINS</abbr>), who
+                      need to be able to interrogate and comment on the content
+                      easily. The information needs to be shared publicly to
+                      give all stakeholders visibility of progress at these key
+                      points.
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">API gateways</span></a>
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Partner (B2B) integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data storage and warehousing</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase4-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: Manual export and import of plan-making
+                        information</span
+                      >
+                      <p class="govuk-body">
+                        Currently plan-making teams spend a lot of time
+                        preparing document stores by sifting through internal
+                        repositories and then publishing them on their council
+                        websites. These documents aren't editable in a shared
+                        way by inspectors, so comments and recommendations are
+                        made in separate documents and then applied manually by
+                        officers afterwards, duplicating effort and increasing
+                        the risk of error.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing an officer preparing documents by hand, uploading a PDF bundle to the PINS portal, and manually applying inspector changes returned in a separate file"
+                      data-mermaid-id="phase4-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase4-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing an officer preparing documents by hand, uploading a PDF bundle to the PINS portal, and manually applying inspector changes returned in a separate file</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase4-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Integrated inspector checkpoints
+                      </h4>
+                      <p class="govuk-body">
+                        By sharing plan-making information in a structured way,
+                        inspectors spend less time reviewing and connecting
+                        information across different documents. They can also
+                        annotate and mark up the source data, which can easily
+                        be fed back into the local authority's system, reducing
+                        the laborious task of matching up modifications with
+                        changes to the plan.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Faster inspections</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Inspectors' workflow is supported by showing the
+                            links made during policy-making.
+                          </p>
+                        </li>
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Less manual editing</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Officers can see modifications against the relevant
+                            policy, making editing and tracking changes less
+                            manual.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Best practice diagram showing structured plan data exchanged in both directions via an API gateway between the plan-making tool and the Planning Inspectorate back-office system"
+                      data-mermaid-id="phase4-target"
+                      data-mermaid-src="diagrams/planning-policy/phase4-target.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing structured plan data exchanged in both directions via an API gateway between the plan-making tool and the Planning Inspectorate back-office system</p></noscript>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 5 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">5</span> Adoption and
+                    publication</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase5-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase5-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase5-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase5-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> Following Examination by the
+                      Planning Inspectorate, the Local Plan is officially
+                      adopted. This plan is now the legal framework that
+                      Development Management officers must use to assess
+                      incoming planning applications.
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#business-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--business-areas"><span class="lgam-domain-link__layer">Business</span><span class="lgam-domain-link__domain">Democratic services</span></a>
+                      <a href="../../../../index.html#business-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--business-areas"><span class="lgam-domain-link__layer">Business</span><span class="lgam-domain-link__domain">Planning and development</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">API management and gateways</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Event-driven and streaming integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data storage and warehousing</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase5-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: The Disconnected Truth</span
+                      >
+                      <p class="govuk-body">
+                        The Planning Policy team publishes the new rules as a
+                        PDF document. Meanwhile, Development Management
+                        continues to use older spatial layers in their separate
+                        IT system. There is no automated connection between the
+                        newly adopted rules and the systems used to enforce them
+                        daily.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing planning policy publishing a static PDF on the council website with no machine connection to development management systems"
+                      data-mermaid-id="phase5-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase5-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing planning policy publishing a static PDF on the council website with no machine connection to development management systems</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase5-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Rules-as-Code API Publishing
+                      </h4>
+                      <p class="govuk-body">
+                        Modern architectures align with the MHCLG objective of
+                        "Rules-as-code". When a Local Plan is adopted, its
+                        spatial constraints (e.g., Conservation Areas, Tree
+                        Preservation zones) are published to the corporate data
+                        store and instantly exposed via an API. The Development
+                        Management "dynamic forms" frontend is hardwired to
+                        consume this API, meaning applicants immediately face
+                        the new rules the moment the plan is legally adopted.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Service Cohesion</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Closes the critical gap between Policy creation and
+                            Dev Control enforcement. It ensures the council acts
+                            as a single entity using a single source of truth.
+                          </p>
+                        </li>
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >National Alignment</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            By exposing these policies as structured APIs, the
+                            council automatically complies with central
+                            government mandates to publish local plan data to
+                            <code>planning.data.gov.uk</code>.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Best practice diagram showing a machine-readable adopted Local Plan published via a Policy API for live reading by development management forms and syncing to planning.data.gov.uk"
+                      data-mermaid-id="phase5-target"
+                      data-mermaid-src="diagrams/planning-policy/phase5-target.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Best practice diagram showing a machine-readable adopted Local Plan published via a Policy API for live reading by development management forms and syncing to planning.data.gov.uk</p></noscript>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Phase 6 -->
+            <div class="govuk-accordion__section">
+              <div class="govuk-accordion__section-header">
+                <h3 class="govuk-accordion__section-heading">
+                  <span class="govuk-accordion__section-button"
+                    ><span class="phase-number">6</span> Monitoring</span
+                  >
+                </h3>
+              </div>
+              <div class="govuk-accordion__section-content">
+                <div class="govuk-tabs" data-module="govuk-tabs">
+                  <ul class="govuk-tabs__list">
+                    <li
+                      class="govuk-tabs__list-item govuk-tabs__list-item--selected"
+                    >
+                      <a class="govuk-tabs__tab" href="#phase6-process"
+                        >Business process</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase6-anti"
+                        >Anti-patterns</a
+                      >
+                    </li>
+                    <li class="govuk-tabs__list-item">
+                      <a class="govuk-tabs__tab" href="#phase6-target"
+                        >Reference patterns</a
+                      >
+                    </li>
+                  </ul>
+
+                  <!-- Process -->
+                  <div class="govuk-tabs__panel" id="phase6-process">
+                    <p class="govuk-body">
+                      <strong>The process:</strong> A requirement of local plans
+                      is that they include a plan for monitoring the policies
+                      and their impact. Currently this means manually counting
+                      key statistics every year, placing a significant burden on
+                      stretched teams.
+                    </p>
+                    <p class="govuk-body govuk-!-margin-bottom-2">
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
+                    </p>
+                    <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Business planning and performance</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Business intelligence and analytics</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data governance and quality</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data storage and warehousing</span></a>
+                    </div>
+                  </div>
+
+                  <!-- Anti-patterns -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase6-anti"
+                  >
+                    <div class="pattern-group">
+                      <span class="govuk-tag lgam-tag--anti"
+                        >Anti-pattern: Manual data collection</span
+                      >
+                      <p class="govuk-body">
+                        An officer is required to manually review planning
+                        applications or carry out physical site surveys to
+                        extract key data points.
+                      </p>
+                    </div>
+
+                    <div
+                      class="arch-diagram-container"
+                      aria-label="Anti-pattern diagram showing an officer manually collecting monitoring data from applications and site surveys to produce an annual static data report"
+                      data-mermaid-id="phase6-anti"
+                      data-mermaid-src="diagrams/planning-policy/phase6-anti.mmd"
+                    >
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><p class="govuk-body-s govuk-!-margin-bottom-0">Diagram summary (enable JavaScript to view the diagram): Anti-pattern diagram showing an officer manually collecting monitoring data from applications and site surveys to produce an annual static data report</p></noscript>
+                    </div>
+                  </div>
+
+                  <!-- Target -->
+                  <div
+                    class="govuk-tabs__panel govuk-tabs__panel--hidden"
+                    id="phase6-target"
+                  >
+                    <div class="feature-box">
+                      <h4 class="govuk-heading-s">
+                        Best practice: Automated and integrated monitoring
+                      </h4>
+                      <p class="govuk-body">
+                        If monitoring is built into the planning application
+                        workflow, live data can be captured automatically
+                        throughout the plan period, reducing manual involvement
+                        and increasing the usefulness of the data collected.
+                      </p>
+
+                      <hr
+                        class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
+                      />
+                      <h5 class="govuk-heading-s">Real-world impact</h5>
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
+                          <strong
+                            class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
+                            >Better data insights</strong
+                          >
+                          <p class="govuk-body govuk-!-margin-bottom-0">
+                            Real-time data with fewer errors gives planners and
+                            the wider ecosystem more confidence in how policies
+                            are performing.
+                          </p>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <hr
+          class="govuk-section-break govuk-section-break--xl govuk-section-break--visible"
+        />
+
+        <section id="target-data">
+          <h2 class="govuk-heading-l">Target data models</h2>
+          <p class="govuk-body">
+            When procuring or configuring systems for Planning Policy, the architecture
+            should align with the national data schemas maintained by MHCLG on the
+            <a href="https://planning.data.gov.uk/" class="govuk-link"
+              >Planning Data Platform</a
+            >. Treating these schemas as your target data model ensures
+            automated interoperability with central government and
+            neighbouring authorities.
+          </p>
+          <p class="govuk-body">
+            For policy context and current work on modernising planning
+            services, see the
+            <a
+              href="https://www.gov.uk/government/collections/create-or-update-a-local-plan-using-the-new-system"
+              class="govuk-link"
+              >GOV.UK guidance on creating or updating a local plan</a
+            >
+            and the
+            <a href="https://opendigitalplanning.org/" class="govuk-link"
+              >Open Digital Planning</a
+            >
+            programme.
+          </p>
+        </section>
+
+        <hr
+          class="govuk-section-break govuk-section-break--xl govuk-section-break--visible"
+        />
+
+        <section id="what-makes-planning-policy-different">
+          <h2 class="govuk-heading-l">
+            What makes it different
+          </h2>
+
+          <p class="govuk-body">
+            Every council domain has integration points with shared
+            capabilities. Planning policy is architecturally distinctive in
+            several ways that affect how you design those integrations:
+          </p>
+
+          <div class="ht-arch-grid">
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">
+              The problem is the process, not the PDF
+            </h3>
+            <p class="govuk-body">
+              Earlier "digital local plans" focused on publishing a more
+              interactive version of the plan document. Research with local
+              planning authorities found the real pain sits in plan-making
+              itself: evidence, policy wording, consultation responses,
+              modifications and maps are held separately in documents, spreadsheets, GIS and
+              the website, and the same information is collated by hand again
+              and again. This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                The plan should be built from a single structured source of
+                truth, with policies, evidence, consultation and spatial data
+                held as linked data rather than separate documents.
+              </li>
+              <li>
+                Website pages, consultation drafts and submission documents
+                should be generated from that source, not maintained as parallel
+                copies.
+              </li>
+              <li>
+                A PDF may still be required, for example by inspectors, but it
+                should be an output generated from the data rather than the
+                master record.
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">
+              A statutory, multi-year process with fixed gateways
+            </h3>
+            <p class="govuk-body">
+              Under the new plan-making system, a local plan follows a 30-month
+              process with defined stages, gateway assessments and an
+              examination by the Planning Inspectorate (<abbr
+                title="Planning Inspectorate"
+                >PINS</abbr
+              >). The plan timetable and housing requirement must be published
+              as data. This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                The plan timetable and its milestones should be structured data,
+                ideally recording which regulation each published date satisfies
+                so that compliance can be checked automatically.
+              </li>
+              <li>
+                Submissions to PINS at each gateway and at examination should
+                move towards automated, auditable data exchange rather than
+                manually numbered, printed and emailed document bundles.
+              </li>
+              <li>
+                Data captured at each stage should follow MHCLG's published
+                planning data standards rather than a local data model.
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">
+              Version history is a core requirement
+            </h3>
+            <p class="govuk-body">
+              Policy wording changes many times through consultation,
+              examination and modifications. Today this is tracked with tracked
+              changes and multiple copies of the same document. Developers,
+              agents and decision makers need to know which version of a policy
+              applied at a given date, and why it changed. This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                Each policy should be versioned as data, with the reason for
+                each change recorded, for example a main or minor modification
+                proposed at examination.
+              </li>
+              <li>
+                Differences between versions should be generated automatically
+                rather than produced by hand.
+              </li>
+              <li>
+                The status of every policy document (emerging, submitted,
+                adopted or superseded) should be clear, and people should be
+                able to be notified when a policy that affects them changes.
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">
+              Policies only make sense alongside their evidence
+            </h3>
+            <p class="govuk-body">
+              Inspectors, development management officers and consultants all
+              need to understand where a policy came from. Preparing for
+              examination currently means manually reviewing large volumes of
+              evidence and consultation responses for each inspector question.
+              This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                Policies need explicit links to the evidence base, consultation
+                responses and the national policy (such as the
+                <abbr title="National Planning Policy Framework">NPPF</abbr>)
+                that informed them.
+              </li>
+              <li>
+                Consultation responses should be structured by theme, policy and
+                respondent so officers can respond consistently and in bulk.
+              </li>
+              <li>
+                Inspectors' questions should be linkable to the relevant
+                policies, evidence and responses, so examination preparation can
+                be partly automated.
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">Spatial data is part of the policy</h3>
+            <p class="govuk-body">
+              The policies map, site allocations and constraint layers are a
+              legal part of the plan, not an illustration of it. Statutory
+              consultees rely on spatial data but still receive it manually, and
+              planners often want to start from the map. This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                Every policy should have a geospatial representation, even where
+                it applies to the whole plan area.
+              </li>
+              <li>
+                Policy layers should follow MHCLG's guidance on presenting the
+                policies map and be shared as reliable, reusable data.
+              </li>
+              <li>
+                GIS integration needs to work both ways, because modifications
+                can change policy boundaries during examination.
+              </li>
+            </ul>
+          </div>
+
+          <div class="arch-box">
+            <h3 class="govuk-heading-s">Part of a wider, changing ecosystem</h3>
+            <p class="govuk-body">
+              Plan-making depends on tools and services outside the policy team:
+              call for sites, digital consultation, PINS submission, and
+              national services being developed by MHCLG. Local policy also sits
+              within a hierarchy of national policy and, outside London, new
+              <abbr title="Spatial Development Strategies">SDSs</abbr>, while
+              local government reorganisation will change which bodies make
+              plans. This means:
+            </p>
+            <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>
+                A plan-making system must interoperate through open APIs with
+                consultation, call for sites, GIS and PINS services rather than
+                replacing them.
+              </li>
+              <li>
+                The data structure should be modular and authority-agnostic so
+                it can absorb regulatory change and scale to other policy
+                documents such as SDSs.
+              </li>
+              <li>
+                Policy hierarchy matters: users need to see local, strategic and
+                national policy that applies to a site together.
+              </li>
+            </ul>
+          </div>
+          </div>
+        </section>
+</div>
+</main-content>
+<page-modules>mermaid</page-modules>

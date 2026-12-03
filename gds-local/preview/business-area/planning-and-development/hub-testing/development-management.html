@@ -4,212 +4,10 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Development management - Local Government Architecture Model - GOV.UK</title>
+  <title>Development Management - Local Government Architecture Model - GOV.UK</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d70b8">
   <link rel="stylesheet" href="../../../../css/application.css">
-
-  <style>
-
-    /* hub-testing presentation & GOV.UK Design System alignment (0 content changes) */
-    .govuk-accordion__section-heading-text-focus {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .phase-number {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      vertical-align: middle;
-      background: #1d70b8;
-      color: #ffffff;
-      border-radius: 50%;
-      width: 24px;
-      height: 24px;
-      text-align: center;
-      line-height: 24px;
-      margin-right: 10px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* Consistent sharp GOV.UK callout cards across Anti-patterns, Best Practice & Technical differences */
-    .arch-box,
-    .feature-box {
-      border-radius: 0;
-      border-top: 4px solid #000080;
-      background: #f3f2f1;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    .feature-box {
-      border-top-color: #1d70b8;
-    }
-
-    .arch-box--warning {
-      border-top-color: #d4351c;
-    }
-
-    .arch-box--question {
-      border-top-color: #f47738;
-    }
-
-    .arch-box--pattern {
-      border-top-color: #00703c;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .pattern-group {
-      background: #f3f2f1;
-      border-top: 4px solid #d4351c;
-      padding: 20px;
-      margin-bottom: 20px;
-    }
-
-    #the-journey .govuk-tabs__panel[id$="-anti"] .pattern-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .feature-box:last-child,
-    .arch-box:last-child {
-      margin-bottom: 0;
-    }
-
-    .pattern-group .lgam-tag--anti,
-    .feature-box .govuk-tag--green {
-      display: inline-block;
-      max-width: none !important;
-      white-space: normal;
-      line-height: 1.3;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 4px 10px;
-      margin-bottom: 12px;
-      border-radius: 0;
-    }
-
-    /* SVG Diagram container */
-    .arch-diagram-container {
-      background: #ffffff;
-      border: 1px solid #b1b4b6;
-      border-radius: 0;
-      padding: 20px;
-      margin: 20px 0 0;
-      overflow-x: auto;
-    }
-
-    .arch-diagram-container svg {
-      display: block;
-      max-width: min(100%, 880px);
-      height: auto;
-      margin: 0 auto;
-    }
-
-    @media (min-width: 1180px) {
-      .app-main-content {
-        max-width: 1120px;
-        min-width: 0;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .app-main-content > *:not(style):not(script) {
-        max-width: 80%;
-        box-sizing: border-box;
-      }
-    }
-
-    /* LGAM Technology Stack (#lgam-stack) contextual link table alignment */
-    .ht-stack-table th:first-child,
-    .ht-stack-table td:first-child {
-      padding-left: 0;
-    }
-
-    .ht-stack-table th:last-child,
-    .ht-stack-table td:last-child {
-      padding-right: 0;
-    }
-
-    .ht-stack-table td {
-      vertical-align: middle;
-    }
-
-    .ht-stack-table .lgam-domain-card {
-      width: 100%;
-    }
-
-    /* LGAM layer colour accents on #accordion-lgam-stack sections (excludes bottom section spacing) */
-    #accordion-lgam-stack .govuk-accordion__section[class*="ht-stack-section--"] .govuk-accordion__section-header,
-    #accordion-lgam-stack .govuk-accordion__section[class*="ht-stack-section--"] .govuk-accordion__section-content {
-      border-left: 6px solid #1d70b8;
-      padding-left: 14px;
-    }
-
-    .govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
-      padding-bottom: 0;
-      margin-bottom: 30px;
-    }
-
-    @media (min-width: 40.0625em) {
-      .govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
-        margin-bottom: 50px;
-      }
-    }
-
-    #accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-content { border-left-color: #CC00CC !important; }
-    #accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-content { border-left-color: #800080 !important; }
-    #accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-content { border-left-color: #000080 !important; }
-    #accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-content { border-left-color: #0000FF !important; }
-    #accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-content { border-left-color: #696969 !important; }
-    #accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-content { border-left-color: #008080 !important; }
-    #accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-content { border-left-color: #6B6B00 !important; }
-    #accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-content { border-left-color: #CC0000 !important; }
-    #accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-header,
-    #accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-content { border-left-color: #800000 !important; }
-
-    /* Phase Required LGAM Taxonomy Nodes: 3-column grid (no odd-item stretching) */
-    .ht-phase-nodes {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      align-items: stretch;
-    }
-
-    @media (max-width: 768px) {
-      .ht-phase-nodes {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 480px) {
-      .ht-phase-nodes {
-        grid-template-columns: 1fr;
-        max-width: 22rem;
-      }
-    }
-
-    .ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm {
-      width: 100% !important;
-      max-width: none !important;
-      min-height: 44px;
-    }
-
-    .ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__domain {
-      white-space: normal;
-      overflow-wrap: break-word;
-    }
-
-  </style>
 </head>
 
 <body class="govuk-template__body">
@@ -257,12 +55,12 @@
   </nav>
   <div class="app-content-wrapper">
     <nav class="app-sidebar" aria-label="Page navigation">
-      <a href="hub.html" class="govuk-back-link govuk-!-margin-bottom-4 govuk-!-margin-top-0">Back to Planning Hub</a>
-      <h2 class="app-navigation__heading">Contents</h2>
+      <a href="hub.html" class="govuk-back-link govuk-!-margin-bottom-4 govuk-!-margin-top-0">Back to Planning and Development</a>
+      <h2 class="app-navigation__heading">Development Management</h2>
       <ul class="app-navigation">
 
 <li class="app-navigation__item">
-            <a class="app-navigation__link" href="#about">About this journey</a>
+            <a class="app-navigation__link" href="#about">About</a>
           </li>
           <li class="app-navigation__item">
             <a class="app-navigation__link" href="#lgam-stack"
@@ -271,11 +69,10 @@
           </li>
           <li class="app-navigation__item">
             <a class="app-navigation__link" href="#the-journey"
-              >Business process and user journey</a
-            >
+              >Business process</a>
           </li>
           <li class="app-navigation__item"><a class="app-navigation__link" href="#target-data">Target data models</a></li>
-          <li class="app-navigation__item"><a class="app-navigation__link" href="#what-makes-planning-different">What makes planning technically different</a></li>
+          <li class="app-navigation__item"><a class="app-navigation__link" href="#what-makes-planning-different">What makes it different</a></li>
 
       </ul>
       <h2 class="app-navigation__heading">Local Government Architecture Model</h2>
@@ -295,25 +92,53 @@
 
       <main class="app-main-content" id="main-content" role="main">
 
+<div class="ht-page">
+        <div class="ht-version-banner" role="region" aria-label="Preview version switcher">
+          <strong class="govuk-tag govuk-tag--blue">Preview</strong>
+          <span>Viewing: <strong>Full domain context</strong> &middot; <a class="govuk-link" href="development-management-tech.html">Switch to technology &amp; architecture-focused version</a></span>
+        </div>
 
-        <span class="govuk-caption-xl"
-          >LGAM Business Area: Planning & Development</span
-        >
-        <h1 class="govuk-heading-xl">Development Management</h1>
-
+        <span class="govuk-caption-xl">LGAM Business Area: Planning and Development</span>
+        <h1 class="govuk-heading-xl govuk-!-margin-bottom-5">Development Management</h1>
+        
+        <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible govuk-!-margin-top-5 govuk-!-margin-bottom-5">
+        
         <section id="about">
           <p class="govuk-body govuk-!-font-size-24">
-            This page covers the technical architecture supporting development
-            management. The architecture describes the lifecycle of an
-            individual planning application—from the citizen's initial
-            submission to the council's final legal determination.
+            Development Management is the statutory council function that
+            assesses and decides planning applications — from household
+            extensions and changes of use to major housing and infrastructure
+            schemes.
+          </p>
+          <div class="govuk-inset-text">
+            <h2 class="govuk-heading-s govuk-!-margin-bottom-2">
+              Who this guidance is for and how to use it
+            </h2>
+            <p class="govuk-body govuk-!-margin-bottom-0">
+              This page is for local authority enterprise and solution
+              architects, digital and planning service leads, and commissioning
+              or procurement teams. It sets out common patterns and
+              architectural considerations for Development Management using the
+              LGAM taxonomy — it is reference guidance, not a mandatory
+              blueprint or a single prescribed architecture.
+            </p>
+          </div>
+          <h3 class="govuk-heading-m">Development Management overview</h3>
+          <p class="govuk-body">
+            Planning officers check whether proposed development complies with
+            the council's Local Plan, national planning policy, and local
+            constraints (such as conservation areas, flood zones, and listed
+            buildings). The service manages each application from initial
+            submission and validation through public and statutory consultation,
+            site assessment, committee or delegated determination, and any
+            subsequent conditions monitoring or appeals to the Planning
+            Inspectorate.
           </p>
           <p class="govuk-body">
-            Because this service is highly transactional and public-facing, its
-            architecture must handle high volumes of web traffic, complex
-            spatial rule evaluations, and heavy unstructured document
-            processing. It represents the bulk of a council's planning
-            technology expenditure.
+            Because this service is transactional, legally regulated, and
+            public-facing, its supporting architecture needs to handle high
+            volumes of public web traffic, spatial rule checks, heavy
+            unstructured document processing, and strict statutory deadlines.
           </p>
         </section>
 
@@ -325,9 +150,10 @@
           <h2 class="govuk-heading-l">The LGAM technology stack</h2>
           <p class="govuk-body">
             Delivering this journey requires orchestrating multiple components
-            across the LGAM taxonomy. An API-first architecture decouples these
-            capabilities rather than purchasing them as a single monolithic
-            system.
+            across the LGAM taxonomy. An API-first approach decouples these
+            capabilities so they can be procured or replaced independently,
+            though some councils may use an all-in-one suite that bundles them
+            together.
           </p>
 
           <div
@@ -371,7 +197,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Face-to-face interactions at a council office, a user&#x27;s home or business, or another physical location.</div>
                             </details>
                           </div>
@@ -392,7 +218,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions.</div>
                             </details>
                           </div>
@@ -413,7 +239,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Asynchronous written messages used for direct communication between users and the council.</div>
                             </details>
                           </div>
@@ -434,7 +260,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Physical postal mail used for formal notifications, legal correspondence, or providing a permanent physical record.</div>
                             </details>
                           </div>
@@ -455,7 +281,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Websites, web portals, apps, and online forms enabling users to self-serve and access information digitally.</div>
                             </details>
                           </div>
@@ -477,7 +303,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Indirect channels where users interact via a proxy, such as a local MP, an advocate, or local media.</div>
                             </details>
                           </div>
@@ -498,7 +324,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Remote video calls enabling face-to-face conversations without the need to travel to a council building.</div>
                             </details>
                           </div>
@@ -549,7 +375,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Machine-to-machine interfaces handling third-party integrations and smart device inputs.</div>
                             </details>
                           </div>
@@ -570,7 +396,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Customer service representatives or specialist officers handling queries.</div>
                             </details>
                           </div>
@@ -590,7 +416,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Primary council web portals, forms, webchat, and other digital content interfaces.</div>
                             </details>
                           </div>
@@ -642,7 +468,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to arrange and manage appointments or service slots, such as inspections and interviews with users.</div>
                             </details>
                           </div>
@@ -662,7 +488,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to send and receive messages when dealing with users and both internal and external stakeholders.</div>
                             </details>
                           </div>
@@ -683,7 +509,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to collect and check information provided by users, such as within applications, reports, and requests.</div>
                             </details>
                           </div>
@@ -704,7 +530,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to check and verify a user&#x27;s identity.</div>
                             </details>
                           </div>
@@ -725,7 +551,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools used to take and track payments made by users for services such as paying council taxes, and getting licences and permits.</div>
                             </details>
                           </div>
@@ -747,7 +573,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools used to send and receive text messages including SMS, for updates, reminders, and quick communications with users.</div>
                             </details>
                           </div>
@@ -767,7 +593,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities used to manage and track users&#x27; requests, applications, or casework as the users move through different processing stages.</div>
                             </details>
                           </div>
@@ -818,7 +644,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of elections, committee meetings, and support for elected councillors.</div>
                             </details>
                           </div>
@@ -839,7 +665,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of road maintenance, traffic, public transport planning, and parking.</div>
                             </details>
                           </div>
@@ -860,7 +686,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The processing of alcohol, taxi, and trade licences, and environmental health enforcement.</div>
                             </details>
                           </div>
@@ -911,7 +737,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The administration of strategic planning, performance monitoring, and business intelligence.</div>
                             </details>
                           </div>
@@ -931,7 +757,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of press relations, public campaigns, and omnichannel content publishing.</div>
                             </details>
                           </div>
@@ -951,7 +777,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of internal audits, risk, and constitutional compliance.</div>
                             </details>
                           </div>
@@ -971,7 +797,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of customer service centres and general resident engagement.</div>
                             </details>
                           </div>
@@ -991,7 +817,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The administration of accounting, treasury management, payroll, and budget setting.</div>
                             </details>
                           </div>
@@ -1012,7 +838,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The management of geographic identity system (GIS) data, mapping services, and gazetteers.</div>
                             </details>
                           </div>
@@ -1033,7 +859,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">The provision of legal advice, litigation services, and data protection (GDPR) compliance.</div>
                             </details>
                           </div>
@@ -1084,7 +910,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities that enable systems to process and understand human language, powering applications like chatbots, virtual assistants, and language translation.</div>
                             </details>
                           </div>
@@ -1104,7 +930,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Code-generation assistants, content or image generation services, and AI copilots integrated into productivity suites to help draft documents, analyse data, or provide creative suggestions.</div>
                             </details>
                           </div>
@@ -1125,7 +951,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Software bots and AI-driven automation to mimic human tasks in systems, streamline workflows, and handle repetitive processes.</div>
                             </details>
                           </div>
@@ -1145,7 +971,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Collaboration and communication tools that support day-to-day work, including enterprise email and calendaring systems, video conferencing, voice (telephony/VoIP), and unified communication platforms.</div>
                             </details>
                           </div>
@@ -1165,7 +991,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Management of end-user computing devices and their supporting infrastructure.</div>
                             </details>
                           </div>
@@ -1186,7 +1012,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to manage and share organisational knowledge and leverage internal professional networks or communities of practice.</div>
                             </details>
                           </div>
@@ -1207,7 +1033,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Team collaboration workspaces and productivity suites for content creation and sharing. This includes cloud file storage and office productivity applications.</div>
                             </details>
                           </div>
@@ -1228,7 +1054,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Processes and tools to catalogue and manage the organisation&#x27;s application estatetracking each application&#x27;s purpose, lifecycle stage, and fit to needs.</div>
                             </details>
                           </div>
@@ -1249,7 +1075,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to run day-to-day IT operations and support services, including a central IT service desk for incident and request handling. This includes monitoring IT systems, managing incidents and changes, and utilising ITSM tools.</div>
                             </details>
                           </div>
@@ -1269,7 +1095,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Core IT infrastructure providing computing power, data storage, and network connectivity for all systems. This includes on-premises data centre and cloud hosting, and network services (LAN/WAN) that connect environments.</div>
                             </details>
                           </div>
@@ -1319,15 +1145,39 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools and processes for extracting, transforming, and loading data between systems, supporting both batch ETL and real-time ELT pipelines.</div>
                             </details>
                           </div>
                         </div>
                       </td>
                       <td class="govuk-table__cell">
-                        Publishing application and decision data to the Planning
-                        Data Platform, and statutory returns.
+                        Publishing application and decision data to the
+                        <a href="https://planning.data.gov.uk/" class="govuk-link">Planning Data Platform</a>,
+                        and statutory returns.
+                      </td>
+                    </tr>
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">
+                        <div class="lgam-domain-card lgam-domain-card--integration">
+                          <span class="lgam-domain-card__layer">Integration</span>
+                          <div class="lgam-domain-card__content">
+                            <a href="../../../../index.html#integration" class="lgam-domain-card__domain">
+                              <span class="lgam-domain-card__domain-text">Event-driven and streaming integration</span>
+                              <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
+                            </a>
+                            <details class="lgam-domain-card__details">
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
+                              <div class="lgam-domain-card__body">Platforms for capturing and distributing real-time event streams, enabling responsive, event-driven architectures.</div>
+                            </details>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="govuk-table__cell">
+                        Publishing case lifecycle events (such as registration,
+                        consultation opening, and final decisions) to trigger
+                        notifications, public register updates, and downstream
+                        data publication.
                       </td>
                     </tr>
                     <tr class="govuk-table__row">
@@ -1340,7 +1190,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Managed File Transfer (MFT) solutions to securely exchange files between systems or with external partners, ensuring scheduling, auditing, and integrity of bulk data transfers.</div>
                             </details>
                           </div>
@@ -1361,7 +1211,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Secure by design integration architecture and governance processes supported by integration platforms and tools. These establish common integration patterns, standards, and reusable components for consistency and incorporate security &amp; privacy by design principles (e.g. authentication, encryption, policy enforcement) into integration solutions.</div>
                             </details>
                           </div>
@@ -1381,7 +1231,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities for business-to-business (B2B) and partner data exchange, including supporting EDI standards, secure partner API connections, and external data-sharing agreements.</div>
                             </details>
                           </div>
@@ -1433,7 +1283,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to secure applications and data through secure development practices, data protection controls, and continuous security testing. This involves application security testing (SAST/DAST) during development, enforcing data classification &amp; encryption, protecting APIs, and monitoring for application-level threats.</div>
                             </details>
                           </div>
@@ -1453,7 +1303,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to verify identities and control access to systems that may use Zero Trust principles. This includes authentication and authorisation services (e.g. single sign-on, multi-factor authentication) to ensure only the right users/devices get appropriate access.</div>
                             </details>
                           </div>
@@ -1474,7 +1324,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Continuous security monitoring and incident management via a Security Operations Centre (SOC). SOC capabilities often include SIEM (Security Information &amp; Event Management) tools and threat detection platforms to maintain real-time visibility of the security posture.</div>
                             </details>
                           </div>
@@ -1524,7 +1374,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">BI and analytics platforms for aggregating data and creating reports, dashboards, and visualisations to inform decision-making. This includes interactive data exploration, performance metrics, and trend analysis .</div>
                             </details>
                           </div>
@@ -1545,7 +1395,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Tools for managing data assets consistently and ethically throughout their lifecycle.</div>
                             </details>
                           </div>
@@ -1565,7 +1415,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Data storage platforms for structured and unstructured data, providing scalable databases, data warehouses, and data lakes for analytical and operational needs.</div>
                             </details>
                           </div>
@@ -1585,7 +1435,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Enterprise document management and records archiving capabilities to organise, store, and retain unstructured information throughout their lifecycle.</div>
                             </details>
                           </div>
@@ -1606,7 +1456,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Capabilities to search and index data and content. This may involve enterprise search engines, indexing services, and taxonomy/metadata tagging.</div>
                             </details>
                           </div>
@@ -1627,7 +1477,7 @@
                               <span class="lgam-domain-card__arrow" aria-hidden="true">&rarr;</span>
                             </a>
                             <details class="lgam-domain-card__details">
-                              <summary class="lgam-domain-card__summary"><span>LGAM definition</span></summary>
+                              <summary class="lgam-domain-card__summary"><span>Definition</span></summary>
                               <div class="lgam-domain-card__body">Data for mapping, geospatial analysis, and location based services.</div>
                             </details>
                           </div>
@@ -1650,44 +1500,10 @@
         />
 
         <section id="the-journey">
-          <!-- Shared arrowhead markers for the diagrams below -->
-          <svg
-            width="0"
-            height="0"
-            aria-hidden="true"
-            focusable="false"
-            style="position: absolute"
-          >
-            <defs>
-              <marker
-                id="arrow"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#0b0c0c"></path>
-              </marker>
-              <marker
-                id="arrow-blue"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
-                <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d70b8"></path>
-              </marker>
-            </defs>
-          </svg>
           <h2 class="govuk-heading-l">Business process</h2>
           <p class="govuk-body">
             This section outlines the business process at each phase of a
-            planning application. Expand each phase to compare the neutral
-            baseline architecture against target architectural models.
+            planning application. Expand each phase to compare common anti-patterns against reference architecture patterns.
           </p>
 
           <h3 class="govuk-heading-m">The planning application context</h3>
@@ -1739,7 +1555,7 @@
                       class="govuk-tabs__list-item govuk-tabs__list-item--selected"
                     >
                       <a class="govuk-tabs__tab" href="#phase1-process"
-                        >Business Process</a
+                        >Business process</a
                       >
                     </li>
                     <li class="govuk-tabs__list-item">
@@ -1749,7 +1565,7 @@
                     </li>
                     <li class="govuk-tabs__list-item">
                       <a class="govuk-tabs__tab" href="#phase1-target"
-                        >Target Architecture</a
+                        >Reference patterns</a
                       >
                     </li>
                   </ul>
@@ -1757,19 +1573,24 @@
                   <!-- Phase 1: Process -->
                   <div class="govuk-tabs__panel" id="phase1-process">
                     <p class="govuk-body">
-                      <strong>The process:</strong> The intake of data from
-                      citizens, architects, and planning agents. The council
-                      securely captures the applicant's intent, property
-                      details, supporting documents, and the specific geographic
-                      boundaries of the proposed development.
+                      <strong>The process:</strong> applicants and agents submit
+                      the application, plans, and fee, through various services
+                      including the Planning Portal. The council needs to
+                      receive the applicant's intent, property details,
+                      supporting documents, and the site boundary in a form it
+                      can use.
                     </p>
                     <p class="govuk-body govuk-!-margin-bottom-2">
-                      <strong>Required LGAM Taxonomy Nodes:</strong>
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
+                      <a href="../../../../index.html#public-channels" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--public-channels"><span class="lgam-domain-link__layer">Channels</span><span class="lgam-domain-link__domain">Third-party channels</span></a>
                       <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Forms</span></a>
-                      <a href="../../../../index.html#security" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--security"><span class="lgam-domain-link__layer">Security</span><span class="lgam-domain-link__domain">Identity and access management (IAM)</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Identity</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Payments</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Geographical</span></a>
                       <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
 
@@ -1778,177 +1599,47 @@
                     class="govuk-tabs__panel govuk-tabs__panel--hidden"
                     id="phase1-anti"
                   >
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Generic E-Forms to PDF</span
-                      >
-                      <p class="govuk-body">
-                        Using generic council web forms that capture free-text
-                        input and immediately flatten the data into an
-                        unstructured PDF. This strips the submission of its
-                        machine-readable data on day one.
-                      </p>
-                    </div>
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Free-text address matching</span
-                      >
-                      <p class="govuk-body">
-                        Allowing applicants to manually type their address
-                        rather than forcing a UPRN lookup against the corporate
-                        gazetteer, resulting in failed spatial linkages
-                        downstream.
-                      </p>
+                    <div class="ht-pattern-grid">
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: submissions received as documents, not data</span
+                        >
+                        <p class="govuk-body">
+                          Whether through a generic council web form or a
+                          third-party service, the application reaches the
+                          council as a flattened PDF with minimal metadata. The
+                          machine-readable data is lost on day one, and every
+                          later stage has to recover it by hand.
+                        </p>
+                      </div>
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: free-text address matching</span
+                        >
+                        <p class="govuk-body">
+                          Letting applicants type their address instead of
+                          requiring a UPRN lookup against the corporate
+                          gazetteer. Applications then fail to link to the right
+                          property and location in later stages.
+                        </p>
+                      </div>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
                       aria-label="Baseline process flow diagram showing generic portal ingestion"
-                    >
-                      <svg
-                        viewBox="0 0 800 200"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Applicant -->
-                        <rect
-                          x="10"
-                          y="75"
-                          width="120"
-                          height="50"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Applicant
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="100"
-                          x2="190"
-                          y2="100"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <!-- Portal -->
-                        <rect
-                          x="200"
-                          y="75"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="280"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Generic E-Form
-                        </text>
-
-                        <!-- Branches -->
-                        <!-- Top Branch: PDF Generation -->
-                        <path
-                          d="M 360 100 L 410 100 L 410 45 L 480 45"
-                          fill="none"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="440"
-                          y="35"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          Generates Flat PDF
-                        </text>
-
-                        <rect
-                          x="500"
-                          y="20"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="580"
-                          y="45"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Doc Repository
-                        </text>
-
-                        <!-- Bottom Branch: Basic Metadata -->
-                        <path
-                          d="M 360 100 L 410 100 L 410 155 L 480 155"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="440"
-                          y="175"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Basic Metadata
-                        </text>
-
-                        <rect
-                          x="500"
-                          y="130"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="580"
-                          y="155"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow DB
-                        </text>
-                      </svg>
+                      data-mermaid-id="phase1-anti"
+                      data-mermaid-src="diagrams/development-management/phase1-anti.mmd"
+                     data-diagram-svg="diagrams/development-management/phase1-anti.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase1-anti.svg" alt="Baseline process flow diagram showing generic portal ingestion" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Baseline process flow diagram showing generic portal ingestion</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase1-anti.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase1-anti.mmd" download="development-management-phase1-anti.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
 
                   <!-- Phase 1: Target -->
@@ -1958,262 +1649,72 @@
                   >
                     <div class="feature-box">
                       <h4 class="govuk-heading-s">
-                        Best Practice: Composable rules-as-code frontend
+                        Best practice: receive applications as structured data
                       </h4>
                       <p class="govuk-body">
-                        Modern architectures utilise rules-as-code engines instead of static forms. These systems
-                        branch intelligently, interacting with APIs mid-journey
-                        to calculate complex fees and fetch spatial constraints
-                        (like Conservation Areas) before the user even submits.
+                        Whatever route the applicant uses, the council should
+                        receive the application as structured data aligned to
+                        the national planning application data standard, with
+                        documents attached rather than standing in for the data.
+                        MHCLG is
+                        <a href="https://www.gov.uk/government/consultations/data-standard-for-planning-applications" class="govuk-link">consulting on making this standard mandatory</a>
+                        for submission services and councils.
                       </p>
                       <p class="govuk-body">
-                        The resulting payload is standardised JSON aligned to
-                        the MHCLG schema, meaning the back-office workflow
-                        engine receives pre-structured, validated data rather
-                        than a generic PDF.
+                        Where councils run their own submission service,
+                        rules-as-code services can go further. The questions
+                        adapt to the applicant's answers, the address is matched
+                        to a UPRN, the site boundary is drawn on a map, relevant
+                        constraints are shown early, and the fee is calculated
+                        before the applicant pays. Applicants can correct simple
+                        errors before they submit.
                       </p>
 
                       <hr
                         class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
                       />
                       <h5 class="govuk-heading-s">Real-world impact</h5>
-                      <ul class="govuk-list">
-                        <li class="govuk-!-margin-bottom-4">
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >Reduced failure demand</strong
+                            >Usable data from day one</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Catching errors and calculating exact fees
-                            dynamically prevents invalid applications from ever
-                            entering the system, eliminating hours of
-                            back-and-forth emails for officers.
+                            Later stages can use what the applicant provided
+                            instead of re-keying it.
                           </p>
                         </li>
-                        <li class="govuk-!-margin-bottom-0">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >Better citizen UX</strong
+                            >Better applicant experience</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Applicants get immediate clarity on constraints
-                            (e.g., "You are in a flood zone") before paying
-                            fees.
+                            Applicants see the questions that apply to them and
+                            know the correct fee before they pay.
                           </p>
                         </li>
                       </ul>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
                       aria-label="Target state diagram showing rules engine API branching"
-                    >
-                      <svg
-                        viewBox="0 0 800 240"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Agent -->
-                        <rect
-                          x="10"
-                          y="95"
-                          width="100"
-                          height="50"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="60"
-                          y="120"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Agent
-                        </text>
-                        <text
-                          x="60"
-                          y="135"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (OIDC Identity)
-                        </text>
-
-                        <line
-                          x1="110"
-                          y1="120"
-                          x2="170"
-                          y2="120"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <!-- Rules Engine -->
-                        <rect
-                          x="180"
-                          y="95"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="260"
-                          y="120"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Rules-as-code
-                        </text>
-                        <text
-                          x="260"
-                          y="135"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Dynamic Frontend
-                        </text>
-
-                        <!-- Branches Up: Geo API -->
-                        <path
-                          d="M 260 95 L 260 40 L 460 40"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          stroke-dasharray="4"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <text
-                          x="360"
-                          y="30"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#1d70b8"
-                        >
-                          Live spatial intersection
-                        </text>
-
-                        <rect
-                          x="470"
-                          y="20"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="550"
-                          y="45"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Geospatial API
-                        </text>
-
-                        <!-- Branches Middle: Workflow -->
-                        <line
-                          x1="340"
-                          y1="120"
-                          x2="460"
-                          y2="120"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="400"
-                          y="110"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Structured JSON
-                        </text>
-
-                        <rect
-                          x="470"
-                          y="100"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="550"
-                          y="125"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow Engine
-                        </text>
-
-                        <!-- Branches Down: Payments -->
-                        <path
-                          d="M 260 145 L 260 200 L 460 200"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          stroke-dasharray="4"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <text
-                          x="360"
-                          y="190"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#1d70b8"
-                        >
-                          Calculates fee upfront
-                        </text>
-
-                        <rect
-                          x="470"
-                          y="180"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="550"
-                          y="205"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Payment Gateway
-                        </text>
-                      </svg>
+                      data-mermaid-id="phase1-target"
+                      data-mermaid-src="diagrams/development-management/phase1-target.mmd"
+                     data-diagram-svg="diagrams/development-management/phase1-target.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase1-target.svg" alt="Target state diagram showing rules engine API branching" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Target state diagram showing rules engine API branching</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase1-target.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase1-target.mmd" download="development-management-phase1-target.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
                 </div>
               </div>
@@ -2224,8 +1725,8 @@
               <div class="govuk-accordion__section-header">
                 <h3 class="govuk-accordion__section-heading">
                   <span class="govuk-accordion__section-button"
-                    ><span class="phase-number">2</span> Validation &
-                    Triage</span
+                    ><span class="phase-number">2</span> Validate and
+                    register</span
                   >
                 </h3>
               </div>
@@ -2237,7 +1738,7 @@
                       class="govuk-tabs__list-item govuk-tabs__list-item--selected"
                     >
                       <a class="govuk-tabs__tab" href="#phase2-process"
-                        >Business Process</a
+                        >Business process</a
                       >
                     </li>
                     <li class="govuk-tabs__list-item">
@@ -2247,7 +1748,7 @@
                     </li>
                     <li class="govuk-tabs__list-item">
                       <a class="govuk-tabs__tab" href="#phase2-target"
-                        >Target Architecture</a
+                        >Reference patterns</a
                       >
                     </li>
                   </ul>
@@ -2255,19 +1756,25 @@
                   <!-- Phase 2: Process -->
                   <div class="govuk-tabs__panel" id="phase2-process">
                     <p class="govuk-body">
-                      <strong>The process:</strong> Ensuring the submission is
+                      <strong>The process:</strong> ensuring the submission is
                       legally complete, geographically sound, and financially
-                      settled before officer assessment begins. This involves
-                      checking architectural plans, validating ownership
-                      certificates, calculating fees, and drawing the site
-                      boundary polygons into the corporate GIS system.
+                      settled before assessment begins. The application is
+                      validated, constraints are checked, and it is registered,
+                      allocated to a case officer, and acknowledged. Technical
+                      support officers carry out validation and registration,
+                      and team leaders allocate the work.
                     </p>
                     <p class="govuk-body govuk-!-margin-bottom-2">
-                      <strong>Required LGAM Taxonomy Nodes:</strong>
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">API gateways</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
                       <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Payments</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
+                      <a href="../../../../index.html#corporate-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--corporate-areas"><span class="lgam-domain-link__layer">Corporate</span><span class="lgam-domain-link__domain">Geographical</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data governance and quality</span></a>
                       <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
@@ -2277,182 +1784,46 @@
                     class="govuk-tabs__panel govuk-tabs__panel--hidden"
                     id="phase2-anti"
                   >
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Swivel-chair integration</span
-                      >
-                      <p class="govuk-body">
-                        Validation officers forced to look at a PDF plan on one
-                        screen while manually clicking to redraw identical
-                        redline boundaries into a separate GIS database.
-                      </p>
+                    <div class="ht-pattern-grid">
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: swivel-chair integration</span
+                        >
+                        <p class="govuk-body">
+                          Validation officers re-keying details and redrawing
+                          red line boundaries into separate systems, because
+                          submission, GIS, and case management systems do not
+                          share data.
+                        </p>
+                      </div>
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: validation by correspondence</span
+                        >
+                        <p class="govuk-body">
+                          Checks only start once an application reaches the
+                          queue. Officers then email applicants for missing or
+                          incorrect information, and applications wait until
+                          they reply.
+                        </p>
+                      </div>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
                       aria-label="Baseline process flow showing manual polygon and fee entry"
-                    >
-                      <svg
-                        viewBox="0 0 800 200"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Doc Repo -->
-                        <rect
-                          x="10"
-                          y="75"
-                          width="140"
-                          height="50"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="80"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Doc Repository
-                        </text>
-                        <text
-                          x="80"
-                          y="115"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (PDF Site Plans)
-                        </text>
-
-                        <line
-                          x1="150"
-                          y1="100"
-                          x2="220"
-                          y2="100"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <!-- Officer -->
-                        <rect
-                          x="230"
-                          y="75"
-                          width="120"
-                          height="50"
-                          fill="#f3f2f1"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="290"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Officer
-                        </text>
-                        <text
-                          x="290"
-                          y="115"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          (Manual Data Entry)
-                        </text>
-
-                        <!-- Branch Up: GIS -->
-                        <path
-                          d="M 350 100 L 400 100 L 400 45 L 480 45"
-                          fill="none"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="440"
-                          y="35"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          Redraws polygons
-                        </text>
-
-                        <rect
-                          x="490"
-                          y="20"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="570"
-                          y="45"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          GIS Database
-                        </text>
-
-                        <!-- Branch Down: External Comms/Missing info -->
-                        <path
-                          d="M 350 100 L 400 100 L 400 155 L 480 155"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="440"
-                          y="145"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Emails missing info
-                        </text>
-
-                        <rect
-                          x="490"
-                          y="130"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="570"
-                          y="155"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Agent Inbox
-                        </text>
-                      </svg>
+                      data-mermaid-id="phase2-anti"
+                      data-mermaid-src="diagrams/development-management/phase2-anti.mmd"
+                     data-diagram-svg="diagrams/development-management/phase2-anti.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase2-anti.svg" alt="Baseline process flow showing manual polygon and fee entry" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Baseline process flow showing manual polygon and fee entry</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase2-anti.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase2-anti.mmd" download="development-management-phase2-anti.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
 
                   <!-- Phase 2: Target -->
@@ -2462,237 +1833,67 @@
                   >
                     <div class="feature-box">
                       <h4 class="govuk-heading-s">
-                        Best Practice: Validate at submission
+                        Best practice: reuse submitted data, and spend officer time on judgement
                       </h4>
                       <p class="govuk-body">
-                        Validation is traditionally a major bottleneck caused by
-                        the need for councils to ingest and verify unstructured
-                        data submitted by applicants.
-                      </p>
-
-                      <p class="govuk-body">
-                        To reduce the workload on the planning team and give
-                        applicants a faster, better experience, as much
-                        validation as practicable should happen at the point of
-                        submission. Capturing structured data from the applicant
-                        and giving them the opportunity to correct any errors at
-                        the point of submission removes unnecessary waiting and
-                        work from the process.
+                        Structured application data should flow straight into
+                        case management and GIS, with the site boundary recorded
+                        without redrawing. Automated checks against national and
+                        local validation requirements confirm what can be
+                        confirmed: completeness, fee, and constraints. Officers
+                        see the results and focus on what needs judgement, such
+                        as whether plans are adequate and consistent, and
+                        whether ownership certificates are correct. Registration
+                        and acknowledgement follow automatically, and team
+                        leaders allocate cases.
                       </p>
 
                       <hr
                         class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
                       />
                       <h5 class="govuk-heading-s">Real-world impact</h5>
-                      <ul class="govuk-list">
-                        <li class="govuk-!-margin-bottom-4">
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
                             >Operational efficiency</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Reduces the time spent checking and corresponding
+                            Less time spent re-keying data and corresponding
                             with applicants to get applications ready for
                             assessment.
                           </p>
                         </li>
-                        <li class="govuk-!-margin-bottom-0">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
                             >Better applicant experience</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Gives applicants greater confidence in timelines for
-                            their application and supports them to get things
-                            right first time.
+                            Applications are registered sooner, giving
+                            applicants more confidence in timelines.
                           </p>
                         </li>
                       </ul>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
-                      aria-label="Data flow diagram showing an application validated at the point of submission before it reaches case management"
-                    >
-                      <svg
-                        viewBox="0 0 800 200"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        role="img"
-                        aria-label="Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment."
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <rect
-                          x="10"
-                          y="60"
-                          width="100"
-                          height="50"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="60"
-                          y="90"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Applicant
-                        </text>
-                        <path
-                          d="M 110 85 L 145 85"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <rect
-                          x="155"
-                          y="60"
-                          width="180"
-                          height="50"
-                          fill="#fff"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="245"
-                          y="82"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Submission service
-                        </text>
-                        <text
-                          x="245"
-                          y="98"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (structured data capture)
-                        </text>
-                        <path
-                          d="M 335 85 L 385 85"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <text
-                          x="360"
-                          y="75"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#1d70b8"
-                        >
-                          Submit
-                        </text>
-                        <rect
-                          x="395"
-                          y="60"
-                          width="190"
-                          height="50"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="490"
-                          y="82"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Automated validation
-                        </text>
-                        <text
-                          x="490"
-                          y="98"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (rules, constraints, fees)
-                        </text>
-                        <path
-                          d="M 585 85 L 625 85"
-                          fill="none"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="605"
-                          y="75"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#00703c"
-                        >
-                          Valid
-                        </text>
-                        <rect
-                          x="635"
-                          y="60"
-                          width="155"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="712"
-                          y="82"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Case management
-                        </text>
-                        <text
-                          x="712"
-                          y="98"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (ready to assess)
-                        </text>
-                        <path
-                          d="M 490 110 L 490 160 L 245 160 L 245 120"
-                          fill="none"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          stroke-dasharray="4"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="368"
-                          y="180"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#00703c"
-                        >
-                          Errors returned for the applicant to correct at submission
-                        </text>
-                      </svg>
+                      aria-label="Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment."
+                      data-mermaid-id="phase2-target"
+                      data-mermaid-src="diagrams/development-management/phase2-target.mmd"
+                     data-diagram-svg="diagrams/development-management/phase2-target.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase2-target.svg" alt="Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment." class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Target architecture: the applicant submits through a submission service that captures structured data. Automated validation checks the submission straight away. Errors are returned to the applicant to correct at the point of submission, and only valid applications pass to case management, ready for assessment.</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase2-target.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase2-target.mmd" download="development-management-phase2-target.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
                 </div>
               </div>
@@ -2703,8 +1904,7 @@
               <div class="govuk-accordion__section-header">
                 <h3 class="govuk-accordion__section-heading">
                   <span class="govuk-accordion__section-button"
-                    ><span class="phase-number">3</span> Consultation &
-                    Assessment</span
+                    ><span class="phase-number">3</span> Consultation and assessment</span
                   >
                 </h3>
               </div>
@@ -2716,7 +1916,7 @@
                       class="govuk-tabs__list-item govuk-tabs__list-item--selected"
                     >
                       <a class="govuk-tabs__tab" href="#phase3-process"
-                        >Business Process</a
+                        >Business process</a
                       >
                     </li>
                     <li class="govuk-tabs__list-item">
@@ -2726,7 +1926,7 @@
                     </li>
                     <li class="govuk-tabs__list-item">
                       <a class="govuk-tabs__tab" href="#phase3-target"
-                        >Target Architecture</a
+                        >Reference patterns</a
                       >
                     </li>
                   </ul>
@@ -2735,18 +1935,18 @@
                   <div class="govuk-tabs__panel" id="phase3-process">
                     <p class="govuk-body">
                       <strong>The process:</strong> The core officer workflow.
-                      Managing the statutory public comment period, processing
-                      neighbour letters, performing spatial assessments, and
-                      exchanging information with external statutory bodies
-                      (e.g., Environment Agency, Highways).
+                      The application is published on the public register, neighbours and statutory consultees, such as the Environment Agency and the highway authority, are consulted, and comments are received. The case officer visits the site, assesses the application against policy and site constraints, negotiates amendments, and writes the officer report.
                     </p>
                     <p class="govuk-body govuk-!-margin-bottom-2">
-                      <strong>Required LGAM Taxonomy Nodes:</strong>
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
                       <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Workflow</span></a>
                       <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Partner (B2B) integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Geospatial data</span></a>
                     </div>
                   </div>
 
@@ -2755,206 +1955,49 @@
                     class="govuk-tabs__panel govuk-tabs__panel--hidden"
                     id="phase3-anti"
                   >
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Contended Databases</span
-                      >
-                      <p class="govuk-body">
-                        Pointing high-traffic public registers directly at the
-                        synchronous back-office workflow database. A
-                        controversial planning application can cause public
-                        traffic spikes that slow down or crash the internal
-                        system for officers.
-                      </p>
-                    </div>
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Manual Consultee PDFs</span
-                      >
-                      <p class="govuk-body">
-                        Generating consultation requests as PDF letters and
-                        emailing them manually to statutory bodies, rather than
-                        passing the structured application payload via an API.
-                      </p>
+                    <div class="ht-pattern-grid">
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: public register sharing the officers' system</span
+                        >
+                        <p class="govuk-body">
+                          The public register reads directly from the same system officers use to process cases. A controversial application can bring a surge of public visits during the consultation period, slowing or stopping the system officers rely on.
+
+                        </p>
+                      </div>
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: consultation by email and PDF</span
+                        >
+                        <p class="govuk-body">
+                          Consultation requests are sent to statutory consultees as PDF letters by email. Officers track response deadlines in spreadsheets, and copy consultee responses and suggested conditions back into the case by hand.
+                        </p>
+                      </div>
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: assessing from documents, not data</span
+                        >
+                        <p class="govuk-body">  
+                        Officers re-read PDFs and check constraint maps by hand to find information the council already holds as data, such as the site boundary, constraints, and proposal details.
+                        </p>
+                      </div>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
                       aria-label="Baseline process showing resource contention on a single database"
-                    >
-                      <svg
-                        viewBox="0 0 800 200"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Public branch -->
-                        <rect
-                          x="10"
-                          y="40"
-                          width="120"
-                          height="40"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="65"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          The Public
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="60"
-                          x2="210"
-                          y2="60"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <rect
-                          x="220"
-                          y="40"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="300"
-                          y="65"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Public Register
-                        </text>
-
-                        <path
-                          d="M 380 60 L 440 60 L 440 90 L 510 90"
-                          fill="none"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="455"
-                          y="80"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          High query load
-                        </text>
-
-                        <!-- Officer branch -->
-                        <rect
-                          x="10"
-                          y="140"
-                          width="120"
-                          height="40"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="165"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Officer
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="160"
-                          x2="210"
-                          y2="160"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <rect
-                          x="220"
-                          y="140"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="300"
-                          y="165"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow System
-                        </text>
-
-                        <path
-                          d="M 380 160 L 440 160 L 440 110 L 510 110"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <!-- Contended DB -->
-                        <rect
-                          x="520"
-                          y="75"
-                          width="160"
-                          height="60"
-                          fill="#fff"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="600"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Single Back-Office DB
-                        </text>
-                        <text
-                          x="600"
-                          y="120"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          (Resource Contention)
-                        </text>
-                      </svg>
+                      data-mermaid-id="phase3-anti"
+                      data-mermaid-src="diagrams/development-management/phase3-anti.mmd"
+                     data-diagram-svg="diagrams/development-management/phase3-anti.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase3-anti.svg" alt="Baseline process showing resource contention on a single database" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Baseline process showing resource contention on a single database</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase3-anti.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase3-anti.mmd" download="development-management-phase3-anti.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
 
                   <!-- Phase 3: Target -->
@@ -2964,327 +2007,61 @@
                   >
                     <div class="feature-box">
                       <h4 class="govuk-heading-s">
-                        Best Practice: Decoupled edge registers and API
-                        integrations
+                        Best Practice: separate public access, and exchange data with consultees
                       </h4>
                       <p class="govuk-body">
-                        A core architectural risk in this phase is public
-                        traffic degrading internal system performance (e.g.,
-                        during a controversial housing development
-                        consultation). Best practice dictates that the
-                        public-facing register utilises read-replicas,
-                        asynchronous edge-caching, and CDNs, fully decoupling
-                        public traffic from the synchronous database used by
-                        officers.
+                        The public register should be served from a published copy of the case data, kept separate from the system officers use. However high public demand gets, it cannot affect officers' work.
                       </p>
-                      <p class="govuk-body">
-                        For statutory consultations, manual PDF letter
-                        generation is replaced by Partner (B2B) integrations,
-                        routing data directly to external bodies via API
-                        Gateways.
+                      <p class="govuk-body">  
+                      Where statutory consultees can accept it, consultation should be sent as structured data drawn from the application, through an integration or a shared case portal. Responses and suggested conditions should come back as data attached to the case, not as documents to re-key.
+                      </p>
+                       <p class="govuk-body">  
+                      Officers should assess from the same structured data, with the site boundary, constraints, and consultee responses already attached to the case.
                       </p>
 
                       <hr
                         class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
                       />
                       <h5 class="govuk-heading-s">Real-world impact</h5>
-                      <ul class="govuk-list">
-                        <li class="govuk-!-margin-bottom-4">
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >System resilience</strong
+                            >Resilience</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Protects core council infrastructure from Denial of
-                            Service (DoS) conditions during high-profile
-                            planning disputes, ensuring back-office staff can
-                            keep working.
+                            Officers can keep working during high-profile consultations, even when public demand spikes.
                           </p>
                         </li>
-                        <li class="govuk-!-margin-bottom-0">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >Statutory compliance</strong
+                            >Traceable consultation</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Automated API routing to consultees creates a
-                            watertight, auditable log of correspondence,
-                            reducing the risk of legal challenges over missed
-                            consultation deadlines.
+                            A consistent record of what was sent to each consultee, when, and what came back makes statutory deadlines easier to track and evidence.
                           </p>
                         </li>
                       </ul>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
                       aria-label="Target state diagram showing decoupled read replicas and API Gateways"
-                    >
-                      <svg
-                        viewBox="0 0 800 240"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Public / Register Layer -->
-                        <rect
-                          x="10"
-                          y="30"
-                          width="120"
-                          height="40"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="55"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          The Public
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="50"
-                          x2="210"
-                          y2="50"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <rect
-                          x="220"
-                          y="30"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="300"
-                          y="55"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Edge Cache / Register
-                        </text>
-
-                        <path
-                          d="M 520 50 L 390 50"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          stroke-dasharray="4"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <text
-                          x="455"
-                          y="40"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#1d70b8"
-                        >
-                          Async read-replica
-                        </text>
-
-                        <!-- Back Office Primary -->
-                        <rect
-                          x="530"
-                          y="80"
-                          width="160"
-                          height="60"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="610"
-                          y="105"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Primary Database
-                        </text>
-                        <text
-                          x="610"
-                          y="125"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (Protected)
-                        </text>
-
-                        <line
-                          x1="570"
-                          y1="80"
-                          x2="570"
-                          y2="60"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          stroke-dasharray="4"
-                        />
-
-                        <!-- Officer / Workflow -->
-                        <rect
-                          x="10"
-                          y="100"
-                          width="120"
-                          height="40"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="125"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Officer
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="120"
-                          x2="210"
-                          y2="120"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <rect
-                          x="220"
-                          y="100"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="300"
-                          y="125"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow Engine
-                        </text>
-
-                        <line
-                          x1="380"
-                          y1="120"
-                          x2="520"
-                          y2="120"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-
-                        <!-- External Consultees -->
-                        <rect
-                          x="10"
-                          y="180"
-                          width="120"
-                          height="40"
-                          fill="#f3f2f1"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="205"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Statutory Bodies
-                        </text>
-
-                        <line
-                          x1="130"
-                          y1="200"
-                          x2="210"
-                          y2="200"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <line
-                          x1="210"
-                          y1="205"
-                          x2="130"
-                          y2="205"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-
-                        <rect
-                          x="220"
-                          y="180"
-                          width="160"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="300"
-                          y="205"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          API Gateway
-                        </text>
-
-                        <path
-                          d="M 380 200 L 610 200 L 610 150"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <path
-                          d="M 600 150 L 600 190 L 380 190"
-                          fill="none"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-                      </svg>
+                      data-mermaid-id="phase3-target"
+                      data-mermaid-src="diagrams/development-management/phase3-target.mmd"
+                     data-diagram-svg="diagrams/development-management/phase3-target.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase3-target.svg" alt="Target state diagram showing decoupled read replicas and API Gateways" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Target state diagram showing decoupled read replicas and API Gateways</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase3-target.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase3-target.mmd" download="development-management-phase3-target.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
                 </div>
               </div>
@@ -3295,8 +2072,8 @@
               <div class="govuk-accordion__section-header">
                 <h3 class="govuk-accordion__section-heading">
                   <span class="govuk-accordion__section-button"
-                    ><span class="phase-number">4</span> Determination &
-                    Post-Decision</span
+                    ><span class="phase-number">4</span> Determination and
+                    post-decision</span
                   >
                 </h3>
               </div>
@@ -3308,7 +2085,7 @@
                       class="govuk-tabs__list-item govuk-tabs__list-item--selected"
                     >
                       <a class="govuk-tabs__tab" href="#phase4-process"
-                        >Business Process</a
+                        >Business process</a
                       >
                     </li>
                     <li class="govuk-tabs__list-item">
@@ -3318,7 +2095,7 @@
                     </li>
                     <li class="govuk-tabs__list-item">
                       <a class="govuk-tabs__tab" href="#phase4-target"
-                        >Target Architecture</a
+                        >Reference patterns</a
                       >
                     </li>
                   </ul>
@@ -3326,17 +2103,24 @@
                   <!-- Phase 4: Process -->
                   <div class="govuk-tabs__panel" id="phase4-process">
                     <p class="govuk-body">
-                      <strong>The process:</strong> Issuing the final legal
-                      decision, recording conditions, preparing bundles for
-                      potential appeals, and publishing the final outcome data
-                      to central government repositories.
+                      <strong>The process:</strong> issuing the final legal
+                      decision, recording conditions or reasons for refusal,
+                      notifying the applicant and interested parties, publishing
+                      the outcome as data to central government, and providing
+                      case information to the Planning Inspectorate if the
+                      decision is appealed.
                     </p>
                     <p class="govuk-body govuk-!-margin-bottom-2">
-                      <strong>Required LGAM Taxonomy Nodes:</strong>
+                      <strong>Relevant LGAM taxonomy nodes:</strong>
                     </p>
                     <div class="ht-phase-nodes govuk-!-margin-bottom-4">
-                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
+                      <a href="../../../../index.html#council-interfaces" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--council-interfaces"><span class="lgam-domain-link__layer">Interfaces</span><span class="lgam-domain-link__domain">Websites</span></a>
+                      <a href="../../../../index.html#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--capabilities"><span class="lgam-domain-link__layer">Capabilities</span><span class="lgam-domain-link__domain">Email</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Data integration and pipelines (ETL/ELT)</span></a>
                       <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Event-driven and streaming integration</span></a>
+                      <a href="../../../../index.html#integration" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--integration"><span class="lgam-domain-link__layer">Integration</span><span class="lgam-domain-link__domain">Partner (B2B) integration</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Data governance and quality</span></a>
+                      <a href="../../../../index.html#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--clamp lgam-domain-link--data"><span class="lgam-domain-link__layer">Data</span><span class="lgam-domain-link__domain">Document and records management</span></a>
                     </div>
                   </div>
 
@@ -3345,191 +2129,48 @@
                     class="govuk-tabs__panel govuk-tabs__panel--hidden"
                     id="phase4-anti"
                   >
-                    <div class="pattern-group">
-                      <span class="govuk-tag lgam-tag--anti"
-                        >Anti-pattern: Manual File Bundling</span
-                      >
-                      <p class="govuk-body">
-                        When an appeal is lodged, officers manually download
-                        dozens of PDFs, compile them into a ZIP file, and email
-                        them to the Planning Inspectorate (PINS), creating
-                        massive administrative overhead.
-                      </p>
+                    <div class="ht-pattern-grid">
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: decision notices assembled by hand</span
+                        >
+                        <p class="govuk-body">
+                          Officers copy conditions, including those suggested by
+                          consultees, from reports and emails into a document
+                          template to produce the decision notice. The decision
+                          then exists only as a PDF, and conditions have to be
+                          re-keyed later for monitoring and discharge.
+                        </p>
+                      </div>
+                      <div class="pattern-group">
+                        <span class="govuk-tag lgam-tag--anti"
+                          >Anti-pattern: re-assembling the case for appeals</span
+                        >
+                        <p class="govuk-body">
+                          When an appeal is lodged, officers download and
+                          re-bundle documents the council already holds, then
+                          send them to the Planning Inspectorate separately.
+                          This takes officer time and risks gaps or errors in
+                          what the Inspectorate receives.
+                        </p>
+                      </div>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
-                      aria-label="Baseline process showing manual PDF generation and zipped email exports"
-                    >
-                      <svg
-                        viewBox="0 0 800 200"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Officer -->
-                        <rect
-                          x="10"
-                          y="75"
-                          width="120"
-                          height="50"
-                          fill="#f3f2f1"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="70"
-                          y="100"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Officer
-                        </text>
-                        <text
-                          x="70"
-                          y="115"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          (Manual Exports)
-                        </text>
-
-                        <!-- Branch Up: Workflow / Notice -->
-                        <path
-                          d="M 130 100 L 180 100 L 180 45 L 250 45"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="210"
-                          y="35"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Approves
-                        </text>
-
-                        <rect
-                          x="260"
-                          y="20"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="340"
-                          y="45"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow System
-                        </text>
-                        <text
-                          x="340"
-                          y="60"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Generates PDF Notice
-                        </text>
-
-                        <!-- Branch Down: Appeals / PINS -->
-                        <path
-                          d="M 130 100 L 180 100 L 180 155 L 250 155"
-                          fill="none"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="210"
-                          y="145"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          If Appealed
-                        </text>
-
-                        <rect
-                          x="260"
-                          y="130"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="340"
-                          y="155"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Manual ZIP Export
-                        </text>
-
-                        <line
-                          x1="420"
-                          y1="155"
-                          x2="490"
-                          y2="155"
-                          stroke="#d4351c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="455"
-                          y="145"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#d4351c"
-                        >
-                          Email
-                        </text>
-
-                        <rect
-                          x="500"
-                          y="130"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="580"
-                          y="155"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          PINS / Central Gov
-                        </text>
-                      </svg>
+                      aria-label="Anti-pattern diagram showing case officer assembling decision notices and appeal bundles by hand for the Planning Inspectorate"
+                      data-mermaid-id="phase4-anti"
+                      data-mermaid-src="diagrams/development-management/phase4-anti.mmd"
+                     data-diagram-svg="diagrams/development-management/phase4-anti.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase4-anti.svg" alt="Anti-pattern diagram showing case officer assembling decision notices and appeal bundles by hand for the Planning Inspectorate" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Anti-pattern diagram showing case officer assembling decision notices and appeal bundles by hand for the Planning Inspectorate</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase4-anti.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase4-anti.mmd" download="development-management-phase4-anti.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
 
                   <!-- Phase 4: Target -->
@@ -3539,269 +2180,74 @@
                   >
                     <div class="feature-box">
                       <h4 class="govuk-heading-s">
-                        Best Practice: Event-driven API publication
+                        Best practice: record the decision once, and reuse it
                       </h4>
                       <p class="govuk-body">
-                        To reduce administrative overhead, document assembly
-                        automation should programmatically generate the Decision
-                        Notice by pulling structured data (conditions,
-                        constraints) from the database.
+                        The decision, conditions, and reasons should be recorded
+                        as structured data in case management. The decision
+                        notice is generated from that record, not typed
+                        separately.
                       </p>
                       <p class="govuk-body">
-                        Simultaneously, target architectures utilize Event
-                        Brokers. Upon determination, a status event is fired
-                        which pushes the structured decision data automatically
-                        to <code>planning.data.gov.uk</code> and, in the event
-                        of an appeal, transfers the entire case metadata payload
-                        securely to PINS via REST API, bypassing manual ZIP
-                        creation entirely.
+                        Recording the decision should trigger what follows:
+                        notifying the applicant and interested parties, updating
+                        the public register, and publishing decision data to the
+                        <a href="https://planning.data.gov.uk/" class="govuk-link">Planning Data Platform</a>
+                        in line with data standards.
+                      </p>
+                      <p class="govuk-body">
+                        If the decision is appealed, the case record and
+                        documents should be available to the Planning
+                        Inspectorate from the council's systems, without
+                        re-bundling.
                       </p>
 
                       <hr
                         class="govuk-section-break govuk-section-break--m govuk-section-break--visible"
                       />
                       <h5 class="govuk-heading-s">Real-world impact</h5>
-                      <ul class="govuk-list">
-                        <li class="govuk-!-margin-bottom-4">
+                      <ul class="govuk-list ht-impact-grid">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >Administrative savings</strong
+                            >Less administration</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Eliminates the manual process of building appeal
-                            bundles, a historically massive drain on officer
-                            time.
+                            Officers no longer re-key conditions or re-assemble
+                            documents the council already holds.
                           </p>
                         </li>
-                        <li class="govuk-!-margin-bottom-0">
+                        <li>
                           <strong
                             class="govuk-tag govuk-tag--green govuk-!-margin-bottom-2"
                             style="max-width: unset"
-                            >Data transparency</strong
+                            >Consistent data</strong
                           >
                           <p class="govuk-body govuk-!-margin-bottom-0">
-                            Seamless, automated compliance with central
-                            government open data mandates without requiring
-                            manual CSV exports or ETL maintenance.
+                            Conditions recorded as data can be used for
+                            monitoring and discharge, and published decision
+                            data is consistent with the national standard.
                           </p>
                         </li>
                       </ul>
                     </div>
 
-                    <div
+                    <figure class="ht-diagram"><div
                       class="arch-diagram-container"
-                      aria-label="Target state diagram showing event broker routing data to external APIs"
-                    >
-                      <svg
-                        viewBox="0 0 800 240"
-                        width="100%"
-                        height="100%"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style="
-                          font-family:
-                            &quot;GDS Transport&quot;, Arial, sans-serif;
-                        "
-                      >
-                        <!-- Workflow Engine -->
-                        <rect
-                          x="10"
-                          y="95"
-                          width="160"
-                          height="50"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="90"
-                          y="120"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Workflow Engine
-                        </text>
-                        <text
-                          x="90"
-                          y="135"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          (Status: Determined)
-                        </text>
-
-                        <line
-                          x1="170"
-                          y1="120"
-                          x2="260"
-                          y2="120"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          marker-end="url(#arrow-blue)"
-                        />
-                        <text
-                          x="215"
-                          y="110"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#1d70b8"
-                        >
-                          Event Trigger
-                        </text>
-
-                        <!-- Event Broker -->
-                        <rect
-                          x="270"
-                          y="95"
-                          width="140"
-                          height="50"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="340"
-                          y="120"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Event Broker
-                        </text>
-                        <text
-                          x="340"
-                          y="135"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Pub/Sub
-                        </text>
-
-                        <!-- Branch 1: Open Data -->
-                        <path
-                          d="M 410 120 L 460 120 L 460 40 L 520 40"
-                          fill="none"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="490"
-                          y="30"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#00703c"
-                        >
-                          Auto-publish schema
-                        </text>
-
-                        <rect
-                          x="530"
-                          y="20"
-                          width="180"
-                          height="40"
-                          fill="#fff"
-                          stroke="#00703c"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="620"
-                          y="45"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          planning.data.gov.uk
-                        </text>
-
-                        <!-- Branch 2: PINS API -->
-                        <path
-                          d="M 410 120 L 520 120"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="465"
-                          y="110"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          If appealed, transfer bundle
-                        </text>
-
-                        <rect
-                          x="530"
-                          y="100"
-                          width="180"
-                          height="40"
-                          fill="#fff"
-                          stroke="#505a5f"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="620"
-                          y="125"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          PINS System via API
-                        </text>
-
-                        <!-- Branch 3: Notify -->
-                        <path
-                          d="M 410 120 L 460 120 L 460 200 L 520 200"
-                          fill="none"
-                          stroke="#0b0c0c"
-                          stroke-width="2"
-                          marker-end="url(#arrow)"
-                        />
-                        <text
-                          x="490"
-                          y="190"
-                          font-size="11"
-                          text-anchor="middle"
-                          fill="#505a5f"
-                        >
-                          Trigger comms
-                        </text>
-
-                        <rect
-                          x="530"
-                          y="180"
-                          width="180"
-                          height="40"
-                          fill="#fff"
-                          stroke="#1d70b8"
-                          stroke-width="2"
-                          rx="4"
-                        />
-                        <text
-                          x="620"
-                          y="205"
-                          font-size="14"
-                          font-weight="bold"
-                          text-anchor="middle"
-                          fill="#0b0c0c"
-                        >
-                          Notification Service
-                        </text>
-                      </svg>
+                      aria-label="Best practice diagram showing decision recorded as structured data in case management, automatically triggering the decision notice, notifications, public register, Planning Data Platform publication, and Planning Inspectorate access"
+                      data-mermaid-id="phase4-target"
+                      data-mermaid-src="diagrams/development-management/phase4-target.mmd"
+                     data-diagram-svg="diagrams/development-management/phase4-target.svg">
+                      <p class="govuk-body-s ht-mermaid-status">Loading diagram&hellip;</p>
+                      <noscript><img src="diagrams/development-management/phase4-target.svg" alt="Best practice diagram showing decision recorded as structured data in case management, automatically triggering the decision notice, notifications, public register, Planning Data Platform publication, and Planning Inspectorate access" class="ht-diagram-fallback-img" loading="lazy"><p class="govuk-body-s govuk-!-margin-top-2 govuk-!-margin-bottom-0">Diagram summary: Best practice diagram showing decision recorded as structured data in case management, automatically triggering the decision notice, notifications, public register, Planning Data Platform publication, and Planning Inspectorate access</p></noscript>
                     </div>
+                      <figcaption class="ht-diagram-toolbar">
+                        <button type="button" class="ht-diagram-zoom-btn" data-diagram-zoom hidden>Zoom diagram</button>
+                        <a class="govuk-link" href="diagrams/development-management/phase4-target.svg" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+                        <a class="govuk-link" href="diagrams/development-management/phase4-target.mmd" download="development-management-phase4-target.mmd">Download Mermaid source (.mmd)</a>
+                      </figcaption>
+                    </figure>
                   </div>
                 </div>
               </div>
@@ -3815,12 +2261,26 @@
           <h2 class="govuk-heading-l">Target data models</h2>
           <p class="govuk-body">
             When procuring or configuring systems for Development Management, the architecture
-            must align with the national data schemas maintained by MHCLG on
+            should align with the national data schemas maintained by MHCLG on the
             <a href="https://planning.data.gov.uk/" class="govuk-link"
-              >planning.data.gov.uk</a
+              >Planning Data Platform</a
             >. Treating these schemas as your target data model ensures
             automated interoperability with central government and
             neighbouring authorities.
+          </p>
+          <p class="govuk-body">
+            For policy context and current work on modernising planning
+            services, see the
+            <a
+              href="https://www.gov.uk/government/consultations/data-standard-for-planning-applications"
+              class="govuk-link"
+              >MHCLG consultation on a data standard for planning applications</a
+            >
+            and the
+            <a href="https://opendigitalplanning.org/" class="govuk-link"
+              >Open Digital Planning</a
+            >
+            programme.
           </p>
         </section>
 
@@ -3828,7 +2288,7 @@
 
         <section id="what-makes-planning-different">
           <h2 class="govuk-heading-l">
-            What makes planning technically different
+            What makes it different
           </h2>
 
           <p class="govuk-body">
@@ -3837,7 +2297,8 @@
             ways that affect how you design those integrations:
           </p>
 
-          <div class="arch-box">
+          <div class="ht-arch-grid">
+            <div class="arch-box">
             <h3 class="govuk-heading-s">
               Volume and shape of unstructured data
             </h3>
@@ -3958,6 +2419,7 @@
             </ul>
           </div>
 
+          <!-- Hidden for the moment: Market concentration and closed ecosystems
           <div class="arch-box">
             <h3 class="govuk-heading-s">
               Market concentration and closed ecosystems
@@ -3991,12 +2453,15 @@
               </li>
             </ul>
           </div>
+          -->
+          </div>
         </section>
+</div>
 
         <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
         <p class="govuk-body-s" style="color:#505a5f;">
           Help improve this page —
-          <a class="govuk-link" href="mailto:gdslocal-info@dsit.gov.uk?subject=LGAM%20feedback:%20Development%20management" data-feedback-trigger="page" data-feedback-page="Development management">suggest a change</a>
+          <a class="govuk-link" href="mailto:gdslocal-info@dsit.gov.uk?subject=LGAM%20feedback:%20Development%20Management" data-feedback-trigger="page" data-feedback-page="Development Management">suggest a change</a>
         </p>
 
       </main>
@@ -4043,6 +2508,507 @@
   <script>
     window.GOVUKFrontend.initAll();
   </script>
+
+  <dialog id="ht-diagram-dialog" class="ht-diagram-dialog" closedby="any" aria-labelledby="ht-diagram-dialog-title">
+  <div class="ht-diagram-dialog__header">
+    <h1 class="govuk-heading-m govuk-!-margin-bottom-0" id="ht-diagram-dialog-title">Architecture diagram</h1>
+    <div class="ht-diagram-dialog__controls">
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="out" aria-label="Zoom out">&minus;</button>
+      <span class="ht-diagram-dialog__zoom-level" id="ht-diagram-zoom-level" aria-live="polite">100%</span>
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="in" aria-label="Zoom in">+</button>
+      <button type="button" class="ht-diagram-dialog__btn" data-zoom="reset">Reset</button>
+      <form method="dialog" class="ht-diagram-dialog__close-form">
+        <button type="submit" class="ht-diagram-dialog__close" autofocus aria-label="Close diagram">&times;</button>
+      </form>
+    </div>
+  </div>
+  <div class="ht-diagram-dialog__viewport" id="ht-diagram-dialog-viewport" tabindex="0"></div>
+  <div class="ht-diagram-dialog__footer">
+    <div class="ht-diagram-dialog__links">
+      <a class="govuk-link" id="ht-diagram-dialog-svg" href="#" target="_blank" rel="noopener">Open SVG diagram<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+      <a class="govuk-link" id="ht-diagram-dialog-mmd" href="#" download>Download Mermaid source (.mmd)</a>
+    </div>
+    <p class="govuk-body-s govuk-!-margin-bottom-0 ht-diagram-dialog__hint">Scroll or drag to pan. Press Esc or click outside to close.</p>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var hasMermaid = typeof mermaid !== 'undefined';
+
+  if (hasMermaid) {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      look: 'classic',
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#ffffff',
+        primaryBorderColor: '#0b0c0c',
+        primaryTextColor: '#0b0c0c',
+        lineColor: '#0b0c0c',
+        secondaryColor: '#f3f2f1',
+        tertiaryColor: '#f3f2f1',
+        edgeLabelBackground: '#ffffff',
+        fontFamily: '"GDS Transport", Arial, sans-serif',
+        fontSize: '14px'
+      },
+      flowchart: {
+        htmlLabels: true,
+        curve: 'stepBefore',
+        wrappingWidth: 220,
+        padding: 14,
+        nodeSpacing: 32,
+        rankSpacing: 56,
+        useMaxWidth: true
+      }
+    });
+  }
+
+  function tintMermaidArrowheads(svgEl) {
+    if (!svgEl) return;
+    var defs = svgEl.querySelector('defs');
+    if (!defs) return;
+    var defaultStroke = 'rgb(11, 12, 12)';
+
+    svgEl.querySelectorAll('path[marker-end], path[marker-start]').forEach(function (path) {
+      var stroke = window.getComputedStyle(path).stroke;
+      if (!stroke || stroke === 'none' || stroke === defaultStroke) return;
+      var colorKey = stroke.replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+      ['marker-end', 'marker-start'].forEach(function (attr) {
+        var val = path.getAttribute(attr);
+        if (!val) return;
+        var m = val.match(/url\((?:["'])?#([^"')]+)(?:["'])?\)/);
+        if (!m) return;
+        var baseId = m[1];
+        var tintedId = baseId + '--' + colorKey;
+        if (!svgEl.getElementById(tintedId)) {
+          var origMarker = svgEl.getElementById(baseId);
+          if (!origMarker) return;
+          var clone = origMarker.cloneNode(true);
+          clone.setAttribute('id', tintedId);
+          clone.querySelectorAll('path, polygon, circle').forEach(function (shape) {
+            shape.style.fill = stroke;
+            shape.style.stroke = stroke;
+          });
+          defs.appendChild(clone);
+        }
+        path.setAttribute(attr, 'url(#' + tintedId + ')');
+      });
+    });
+  }
+
+  function formatMultilineTitle(svgEl) {
+    if (!svgEl) return;
+    var titleEl = svgEl.querySelector('.flowchartTitleText');
+    if (!titleEl) return;
+    var raw = titleEl.textContent || '';
+    if (raw.indexOf('\n') === -1) return;
+    var lines = raw.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    if (lines.length < 2) return;
+
+    var x = titleEl.getAttribute('x') || '0';
+    var y = parseFloat(titleEl.getAttribute('y') || '0');
+    var extraTop = (lines.length - 1) * 20 + 6;
+    titleEl.setAttribute('y', String(y - (extraTop - 4)));
+
+    var vb = svgEl.getAttribute('viewBox');
+    if (vb) {
+      var parts = vb.trim().split(/\s+/).map(Number);
+      if (parts.length === 4 && parts.every(function (n) { return !isNaN(n); })) {
+        parts[1] -= extraTop;
+        parts[3] += extraTop;
+        svgEl.setAttribute('viewBox', parts.join(' '));
+      }
+    }
+
+    titleEl.textContent = '';
+    lines.forEach(function (line, idx) {
+      var tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+      tspan.setAttribute('x', x);
+      tspan.setAttribute('dy', idx === 0 ? '0' : '20');
+      tspan.setAttribute('class', idx === 0 ? 'ht-svg-title-main' : 'ht-svg-title-sub');
+      tspan.textContent = line;
+      titleEl.appendChild(tspan);
+    });
+  }
+
+  function isVisible(el) {
+    return !!(el && el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+  }
+
+  function enableZoomButton(container) {
+    var figure = container.closest('.ht-diagram');
+    if (!figure) return;
+    var zoomBtn = figure.querySelector('[data-diagram-zoom]');
+    if (zoomBtn) {
+      zoomBtn.hidden = false;
+    }
+  }
+
+  function renderSvgFallback(container, reason) {
+    var svgSrc = container.dataset.diagramSvg;
+    var ariaLabel = container.getAttribute('aria-label') || 'Architecture diagram';
+
+    if (svgSrc) {
+      var img = document.createElement('img');
+      img.src = svgSrc;
+      img.alt = ariaLabel;
+      img.className = 'ht-diagram-fallback-img';
+      img.loading = 'lazy';
+      img.addEventListener('load', function () {
+        enableZoomButton(container);
+      });
+      img.addEventListener('error', function () {
+        var errP = document.createElement('p');
+        errP.className = 'govuk-body-s ht-mermaid-status ht-mermaid-status--error';
+        errP.textContent = reason || ('Unable to load diagram (' + svgSrc + ').');
+        container.replaceChildren(errP);
+      });
+      container.replaceChildren(img);
+      container.dataset.mermaidState = 'done';
+      return;
+    }
+
+    var errP = document.createElement('p');
+    errP.className = 'govuk-body-s ht-mermaid-status ht-mermaid-status--error';
+    errP.textContent = reason || 'Unable to load diagram.';
+    container.replaceChildren(errP);
+    container.dataset.mermaidState = 'error';
+  }
+
+  function renderDiagram(container) {
+    if (!container || container.dataset.mermaidState === 'pending' || container.dataset.mermaidState === 'done') {
+      return;
+    }
+    var src = container.dataset.mermaidSrc;
+    if (!src) return;
+
+    if (!hasMermaid || window.location.protocol === 'file:') {
+      renderSvgFallback(container, 'Unable to load live Mermaid diagram over file://.');
+      return;
+    }
+
+    container.dataset.mermaidState = 'pending';
+    var baseId = container.dataset.mermaidId || ('diag-' + Math.random().toString(36).slice(2, 8));
+    var renderId = 'ht-mmd-svg-' + baseId;
+    var ariaLabel = container.getAttribute('aria-label') || 'Architecture diagram';
+
+    window.fetch(src, { cache: 'no-cache' })
+      .then(function (resp) {
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status + ' loading ' + src);
+        }
+        return resp.text();
+      })
+      .then(function (source) {
+        return mermaid.render(renderId, source.trim());
+      })
+      .then(function (result) {
+        var host = document.createElement('div');
+        host.className = 'ht-mermaid-svg';
+        host.setAttribute('role', 'img');
+        host.setAttribute('aria-label', ariaLabel);
+        host.innerHTML = result.svg;
+        container.replaceChildren(host);
+        container.dataset.mermaidState = 'done';
+
+        var svgEl = host.querySelector('svg');
+        if (svgEl) {
+          svgEl.setAttribute('aria-hidden', 'true');
+          tintMermaidArrowheads(svgEl);
+          formatMultilineTitle(svgEl);
+        }
+        enableZoomButton(container);
+      })
+      .catch(function (err) {
+        console.warn('Live Mermaid render fell back to pre-rendered SVG for ' + baseId + ':', err);
+        renderSvgFallback(container, 'Unable to load diagram (' + src + ').');
+      });
+  }
+
+  function renderVisibleDiagrams() {
+    document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (container) {
+      if (isVisible(container)) {
+        renderDiagram(container);
+      }
+    });
+  }
+
+  // --- Diagram zoom modal (<dialog>) ---
+  var dialog = document.getElementById('ht-diagram-dialog');
+  var titleEl = document.getElementById('ht-diagram-dialog-title');
+  var viewportEl = document.getElementById('ht-diagram-dialog-viewport');
+  var zoomLevelEl = document.getElementById('ht-diagram-zoom-level');
+  var dialogSvgLink = document.getElementById('ht-diagram-dialog-svg');
+  var dialogMmdLink = document.getElementById('ht-diagram-dialog-mmd');
+
+  var zoomPercent = 100;
+  var baseWidthPx = 880;
+  var activeGraphic = null;
+
+  function deriveDialogTitle(figure, container) {
+    var svgTitle = container.querySelector('svg title');
+    if (svgTitle && svgTitle.textContent.trim()) {
+      return svgTitle.textContent.trim();
+    }
+    var section = figure.closest('.govuk-accordion__section');
+    var headingText = section ? (section.querySelector('.govuk-accordion__section-heading-text-focus') || section.querySelector('.govuk-accordion__section-heading-text')) : null;
+    var phaseBtn = headingText || (section ? section.querySelector('.govuk-accordion__section-button') : null);
+    var panel = figure.closest('.govuk-tabs__panel');
+    var tabLink = panel ? document.querySelector('.govuk-tabs__tab[href="#' + panel.id + '"]') : null;
+    if (phaseBtn && tabLink) {
+      var phaseTitle = phaseBtn.textContent.replace(/\s+/g, ' ').trim().replace(/,\s*(Show|Hide).*$/i, '').trim();
+      return phaseTitle + ' — ' + tabLink.textContent.trim();
+    }
+    return container.getAttribute('aria-label') || 'Architecture diagram';
+  }
+
+  function namespaceSvgIds(svgEl) {
+    var prefix = 'ht-zoom-';
+    var idMap = {};
+    svgEl.querySelectorAll('[id]').forEach(function (el) {
+      var oldId = el.getAttribute('id');
+      if (oldId && oldId.indexOf(prefix) !== 0) {
+        var newId = prefix + oldId;
+        idMap[oldId] = newId;
+        el.setAttribute('id', newId);
+      }
+    });
+    if (Object.keys(idMap).length === 0) return;
+
+    svgEl.querySelectorAll('*').forEach(function (el) {
+      Array.prototype.forEach.call(el.attributes, function (attr) {
+        if (attr.value.indexOf('url(#') !== -1) {
+          attr.value = attr.value.replace(/url\((['"]?)#([^'")]+)\1\)/g, function (full, q, refId) {
+            return idMap[refId] ? 'url(' + q + '#' + idMap[refId] + q + ')' : full;
+          });
+        } else if ((attr.name === 'href' || attr.name === 'xlink:href') && attr.value.charAt(0) === '#') {
+          var targetId = attr.value.slice(1);
+          if (idMap[targetId]) {
+            attr.value = '#' + idMap[targetId];
+          }
+        }
+      });
+    });
+
+    svgEl.querySelectorAll('style').forEach(function (styleEl) {
+      Object.keys(idMap).forEach(function (oldId) {
+        var escaped = oldId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        styleEl.textContent = styleEl.textContent.replace(new RegExp('#' + escaped + '(?![a-zA-Z0-9_-])', 'g'), '#' + idMap[oldId]);
+      });
+    });
+  }
+
+  function applyZoom() {
+    if (!activeGraphic) return;
+    var scaled = Math.round(baseWidthPx * (zoomPercent / 100));
+    activeGraphic.style.width = scaled + 'px';
+    activeGraphic.style.maxWidth = 'none';
+    activeGraphic.style.height = 'auto';
+    if (zoomLevelEl) {
+      zoomLevelEl.textContent = zoomPercent + '%';
+    }
+  }
+
+  function openDiagramDialog(figure) {
+    if (!dialog || !viewportEl || typeof dialog.showModal !== 'function') return;
+    var container = figure.querySelector('.arch-diagram-container');
+    if (!container) return;
+
+    var sourceSvg = container.querySelector('.ht-mermaid-svg svg');
+    var sourceImg = container.querySelector('.ht-diagram-fallback-img');
+    var graphic = null;
+
+    if (sourceSvg) {
+      graphic = sourceSvg.cloneNode(true);
+      namespaceSvgIds(graphic);
+      graphic.removeAttribute('aria-hidden');
+      graphic.classList.add('ht-diagram-dialog__graphic');
+    } else if (sourceImg) {
+      graphic = sourceImg.cloneNode(true);
+      graphic.className = 'ht-diagram-dialog__graphic';
+    }
+
+    if (!graphic) return;
+
+    graphic.setAttribute('draggable', 'false');
+
+    if (titleEl) {
+      titleEl.textContent = deriveDialogTitle(figure, container);
+    }
+
+    var svgLink = figure.querySelector('.ht-diagram-toolbar a[href$=".svg"]');
+    var mmdLink = figure.querySelector('.ht-diagram-toolbar a[download]');
+    if (dialogSvgLink && svgLink) {
+      dialogSvgLink.href = svgLink.getAttribute('href');
+    }
+    if (dialogMmdLink && mmdLink) {
+      dialogMmdLink.href = mmdLink.getAttribute('href');
+      dialogMmdLink.setAttribute('download', mmdLink.getAttribute('download') || '');
+    }
+
+    viewportEl.replaceChildren(graphic);
+    activeGraphic = graphic;
+
+    dialog.showModal();
+
+    var availWidth = Math.max(320, viewportEl.clientWidth - 48);
+    var intrinsicWidth = sourceSvg
+      ? (sourceSvg.viewBox && sourceSvg.viewBox.baseVal && sourceSvg.viewBox.baseVal.width) || sourceSvg.getBoundingClientRect().width
+      : (sourceImg.naturalWidth || sourceImg.getBoundingClientRect().width);
+    baseWidthPx = intrinsicWidth ? Math.min(Math.max(intrinsicWidth, 640), Math.max(availWidth, intrinsicWidth)) : availWidth;
+    if (baseWidthPx > availWidth) {
+      baseWidthPx = availWidth;
+    }
+
+    zoomPercent = 100;
+    applyZoom();
+    viewportEl.scrollTop = 0;
+    viewportEl.scrollLeft = 0;
+  }
+
+  function initDiagramDialog() {
+    if (!dialog) return;
+
+    document.addEventListener('click', function (e) {
+      var zoomTrigger = e.target.closest('[data-diagram-zoom]');
+      if (zoomTrigger) {
+        var fig = zoomTrigger.closest('.ht-diagram');
+        if (fig) openDiagramDialog(fig);
+        return;
+      }
+
+      var ctrl = e.target.closest('#ht-diagram-dialog [data-zoom]');
+      if (ctrl) {
+        var action = ctrl.getAttribute('data-zoom');
+        if (action === 'in') {
+          zoomPercent = Math.min(250, zoomPercent + 25);
+        } else if (action === 'out') {
+          zoomPercent = Math.max(50, zoomPercent - 25);
+        } else if (action === 'reset') {
+          zoomPercent = 100;
+        }
+        applyZoom();
+      }
+    });
+
+    // Drag-to-pan inside dialog viewport
+    if (viewportEl) {
+      var isPanning = false;
+      var panStartX = 0;
+      var panStartY = 0;
+      var startScrollLeft = 0;
+      var startScrollTop = 0;
+
+      viewportEl.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+      });
+
+      viewportEl.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        isPanning = true;
+        panStartX = e.clientX;
+        panStartY = e.clientY;
+        startScrollLeft = viewportEl.scrollLeft;
+        startScrollTop = viewportEl.scrollTop;
+        viewportEl.classList.add('is-panning');
+        if (viewportEl.setPointerCapture) {
+          try { viewportEl.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!isPanning) return;
+        viewportEl.scrollLeft = startScrollLeft - (e.clientX - panStartX);
+        viewportEl.scrollTop = startScrollTop - (e.clientY - panStartY);
+      });
+
+      function stopPanning(e) {
+        if (!isPanning) return;
+        isPanning = false;
+        viewportEl.classList.remove('is-panning');
+        if (e && viewportEl.releasePointerCapture) {
+          try { viewportEl.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+      }
+
+      window.addEventListener('pointerup', stopPanning);
+      window.addEventListener('pointercancel', stopPanning);
+    }
+
+    // Light-dismiss fallback for browsers without native closedby="any" (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      var outside = function (e, dlg) {
+        var r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      var pressedOutside = false;
+      dialog.addEventListener('pointerdown', function (e) {
+        pressedOutside = outside(e, dialog);
+      });
+      dialog.addEventListener('pointerup', function (e) {
+        if (pressedOutside && outside(e, dialog)) {
+          dialog.close();
+        }
+        pressedOutside = false;
+      });
+    }
+
+    dialog.addEventListener('close', function () {
+      dialog.returnValue = '';
+      activeGraphic = null;
+      if (viewportEl) {
+        viewportEl.replaceChildren();
+      }
+    });
+  }
+
+  function initMermaidDiagrams() {
+    initDiagramDialog();
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting && isVisible(entry.target)) {
+            renderDiagram(entry.target);
+          }
+        });
+      }, { threshold: 0.01 });
+
+      document.querySelectorAll('#the-journey .arch-diagram-container[data-mermaid-src]').forEach(function (box) {
+        observer.observe(box);
+      });
+    }
+
+    var journey = document.getElementById('accordion-journey');
+    if (journey) {
+      journey.addEventListener('click', function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(renderVisibleDiagrams);
+        });
+      });
+    }
+
+    window.addEventListener('hashchange', function () {
+      window.requestAnimationFrame(renderVisibleDiagrams);
+    });
+
+    renderVisibleDiagrams();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaidDiagrams);
+  } else {
+    initMermaidDiagrams();
+  }
+})();
+</script>
 
   <dialog id="lgam-feedback-dialog" class="lgam-feedback-dialog" aria-labelledby="feedback-modal-title" aria-modal="true">
     <div class="lgam-feedback-dialog__header">

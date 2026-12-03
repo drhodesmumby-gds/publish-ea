@@ -1,0 +1,48 @@
+---
+title: "Phase 5 - Adoption and publication\nReference patterns"
+config:
+  layout: dagre
+  theme: base
+  markdownAutoWrap: true
+  flowchart:
+    curve: monotoneX
+  themeVariables:
+    primaryTextColor: "#0b0c0c"
+    lineColor: "#0b0c0c"
+    edgeLabelBackground: "#ffffff"
+    clusterBkg: "#f3f2f1"
+    clusterBorder: "#f3f2f1"
+    titleColor: "#0b0c0c"
+---
+
+flowchart LR
+    subgraph policy["Adopted plan as data"]
+        plan["`**Adopted Local Plan**
+        Machine readable`"]
+        api["`**Policy API**`"]
+    end
+
+    subgraph consumers["Downstream consumers"]
+        dmform["`**Development management form**
+        Validates against new rules`"]
+        pdp["`**planning.data.gov.uk**`"]
+    end
+
+    plan -->|"Publish"| api
+    api -->|"Live read"| dmform
+    api -->|"Sync"| pdp
+
+    classDef person fill:#0b0c0c,stroke:#0b0c0c,stroke-width:2px,color:#ffffff
+    classDef external fill:#ffffff,stroke:#0b0c0c,stroke-width:3px,color:#0b0c0c
+    classDef anti fill:#d4351c,stroke:#d4351c,stroke-width:2px,color:#ffffff
+    classDef better fill:#00703c,stroke:#00703c,stroke-width:2px,color:#ffffff
+    classDef live fill:#d2e2f1,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+    classDef system fill:#ffffff,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+    class plan better
+    class api live
+    class dmform system
+    class pdp external
+
+    linkStyle 0 stroke:#00703c,stroke-width:3px
+    linkStyle 1 stroke:#00703c,stroke-width:3px
+    linkStyle 2 stroke:#1d70b8,stroke-width:2px

@@ -1,0 +1,696 @@
+/* ==========================================================================
+   LGAM - HUB-TESTING JOURNEY PAGES (.ht-page)
+   Shared layout, callout cards, multi-column grids, LGAM stack accordion,
+   taxonomy node grids, and Mermaid GDS overrides for planning journey pages.
+   ========================================================================== */
+
+@media (min-width: 1180px) {
+  .app-main-content:has(> .ht-page) {
+    max-width: 1120px;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 769px) {
+  .ht-page > *:not(style):not(script) {
+    max-width: 80%;
+    box-sizing: border-box;
+  }
+}
+
+.ht-page {
+  .govuk-accordion__section-heading-text-focus {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .phase-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    background: #1d70b8;
+    color: #ffffff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    margin-right: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Consistent sharp GOV.UK callout cards across Anti-patterns, Best practice & Technical differences */
+  .arch-box,
+  .feature-box {
+    border-radius: 0;
+    border-top: 4px solid #000080;
+    background: #f3f2f1;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .feature-box {
+    border-top-color: #1d70b8;
+  }
+
+  .arch-box--warning {
+    border-top-color: #d4351c;
+  }
+
+  .arch-box--question {
+    border-top-color: #f47738;
+  }
+
+  .arch-box--pattern {
+    border-top-color: #00703c;
+  }
+
+  #the-journey .govuk-tabs__panel[id$="-anti"] .pattern-group {
+    background: #f3f2f1;
+    border-top: 4px solid #d4351c;
+    padding: 20px;
+    margin-bottom: 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Multi-column responsive grids for Anti-patterns (2 or 3 cols), Real-world impact (2 cols), and Technical differences (2 cols) */
+  .ht-pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 16px;
+    align-items: stretch;
+    margin-bottom: 20px;
+  }
+
+  #the-journey .govuk-tabs__panel[id$="-anti"] .ht-pattern-grid .pattern-group {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    .govuk-body:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .ht-impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 0;
+
+    > li {
+      margin-bottom: 0 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .ht-arch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 20px;
+    align-items: stretch;
+
+    > .arch-box {
+      margin-bottom: 0;
+    }
+  }
+
+  .feature-box:last-child,
+  .arch-box:last-child {
+    margin-bottom: 0;
+  }
+
+  .pattern-group .lgam-tag--anti,
+  .feature-box .govuk-tag--green {
+    display: inline-block;
+    max-width: none !important;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    margin-bottom: 12px;
+    border-radius: 0;
+  }
+
+  /* Diagram container & GDS-styled Mermaid diagram overrides */
+  .ht-diagram {
+    margin: 20px 0 0;
+  }
+
+  .arch-diagram-container {
+    background: #ffffff;
+    border: 1px solid #b1b4b6;
+    border-radius: 0;
+    padding: 20px;
+    margin: 20px 0 0;
+    overflow-x: auto;
+
+    svg,
+    .ht-diagram-fallback-img {
+      display: block;
+      max-width: min(100%, 880px);
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .ht-mermaid-svg svg {
+      display: block;
+      max-width: min(100%, 880px);
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      font-family: "GDS Transport", Arial, sans-serif;
+    }
+
+    .ht-mermaid-svg .node rect {
+      rx: 3px;
+      ry: 3px;
+    }
+
+    /* Critical: never add padding to inline span.edgeLabel wrapping <p>, or CSS splits the inline box and pushes <p> below foreignObject */
+    .ht-mermaid-svg .edgeLabel,
+    .ht-mermaid-svg span.edgeLabel,
+    .ht-mermaid-svg span.edgeLabel p,
+    .ht-mermaid-svg span.nodeLabel p {
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: transparent !important;
+    }
+
+    .ht-mermaid-svg .labelBkg {
+      background-color: #ffffff !important;
+      padding: 0 !important;
+    }
+
+    .ht-mermaid-svg .flowchartTitleText {
+      font-family: "GDS Transport", Arial, sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      fill: #0b0c0c !important;
+    }
+
+    .ht-mermaid-svg .ht-svg-title-main {
+      font-size: 16px;
+      font-weight: 700;
+      fill: #0b0c0c;
+    }
+
+    .ht-mermaid-svg .ht-svg-title-sub {
+      font-size: 13px;
+      font-weight: 600;
+      fill: #505a5f;
+    }
+
+    .ht-mermaid-status {
+      margin: 0;
+      color: #505a5f;
+    }
+
+    .ht-mermaid-status--error {
+      color: #d4351c;
+      font-weight: 700;
+    }
+  }
+
+  .ht-diagram .arch-diagram-container {
+    margin-top: 0;
+  }
+
+  .ht-diagram-toolbar {
+    background: #f3f2f1;
+    border: 1px solid #b1b4b6;
+    border-top: 0;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    font-family: "GDS Transport", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .ht-diagram-zoom-btn {
+    appearance: none;
+    background: #ffffff;
+    border: 1px solid #505a5f;
+    color: #0b0c0c;
+    font-family: "GDS Transport", Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    padding: 6px 12px;
+    cursor: pointer;
+    margin-right: auto;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      background: #e5e5e5;
+      border-color: #0b0c0c;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffdd00;
+      outline-offset: 0;
+      background: #ffdd00;
+      color: #0b0c0c;
+      border-color: #0b0c0c;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+  }
+}
+
+/* Hide JS-only loading placeholders when JS is disabled so <noscript> fallbacks show cleanly */
+body:not(.govuk-frontend-supported) .ht-page .arch-diagram-container .ht-mermaid-status,
+body:not(.govuk-frontend-supported) .ht-page .ht-tenders-status {
+  display: none;
+}
+
+.ht-page .ht-tenders-status {
+  margin: 0;
+  color: #505a5f;
+}
+
+/* Unscoped (page-unique prefix) so Mermaid offscreen measurement matches final rendered metrics;
+   !important beats Mermaid's generated #id span { color: #0b0c0c } rule */
+.ht-mmd-title {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #0b0c0c !important;
+  line-height: 1.25 !important;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ht-mmd-sub,
+.ht-page #the-journey .ht-mermaid-svg .node span.ht-mmd-sub {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  color: #505a5f !important;
+  line-height: 1.25 !important;
+  display: inline-block;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.ht-mmd-sub--warn,
+.ht-page #the-journey .ht-mermaid-svg .node span.ht-mmd-sub--warn {
+  color: #d4351c !important;
+}
+
+.ht-mmd-edge {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: #505a5f !important;
+  background-color: #ffffff !important;
+  display: inline-block;
+  padding: 1px 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ht-mmd-edge--red {
+  color: #d4351c !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--blue {
+  color: #1d70b8 !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--green {
+  color: #00703c !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--muted {
+  color: #505a5f !important;
+}
+
+/* LGAM Technology Stack (#lgam-stack) contextual link table alignment */
+.ht-stack-table {
+  th:first-child,
+  td:first-child {
+    padding-left: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  td {
+    vertical-align: middle;
+  }
+
+  .lgam-domain-card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 40.0625em) {
+  .ht-stack-table {
+    display: block;
+
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    tbody tr {
+      padding: 15px 0;
+      border-bottom: 1px solid #b1b4b6;
+
+      &:first-child {
+        padding-top: 0;
+      }
+    }
+
+    td {
+      padding: 0;
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      padding-bottom: 10px;
+    }
+  }
+}
+
+/* LGAM layer colour accents on #accordion-lgam-stack sections (excludes bottom section spacing) */
+#accordion-lgam-stack .govuk-accordion__section[class*="ht-stack-section--"] {
+  .govuk-accordion__section-header,
+  .govuk-accordion__section-content {
+    border-left: 6px solid #1d70b8;
+    padding-left: 14px;
+  }
+}
+
+.govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
+  padding-bottom: 0;
+  margin-bottom: 30px;
+
+  @media (min-width: 40.0625em) {
+    margin-bottom: 50px;
+  }
+}
+
+#accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-content { border-left-color: #CC00CC !important; }
+#accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-content { border-left-color: #800080 !important; }
+#accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-content { border-left-color: #000080 !important; }
+#accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-content { border-left-color: #0000FF !important; }
+#accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-content { border-left-color: #696969 !important; }
+#accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-content { border-left-color: #008080 !important; }
+#accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-content { border-left-color: #6B6B00 !important; }
+#accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-content { border-left-color: #CC0000 !important; }
+#accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-content { border-left-color: #800000 !important; }
+
+/* Phase LGAM taxonomy nodes: container-responsive grid (3 cols -> 2 cols -> 1 col based on available width) */
+.ht-phase-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+  align-items: stretch;
+
+  .lgam-domain-link--clamp.lgam-domain-link--sm {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 44px;
+
+    .lgam-domain-link__domain {
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+    }
+  }
+}
+
+/* Preview-only version switcher banner */
+.ht-version-banner {
+  background: #f3f2f1;
+  border-left: 4px solid #1d70b8;
+  padding: 10px 15px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #0b0c0c;
+
+  .govuk-tag {
+    font-size: 12px;
+    max-width: none;
+    white-space: nowrap;
+  }
+}
+
+/* Native <dialog> diagram zoom viewer (scroll containment without mutating body/html) */
+.ht-diagram-dialog {
+  width: min(94vw, 1360px);
+  height: min(88vh, 900px);
+  max-width: none;
+  max-height: none;
+  border: 2px solid #0b0c0c;
+  padding: 0;
+  background: #ffffff;
+  color: #0b0c0c;
+  box-shadow: 0 12px 36px rgba(11, 12, 12, 0.35);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &:modal {
+    overscroll-behavior: contain;
+  }
+
+  &::backdrop {
+    background: rgba(11, 12, 12, 0.7);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+}
+
+.ht-diagram-dialog__header {
+  background: #0b0c0c;
+  color: #ffffff;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+
+  h1 {
+    color: #ffffff;
+  }
+}
+
+.ht-diagram-dialog__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ht-diagram-dialog__close-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.ht-diagram-dialog__zoom-level {
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 46px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.ht-diagram-dialog__btn,
+.ht-diagram-dialog__close {
+  appearance: none;
+  background: #2b2e30;
+  color: #ffffff;
+  border: 1px solid #6f777b;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 7px 11px;
+  cursor: pointer;
+
+  &:hover {
+    background: #505a5f;
+    border-color: #ffffff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    background: #ffdd00;
+    color: #0b0c0c;
+    border-color: #0b0c0c;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+}
+
+.ht-diagram-dialog__close {
+  font-size: 18px;
+  padding: 5px 10px;
+  margin-left: 6px;
+}
+
+.ht-diagram-dialog__viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: #ffffff;
+  cursor: grab;
+
+  &.is-panning {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: -3px;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .ht-diagram-dialog__graphic {
+    display: block;
+    margin: 0 auto;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+
+    .flowchartTitleText {
+      font-family: "GDS Transport", Arial, sans-serif !important;
+      font-size: 15px !important;
+      font-weight: 700 !important;
+      fill: #0b0c0c !important;
+    }
+
+    .ht-svg-title-main {
+      font-size: 16px;
+      font-weight: 700;
+      fill: #0b0c0c;
+    }
+
+    .ht-svg-title-sub {
+      font-size: 13px;
+      font-weight: 600;
+      fill: #505a5f;
+    }
+  }
+}
+
+.ht-diagram-dialog__footer {
+  background: #f3f2f1;
+  border-top: 1px solid #b1b4b6;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.ht-diagram-dialog__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.ht-diagram-dialog__hint {
+  color: #505a5f;
+}
+
+/* Override global .govuk-template__body [tabindex]:focus / button:focus in _index.scss */
+body.govuk-template__body #ht-diagram-dialog .ht-diagram-dialog__viewport:focus {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+body.govuk-template__body #ht-diagram-dialog .ht-diagram-dialog__viewport:focus-visible {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  outline: 3px solid #ffdd00 !important;
+  outline-offset: -3px;
+}
+
+body.govuk-template__body #ht-diagram-dialog button:focus:not(:focus-visible) {
+  background-color: #2b2e30 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+body.govuk-template__body .ht-diagram .ht-diagram-zoom-btn:focus:not(:focus-visible) {
+  background-color: #ffffff !important;
+  color: #0b0c0c !important;
+  box-shadow: none !important;
+  outline: none !important;
+}

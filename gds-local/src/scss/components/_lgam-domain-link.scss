@@ -4,9 +4,11 @@
    and .lgam-entity-link so left rails, padding, font sizes, and borders align.
    ========================================================================== */
 :root {
-  --lgam-rail-std: clamp(6.5rem, 24%, 7.5rem);
-  --lgam-rail-sm: clamp(6rem, 22%, 6.5rem);
+  --lgam-rail-std: 6.75rem;
+  --lgam-rail-sm: 6rem;
   --lgam-rail-inline: 6.5rem;
+  --lgam-body-min-std: 9rem;
+  --lgam-body-min-sm: 7.5rem;
   --lgam-font-std: 14px;
   --lgam-font-sm: 12px;
   --lgam-lh-std: 1.25;
@@ -244,12 +246,13 @@
    Design 1A: Fluid container-proportional .lgam-domain-link--clamp
    ========================================================================== */
 .lgam-domain-link--clamp {
-  display: grid !important;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
   width: clamp(14rem, 100%, 26rem) !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
   align-items: stretch !important;
+  overflow: hidden !important;
   border-width: 2px !important;
   border-style: solid !important;
   text-decoration: none !important;
@@ -257,13 +260,18 @@
   border-radius: var(--lgam-radius);
 
   &.lgam-domain-link--sm {
-    grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr) !important;
     width: clamp(12rem, 100%, 22rem) !important;
 
     .lgam-domain-link__layer {
+      flex: 1 0 var(--lgam-rail-sm) !important;
       padding: var(--lgam-pad-left-sm) !important;
       font-size: var(--lgam-font-sm) !important;
       line-height: var(--lgam-lh-sm) !important;
+    }
+
+    .lgam-domain-link__domain,
+    .lgam-domain-link__content {
+      flex: 9999 1 var(--lgam-body-min-sm) !important;
     }
 
     .lgam-domain-link__row {
@@ -292,6 +300,7 @@
   }
 
   .lgam-domain-link__layer {
+    flex: 1 0 var(--lgam-rail-std) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -307,6 +316,7 @@
   }
 
   .lgam-domain-link__content {
+    flex: 9999 1 var(--lgam-body-min-std) !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
@@ -337,9 +347,10 @@
   }
 
   .lgam-domain-link__domain {
-    display: flex !important;
+    flex: 9999 1 var(--lgam-body-min-std) !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
     align-items: center !important;
-    justify-content: space-between !important;
     gap: 6px !important;
     min-width: 0 !important;
     box-sizing: border-box !important;
@@ -347,6 +358,8 @@
     font-size: var(--lgam-font-std) !important;
     line-height: var(--lgam-lh-std) !important;
     padding: var(--lgam-pad-right-std) !important;
+    overflow-wrap: break-word;
+    word-break: normal;
 
     &::after {
       font-size: var(--lgam-font-std) !important;
@@ -507,14 +520,23 @@
   border-radius: var(--lgam-radius);
   width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
   &:not(.lgam-domain-card--contextual) {
-    display: grid;
-    grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     align-items: stretch;
+
+    > .lgam-domain-card__layer {
+      flex: 1 0 var(--lgam-rail-std);
+    }
+
+    > .lgam-domain-card__content {
+      flex: 9999 1 11rem;
+    }
   }
 }
 
@@ -527,6 +549,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  min-width: 0;
   box-sizing: border-box;
   padding: var(--lgam-pad-left-std);
   background-color: #000080;
@@ -622,6 +645,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   padding: 6px 10px;
   font-family: "GDS Transport", arial, sans-serif;
   font-size: 14px;
@@ -630,6 +654,11 @@
   color: #1d70b8;
   cursor: pointer;
   user-select: none;
+
+  span {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 
   &::-webkit-details-marker {
     display: none;

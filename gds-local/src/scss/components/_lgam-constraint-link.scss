@@ -23,12 +23,13 @@
    ========================================================================== */
 
 .lgam-constraint-link {
-  display: grid;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
+  overflow: hidden;
   border: 2px solid #383f43;
   border-radius: var(--lgam-radius);
   background: #ffffff;
@@ -58,6 +59,7 @@
 }
 
 .lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -75,6 +77,7 @@
 }
 
 .lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -120,15 +123,15 @@
 
 /* Small variant */
 .lgam-constraint-link--sm {
-  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr);
-
   .lgam-constraint-link__kind {
+    flex: 1 0 var(--lgam-rail-sm);
     padding: var(--lgam-pad-left-sm);
     font-size: var(--lgam-font-sm);
     line-height: var(--lgam-lh-sm);
   }
 
   .lgam-constraint-link__body {
+    flex: 9999 1 var(--lgam-body-min-sm);
     padding: var(--lgam-pad-right-sm);
     font-size: var(--lgam-font-sm);
     line-height: var(--lgam-lh-sm);

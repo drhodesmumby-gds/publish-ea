@@ -7204,10 +7204,25 @@
   flex-shrink: 0;
   padding: 20px 15px;
   position: sticky;
-  top: 20px;
+  top: 0;
   align-self: flex-start;
-  max-height: calc(100vh - 40px);
+  max-height: 100vh;
   overflow-y: auto;
+}
+
+.app-sidebar .govuk-back-link {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  padding-bottom: 14px;
+  margin-bottom: 16px !important;
+  border-bottom: 1px solid #b1b4b6;
+}
+
+.app-sidebar .govuk-back-link::before {
+  top: 0.45em;
+  bottom: auto;
+  margin: 0;
 }
 
 .app-main-content {
@@ -7228,12 +7243,12 @@
 
 .app-navigation__link {
   display: block;
-  padding: 5px 8px;
+  padding: 6px 8px;
   color: #1d70b8;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   font-family: "GDS Transport", arial, sans-serif;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .app-navigation__link:hover {
@@ -7252,6 +7267,12 @@
 
 .app-navigation__heading:first-child {
   margin-top: 0;
+}
+
+.app-sidebar .app-navigation + .app-navigation__heading {
+  border-top: 1px solid #b1b4b6;
+  padding-top: 16px;
+  margin-top: 16px;
 }
 
 @media (max-width: 768px) {
@@ -7662,9 +7683,11 @@
    and .lgam-entity-link so left rails, padding, font sizes, and borders align.
    ========================================================================== */
 :root {
-  --lgam-rail-std: clamp(6.5rem, 24%, 7.5rem);
-  --lgam-rail-sm: clamp(6rem, 22%, 6.5rem);
+  --lgam-rail-std: 6.75rem;
+  --lgam-rail-sm: 6rem;
   --lgam-rail-inline: 6.5rem;
+  --lgam-body-min-std: 9rem;
+  --lgam-body-min-sm: 7.5rem;
   --lgam-font-std: 14px;
   --lgam-font-sm: 12px;
   --lgam-lh-std: 1.25;
@@ -7907,12 +7930,13 @@
    Design 1A: Fluid container-proportional .lgam-domain-link--clamp
    ========================================================================== */
 .lgam-domain-link--clamp {
-  display: grid !important;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr) !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
   width: clamp(14rem, 100%, 26rem) !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
   align-items: stretch !important;
+  overflow: hidden !important;
   border-width: 2px !important;
   border-style: solid !important;
   text-decoration: none !important;
@@ -7920,13 +7944,17 @@
   border-radius: var(--lgam-radius);
 }
 .lgam-domain-link--clamp.lgam-domain-link--sm {
-  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr) !important;
   width: clamp(12rem, 100%, 22rem) !important;
 }
 .lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__layer {
+  flex: 1 0 var(--lgam-rail-sm) !important;
   padding: var(--lgam-pad-left-sm) !important;
   font-size: var(--lgam-font-sm) !important;
   line-height: var(--lgam-lh-sm) !important;
+}
+.lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__domain,
+.lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__content {
+  flex: 9999 1 var(--lgam-body-min-sm) !important;
 }
 .lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__row {
   padding: 3px 8px !important;
@@ -7948,6 +7976,7 @@
   font-size: 12px !important;
 }
 .lgam-domain-link--clamp .lgam-domain-link__layer {
+  flex: 1 0 var(--lgam-rail-std) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -7962,6 +7991,7 @@
   white-space: nowrap !important;
 }
 .lgam-domain-link--clamp .lgam-domain-link__content {
+  flex: 9999 1 var(--lgam-body-min-std) !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
@@ -7988,9 +8018,10 @@
   line-height: 1.25;
 }
 .lgam-domain-link--clamp .lgam-domain-link__domain {
-  display: flex !important;
+  flex: 9999 1 var(--lgam-body-min-std) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
   align-items: center !important;
-  justify-content: space-between !important;
   gap: 6px !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
@@ -7998,6 +8029,8 @@
   font-size: var(--lgam-font-std) !important;
   line-height: var(--lgam-lh-std) !important;
   padding: var(--lgam-pad-right-std) !important;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .lgam-domain-link--clamp .lgam-domain-link__domain::after {
   font-size: var(--lgam-font-std) !important;
@@ -8160,14 +8193,21 @@
   border-radius: var(--lgam-radius);
   width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 .lgam-domain-card:not(.lgam-domain-card--contextual) {
-  display: grid;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
+}
+.lgam-domain-card:not(.lgam-domain-card--contextual) > .lgam-domain-card__layer {
+  flex: 1 0 var(--lgam-rail-std);
+}
+.lgam-domain-card:not(.lgam-domain-card--contextual) > .lgam-domain-card__content {
+  flex: 9999 1 11rem;
 }
 
 .lgam-domain-card--contextual {
@@ -8179,6 +8219,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  min-width: 0;
   box-sizing: border-box;
   padding: var(--lgam-pad-left-std);
   background-color: #000080;
@@ -8274,6 +8315,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   padding: 6px 10px;
   font-family: "GDS Transport", arial, sans-serif;
   font-size: 14px;
@@ -8282,6 +8324,10 @@
   color: #1d70b8;
   cursor: pointer;
   user-select: none;
+}
+.lgam-domain-card__summary span {
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 .lgam-domain-card__summary::-webkit-details-marker {
   display: none;
@@ -8559,6 +8605,669 @@
 }
 
 /* ==========================================================================
+   LGAM - HUB-TESTING JOURNEY PAGES (.ht-page)
+   Shared layout, callout cards, multi-column grids, LGAM stack accordion,
+   taxonomy node grids, and Mermaid GDS overrides for planning journey pages.
+   ========================================================================== */
+@media (min-width: 1180px) {
+  .app-main-content:has(> .ht-page) {
+    max-width: 1120px;
+    min-width: 0;
+  }
+}
+@media (min-width: 769px) {
+  .ht-page > *:not(style):not(script) {
+    max-width: 80%;
+    box-sizing: border-box;
+  }
+}
+.ht-page .govuk-accordion__section-heading-text-focus {
+  display: inline-flex;
+  align-items: center;
+}
+.ht-page .phase-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+  background: #1d70b8;
+  color: #ffffff;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+  margin-right: 10px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.ht-page {
+  /* Consistent sharp GOV.UK callout cards across Anti-patterns, Best practice & Technical differences */
+}
+.ht-page .arch-box,
+.ht-page .feature-box {
+  border-radius: 0;
+  border-top: 4px solid #000080;
+  background: #f3f2f1;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.ht-page .feature-box {
+  border-top-color: #1d70b8;
+}
+.ht-page .arch-box--warning {
+  border-top-color: #d4351c;
+}
+.ht-page .arch-box--question {
+  border-top-color: #f47738;
+}
+.ht-page .arch-box--pattern {
+  border-top-color: #00703c;
+}
+.ht-page #the-journey .govuk-tabs__panel[id$=-anti] .pattern-group {
+  background: #f3f2f1;
+  border-top: 4px solid #d4351c;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.ht-page #the-journey .govuk-tabs__panel[id$=-anti] .pattern-group:last-child {
+  margin-bottom: 0;
+}
+.ht-page {
+  /* Multi-column responsive grids for Anti-patterns (2 or 3 cols), Real-world impact (2 cols), and Technical differences (2 cols) */
+}
+.ht-page .ht-pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 16px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+.ht-page #the-journey .govuk-tabs__panel[id$=-anti] .ht-pattern-grid .pattern-group {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ht-page #the-journey .govuk-tabs__panel[id$=-anti] .ht-pattern-grid .pattern-group .govuk-body:last-child {
+  margin-bottom: 0;
+}
+.ht-page .ht-impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 0;
+}
+.ht-page .ht-impact-grid > li {
+  margin-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ht-page .ht-arch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+.ht-page .ht-arch-grid > .arch-box {
+  margin-bottom: 0;
+}
+.ht-page .feature-box:last-child,
+.ht-page .arch-box:last-child {
+  margin-bottom: 0;
+}
+.ht-page .pattern-group .lgam-tag--anti,
+.ht-page .feature-box .govuk-tag--green {
+  display: inline-block;
+  max-width: none !important;
+  white-space: normal;
+  line-height: 1.3;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 4px 10px;
+  margin-bottom: 12px;
+  border-radius: 0;
+}
+.ht-page {
+  /* Diagram container & GDS-styled Mermaid diagram overrides */
+}
+.ht-page .ht-diagram {
+  margin: 20px 0 0;
+}
+.ht-page .arch-diagram-container {
+  background: #ffffff;
+  border: 1px solid #b1b4b6;
+  border-radius: 0;
+  padding: 20px;
+  margin: 20px 0 0;
+  overflow-x: auto;
+}
+.ht-page .arch-diagram-container svg,
+.ht-page .arch-diagram-container .ht-diagram-fallback-img {
+  display: block;
+  max-width: min(100%, 880px);
+  height: auto;
+  margin: 0 auto;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg svg {
+  display: block;
+  max-width: min(100%, 880px);
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  font-family: "GDS Transport", Arial, sans-serif;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .node rect {
+  rx: 3px;
+  ry: 3px;
+}
+.ht-page .arch-diagram-container {
+  /* Critical: never add padding to inline span.edgeLabel wrapping <p>, or CSS splits the inline box and pushes <p> below foreignObject */
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .edgeLabel,
+.ht-page .arch-diagram-container .ht-mermaid-svg span.edgeLabel,
+.ht-page .arch-diagram-container .ht-mermaid-svg span.edgeLabel p,
+.ht-page .arch-diagram-container .ht-mermaid-svg span.nodeLabel p {
+  margin: 0 !important;
+  padding: 0 !important;
+  background-color: transparent !important;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .labelBkg {
+  background-color: #ffffff !important;
+  padding: 0 !important;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .flowchartTitleText {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  fill: #0b0c0c !important;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .ht-svg-title-main {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #0b0c0c;
+}
+.ht-page .arch-diagram-container .ht-mermaid-svg .ht-svg-title-sub {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #505a5f;
+}
+.ht-page .arch-diagram-container .ht-mermaid-status {
+  margin: 0;
+  color: #505a5f;
+}
+.ht-page .arch-diagram-container .ht-mermaid-status--error {
+  color: #d4351c;
+  font-weight: 700;
+}
+.ht-page .ht-diagram .arch-diagram-container {
+  margin-top: 0;
+}
+.ht-page .ht-diagram-toolbar {
+  background: #f3f2f1;
+  border: 1px solid #b1b4b6;
+  border-top: 0;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ht-page .ht-diagram-zoom-btn {
+  appearance: none;
+  background: #ffffff;
+  border: 1px solid #505a5f;
+  color: #0b0c0c;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 6px 12px;
+  cursor: pointer;
+  margin-right: auto;
+}
+.ht-page .ht-diagram-zoom-btn[hidden] {
+  display: none;
+}
+.ht-page .ht-diagram-zoom-btn:hover {
+  background: #e5e5e5;
+  border-color: #0b0c0c;
+}
+.ht-page .ht-diagram-zoom-btn:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  background: #ffdd00;
+  color: #0b0c0c;
+  border-color: #0b0c0c;
+}
+.ht-page .ht-diagram-zoom-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Hide JS-only loading placeholders when JS is disabled so <noscript> fallbacks show cleanly */
+body:not(.govuk-frontend-supported) .ht-page .arch-diagram-container .ht-mermaid-status,
+body:not(.govuk-frontend-supported) .ht-page .ht-tenders-status {
+  display: none;
+}
+
+.ht-page .ht-tenders-status {
+  margin: 0;
+  color: #505a5f;
+}
+
+/* Unscoped (page-unique prefix) so Mermaid offscreen measurement matches final rendered metrics;
+   !important beats Mermaid's generated #id span { color: #0b0c0c } rule */
+.ht-mmd-title {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  color: #0b0c0c !important;
+  line-height: 1.25 !important;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ht-mmd-sub,
+.ht-page #the-journey .ht-mermaid-svg .node span.ht-mmd-sub {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  color: #505a5f !important;
+  line-height: 1.25 !important;
+  display: inline-block;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+.ht-mmd-sub--warn,
+.ht-page #the-journey .ht-mermaid-svg .node span.ht-mmd-sub--warn {
+  color: #d4351c !important;
+}
+
+.ht-mmd-edge {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: #505a5f !important;
+  background-color: #ffffff !important;
+  display: inline-block;
+  padding: 1px 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ht-mmd-edge--red {
+  color: #d4351c !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--blue {
+  color: #1d70b8 !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--green {
+  color: #00703c !important;
+  font-weight: 600 !important;
+}
+
+.ht-mmd-edge--muted {
+  color: #505a5f !important;
+}
+
+/* LGAM Technology Stack (#lgam-stack) contextual link table alignment */
+.ht-stack-table th:first-child,
+.ht-stack-table td:first-child {
+  padding-left: 0;
+}
+.ht-stack-table th:last-child,
+.ht-stack-table td:last-child {
+  padding-right: 0;
+}
+.ht-stack-table td {
+  vertical-align: middle;
+}
+.ht-stack-table .lgam-domain-card {
+  width: 100%;
+}
+
+@media (max-width: 40.0625em) {
+  .ht-stack-table {
+    display: block;
+  }
+  .ht-stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .ht-stack-table tbody,
+  .ht-stack-table tr,
+  .ht-stack-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ht-stack-table tbody tr {
+    padding: 15px 0;
+    border-bottom: 1px solid #b1b4b6;
+  }
+  .ht-stack-table tbody tr:first-child {
+    padding-top: 0;
+  }
+  .ht-stack-table td {
+    padding: 0;
+    border-bottom: 0;
+  }
+  .ht-stack-table td:first-child {
+    padding-bottom: 10px;
+  }
+}
+/* LGAM layer colour accents on #accordion-lgam-stack sections (excludes bottom section spacing) */
+#accordion-lgam-stack .govuk-accordion__section[class*=ht-stack-section--] .govuk-accordion__section-header,
+#accordion-lgam-stack .govuk-accordion__section[class*=ht-stack-section--] .govuk-accordion__section-content {
+  border-left: 6px solid #1d70b8;
+  padding-left: 14px;
+}
+
+.govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
+  padding-bottom: 0;
+  margin-bottom: 30px;
+}
+@media (min-width: 40.0625em) {
+  .govuk-frontend-supported #accordion-lgam-stack .govuk-accordion__section--expanded .govuk-accordion__section-content {
+    margin-bottom: 50px;
+  }
+}
+
+#accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--public-channels .govuk-accordion__section-content {
+  border-left-color: #CC00CC !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--council-interfaces .govuk-accordion__section-content {
+  border-left-color: #800080 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--capabilities .govuk-accordion__section-content {
+  border-left-color: #000080 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--business-areas .govuk-accordion__section-content {
+  border-left-color: #0000FF !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--corporate-areas .govuk-accordion__section-content {
+  border-left-color: #696969 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--foundational-technology .govuk-accordion__section-content {
+  border-left-color: #008080 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--integration .govuk-accordion__section-content {
+  border-left-color: #6B6B00 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--security .govuk-accordion__section-content {
+  border-left-color: #CC0000 !important;
+}
+
+#accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-header,
+#accordion-lgam-stack .ht-stack-section--data .govuk-accordion__section-content {
+  border-left-color: #800000 !important;
+}
+
+/* Phase LGAM taxonomy nodes: container-responsive grid (3 cols -> 2 cols -> 1 col based on available width) */
+.ht-phase-nodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+.ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 44px;
+}
+.ht-phase-nodes .lgam-domain-link--clamp.lgam-domain-link--sm .lgam-domain-link__domain {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/* Preview-only version switcher banner */
+.ht-version-banner {
+  background: #f3f2f1;
+  border-left: 4px solid #1d70b8;
+  padding: 10px 15px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #0b0c0c;
+}
+.ht-version-banner .govuk-tag {
+  font-size: 12px;
+  max-width: none;
+  white-space: nowrap;
+}
+
+/* Native <dialog> diagram zoom viewer (scroll containment without mutating body/html) */
+.ht-diagram-dialog {
+  width: min(94vw, 1360px);
+  height: min(88vh, 900px);
+  max-width: none;
+  max-height: none;
+  border: 2px solid #0b0c0c;
+  padding: 0;
+  background: #ffffff;
+  color: #0b0c0c;
+  box-shadow: 0 12px 36px rgba(11, 12, 12, 0.35);
+}
+.ht-diagram-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ht-diagram-dialog:modal {
+  overscroll-behavior: contain;
+}
+.ht-diagram-dialog::backdrop {
+  background: rgba(11, 12, 12, 0.7);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.ht-diagram-dialog__header {
+  background: #0b0c0c;
+  color: #ffffff;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.ht-diagram-dialog__header h1 {
+  color: #ffffff;
+}
+
+.ht-diagram-dialog__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ht-diagram-dialog__close-form {
+  margin: 0;
+  display: inline-flex;
+}
+
+.ht-diagram-dialog__zoom-level {
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 46px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.ht-diagram-dialog__btn,
+.ht-diagram-dialog__close {
+  appearance: none;
+  background: #2b2e30;
+  color: #ffffff;
+  border: 1px solid #6f777b;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 7px 11px;
+  cursor: pointer;
+}
+.ht-diagram-dialog__btn:hover,
+.ht-diagram-dialog__close:hover {
+  background: #505a5f;
+  border-color: #ffffff;
+}
+.ht-diagram-dialog__btn:focus-visible,
+.ht-diagram-dialog__close:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  background: #ffdd00;
+  color: #0b0c0c;
+  border-color: #0b0c0c;
+}
+.ht-diagram-dialog__btn:focus:not(:focus-visible),
+.ht-diagram-dialog__close:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.ht-diagram-dialog__close {
+  font-size: 18px;
+  padding: 5px 10px;
+  margin-left: 6px;
+}
+
+.ht-diagram-dialog__viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: #ffffff;
+  cursor: grab;
+}
+.ht-diagram-dialog__viewport.is-panning {
+  cursor: grabbing;
+  user-select: none;
+}
+.ht-diagram-dialog__viewport:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: -3px;
+}
+.ht-diagram-dialog__viewport:focus:not(:focus-visible) {
+  outline: none;
+}
+.ht-diagram-dialog__viewport .ht-diagram-dialog__graphic {
+  display: block;
+  margin: 0 auto;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ht-diagram-dialog__viewport .ht-diagram-dialog__graphic .flowchartTitleText {
+  font-family: "GDS Transport", Arial, sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  fill: #0b0c0c !important;
+}
+.ht-diagram-dialog__viewport .ht-diagram-dialog__graphic .ht-svg-title-main {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #0b0c0c;
+}
+.ht-diagram-dialog__viewport .ht-diagram-dialog__graphic .ht-svg-title-sub {
+  font-size: 13px;
+  font-weight: 600;
+  fill: #505a5f;
+}
+
+.ht-diagram-dialog__footer {
+  background: #f3f2f1;
+  border-top: 1px solid #b1b4b6;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: "GDS Transport", Arial, sans-serif;
+  font-size: 14px;
+}
+
+.ht-diagram-dialog__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.ht-diagram-dialog__hint {
+  color: #505a5f;
+}
+
+/* Override global .govuk-template__body [tabindex]:focus / button:focus in _index.scss */
+body.govuk-template__body #ht-diagram-dialog .ht-diagram-dialog__viewport:focus {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+body.govuk-template__body #ht-diagram-dialog .ht-diagram-dialog__viewport:focus-visible {
+  background-color: #ffffff !important;
+  box-shadow: none !important;
+  outline: 3px solid #ffdd00 !important;
+  outline-offset: -3px;
+}
+
+body.govuk-template__body #ht-diagram-dialog button:focus:not(:focus-visible) {
+  background-color: #2b2e30 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+body.govuk-template__body .ht-diagram .ht-diagram-zoom-btn:focus:not(:focus-visible) {
+  background-color: #ffffff !important;
+  color: #0b0c0c !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* ==========================================================================
    LGAM - CONSTRAINT LINK
    Unified 2-part interactive constraint/driver link (Legislation, Time limit,
    Data standard, Rule schedule, Governance). Mirrors .lgam-domain-link
@@ -8582,12 +9291,13 @@
      .lgam-constraint-link--governance / --operationalConstraint
    ========================================================================== */
 .lgam-constraint-link {
-  display: grid;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
+  overflow: hidden;
   border: 2px solid #383f43;
   border-radius: var(--lgam-radius);
   background: #ffffff;
@@ -8614,6 +9324,7 @@
 }
 
 .lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8631,6 +9342,7 @@
 }
 
 .lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -8673,15 +9385,14 @@
 }
 
 /* Small variant */
-.lgam-constraint-link--sm {
-  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr);
-}
 .lgam-constraint-link--sm .lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-sm);
   padding: var(--lgam-pad-left-sm);
   font-size: var(--lgam-font-sm);
   line-height: var(--lgam-lh-sm);
 }
 .lgam-constraint-link--sm .lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-sm);
   padding: var(--lgam-pad-right-sm);
   font-size: var(--lgam-font-sm);
   line-height: var(--lgam-lh-sm);
@@ -8785,15 +9496,17 @@
      .lgam-entity-link--actor / --external
    ========================================================================== */
 .lgam-entity-link {
-  display: grid;
-  grid-template-columns: var(--lgam-rail-std) minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
   align-items: stretch;
+  overflow: hidden;
   border: 2px solid #1d70b8;
   border-radius: var(--lgam-radius);
-  background: #ffffff;
+  background-color: #1d70b8;
   padding: 0;
   margin: 0;
   text-decoration: none;
@@ -8817,6 +9530,7 @@
 }
 
 .lgam-entity-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8827,12 +9541,12 @@
   font-weight: 700;
   line-height: var(--lgam-lh-std);
   white-space: nowrap;
-  border-right: 2px solid #1d70b8;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .lgam-entity-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -8849,7 +9563,7 @@
 }
 
 .lgam-entity-link__title {
-  flex: 1 1 7.5rem;
+  flex: 1 1 5.5rem;
   min-width: 0;
   overflow-wrap: break-word;
   color: inherit;
@@ -8884,6 +9598,7 @@
 /* Selected drawer state */
 .lgam-entity-link.is-drawer-selected {
   border-color: #0b0c0c !important;
+  background-color: #0b0c0c !important;
 }
 .lgam-entity-link.is-drawer-selected .lgam-entity-link__body {
   background: #0b0c0c !important;
@@ -8901,13 +9616,17 @@
 }
 
 /* Small full-width & inline chip variants */
-.lgam-entity-link--sm {
-  grid-template-columns: var(--lgam-rail-sm) minmax(0, 1fr);
+.lgam-entity-link--sm .lgam-entity-link__kind {
+  flex: 1 0 var(--lgam-rail-sm);
+}
+.lgam-entity-link--sm .lgam-entity-link__body {
+  flex: 9999 1 var(--lgam-body-min-sm);
 }
 
 .lgam-entity-link--inline {
   display: inline-grid;
   grid-template-columns: var(--lgam-rail-inline) auto;
+  gap: 2px;
   width: auto;
   max-width: 100%;
 }
@@ -8932,80 +9651,80 @@
   gap: 4px 6px;
 }
 
-/* Entity type colour modifiers (soft tinted left pill + matching 2px border) */
+/* Entity type colour modifiers (soft tinted left pill + matching 2px border/gap divider) */
 .lgam-entity-link--function,
 .lgam-entity-link--businessFunction {
   border-color: #00703c;
+  background-color: #00703c;
 }
 .lgam-entity-link--function .lgam-entity-link__kind,
 .lgam-entity-link--businessFunction .lgam-entity-link__kind {
   background: #cce2d8;
   color: #005a30;
-  border-right-color: #00703c;
 }
 
 .lgam-entity-link--lac,
 .lgam-entity-link--application {
   border-color: #1d70b8;
+  background-color: #1d70b8;
 }
 .lgam-entity-link--lac .lgam-entity-link__kind,
 .lgam-entity-link--application .lgam-entity-link__kind {
   background: #dbeeff;
   color: #003078;
-  border-right-color: #1d70b8;
 }
 
 .lgam-entity-link--ltc,
 .lgam-entity-link--technology {
   border-color: #4c2c92;
+  background-color: #4c2c92;
 }
 .lgam-entity-link--ltc .lgam-entity-link__kind,
 .lgam-entity-link--technology .lgam-entity-link__kind {
   background: #e8e2f8;
   color: #3d2375;
-  border-right-color: #4c2c92;
 }
 
 .lgam-entity-link--platform {
   border-color: #10403c;
+  background-color: #10403c;
 }
 .lgam-entity-link--platform .lgam-entity-link__kind {
   background: #d5ecef;
   color: #004d5e;
-  border-right-color: #10403c;
 }
 
 .lgam-entity-link--service,
 .lgam-entity-link--platformService {
   border-color: #505a5f;
+  background-color: #505a5f;
 }
 .lgam-entity-link--service .lgam-entity-link__kind,
 .lgam-entity-link--platformService .lgam-entity-link__kind {
   background: #f3f2f1;
   color: #0b0c0c;
-  border-right-color: #505a5f;
 }
 
 .lgam-entity-link--exchange,
 .lgam-entity-link--referenceData {
   border-color: #b58900;
+  background-color: #b58900;
 }
 .lgam-entity-link--exchange .lgam-entity-link__kind,
 .lgam-entity-link--referenceData .lgam-entity-link__kind {
   background: #fff7bf;
   color: #594d00;
-  border-right-color: #b58900;
 }
 
 .lgam-entity-link--actor,
 .lgam-entity-link--external {
   border-color: #f47738;
+  background-color: #f47738;
 }
 .lgam-entity-link--actor .lgam-entity-link__kind,
 .lgam-entity-link--external .lgam-entity-link__kind {
   background: #fef7e5;
   color: #6e3619;
-  border-right-color: #f47738;
 }
 
 /* ==========================================================================
@@ -9139,14 +9858,15 @@
 .app-sidebar {
   background: #f3f2f1;
   border-right: 1px solid #b1b4b6;
-  width: 180px;
-  min-width: 180px;
+  width: 211px;
+  min-width: 211px;
   flex-shrink: 0;
   padding: 20px 15px;
   position: sticky;
-  top: 20px;
+  top: 0;
   align-self: flex-start;
-  max-height: calc(100vh - 40px);
+  max-height: 100vh;
+  box-sizing: border-box;
   overflow-y: auto;
 }
 
@@ -9175,12 +9895,12 @@
 
 .app-navigation__link {
   display: block;
-  padding: 5px 8px;
+  padding: 6px 8px;
   color: #1d70b8;
   text-decoration: none;
-  font-size: 13px;
+  font-size: 14px;
   font-family: "GDS Transport", arial, sans-serif;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .app-navigation__link:hover {
