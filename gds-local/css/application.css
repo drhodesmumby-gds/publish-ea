@@ -12080,24 +12080,32 @@ body.feedback-modal-open {
     line-height: 1.2;
   }
 }
+.lgam-dir-tree {
+  font-variant-numeric: tabular-nums;
+}
 
 .lgam-dir-tree__list {
   margin: 0;
-  padding: 0 0 0 15px;
+  padding: 0;
   list-style: none;
 }
 
-.lgam-dir-tree__list--root,
-.lgam-dir-tree__list--root > li > .lgam-dir-tree__list {
-  padding-left: 0;
+.lgam-dir-tree__item--layer > .lgam-dir-tree__list,
+.lgam-dir-tree__item--site > .lgam-dir-tree__list,
+.lgam-dir-tree__item--domain > .lgam-dir-tree__list {
+  margin: 2px 0 5px 5px;
+  padding-left: 10px;
+  border-left: 1px solid #cecece;
 }
 
 .lgam-dir-tree__link {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 5px;
-  padding: 2px 5px;
+  gap: 10px;
+  padding: 5px 5px;
   color: #0b0c0c;
+  line-height: 1.25;
   text-decoration: none;
 }
 .lgam-dir-tree__link:hover .lgam-dir-tree__label {
@@ -12122,16 +12130,32 @@ body.feedback-modal-open {
 }
 
 .lgam-dir-tree__count {
+  flex: none;
+  min-width: 2ch;
   color: var(--govuk-secondary-text-colour, #484949);
   font-weight: normal;
+  text-align: right;
+}
+
+.lgam-dir-tree__item--all > .lgam-dir-tree__link {
+  padding-bottom: 10px;
+  font-weight: bold;
+}
+
+.lgam-dir-tree__item--all > .lgam-dir-tree__list {
+  border-top: 2px solid #0b0c0c;
 }
 
 .lgam-dir-tree__item--site,
-.lgam-dir-tree__item--layer {
-  margin-top: 5px;
+.lgam-dir-tree__item--layer,
+.lgam-dir-tree__item--status {
+  border-bottom: 1px solid #cecece;
 }
+
 .lgam-dir-tree__item--site > .lgam-dir-tree__link,
 .lgam-dir-tree__item--layer > .lgam-dir-tree__link {
+  padding-top: 10px;
+  padding-bottom: 10px;
   font-weight: bold;
 }
 .lgam-dir-tree__item--site > .lgam-dir-tree__link::before,
@@ -12140,7 +12164,7 @@ body.feedback-modal-open {
   flex: none;
   align-self: center;
   width: 4px;
-  height: 1em;
+  height: 1.1em;
   background: var(--lgam-dir-colour, #0b0c0c);
 }
 
@@ -12149,14 +12173,28 @@ body.feedback-modal-open {
   font-weight: normal;
 }
 
+.lgam-dir-tree__item--domain > .lgam-dir-tree__link {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .lgam-dir-tree__item--family > .lgam-dir-tree__link,
 .lgam-dir-tree__item--direct > .lgam-dir-tree__link {
+  padding-top: 3px;
+  padding-bottom: 3px;
   color: #484949;
+}
+
+.lgam-dir-tree__item--direct > .lgam-dir-tree__link .lgam-dir-tree__label {
+  font-style: italic;
 }
 
 .lgam-dir-tree .lgam-dir-tree__link[aria-current=true] {
   background: var(--govuk-link-colour, #1a65a6);
   color: #ffffff;
+}
+.lgam-dir-tree .lgam-dir-tree__link[aria-current=true]::before {
+  background: #ffffff;
 }
 .lgam-dir-tree .lgam-dir-tree__link[aria-current=true] .lgam-dir-tree__count {
   color: #ffffff;

@@ -36,6 +36,10 @@ def _collapse(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
+# The "View X detail →" link that build.py's update_index_links adds to published domains
+_DETAIL_LINK = re.compile(r"^View .+ detail\s*\u2192?$")
+
+
 @dataclass
 class Domain:
     label: str
@@ -61,6 +65,7 @@ class _HomeParser(HTMLParser):
         self.domain_label = None
         self.domain_text = None     # list of chunks while inside .govuk-details__text
         self.text_div_depth = 0
+        self.link_text = None       # chunks of an <a> inside the domain text
 
     @staticmethod
     def _classes(attrs):
@@ -98,6 +103,8 @@ class _HomeParser(HTMLParser):
         elif tag == "strong" and "lgam-badge" in classes and self.details_stack \
                 and self.details_stack[-1] == "sublayer":
             self.capture = ("sublayer", [])
+        elif tag == "a" and self.domain_text is not None:
+            self.link_text = []
         elif tag == "div":
             if self.domain_text is not None:
                 self.text_div_depth += 1
@@ -122,6 +129,11 @@ class _HomeParser(HTMLParser):
             self.defs.sublayers.setdefault(self.anchor, []).append(
                 normalise_label(_collapse("".join(self.capture[1]))))
             self.capture = None
+        elif tag == "a" and self.link_text is not None:
+            text = "".join(self.link_text)
+            if not _DETAIL_LINK.match(_collapse(text)):
+                self.domain_text.append(text)
+            self.link_text = None
         elif tag == "div" and self.domain_text is not None:
             self.text_div_depth -= 1
             if self.text_div_depth == 0:
@@ -136,6 +148,8 @@ class _HomeParser(HTMLParser):
     def handle_data(self, data):
         if self.capture:
             self.capture[1].append(data)
+        elif self.link_text is not None:
+            self.link_text.append(data)
         elif self.domain_text is not None:
             self.domain_text.append(data)
 

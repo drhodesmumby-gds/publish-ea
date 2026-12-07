@@ -52,7 +52,15 @@ def _colour_style(colour):
 
 # ---------------------------------------------------------------- tree
 
-def _tree_item(node):
+def _tree_label(node, parent):
+    """Tree label. "Pages directly in X" is shortened to "Other pages" under X,
+    with the parent named for screen readers (the panel heading keeps the full label)."""
+    if node.kind == "direct" and parent is not None:
+        return (f'Other pages<span class="govuk-visually-hidden"> in {_e(parent.label)}</span>')
+    return _e(node.label)
+
+
+def _tree_item(node, parent=None):
     count = len(node.all_pages())
     classes = ["lgam-dir-tree__item", f"lgam-dir-tree__item--{node.kind}"]
     style = ""
@@ -63,12 +71,12 @@ def _tree_item(node):
     anchor = _node_id(node.key)
     out = [f'<li class="{" ".join(classes)}"{style}>',
            f'<a class="lgam-dir-tree__link" href="#{anchor}" data-node="{anchor[5:]}">'
-           f'<span class="lgam-dir-tree__label">{_e(node.label)}</span> '
+           f'<span class="lgam-dir-tree__label">{_tree_label(node, parent)}</span> '
            f'<span class="lgam-dir-tree__count">{count}'
            f'<span class="govuk-visually-hidden"> {"page" if count == 1 else "pages"}</span></span></a>']
     if node.children:
         out.append('<ul class="lgam-dir-tree__list">')
-        out.extend(_tree_item(child) for child in node.children)
+        out.extend(_tree_item(child, node) for child in node.children)
         out.append("</ul>")
     out.append("</li>")
     return "\n".join(out)

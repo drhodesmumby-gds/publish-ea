@@ -88,6 +88,13 @@ class DirectoryRenderTests(unittest.TestCase):
             self.assertIn(f'id="node-{key}"', self.html)
             self.assertIn(f'href="#node-{key}"', self.html)
 
+    def test_direct_pages_tree_label_is_short(self):
+        tree = self.html.split('aria-label="Content tree"', 1)[1].split("</nav>", 1)[0]
+        self.assertIn('Other pages<span class="govuk-visually-hidden"> in Planning and development</span>', tree)
+        self.assertNotIn("Pages directly in", tree)
+        # the panel heading keeps the full label
+        self.assertIn("Pages directly in Planning and development", self.html)
+
     def test_branch_columns(self):
         html = self.html
         self.assertIn("<th", html)

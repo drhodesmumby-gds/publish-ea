@@ -40,27 +40,37 @@ $lgam-dir-dot: govuk-colour("orange");
 
 /* ---------------------------------------------------------------- tree */
 
+// Rhythm: layers are separated by a light rule; each nested group hangs off a
+// faint guide line so its members read as one block; families are quieter.
+
 .lgam-dir-tree {
   @include govuk-font(16);
+  font-variant-numeric: tabular-nums;
 }
 
 .lgam-dir-tree__list {
   margin: 0;
-  padding: 0 0 0 govuk-spacing(3);
+  padding: 0;
   list-style: none;
 }
 
-.lgam-dir-tree__list--root,
-.lgam-dir-tree__list--root > li > .lgam-dir-tree__list {
-  padding-left: 0;
+// Nested groups (domains under a layer, families under a domain)
+.lgam-dir-tree__item--layer > .lgam-dir-tree__list,
+.lgam-dir-tree__item--site > .lgam-dir-tree__list,
+.lgam-dir-tree__item--domain > .lgam-dir-tree__list {
+  margin: 2px 0 govuk-spacing(1) 5px;
+  padding-left: govuk-spacing(2);
+  border-left: 1px solid $lgam-dir-border;
 }
 
 .lgam-dir-tree__link {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: govuk-spacing(1);
-  padding: 2px govuk-spacing(1);
+  gap: govuk-spacing(2);
+  padding: 5px govuk-spacing(1);
   color: $lgam-dir-text;
+  line-height: 1.25;
   text-decoration: none;
 
   &:hover .lgam-dir-tree__label {
@@ -70,7 +80,6 @@ $lgam-dir-dot: govuk-colour("orange");
   &:focus {
     @include govuk-focused-text;
   }
-
 }
 
 .lgam-dir-tree__label {
@@ -78,15 +87,34 @@ $lgam-dir-dot: govuk-colour("orange");
 }
 
 .lgam-dir-tree__count {
+  flex: none;
+  min-width: 2ch;
   color: $lgam-dir-muted;
   font-weight: normal;
+  text-align: right;
+}
+
+// "All content" sits above the layers with a heavier rule beneath it
+.lgam-dir-tree__item--all > .lgam-dir-tree__link {
+  padding-bottom: govuk-spacing(2);
+  font-weight: bold;
+}
+
+.lgam-dir-tree__item--all > .lgam-dir-tree__list {
+  border-top: 2px solid $lgam-dir-text;
+}
+
+.lgam-dir-tree__item--site,
+.lgam-dir-tree__item--layer,
+.lgam-dir-tree__item--status {
+  border-bottom: 1px solid $lgam-dir-border;
 }
 
 .lgam-dir-tree__item--site,
 .lgam-dir-tree__item--layer {
-  margin-top: govuk-spacing(1);
-
   > .lgam-dir-tree__link {
+    padding-top: govuk-spacing(2);
+    padding-bottom: govuk-spacing(2);
     font-weight: bold;
 
     &::before {
@@ -94,7 +122,7 @@ $lgam-dir-dot: govuk-colour("orange");
       flex: none;
       align-self: center;
       width: 4px;
-      height: 1em;
+      height: 1.1em;
       background: var(--lgam-dir-colour, #{$lgam-dir-text});
     }
   }
@@ -105,14 +133,29 @@ $lgam-dir-dot: govuk-colour("orange");
   font-weight: normal;
 }
 
+.lgam-dir-tree__item--domain > .lgam-dir-tree__link {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .lgam-dir-tree__item--family > .lgam-dir-tree__link,
 .lgam-dir-tree__item--direct > .lgam-dir-tree__link {
+  padding-top: 3px;
+  padding-bottom: 3px;
   color: govuk-colour("black", $variant: "tint-25");
+}
+
+.lgam-dir-tree__item--direct > .lgam-dir-tree__link .lgam-dir-tree__label {
+  font-style: italic;
 }
 
 .lgam-dir-tree .lgam-dir-tree__link[aria-current="true"] {
   background: govuk-functional-colour("link");
   color: govuk-colour("white");
+
+  &::before {
+    background: govuk-colour("white");
+  }
 
   .lgam-dir-tree__count {
     color: govuk-colour("white");
