@@ -162,6 +162,11 @@ def read_partial(name):
         return f.read()
 
 
+def is_experiment_source(filename):
+    """Experiment sources build straight to experiments/ at the site root."""
+    return filename.replace(os.sep, "/").startswith("experiments/")
+
+
 def parse_page(filepath):
     """Parse a page source file into front matter dict and content blocks."""
     with open(filepath, "r", encoding="utf-8") as f:
@@ -651,6 +656,14 @@ def main():
         fm, blocks = parse_page(filepath)
         status = fm.get("status", "draft")
         target = fm.get("target", filename)
+
+        if is_experiment_source(filename):
+            out_path = os.path.join(GDS_LOCAL_DIR, filename)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(build_page(filename, fm, blocks))
+            print(f"  [experiment] {filename}")
+            continue
 
         # Preview location: drafts preview at their target path, so links written
         # against target names resolve in preview exactly as they will once
