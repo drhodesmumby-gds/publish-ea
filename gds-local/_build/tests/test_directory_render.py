@@ -133,7 +133,30 @@ class DirectoryRenderTests(unittest.TestCase):
             def next(self):
                 return 1
         row = _page_row(page, C())
-        self.assertIn('<span class="lgam-dir-variant">Variant: Technology and architecture view</span>', row)
+        self.assertIn('<span class="lgam-dir-variant"><strong class="lgam-dir-tag lgam-dir-tag--variant">'
+                      'Variant</strong> Technology and architecture view</span>', row)
+
+    def test_variant_row_attaches_to_its_base(self):
+        from directory_model import Node, PageRecord
+        from directory_render import _leaf
+
+        def rec(source, variant=""):
+            return PageRecord(source=PD + "hub-testing/" + source, title="Development Management",
+                              status="draft", description="", caption="", preview_href=source,
+                              live_href=None, features=[], last_modified=None, created=None,
+                              last_published=None, variant=variant)
+
+        class C:
+            def next(self):
+                return 1
+        leaf = Node(PD + "hub-testing", "Hub Testing", "family", "#0000FF",
+                    pages=[rec("dm.html"), rec("dm-tech.html", "Tech view")])
+        html = _leaf(leaf, C())
+        self.assertEqual(html.count("lgam-dir-row--variant"), 1)
+        self.assertIn('lgam-dir-row--variant" data-status="draft" data-source="' + PD + 'hub-testing/dm-tech.html"', html)
+        # a variant with no base page in the folder stays an ordinary row
+        lone = Node(PD + "x", "X", "family", "#0000FF", pages=[rec("only-tech.html", "Tech view")])
+        self.assertNotIn("lgam-dir-row--variant", _leaf(lone, C()))
 
     def test_missing_dates(self):
         self.assertIn("Not yet committed", self.html)

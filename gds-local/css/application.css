@@ -4280,7 +4280,7 @@
   background-color: #cfe4dc;
 }
 
-.govuk-tag--purple {
+.govuk-tag--purple, .lgam-dir-tag--variant {
   color: #2a1950;
   background-color: #ddd6ec;
 }
@@ -12372,6 +12372,7 @@ body.feedback-modal-open {
 
 .lgam-dir-variant {
   display: block;
+  margin: 2px 0;
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -12382,7 +12383,7 @@ body.feedback-modal-open {
   }
 }
 .lgam-dir-variant {
-  font-weight: 400;
+  font-weight: 700;
   font-size: 1rem;
   line-height: 1.25;
 }
@@ -12393,7 +12394,28 @@ body.feedback-modal-open {
   }
 }
 .lgam-dir-variant {
-  color: var(--govuk-secondary-text-colour, #484949);
+  color: #54319f;
+}
+
+.lgam-dir-tag--variant {
+  margin-right: 4px;
+  font-weight: normal;
+}
+
+.lgam-dir-row--variant .lgam-dir-page {
+  position: relative;
+  padding-left: 30px;
+  box-shadow: inset 3px 0 0 #aa98cf;
+}
+.lgam-dir-row--variant .lgam-dir-page::before {
+  content: "↳";
+  position: absolute;
+  left: 9px;
+  color: #54319f;
+}
+
+.lgam-dir-row--variant .govuk-table__cell {
+  background: #f6f5fa;
 }
 
 .lgam-dir-path {

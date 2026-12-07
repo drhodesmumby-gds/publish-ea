@@ -235,10 +235,37 @@ $lgam-dir-dot: govuk-colour("orange");
   color: $lgam-dir-muted;
 }
 
+// Variant label: a purple "Variant" tag then the variant name
 .lgam-dir-variant {
   display: block;
-  @include govuk-font(16);
-  color: $lgam-dir-muted;
+  margin: 2px 0;
+  @include govuk-font(16, $weight: bold);
+  color: govuk-colour("purple");
+}
+
+.lgam-dir-tag--variant {
+  @extend .govuk-tag--purple;
+  margin-right: 4px;
+  font-weight: normal;
+}
+
+// A variant row hangs off its base page (the row above): indented, with a
+// connector and a purple rule tying it to the base
+.lgam-dir-row--variant .lgam-dir-page {
+  position: relative;
+  padding-left: govuk-spacing(6);
+  box-shadow: inset 3px 0 0 govuk-colour("purple", $variant: "tint-50");
+
+  &::before {
+    content: "↳";
+    position: absolute;
+    left: 9px;
+    color: govuk-colour("purple");
+  }
+}
+
+.lgam-dir-row--variant .govuk-table__cell {
+  background: govuk-colour("purple", $variant: "tint-95");
 }
 
 .lgam-dir-path {

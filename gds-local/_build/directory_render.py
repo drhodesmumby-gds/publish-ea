@@ -180,7 +180,7 @@ class _Counter:
         return self.n
 
 
-def _page_row(page, counter, version=False):
+def _page_row(page, counter, version=False, variant_of_base=False):
     status = page.status if page.status in STATUSES else "draft"
     features = "".join(f'<span class="lgam-dir-feature">{_e(f)}</span>' for f in page.features)
     features_html = f'<div class="lgam-dir-features">{features}</div>' if features else ""
@@ -206,9 +206,13 @@ def _page_row(page, counter, version=False):
     lm = _date(page.last_modified) if page.last_modified is not None else NOT_COMMITTED
     lp = _date(page.last_published) if page.last_published is not None else NONE
     cr = _date(page.created) if page.created is not None else NOT_COMMITTED
-    row_class = "govuk-table__row lgam-dir-row--version" if version else "govuk-table__row"
-    variant_html = (f'<span class="lgam-dir-variant">Variant: {_e(page.variant)}</span>'
-                    if page.variant else "")
+    row_class = "govuk-table__row"
+    if version:
+        row_class += " lgam-dir-row--version"
+    elif variant_of_base:
+        row_class += " lgam-dir-row--variant"
+    variant_html = ('<span class="lgam-dir-variant"><strong class="lgam-dir-tag lgam-dir-tag--variant">'
+                    f'Variant</strong> {_e(page.variant)}</span>' if page.variant else "")
     return (f'<tr class="{row_class}" data-status="{_e(page.status)}" data-source="{_e(page.source)}">'
             f'<td class="govuk-table__cell lgam-dir-page">'
             f'<a class="govuk-link" href="{_e(page.preview_href)}">{_e(page.title)}</a>'
@@ -241,8 +245,9 @@ def _leaf(node, counter):
         return '<p class="govuk-body lgam-dir-muted">No pages here yet.</p>'
     head = "".join(_th(h) for h in ("Page", "Status", "Last modified", "Last published", "Created", "Description"))
     rows = []
+    bases = {p.title for p in node.pages if not p.variant}
     for page in node.pages:
-        rows.append(_page_row(page, counter))
+        rows.append(_page_row(page, counter, variant_of_base=bool(page.variant) and page.title in bases))
         rows.extend(_page_row(v, counter, version=True) for v in page.versions)
     return (_filters(node) + "\n"
             '<div class="lgam-dir-table-wrap">\n<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">\n'
