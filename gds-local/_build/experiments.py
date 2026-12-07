@@ -122,11 +122,15 @@ def load_experiments(experiments_dir):
         updated = _date(fm, "updated", label, warnings)
         open_ = fm.get("open") or "index.html"
         entry = "README.html" if open_ == "README.md" else open_
+        listed = fm.get("listed", True)
+        if not isinstance(listed, bool):
+            warnings.append(f"{label}: listed must be true or false; treating as unlisted")
+            listed = False
         contents = fm.get("contents", [])
         experiments.append(Experiment(
             name=name, title=str(title), status=status, started=started,
             updated=updated, summary=str(summary), open=open_,
-            listed=fm.get("listed", True) is not False,
+            listed=listed,
             contents=contents if isinstance(contents, list) else [str(contents)],
             entry_href=f"../experiments/{name}/{entry}",
             readme_href=f"../experiments/{name}/README.html"))

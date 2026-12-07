@@ -105,6 +105,21 @@ class ExperimentsTests(unittest.TestCase):
         self.assertEqual([e.title for e in exps], ["alpha", "Beta", "Mid", "zeta"])
         self.assertEqual(warns, [])
 
+    def test_listed_malformed_fails_safe(self):
+        for bad in ("no", "FALSE", "yes"):
+            with self.subTest(bad=bad):
+                self.make("odd", readme(listed=bad))
+                exps, warns = load_experiments(self.root)
+                self.assertFalse(exps[0].listed)
+                self.assertEqual(warns, ["experiments/odd: listed must be true or false; treating as unlisted"])
+
+    def test_listed_false_and_contents(self):
+        self.make("q", readme(listed="false", contents="[a, b]"))
+        exps, warns = load_experiments(self.root)
+        self.assertFalse(exps[0].listed)
+        self.assertEqual(exps[0].contents, ["a", "b"])
+        self.assertEqual(warns, [])
+
     def test_missing_dir(self):
         self.assertEqual(load_experiments(os.path.join(self._tmp.name, "absent")), ([], []))
 
