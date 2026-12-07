@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LGAM Tag Prototypes</title>
+<link rel="stylesheet" href="../../css/application.css">
+<style>
+body { font-family: "GDS Transport", Arial, sans-serif; padding: 40px; max-width: 600px; background: #f8f8f8; }
+h2 { font-size: 18px; margin-top: 40px; border-bottom: 1px solid #b1b4b6; padding-bottom: 8px; }
+h3 { font-size: 14px; color: #505a5f; margin: 20px 0 8px; }
+.sample { background: #fff; border-left: 4px solid #1d70b8; padding: 15px; margin-bottom: 20px; }
+.sample h4 { font-size: 22px; margin: 0 0 4px; }
+.sample .reusable-tag { display: inline-block; background: #e6f3ec; border: 1px solid #00703c; color: #005a30; font-size: 14px; padding: 2px 8px; font-weight: 700; }
+.sample .domain-tag { display: inline-block; background: #fef7e5; border: 1px solid #f47738; color: #6e3619; font-size: 14px; padding: 2px 8px; font-weight: 700; }
+.diagram-node-sim { width: 250px; background: #fff; border: 1px solid #b1b4b6; padding: 15px; box-sizing: border-box; }
+.diagram-node-sim h4 { font-size: 18px; margin: 8px 0 10px; }
+
+/* ── A variants: pill pair ── */
+
+.lgam-a1 { display: inline-flex; align-items: center; margin-top: 8px; }
+.lgam-a1 .layer { font-size: 13px; font-weight: 700; color: #fff; padding: 2px 8px; text-decoration: none; }
+.lgam-a1 .domain { font-size: 13px; font-weight: 400; color: #0b0c0c; padding: 2px 8px; border: 1px solid; text-decoration: none; }
+.lgam-a1 .domain:hover { text-decoration: underline; }
+
+/* A1: solid layer + outlined domain */
+.lgam-a1-cap .layer { background: #000080; }
+.lgam-a1-cap .domain { border-color: #000080; color: #000080; }
+.lgam-a1-data .layer { background: #800000; }
+.lgam-a1-data .domain { border-color: #800000; color: #800000; }
+.lgam-a1-ba .layer { background: #0000FF; }
+.lgam-a1-ba .domain { border-color: #0000FF; color: #0000FF; }
+
+/* A2: both solid, domain slightly lighter */
+.lgam-a2 { display: inline-flex; align-items: center; margin-top: 8px; }
+.lgam-a2 a { font-size: 13px; font-weight: 700; color: #fff; padding: 2px 8px; text-decoration: none; }
+.lgam-a2 a:hover { text-decoration: underline; }
+.lgam-a2-cap .layer { background: #000080; }
+.lgam-a2-cap .domain { background: #3333a0; }
+.lgam-a2-data .layer { background: #800000; }
+.lgam-a2-data .domain { background: #a03333; }
+
+/* A3: compact — layer as small label, domain as link */
+.lgam-a3 { display: inline-flex; align-items: baseline; gap: 4px; margin-top: 8px; }
+.lgam-a3 .layer { font-size: 11px; font-weight: 700; color: #fff; padding: 1px 6px; letter-spacing: 0.03em; text-transform: uppercase; }
+.lgam-a3 .domain { font-size: 14px; }
+.lgam-a3-cap .layer { background: #000080; }
+.lgam-a3-data .layer { background: #800000; }
+.lgam-a3-ba .layer { background: #0000FF; }
+
+/* ── B variants: left-border accent ── */
+
+/* B1: coloured left border, domain primary, layer secondary */
+.lgam-b1 { border-left: 4px solid; padding: 4px 0 4px 10px; margin-top: 8px; }
+.lgam-b1 .domain { font-size: 14px; font-weight: 700; display: block; }
+.lgam-b1 .layer { font-size: 12px; color: #505a5f; display: block; }
+.lgam-b1-cap { border-left-color: #000080; }
+.lgam-b1-data { border-left-color: #800000; }
+.lgam-b1-ba { border-left-color: #0000FF; }
+
+/* B2: coloured left border, single line */
+.lgam-b2 { border-left: 4px solid; padding: 3px 0 3px 10px; margin-top: 8px; display: flex; align-items: baseline; gap: 6px; }
+.lgam-b2 .layer { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: #505a5f; }
+.lgam-b2 .domain { font-size: 14px; }
+.lgam-b2-cap { border-left-color: #000080; }
+.lgam-b2-data { border-left-color: #800000; }
+
+/* B3: colour block + text, compact single line */
+.lgam-b3 { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 4px 0; }
+.lgam-b3 .swatch { width: 4px; height: 20px; display: inline-block; flex-shrink: 0; }
+.lgam-b3 .layer { font-size: 11px; color: #505a5f; }
+.lgam-b3 .domain { font-size: 14px; }
+.lgam-b3-cap .swatch { background: #000080; }
+.lgam-b3-data .swatch { background: #800000; }
+</style>
+</head>
+<body>
+
+<h1 style="font-size: 24px;">LGAM Tag Prototypes</h1>
+<p style="font-size: 14px; color: #505a5f;">Comparing approaches for showing LGAM layer + domain on component detail panels. Each shown in context with a component heading and classification tag.</p>
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<h2>Option B1: Component Extension (Production Compiled Styles)</h2>
+<p style="font-size: 14px; color: #505a5f; margin-bottom: 24px;">
+  Live showcase of the Option B1 component extension using the production classes compiled in <code>application.css</code>.
+  Demonstrates full and small (<code>.lgam-domain-link--sm</code>) variants, with and without specific capabilities, across Capabilities and Data layers, including context within simulated 250px diagram nodes using standard <code>govuk-tag</code> classifications.
+</p>
+
+<!-- 1. Full variant with capability -->
+<h3>1. Full variant &mdash; with capability (two-line layout)</h3>
+<p style="font-size: 13px; color: #505a5f;">Uses <code>.lgam-domain-link</code> with <code>.lgam-domain-link__content</code>, <code>.lgam-domain-link__row--domain</code>, and <code>.lgam-domain-link__row--component</code>.</p>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Payments</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Card payment processing</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Spatial Services</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#data-information" class="lgam-domain-link lgam-domain-link--data">
+      <span class="lgam-domain-link__layer">Data</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Geospatial data</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Address lookup</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+</div>
+
+<!-- 2. Full variant without capability -->
+<h3>2. Full variant &mdash; without capability (single-line layout)</h3>
+<p style="font-size: 13px; color: #505a5f;">Uses <code>.lgam-domain-link</code> with <code>.lgam-domain-link__layer</code> and single-line <code>.lgam-domain-link__domain</code>.</p>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__domain">Payments</span>
+    </a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Spatial Services</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#data-information" class="lgam-domain-link lgam-domain-link--data">
+      <span class="lgam-domain-link__layer">Data</span>
+      <span class="lgam-domain-link__domain">Geospatial data</span>
+    </a>
+  </div>
+</div>
+
+<!-- 3. Small variant with capability -->
+<h3>3. Small variant (<code>.lgam-domain-link--sm</code>) &mdash; with capability</h3>
+<p style="font-size: 13px; color: #505a5f;">Compact variant used in diagram panels with <code>.lgam-domain-link--sm</code>.</p>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Payments</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Card payment processing</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Spatial Services</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--data">
+      <span class="lgam-domain-link__layer">Data</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Geospatial data</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Address lookup</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+</div>
+
+<!-- 4. Small variant without capability -->
+<h3>4. Small variant (<code>.lgam-domain-link--sm</code>) &mdash; without capability</h3>
+<p style="font-size: 13px; color: #505a5f;">Compact single-line variant used when only layer and domain are specified.</p>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__domain">Payments</span>
+    </a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Spatial Services</h4>
+  <span class="govuk-tag govuk-tag--green" style="margin-bottom: 8px;">Reusable capability</span>
+  <div>
+    <a href="#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--data">
+      <span class="lgam-domain-link__layer">Data</span>
+      <span class="lgam-domain-link__domain">Geospatial data</span>
+    </a>
+  </div>
+</div>
+
+<!-- 5. Context in simulated diagram nodes with govuk-tag -->
+<h3>5. Context in simulated 250px diagram nodes</h3>
+<p style="font-size: 13px; color: #505a5f;">Rendered side-by-side in simulated 250px diagram nodes comparing with and without capability across layers and GOV.UK tag archetypes.</p>
+
+<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+  <div class="diagram-node-sim" style="border-top: 4px solid #00703c;">
+    <span class="govuk-tag govuk-tag--green">Reusable capability</span>
+    <h4>Payment Processing</h4>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Payments</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Card payment processing</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+
+  <div class="diagram-node-sim" style="border-top: 4px solid #00703c;">
+    <span class="govuk-tag govuk-tag--green">Reusable capability</span>
+    <h4>Spatial Services</h4>
+    <a href="#data-information" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--data">
+      <span class="lgam-domain-link__layer">Data</span>
+      <span class="lgam-domain-link__content">
+        <span class="lgam-domain-link__row lgam-domain-link__row--domain">
+          <span class="lgam-domain-link__domain-name">Geospatial data</span>
+          <span class="lgam-domain-link__chevron" aria-hidden="true">&#8250;</span>
+        </span>
+        <span class="lgam-domain-link__row lgam-domain-link__row--component">
+          <span class="lgam-domain-link__component-name">Address lookup</span>
+          <span class="lgam-domain-link__arrow" aria-hidden="true">&#8594;</span>
+        </span>
+      </span>
+    </a>
+  </div>
+
+  <div class="diagram-node-sim" style="border-top: 4px solid #00703c;">
+    <span class="govuk-tag govuk-tag--green">Reusable capability</span>
+    <h4>Workflow Engine</h4>
+    <a href="#capabilities" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--capabilities">
+      <span class="lgam-domain-link__layer">Capabilities</span>
+      <span class="lgam-domain-link__domain">Workflow</span>
+    </a>
+  </div>
+
+  <div class="diagram-node-sim" style="border-top: 4px solid #f47738;">
+    <span class="govuk-tag govuk-tag--yellow">Domain capability</span>
+    <h4>Policy Assessment</h4>
+    <a href="#business-areas" class="lgam-domain-link lgam-domain-link--sm lgam-domain-link--business-areas">
+      <span class="lgam-domain-link__layer">Business</span>
+      <span class="lgam-domain-link__domain">Planning and development</span>
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>New concept: layer label + domain link in bordered container</h2>
+
+<style>
+.lgam-link {
+  display: inline-flex;
+  align-items: stretch;
+  border: 2px solid;
+  margin-top: 8px;
+  text-decoration: none;
+  line-height: 1;
+}
+.lgam-link:hover .lgam-link__domain { text-decoration: underline; }
+.lgam-link__layer {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+}
+.lgam-link__domain {
+  font-size: 14px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #0b0c0c;
+}
+.lgam-link__domain::after {
+  content: '\2192';
+  font-size: 14px;
+  color: #505a5f;
+}
+
+/* Layer colours */
+.lgam-link--capabilities { border-color: #000080; }
+.lgam-link--capabilities .lgam-link__layer { background: #000080; }
+.lgam-link--data { border-color: #800000; }
+.lgam-link--data .lgam-link__layer { background: #800000; }
+.lgam-link--business { border-color: #0000FF; }
+.lgam-link--business .lgam-link__layer { background: #0000FF; }
+.lgam-link--integration { border-color: #6B6B00; }
+.lgam-link--integration .lgam-link__layer { background: #6B6B00; }
+.lgam-link--foundational { border-color: #008080; }
+.lgam-link--foundational .lgam-link__layer { background: #008080; }
+.lgam-link--security { border-color: #CC0000; }
+.lgam-link--security .lgam-link__layer { background: #CC0000; }
+
+/* Smaller variant */
+.lgam-link--sm .lgam-link__layer { font-size: 12px; padding: 4px 8px; }
+.lgam-link--sm .lgam-link__domain { font-size: 12px; padding: 4px 8px; }
+.lgam-link--sm .lgam-link__domain::after { font-size: 12px; }
+</style>
+
+<h3>Standalone — full size</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div><a href="#" class="lgam-link lgam-link--data"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Geospatial data</span></a></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div><a href="#" class="lgam-link lgam-link--capabilities"><span class="lgam-link__layer">Capabilities</span><span class="lgam-link__domain">Payments</span></a></div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div><a href="#" class="lgam-link lgam-link--business"><span class="lgam-link__layer">Business Areas</span><span class="lgam-link__domain">Planning and development</span></a></div>
+</div>
+<div class="sample">
+  <h4>Workflow Engine</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div><a href="#" class="lgam-link lgam-link--capabilities"><span class="lgam-link__layer">Capabilities</span><span class="lgam-link__domain">Workflow</span></a></div>
+</div>
+
+<h3>Inline with reusability tag — full size</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--data" style="margin-top:0;"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Geospatial data</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--capabilities" style="margin-top:0;"><span class="lgam-link__layer">Capabilities</span><span class="lgam-link__domain">Payments</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="domain-tag">Domain-specific</span>
+    <a href="#" class="lgam-link lgam-link--business" style="margin-top:0;"><span class="lgam-link__layer">Business Areas</span><span class="lgam-link__domain">Planning and development</span></a>
+  </div>
+</div>
+
+<h3>Inline with reusability tag — small variant</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--data lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Geospatial data</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--capabilities lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Capabilities</span><span class="lgam-link__domain">Payments</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="domain-tag">Domain-specific</span>
+    <a href="#" class="lgam-link lgam-link--business lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Business Areas</span><span class="lgam-link__domain">Planning and development</span></a>
+  </div>
+</div>
+
+<h3>Abbreviated layer names — small variant inline</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--data lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Geospatial data</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Reporting and Statistics</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--data lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Business intelligence and analytics</span></a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Spatial Data Updates</h4>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <a href="#" class="lgam-link lgam-link--data lgam-link--sm" style="margin-top:0;"><span class="lgam-link__layer">Data</span><span class="lgam-link__domain">Geospatial data</span></a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>Previous shortlist (for reference)</h2>
+
+<h3>B1c inline: grey background, beside reusability tag</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div class="lgam-b1 lgam-b1-data" style="background:#f3f2f1;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Geospatial data</a><span class="layer" style="font-size:11px;">Data and Information</span></div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div class="lgam-b1 lgam-b1-cap" style="background:#f3f2f1;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Payments</a><span class="layer" style="font-size:11px;">Capabilities</span></div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="domain-tag">Domain-specific</span>
+    <div class="lgam-b1 lgam-b1-ba" style="background:#f3f2f1;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Planning and development</a><span class="layer" style="font-size:11px;">Business Areas</span></div>
+  </div>
+</div>
+
+<h3>B1e inline: thin borders, beside reusability tag</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div class="lgam-b1 lgam-b1-data" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Geospatial data</a><span class="layer" style="font-size:11px;">Data and Information</span></div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div class="lgam-b1 lgam-b1-cap" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Payments</a><span class="layer" style="font-size:11px;">Capabilities</span></div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="domain-tag">Domain-specific</span>
+    <div class="lgam-b1 lgam-b1-ba" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:4px 10px;margin-top:0;"><a href="#" class="domain govuk-link" style="font-size:13px;">Planning and development</a><span class="layer" style="font-size:11px;">Business Areas</span></div>
+  </div>
+</div>
+
+<h3>B1h: Layer colour as background — standalone</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div style="border-left:4px solid #800000;background:rgba(128,0,0,0.06);padding:6px 10px;margin-top:8px;">
+    <a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;display:block;">Geospatial data</a>
+    <span style="font-size:12px;color:#505a5f;display:block;">Data and Information</span>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div style="border-left:4px solid #000080;background:rgba(0,0,128,0.06);padding:6px 10px;margin-top:8px;">
+    <a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;display:block;">Payments</a>
+    <span style="font-size:12px;color:#505a5f;display:block;">Capabilities</span>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div style="border-left:4px solid #0000FF;background:rgba(0,0,255,0.06);padding:6px 10px;margin-top:8px;">
+    <a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;display:block;">Planning and development</a>
+    <span style="font-size:12px;color:#505a5f;display:block;">Business Areas</span>
+  </div>
+</div>
+
+<h3>B1h inline: Layer colour as background — beside reusability tag</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div style="border-left:4px solid #800000;background:rgba(128,0,0,0.06);padding:4px 10px;">
+      <a href="#" class="domain govuk-link" style="font-size:13px;font-weight:700;display:block;">Geospatial data</a>
+      <span style="font-size:11px;color:#505a5f;display:block;">Data and Information</span>
+    </div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="reusable-tag">Reusable</span>
+    <div style="border-left:4px solid #000080;background:rgba(0,0,128,0.06);padding:4px 10px;">
+      <a href="#" class="domain govuk-link" style="font-size:13px;font-weight:700;display:block;">Payments</a>
+      <span style="font-size:11px;color:#505a5f;display:block;">Capabilities</span>
+    </div>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <div style="display:flex;align-items:start;gap:8px;flex-wrap:wrap;">
+    <span class="domain-tag">Domain-specific</span>
+    <div style="border-left:4px solid #0000FF;background:rgba(0,0,255,0.06);padding:4px 10px;">
+      <a href="#" class="domain govuk-link" style="font-size:13px;font-weight:700;display:block;">Planning and development</a>
+      <span style="font-size:11px;color:#505a5f;display:block;">Business Areas</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>Original B1 variants (for reference)</h2>
+
+<h3>B1a: Domain primary (top), layer secondary — no background</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data"><a href="#" class="domain govuk-link">Geospatial data</a><span class="layer">Data and Information</span></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap"><a href="#" class="domain govuk-link">Payments</a><span class="layer">Capabilities</span></div>
+</div>
+
+<h3>B1b: Layer primary (top), domain secondary — no background</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data"><span class="layer" style="font-size:12px;color:#505a5f;">Data and Information</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Geospatial data</a></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap"><span class="layer" style="font-size:12px;color:#505a5f;">Capabilities</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Payments</a></div>
+</div>
+
+<h3>B1c: Domain primary, layer secondary — light grey background</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data" style="background:#f3f2f1;padding:6px 10px;"><a href="#" class="domain govuk-link">Geospatial data</a><span class="layer">Data and Information</span></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap" style="background:#f3f2f1;padding:6px 10px;"><a href="#" class="domain govuk-link">Payments</a><span class="layer">Capabilities</span></div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-b1 lgam-b1-ba" style="background:#f3f2f1;padding:6px 10px;"><a href="#" class="domain govuk-link">Planning and development</a><span class="layer">Business Areas</span></div>
+</div>
+
+<h3>B1d: Layer primary, domain secondary — light grey background</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data" style="background:#f3f2f1;padding:6px 10px;"><span class="layer" style="font-size:12px;color:#505a5f;">Data and Information</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Geospatial data</a></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap" style="background:#f3f2f1;padding:6px 10px;"><span class="layer" style="font-size:12px;color:#505a5f;">Capabilities</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Payments</a></div>
+</div>
+
+<h3>B1e: Domain primary, layer secondary — thin monochrome borders (top/right/bottom)</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:6px 10px;"><a href="#" class="domain govuk-link">Geospatial data</a><span class="layer">Data and Information</span></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:6px 10px;"><a href="#" class="domain govuk-link">Payments</a><span class="layer">Capabilities</span></div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-b1 lgam-b1-ba" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:6px 10px;"><a href="#" class="domain govuk-link">Planning and development</a><span class="layer">Business Areas</span></div>
+</div>
+
+<h3>B1f: Layer primary, domain secondary — thin monochrome borders</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:6px 10px;"><span class="layer" style="font-size:12px;color:#505a5f;">Data and Information</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Geospatial data</a></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap" style="border-top:1px solid #b1b4b6;border-right:1px solid #b1b4b6;border-bottom:1px solid #b1b4b6;padding:6px 10px;"><span class="layer" style="font-size:12px;color:#505a5f;">Capabilities</span><a href="#" class="domain govuk-link" style="font-size:14px;font-weight:700;">Payments</a></div>
+</div>
+
+<h3>B1g: Domain primary, layer secondary — grey background + thin borders</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data" style="background:#f3f2f1;border-top:1px solid #d4d4d4;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;padding:6px 10px;"><a href="#" class="domain govuk-link">Geospatial data</a><span class="layer">Data and Information</span></div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap" style="background:#f3f2f1;border-top:1px solid #d4d4d4;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;padding:6px 10px;"><a href="#" class="domain govuk-link">Payments</a><span class="layer">Capabilities</span></div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-b1 lgam-b1-ba" style="background:#f3f2f1;border-top:1px solid #d4d4d4;border-right:1px solid #d4d4d4;border-bottom:1px solid #d4d4d4;padding:6px 10px;"><a href="#" class="domain govuk-link">Planning and development</a><span class="layer">Business Areas</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>A variants: Pill pair (for reference)</h2>
+
+<h3>A1: Solid layer + outlined domain</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a1 lgam-a1-data">
+    <a href="#" class="layer">Data and Information</a>
+    <a href="#" class="domain">Geospatial data</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a1 lgam-a1-cap">
+    <a href="#" class="layer">Capabilities</a>
+    <a href="#" class="domain">Payments</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-a1 lgam-a1-ba">
+    <a href="#" class="layer">Business Areas</a>
+    <a href="#" class="domain">Planning and development</a>
+  </div>
+</div>
+
+<h3>A2: Both solid, domain lighter shade</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a2 lgam-a2-data">
+    <a href="#" class="layer">Data and Information</a>
+    <a href="#" class="domain">Geospatial data</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a2 lgam-a2-cap">
+    <a href="#" class="layer">Capabilities</a>
+    <a href="#" class="domain">Payments</a>
+  </div>
+</div>
+
+<h3>A3: Small layer label + domain link</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a3 lgam-a3-data">
+    <span class="layer">Data and Information</span>
+    <a href="#" class="domain govuk-link">Geospatial data</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-a3 lgam-a3-cap">
+    <span class="layer">Capabilities</span>
+    <a href="#" class="domain govuk-link">Payments</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-a3 lgam-a3-ba">
+    <span class="layer">Business Areas</span>
+    <a href="#" class="domain govuk-link">Planning and development</a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2>B variants: Left-border accent</h2>
+
+<h3>B1: Coloured border, domain primary, layer secondary below</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-data">
+    <a href="#" class="domain govuk-link">Geospatial data</a>
+    <span class="layer">Data and Information</span>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b1 lgam-b1-cap">
+    <a href="#" class="domain govuk-link">Payments</a>
+    <span class="layer">Capabilities</span>
+  </div>
+</div>
+<div class="sample">
+  <h4>Policy Assessment</h4>
+  <span class="domain-tag">Domain-specific</span>
+  <div class="lgam-b1 lgam-b1-ba">
+    <a href="#" class="domain govuk-link">Planning and development</a>
+    <span class="layer">Business Areas</span>
+  </div>
+</div>
+
+<h3>B2: Coloured border, single line, layer as caption</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b2 lgam-b2-data">
+    <span class="layer">Data and Information</span>
+    <a href="#" class="domain govuk-link">Geospatial data</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b2 lgam-b2-cap">
+    <span class="layer">Capabilities</span>
+    <a href="#" class="domain govuk-link">Payments</a>
+  </div>
+</div>
+
+<h3>B3: Colour swatch + inline text</h3>
+<div class="sample">
+  <h4>Constraint Lookup</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b3 lgam-b3-data">
+    <span class="swatch"></span>
+    <span class="layer">Data and Information</span>
+    <a href="#" class="domain govuk-link">Geospatial data</a>
+  </div>
+</div>
+<div class="sample">
+  <h4>Payment Processing</h4>
+  <span class="reusable-tag">Reusable</span>
+  <div class="lgam-b3 lgam-b3-cap">
+    <span class="swatch"></span>
+    <span class="layer">Capabilities</span>
+    <a href="#" class="domain govuk-link">Payments</a>
+  </div>
+</div>
+
+</body>
+</html>

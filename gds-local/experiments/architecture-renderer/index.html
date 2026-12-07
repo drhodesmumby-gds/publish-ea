@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+
+<head>
+  <meta charset="utf-8">
+  <title>Architecture Model (Native Tiered Pipeline) - LGAM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d70b8">
+  <link rel="stylesheet" href="../../css/application.css">
+
+  <style>
+    .dm-diagram-wrapper {
+      position: relative;
+      border: 2px solid #b1b4b6;
+      background: #fff;
+      overflow: hidden;
+      min-height: 580px;
+      height: 72vh;
+    }
+    .dm-diagram-wrapper #diagram-target {
+      width: 100%;
+      height: 100%;
+    }
+    .dm-diagram-wrapper svg {
+      cursor: grab;
+    }
+    .dm-diagram-wrapper svg:active {
+      cursor: grabbing;
+    }
+    .dm-view-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dm-view-btn {
+      background: #f3f2f1;
+      border: 1px solid #b1b4b6;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-family: "GDS Transport", Arial, sans-serif;
+      font-size: 14px;
+      color: #0b0c0c;
+    }
+    .dm-view-btn:hover { background: #e8e8e8; }
+    .dm-view-btn--active {
+      background: #1d70b8;
+      color: #fff;
+      border-color: #1d70b8;
+    }
+    .dm-explorer__detail .dm-panel > h4 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+
+<body class="govuk-template__body">
+  <header class="govuk-header" data-module="govuk-header">
+    <div class="govuk-header__container govuk-width-container">
+      <div class="govuk-header__logo">
+        <span class="govuk-header__logotype-text">Local Government Architecture Model</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="govuk-width-container govuk-!-margin-top-4">
+    <div class="govuk-phase-banner">
+      <p class="govuk-phase-banner__content">
+        <strong class="govuk-tag govuk-phase-banner__content__tag">Architecture Model</strong>
+        <span class="govuk-phase-banner__text">Native 3-Tier Functional Container &amp; Macro Pipeline Renderer.</span>
+      </p>
+    </div>
+
+    <main class="govuk-main-wrapper" id="main-content" role="main">
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Development Management &mdash; Architecture Pipeline</h1>
+      <p class="govuk-body">
+        This view arranges the functional containers into a true 3-column macro pipeline:
+        <strong>Intake</strong> (Portal) &rarr; <strong>Processing</strong> (Case Management &amp; Consultations) &rarr; <strong>Outcomes</strong> (Records &amp; Enforcement).
+        Inside each container, capabilities and process flows sit strictly in their designated architectural tiers with clean vertical and horizontal connectors.
+      </p>
+
+      <div class="dm-view-toggle govuk-!-margin-bottom-3">
+        <label style="font-weight: bold; font-size: 14px; margin-right: 6px;">View Mode:</label>
+        <button type="button" class="dm-view-btn dm-view-btn--active" data-view="container">Container View</button>
+        <button type="button" class="dm-view-btn" data-view="process">Process View</button>
+      </div>
+
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          <div class="dm-diagram-wrapper">
+            <div id="diagram-target"></div>
+          </div>
+          <p class="govuk-body-s govuk-!-margin-top-1" style="color:#505a5f;">
+            Tip: Click any component to inspect its detail in the panel. Drag to pan, scroll to zoom.
+          </p>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <div id="detail-target" class="dm-explorer__detail" style="border:1px solid #b1b4b6; padding:15px; background:#fff; min-height:580px; max-height:72vh; overflow-y:auto;">
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="dm-data-2026-10-22.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+  <script src="diagram-renderer-2026-10-22.js"></script>
+  <script src="architecture-renderer.js"></script>
+
+  <script>
+    var data = window.DM_DATA;
+    if (data) {
+      // 1. Generate panels
+      var dummy = new DiagramRenderer({ container: document.createElement('div'), data: data });
+      document.getElementById('detail-target').innerHTML = dummy.generatePanels(data);
+
+      window.showDetail = function(nodeId) {
+        document.querySelectorAll('.dm-panel').forEach(function(el) { el.hidden = true; });
+        var placeholder = document.getElementById('dm-panel-placeholder');
+        if (placeholder) placeholder.hidden = true;
+
+        var panel = document.getElementById('dm-panel-' + nodeId);
+        if (!panel) {
+          var match = nodeId.match(/^[A-Z]+_(.+)$/);
+          if (match) panel = document.getElementById('dm-panel-' + match[1]);
+        }
+
+        if (panel) {
+          panel.hidden = false;
+        } else {
+          var fallback = document.getElementById('dm-panel-fallback');
+          if (fallback) {
+            fallback.hidden = false;
+            var nameEl = fallback.querySelector('.dm-fallback-name');
+            if (nameEl) nameEl.textContent = nodeId.replace(/^[A-Z]+_/, '').replace(/_/g, ' ');
+          }
+        }
+      };
+
+      // 2. Initialize Architecture Renderer
+      var archRenderer = new ArchitectureRenderer({
+        container: document.getElementById('diagram-target'),
+        data: data,
+        viewMode: 'container',
+        onNodeClick: function(nodeId) {
+          window.showDetail(nodeId);
+        }
+      });
+      archRenderer.init();
+
+      // 3. View Mode Toggle
+      document.querySelectorAll('.dm-view-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.dm-view-btn').forEach(function(b) { b.classList.remove('dm-view-btn--active'); });
+          btn.classList.add('dm-view-btn--active');
+          archRenderer.viewMode = btn.getAttribute('data-view');
+          archRenderer.render();
+        });
+      });
+    }
+  </script>
+</body>
+</html>

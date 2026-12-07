@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+
+<head>
+  <meta charset="utf-8">
+  <title>Development Management (Graphviz Preview) - LGAM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d70b8">
+  <link rel="stylesheet" href="../../css/application.css">
+
+  <style>
+    .dm-diagram-wrapper {
+      position: relative;
+      border: 2px solid #b1b4b6;
+      background: #fff;
+      overflow: hidden;
+      min-height: 520px;
+      height: 65vh;
+    }
+    .dm-diagram-wrapper #dm-container-diagram {
+      width: 100%;
+      height: 100%;
+    }
+    .dm-diagram-wrapper svg {
+      cursor: grab;
+    }
+    .dm-diagram-wrapper svg:active {
+      cursor: grabbing;
+    }
+    .dm-view-toggle {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dm-view-btn {
+      background: #f3f2f1;
+      border: 1px solid #b1b4b6;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-family: "GDS Transport", Arial, sans-serif;
+      font-size: 14px;
+      color: #0b0c0c;
+    }
+    .dm-view-btn:hover { background: #e8e8e8; }
+    .dm-view-btn--active {
+      background: #1d70b8;
+      color: #fff;
+      border-color: #1d70b8;
+    }
+    .dm-explorer__detail .dm-panel > h4 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+    /* Controls bar */
+    .gv-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #f8f8f8;
+      padding: 10px 14px;
+      border: 1px solid #b1b4b6;
+      margin-bottom: 10px;
+    }
+    .gv-controls-bar label {
+      font-size: 13px;
+      font-family: "GDS Transport", Arial, sans-serif;
+      font-weight: bold;
+    }
+    .gv-controls-bar select, .gv-controls-bar input {
+      font-size: 13px;
+      padding: 3px 6px;
+    }
+  </style>
+</head>
+
+<body class="govuk-template__body">
+  <header class="govuk-header" data-module="govuk-header">
+    <div class="govuk-header__container govuk-width-container">
+      <div class="govuk-header__logo">
+        <span class="govuk-header__logotype-text">Local Government Architecture Model</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="govuk-width-container govuk-!-margin-top-4">
+    <div class="govuk-phase-banner">
+      <p class="govuk-phase-banner__content">
+        <strong class="govuk-tag govuk-phase-banner__content__tag">Prototype</strong>
+        <span class="govuk-phase-banner__text">Graphviz WebAssembly Rendering Exploration (Constraint-free uses edges).</span>
+      </p>
+    </div>
+
+    <main class="govuk-main-wrapper" id="main-content" role="main">
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Development Management &mdash; Graphviz Model</h1>
+      <p class="govuk-body">
+        This preview renders the model directly with Graphviz (compiled to WebAssembly).
+        Notice that within each container, the <strong>Domain capabilities</strong> are stacked as a landscape row at top,
+        <strong>Process steps</strong> run horizontally left-to-right across the middle, and <strong>Reusable capabilities</strong> sit at the bottom.
+        Because <code>uses</code> edges have <code>constraint=false</code>, they route vertically without pushing the target nodes to the far right.
+      </p>
+
+      <!-- Dev controls -->
+      <div class="gv-controls-bar">
+        <div class="dm-view-toggle">
+          <label>View Mode:</label>
+          <button type="button" class="dm-view-btn dm-view-btn--active" data-view="container">Container</button>
+          <button type="button" class="dm-view-btn" data-view="process">Process</button>
+        </div>
+
+        <div>
+          <label for="gv-splines">Splines:</label>
+          <select id="gv-splines">
+            <option value="polyline" selected>polyline (clean bends)</option>
+            <option value="spline">spline (curved)</option>
+            <option value="ortho">ortho (strictly orthogonal)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="gv-nodesep">Node Sep:</label>
+          <input type="number" id="gv-nodesep" value="0.35" step="0.05" min="0.1" max="1.5" style="width:55px;">
+        </div>
+
+        <div>
+          <label for="gv-ranksep">Rank Sep:</label>
+          <input type="number" id="gv-ranksep" value="0.7" step="0.1" min="0.2" max="2.0" style="width:55px;">
+        </div>
+
+        <button type="button" id="gv-apply-btn" class="govuk-button govuk-!-margin-bottom-0" style="padding:4px 14px; font-size:13px;">Apply</button>
+        <span id="gv-status" style="font-size:12px; color:#505a5f;"></span>
+      </div>
+
+      <!-- Explorer layout: Diagram + Detail Panel -->
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          <div class="dm-diagram-wrapper">
+            <div id="dm-container-diagram"></div>
+          </div>
+          <p class="govuk-body-s govuk-!-margin-top-1" style="color:#505a5f;">
+            Tip: Click any component to inspect its details on the right. Drag to pan, scroll to zoom.
+          </p>
+        </div>
+
+        <div class="govuk-grid-column-one-third">
+          <div id="dm-detail-target" class="dm-explorer__detail" style="border:1px solid #b1b4b6; padding:15px; background:#fff; min-height:520px; max-height:65vh; overflow-y:auto;">
+          </div>
+        </div>
+      </div>
+
+      <!-- DOT Syntax View -->
+      <details class="govuk-details govuk-!-margin-top-4" data-module="govuk-details">
+        <summary class="govuk-details__summary">
+          <span class="govuk-details__summary-text">View Generated Graphviz DOT Source</span>
+        </summary>
+        <div class="govuk-details__text">
+          <pre id="gv-dot-output" style="background:#f3f2f1; padding:12px; font-size:11px; max-height:350px; overflow:auto;"></pre>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="dm-data-2026-10-13.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+  <script src="diagram-renderer-2026-10-13.js"></script>
+  <script src="graphviz-renderer.js"></script>
+
+  <!-- Graphviz Wasm libraries (viz.js) -->
+  <!-- The @hpcc-js/wasm-graphviz@1.8.2 script tag was removed: that version does not exist (404) and later releases are ESM-only, so the page always rendered with viz.js. -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/viz.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/viz.js/2.1.2/full.render.js"></script>
+
+  <script>
+    var data = window.DM_DATA;
+    if (data) {
+      // 1. Generate Detail Panels reusing existing panel generator
+      var dummyRenderer = new DiagramRenderer({
+        container: document.createElement('div'),
+        data: data
+      });
+      document.getElementById('dm-detail-target').innerHTML = dummyRenderer.generatePanels(data);
+
+      window.showDetail = function(nodeId) {
+        document.querySelectorAll('.dm-panel').forEach(function(el) { el.hidden = true; });
+        var placeholder = document.getElementById('dm-panel-placeholder');
+        if (placeholder) placeholder.hidden = true;
+
+        var panel = document.getElementById('dm-panel-' + nodeId);
+        if (!panel) {
+          var match = nodeId.match(/^[A-Z]+_(.+)$/);
+          if (match) panel = document.getElementById('dm-panel-' + match[1]);
+        }
+
+        if (panel) {
+          panel.hidden = false;
+        } else {
+          var fallback = document.getElementById('dm-panel-fallback');
+          if (fallback) {
+            fallback.hidden = false;
+            var nameEl = fallback.querySelector('.dm-fallback-name');
+            if (nameEl) nameEl.textContent = nodeId.replace(/^[A-Z]+_/, '').replace(/_/g, ' ');
+          }
+        }
+      };
+
+      // 2. Initialize Graphviz Renderer
+      var gvRenderer = new GraphvizRenderer({
+        container: document.getElementById('dm-container-diagram'),
+        data: data,
+        viewMode: 'container',
+        onNodeClick: function(nodeId) {
+          window.showDetail(nodeId);
+        },
+        options: {
+          splines: document.getElementById('gv-splines').value,
+          nodesep: parseFloat(document.getElementById('gv-nodesep').value),
+          ranksep: parseFloat(document.getElementById('gv-ranksep').value)
+        }
+      });
+
+      function refreshDiagram() {
+        document.getElementById('gv-status').textContent = 'Rendering Graphviz...';
+        gvRenderer.options.splines = document.getElementById('gv-splines').value;
+        gvRenderer.options.nodesep = parseFloat(document.getElementById('gv-nodesep').value);
+        gvRenderer.options.ranksep = parseFloat(document.getElementById('gv-ranksep').value);
+        gvRenderer.render();
+        document.getElementById('gv-dot-output').textContent = gvRenderer.generateDot(data, gvRenderer.viewMode, gvRenderer.options);
+        setTimeout(function() {
+          document.getElementById('gv-status').textContent = 'Rendered (' + gvRenderer.options.splines + ')';
+        }, 400);
+      }
+
+      gvRenderer.init();
+      document.getElementById('gv-dot-output').textContent = gvRenderer.generateDot(data, 'container', gvRenderer.options);
+
+      // 3. UI Controls
+      document.getElementById('gv-apply-btn').addEventListener('click', refreshDiagram);
+      document.getElementById('gv-splines').addEventListener('change', refreshDiagram);
+
+      document.querySelectorAll('.dm-view-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.dm-view-btn').forEach(function(b) { b.classList.remove('dm-view-btn--active'); });
+          btn.classList.add('dm-view-btn--active');
+          gvRenderer.viewMode = btn.getAttribute('data-view');
+          refreshDiagram();
+        });
+      });
+    }
+  </script>
+</body>
+</html>

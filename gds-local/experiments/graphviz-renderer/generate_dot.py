@@ -3,6 +3,7 @@
 Generate Graphviz DOT diagram from dm-data.json
 """
 import json
+import os
 import sys
 
 def generate_dot(data_path):
@@ -240,5 +241,5 @@ def generate_dot(data_path):
     return '\n'.join(lines)
 
 if __name__ == '__main__':
-    data_file = sys.argv[1] if len(sys.argv) > 1 else 'gds-local/js/diagrams/dm-data.json'
+    data_file = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dm-data.json')
     print(generate_dot(data_file))
