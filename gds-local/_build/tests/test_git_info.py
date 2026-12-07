@@ -157,6 +157,44 @@ class GitInfoTests(GitFixture):
         g = self.load()
         self.assertEqual(g.last_published("src.html", "live.html"), 1000)
 
+    def _published_then_moved(self, old, new):
+        self.write(old, "source content that is long enough to detect")
+        self.write("live.html", "l1")
+        self.stage(old, "live.html")
+        self.commit("publish", 1000)
+        self.mv(old, new)
+
+    def test_last_published_follows_committed_source_rename(self):
+        self._published_then_moved("old/src.html", "new/src.html")
+        self.commit("move source only", 2000)
+        g = self.load()
+        self.assertEqual(g.last_published("new/src.html", "live.html"), 1000)
+
+    def test_last_published_follows_staged_source_rename(self):
+        self._published_then_moved("old/src.html", "new/src.html")
+        g = self.load()
+        self.assertEqual(g.last_published("new/src.html", "live.html"), 1000)
+
+    def test_last_published_follows_target_rename(self):
+        self.write("src.html", "s1")
+        self.write("old/live.html", "live content that is long enough to detect")
+        self.stage("src.html", "old/live.html")
+        self.commit("publish", 1000)
+        self.mv("old/live.html", "new/live.html")
+        self.commit("move live only", 2000)
+        g = self.load()
+        self.assertEqual(g.last_published("src.html", "new/live.html"), 1000)
+
+    def test_last_published_old_name_does_not_count_after_rename(self):
+        self._published_then_moved("old/src.html", "new/src.html")
+        self.commit("move source only", 2000)
+        self.write("old/src.html", "a different file reusing the old name")
+        self.write("live.html", "l2")
+        self.stage("old/src.html", "live.html")
+        self.commit("unrelated pair", 3000)
+        g = self.load()
+        self.assertEqual(g.last_published("new/src.html", "live.html"), 1000)
+
     def test_mtime(self):
         self.basic()
         os.utime(os.path.join(self.work, "a.html"), (5555, 5555))

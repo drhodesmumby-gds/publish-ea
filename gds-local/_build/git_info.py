@@ -38,7 +38,8 @@ class GitInfo:
         self.unstaged = set()
         self._tracked = set()
         self._staged = set()
-        self._commits = []      # (ts, frozenset of paths), newest first
+        self._commits = []      # (seq, ts, frozenset of paths), newest first; seq 0 = oldest
+        self._names = {}        # path -> [(historical name, seq bound or None)]; see _matches
         self._last = {}         # path -> ts of latest commit touching it
         self._created = {}      # path -> ts of creation, following renames
 
@@ -62,17 +63,19 @@ class GitInfo:
             head, _, body = chunk.partition("\n")
             changes = list(_parse_name_status(body.splitlines()))
             entries.append((int(head), changes))
-        for ts, changes in entries:
+        for i, (ts, changes) in enumerate(entries):
             paths = frozenset(p for _, _, p in changes)
-            info._commits.append((ts, paths))
+            info._commits.append((len(entries) - 1 - i, ts, paths))
             for p in paths:
                 info._last.setdefault(p, ts)
-        for ts, changes in reversed(entries):  # oldest first
+        for seq, (ts, changes) in enumerate(reversed(entries)):  # oldest first
             for status, old, path in changes:
                 if status == "A":
                     info._created[path] = ts
+                    info._names[path] = [(path, None)]
                 elif status in "RC":
                     info._created[path] = info._created.get(old, ts)
+                    info._names[path] = info._renamed(old, path, seq)
 
         for status, old, path in _parse_name_status(staged.splitlines()):
             if status == "D":
@@ -80,6 +83,7 @@ class GitInfo:
             info._staged.add(path)
             if status in "RC":
                 info._created[path] = info._created.get(old, build_time)
+                info._names[path] = info._renamed(old, path, len(entries))
             elif path not in info._created:
                 info._created[path] = build_time
 
@@ -87,6 +91,20 @@ class GitInfo:
         info.unstaged = {p for p in dirty.splitlines()
                          if p and os.path.exists(os.path.join(repo_dir, p))}
         return info
+
+    def _renamed(self, old, new, seq):
+        """Name history for ``new`` after a rename from ``old`` at commit ``seq``.
+
+        ``old`` (and its own earlier names) only count for commits before the
+        rename, so a later, unrelated file at the old path is not mixed in.
+        """
+        earlier = self._names.get(old, [(old, None)])
+        return [(new, None)] + [(name, seq if bound is None else bound) for name, bound in earlier]
+
+    def _matches(self, path, seq, paths):
+        """Whether commit ``seq`` touched ``path`` under any name it had at the time."""
+        return any(name in paths and (bound is None or seq < bound)
+                   for name, bound in self._names.get(path, [(path, None)]))
 
     def last_commit(self, path):
         if path in self._staged:
@@ -99,8 +117,8 @@ class GitInfo:
     def last_published(self, source, target):
         if source in self._staged and target in self._staged:
             return self.build_time
-        for ts, paths in self._commits:
-            if source in paths and target in paths:
+        for seq, ts, paths in self._commits:
+            if self._matches(source, seq, paths) and self._matches(target, seq, paths):
                 return ts
         return None
 
