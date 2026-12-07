@@ -200,7 +200,7 @@ parent_title: Adult social care
     <div class="govuk-grid-column-one-third">
       <div class="sg-stat-card sg-stat-card--red">
         <span class="sg-stat-label">Sensitive</span>
-        <span class="govuk-body-s">Records contain allegations of abuse, perpetrator information, and details of highly vulnerable adults. Strict <a class="govuk-link" href="../../../../index.html#security">Security layer</a> requirements.</span>
+        <span class="govuk-body-s">Records contain allegations of abuse, perpetrator information, and details of highly vulnerable adults. Strict <a class="govuk-link" href="{{ prefix }}index.html#security">Security layer</a> requirements.</span>
       </div>
     </div>
   </div>
@@ -240,7 +240,7 @@ parent_title: Adult social care
     <li><strong>Multi-agency</strong> &mdash; effective safeguarding requires information from multiple organisations (council, NHS, police, housing, probation). No single organisation has a complete picture. The architecture must enable timely, secure information sharing across organisational boundaries.</li>
     <li><strong>Information-sharing-intensive</strong> &mdash; the core operational challenge of safeguarding is bringing together information from disparate systems across different organisations to build a coherent picture of risk. This is architecturally more demanding than the predominantly internal information flows of assessment and care management.</li>
     <li><strong>Legally complex</strong> &mdash; the legal bases for information sharing, the procedural requirements for safeguarding enquiries, DoLS applications, and capacity assessments are all legally complex. Systems must enforce procedural compliance and maintain comprehensive audit trails.</li>
-    <li><strong>Sensitive</strong> &mdash; safeguarding records are among the most sensitive in local government, containing allegations of abuse, perpetrator information, and details of highly vulnerable adults. Access control and data minimisation are critical. See <a class="govuk-link" href="../../../../index.html#security">Security</a> layer.</li>
+    <li><strong>Sensitive</strong> &mdash; safeguarding records are among the most sensitive in local government, containing allegations of abuse, perpetrator information, and details of highly vulnerable adults. Access control and data minimisation are critical. See <a class="govuk-link" href="{{ prefix }}index.html#security">Security</a> layer.</li>
   </ul>
 
   <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
@@ -299,7 +299,7 @@ flowchart LR
     </pre>
   </div>
 
-  <p class="govuk-body">The diagram above shows the distinctive multi-agency architecture of safeguarding and multi-agency practice. The <strong>council</strong> zone contains the council&rsquo;s own safeguarding systems (case management, DoLS/LPS, SAB secretariat). The <strong>shared infrastructure</strong> zone holds the multi-agency platforms &mdash; MASH technology, the shared care record platform, and the identity resolution engine. The <strong>NHS</strong> and <strong>police</strong> zones represent the primary partner organisations whose information flows through the shared infrastructure. This architecture is architecturally more complex than assessment and care management because the critical components cross organisational boundaries. See <a class="govuk-link" href="../../../../index.html#integration">Integration</a> and <a class="govuk-link" href="../../../../index.html#security">Security</a> in the LGAM for the broader context.</p>
+  <p class="govuk-body">The diagram above shows the distinctive multi-agency architecture of safeguarding and multi-agency practice. The <strong>council</strong> zone contains the council&rsquo;s own safeguarding systems (case management, DoLS/LPS, SAB secretariat). The <strong>shared infrastructure</strong> zone holds the multi-agency platforms &mdash; MASH technology, the shared care record platform, and the identity resolution engine. The <strong>NHS</strong> and <strong>police</strong> zones represent the primary partner organisations whose information flows through the shared infrastructure. This architecture is architecturally more complex than assessment and care management because the critical components cross organisational boundaries. See <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> and <a class="govuk-link" href="{{ prefix }}index.html#security">Security</a> in the LGAM for the broader context.</p>
 
   <!-- Component overview cards -->
   <h3 class="govuk-heading-m">Component overview</h3>
@@ -364,7 +364,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Managing the safeguarding enquiry lifecycle within the core ASC case management system &mdash; from referral receipt through triage, strategy discussion, section 42 enquiry, safeguarding conference, safeguarding plan, and outcome recording. Also supports statutory SAE data return generation.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Safeguarding referral intake, triage and screening, section 42 enquiry workflow, strategy discussion recording, safeguarding conference management, safeguarding plan production, Making Safeguarding Personal outcome recording, SAE data submission.</p>
       <p class="govuk-body"><strong>Landscape:</strong> Most ASC case management systems (Liquidlogic/Access, Mosaic/Civica, Eclipse) include a safeguarding module as part of the core platform. The safeguarding module often shares the client record with the care management module, which is important for practitioners who may be managing both safeguarding and ongoing care management for the same adult.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. Safeguarding workflow has distinct procedural requirements that differentiate it from general case management. However, the underlying <a class="govuk-link" href="../../../../index.html#capabilities">workflow capability</a> patterns share infrastructure with assessment and care management. See <a class="govuk-link" href="assessment-and-care.html">assessment and care management</a> for the shared case management system context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. Safeguarding workflow has distinct procedural requirements that differentiate it from general case management. However, the underlying <a class="govuk-link" href="{{ prefix }}index.html#capabilities">workflow capability</a> patterns share infrastructure with assessment and care management. See <a class="govuk-link" href="assessment-and-care.html">assessment and care management</a> for the shared case management system context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -377,7 +377,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Enabling secure, timely information sharing between the council, police, NHS, and other MASH partners to support multi-agency decision-making on safeguarding referrals. May range from a dedicated MASH platform with role-based access for all partners, to simpler secure email or document exchange mechanisms.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Multi-agency referral intake, information gathering from partner organisations, MASH decision recording, information sharing for strategy discussions and safeguarding conferences, audit trail for all information accessed and shared.</p>
       <p class="govuk-body"><strong>Landscape:</strong> No single dominant product for adult MASH technology. Some councils use children&rsquo;s MASH platforms extended to adults; others rely on secure email (CJSM for police, NHSMail for health) or bespoke information sharing platforms. A small number of dedicated adult safeguarding information sharing platforms exist.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> The MASH information sharing pattern has potential applicability to children&rsquo;s safeguarding (where MASH is more mature and better established) and to other multi-agency referral pathways (e.g. community safety). Identified as a cross-cutting pattern hypothesis on the <a class="govuk-link" href="patterns.html">patterns page</a>. The <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> is the key LGAM layer for this component.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The MASH information sharing pattern has potential applicability to children&rsquo;s safeguarding (where MASH is more mature and better established) and to other multi-agency referral pathways (e.g. community safety). Identified as a cross-cutting pattern hypothesis on the <a class="govuk-link" href="patterns.html">patterns page</a>. The <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> is the key LGAM layer for this component.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -388,7 +388,7 @@ flowchart LR
     </summary>
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Providing authorised care and health professionals across the local partnership (council ASC, NHS, and where appropriate police and other agencies) with a unified, read-only aggregated view of a citizen&rsquo;s interactions across all contributing organisations. Not a primary system of record, but a consolidated view to support care co-ordination and safeguarding decision-making.</p>
-      <p class="govuk-body"><strong>Architecture:</strong> Based on draft LGAM architectural principles, the recommended approach is event-driven shared infrastructure: council ASC systems publish events to a shared pub/sub broker when case state changes (e.g. new referral, assessment completed, safeguarding enquiry opened). NHS systems similarly publish events. An identity resolution engine matches records across organisations using NHS Number and demographic data. The result is a &ldquo;Data Trust&rdquo; providing a unified read-only view that is always current without requiring batch extracts. This sits in the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> of the LGAM.</p>
+      <p class="govuk-body"><strong>Architecture:</strong> Based on draft LGAM architectural principles, the recommended approach is event-driven shared infrastructure: council ASC systems publish events to a shared pub/sub broker when case state changes (e.g. new referral, assessment completed, safeguarding enquiry opened). NHS systems similarly publish events. An identity resolution engine matches records across organisations using NHS Number and demographic data. The result is a &ldquo;Data Trust&rdquo; providing a unified read-only view that is always current without requiring batch extracts. This sits in the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> of the LGAM.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Read access to citizen records across the local health and care partnership, supporting: safeguarding enquiry background research, discharge to assess planning, joint assessment, care co-ordination.</p>
       <p class="govuk-body"><strong>Landscape:</strong> Regional shared care record programmes include Great North Care Record (North East), One London, Joined Up Care Derbyshire, and others. These are NHS-led programmes with varying degrees of council ASC participation. Maturity varies significantly.</p>
       <p class="govuk-body"><strong>Reusability:</strong> High reuse potential. A shared care record platform serving multiple services (ASC, children&rsquo;s social care, public health, community safety) and multiple organisations (council, NHS, police) is a candidate for significant cross-council and cross-organisational reuse. Explicitly identified in draft architectural principles as the recommended pattern for the ASC domain.</p>
@@ -403,7 +403,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Matching citizen records across multiple organisations (council ASC, NHS, police, housing) to enable the shared care record platform to present a unified view of a person&rsquo;s interactions. Uses NHS Number, demographic data (name, date of birth, address), and probabilistic matching algorithms to resolve identity across systems that use different patient/client identifiers.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Record matching across organisational systems, NHS Number assignment and lookup, duplicate detection, demographic data synchronisation, confidence-scored match results for ambiguous cases requiring human review.</p>
-      <p class="govuk-body"><strong>Architecture:</strong> The identity resolution engine is a key component of the event-driven shared care record architecture. It operates in the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a>, consuming identity events from contributing systems and maintaining a master identity index. Where a high-confidence match cannot be automatically determined, cases are routed to a human review workflow.</p>
+      <p class="govuk-body"><strong>Architecture:</strong> The identity resolution engine is a key component of the event-driven shared care record architecture. It operates in the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a>, consuming identity events from contributing systems and maintaining a master identity index. Where a high-confidence match cannot be automatically determined, cases are routed to a human review workflow.</p>
       <p class="govuk-body"><strong>Reusability:</strong> High reuse potential across any multi-agency context. The identity resolution capability is relevant to children&rsquo;s safeguarding, community safety, and any scenario requiring citizen record matching across organisational systems. Explicitly identified in draft LGAM architectural principles as a reusable infrastructure component for multi-agency contexts. See also <a class="govuk-link" href="patterns.html">cross-cutting patterns</a>.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Hypothesis &mdash; based on draft architectural principles</span></p>
     </div>
@@ -417,7 +417,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Managing the Deprivation of Liberty Safeguards (DoLS) Supervisory Body function &mdash; receiving applications from Managing Authorities (care homes and hospitals), arranging Best Interests Assessor and Mental Health Assessor assessments, granting or refusing standard authorisations, managing renewals, and handling appeals to the Court of Protection. Will eventually be superseded by Liberty Protection Safeguards (LPS) under the Mental Capacity (Amendment) Act 2019.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Application receipt and triage, assessor scheduling and allocation, assessment documentation, authorisation decision recording, renewal management, Court of Protection case tracking, DoLS statutory data collection.</p>
       <p class="govuk-body"><strong>Landscape:</strong> DoLS case management is sometimes handled within the core ASC case management system (as a module), sometimes as a standalone application. DoLS volumes have grown significantly since the Cheshire West Supreme Court judgment in 2014, creating capacity and scheduling pressures that specialist tools address.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Largely service-specific. DoLS/LPS workflow is governed by specific statutory requirements unique to this function. However, the assessor scheduling and allocation pattern (matching available qualified practitioners to cases within required timescales) may have applicability to other scheduled assessment services. The <a class="govuk-link" href="../../../../index.html#capabilities">Workflow capability</a> in the LGAM is relevant.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Largely service-specific. DoLS/LPS workflow is governed by specific statutory requirements unique to this function. However, the assessor scheduling and allocation pattern (matching available qualified practitioners to cases within required timescales) may have applicability to other scheduled assessment services. The <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Workflow capability</a> in the LGAM is relevant.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -427,7 +427,7 @@ flowchart LR
   <!-- 4. LGAM relationships -->
   <h2 class="govuk-heading-l" id="lgam-relationships">LGAM relationships</h2>
 
-  <p class="govuk-body">Safeguarding and multi-agency practice has a significantly more intensive <a class="govuk-link" href="../../../../index.html#integration">Integration</a> and <a class="govuk-link" href="../../../../index.html#security">Security</a> layer footprint than assessment and care management. The following diagram and table map key components to the LGAM nine-layer model.</p>
+  <p class="govuk-body">Safeguarding and multi-agency practice has a significantly more intensive <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> and <a class="govuk-link" href="{{ prefix }}index.html#security">Security</a> layer footprint than assessment and care management. The following diagram and table map key components to the LGAM nine-layer model.</p>
   <div class="lgam-provenance lgam-provenance--draft">
     <span class="lgam-provenance__level">Draft</span>
     <p class="lgam-provenance__detail">Based on general domain knowledge and draft architectural principles. Requires practitioner validation.</p>
@@ -530,37 +530,37 @@ flowchart TD
     </thead>
     <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
         <td class="govuk-table__cell">Safeguarding referral form, telephone (contact centre), professional referral portal</td>
         <td class="govuk-table__cell">Public and professional safeguarding concern submissions. DoLS applications from care home and hospital Managing Authorities. SAB public-facing communications and SAR publications.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
         <td class="govuk-table__cell">Shared care record API, MASH information sharing interface, NHS SPINE interface</td>
         <td class="govuk-table__cell">Consuming NHS patient data for safeguarding background, publishing council case events to shared care record broker, exchanging information with police via CJSM or MASH platform, NHS Number lookup via SPINE.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>, <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a>, Notifications, Document Management</td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Workflow</a>, <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Forms</a>, Notifications, Document Management</td>
         <td class="govuk-table__cell">Safeguarding enquiry workflow (triage &rarr; strategy &rarr; enquiry &rarr; plan), safeguarding referral forms, strategy discussion and conference notifications to partners, DoLS assessment documentation and legal paperwork.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a> <span class="govuk-tag govuk-tag--yellow">Key layer</span></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a> <span class="govuk-tag govuk-tag--yellow">Key layer</span></td>
         <td class="govuk-table__cell">Pub/sub event broker, API gateway, identity resolution engine</td>
         <td class="govuk-table__cell">This is the most integration-intensive sub-area in ASC. The pub/sub event broker underpins the shared care record (publishing case events from the council to partner organisations). The identity resolution engine matches client records across council, NHS, and police. The API gateway mediates access to NHS SPINE and partner systems.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
         <td class="govuk-table__cell">Identity master index, shared care record, client record (authoritative)</td>
         <td class="govuk-table__cell">Master identity index maintained by the identity resolution engine. Shared care record providing aggregated view across organisations. The council&rsquo;s ASC case management system remains the authoritative record for council-held social care data.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
         <td class="govuk-table__cell">Hosting infrastructure</td>
         <td class="govuk-table__cell">Shared care record platforms are typically hosted by NHS bodies (LHCRE programmes) or specialist health IT infrastructure providers. Council participation adds council-side integration components requiring secure, UK-hosted cloud infrastructure.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a> <span class="govuk-tag govuk-tag--yellow">Key layer</span></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a> <span class="govuk-tag govuk-tag--yellow">Key layer</span></td>
         <td class="govuk-table__cell">Cross-organisational access control, audit trail, information governance framework, data sharing agreements</td>
         <td class="govuk-table__cell">This is the most security-intensive sub-area in ASC. Cross-organisational access to safeguarding records requires: formally documented information sharing agreements (ISAs) and data sharing agreements (DSAs), technically enforced role-based access with justification logging, comprehensive immutable audit trails of all accesses, and regular access reviews. Data minimisation principles must be applied to limit sharing to what is necessary for each specific purpose.</td>
       </tr>
@@ -615,7 +615,7 @@ flowchart TD
         <p class="govuk-body-s">Provider safeguarding notifications: councils must notify CQC of safeguarding concerns relating to regulated care providers. CQC is a statutory SAB member in some areas.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">CQC inspection data and ratings relevant to assessing provider safeguarding culture. Councils receive CQC provider register data for context. Councils notify CQC of safeguarding concerns via the CQC notification system. See <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a> for CQC register integration.</div>
+          <div class="govuk-details__text">CQC inspection data and ratings relevant to assessing provider safeguarding culture. Councils receive CQC provider register data for context. Councils notify CQC of safeguarding concerns via the CQC notification system. See <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a> for CQC register integration.</div>
         </details>
       </div>
     </div>
@@ -694,7 +694,7 @@ flowchart TD
           <li>Role-based access controlling information visibility per agency</li>
           <li>Full audit trail of all information accessed, shared, and used in decision-making</li>
           <li>Reduces reliance on email and telephone for information exchange</li>
-          <li>Requires investment in shared <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> infrastructure</li>
+          <li>Requires investment in shared <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> infrastructure</li>
         </ul>
       </div>
     </div>
@@ -740,7 +740,7 @@ flowchart TD
       <span class="govuk-details__summary-text">Standalone DoLS management</span>
     </summary>
     <div class="govuk-details__text">
-      <p class="govuk-body"><strong>Description:</strong> Some councils use a standalone DoLS management tool (separate from the main ASC case management system) to handle the volume and scheduling demands of DoLS applications. This may be a specialist DoLS product or a custom-built solution. Requires <a class="govuk-link" href="../../../../index.html#integration">integration</a> with the main case management system to link DoLS records to the broader client record.</p>
+      <p class="govuk-body"><strong>Description:</strong> Some councils use a standalone DoLS management tool (separate from the main ASC case management system) to handle the volume and scheduling demands of DoLS applications. This may be a specialist DoLS product or a custom-built solution. Requires <a class="govuk-link" href="{{ prefix }}index.html#integration">integration</a> with the main case management system to link DoLS records to the broader client record.</p>
       <p class="govuk-body"><strong>Conditions:</strong> Councils with high DoLS application volumes (particularly those serving large care home populations) where the DoLS module within the main case management system does not provide sufficient capacity management or scheduling functionality.</p>
       <ul class="govuk-list govuk-list--bullet">
         <li>Better capacity management and BIA scheduling functionality than integrated modules</li>

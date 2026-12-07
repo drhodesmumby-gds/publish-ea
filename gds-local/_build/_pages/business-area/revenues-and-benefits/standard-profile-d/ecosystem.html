@@ -116,7 +116,7 @@ parent_title: Revenues and benefits
   <!-- 7. External relationships and dependencies -->
   <h2 class="govuk-heading-l" id="external">External relationships and dependencies</h2>
 
-  <p class="govuk-body">Revenues and benefits has more significant external dependencies than most local government service areas. Several of these dependencies are statutory and cannot be designed around &mdash; councils must interface with specific government systems in prescribed ways. These dependencies sit primarily in the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a>.</p>
+  <p class="govuk-body">Revenues and benefits has more significant external dependencies than most local government service areas. Several of these dependencies are statutory and cannot be designed around &mdash; councils must interface with specific government systems in prescribed ways. These dependencies sit primarily in the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a>.</p>
 
   <!-- National systems group -->
   <h3 class="govuk-heading-m rb-dep-group-heading">National systems</h3>
@@ -215,7 +215,7 @@ parent_title: Revenues and benefits
         <p class="govuk-body-s">Council tax records (liable persons at each property) are used to support the annual electoral canvass and to identify properties where occupants may not be registered to vote.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">Council tax occupancy data (outbound to electoral registration, within legal gateways). The council tax register is a key shared <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a> asset.</div>
+          <div class="govuk-details__text">Council tax occupancy data (outbound to electoral registration, within legal gateways). The council tax register is a key shared <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a> asset.</div>
         </details>
       </div>
     </div>
@@ -252,7 +252,7 @@ parent_title: Revenues and benefits
     <div class="govuk-grid-column-one-half">
       <div class="rb-comparison--bestofbreed">
         <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--green">Less common</span> Best-of-breed</h3>
-        <p class="govuk-body"><strong>Description:</strong> The revenues and benefits functions are provided by different systems from different vendors, connected via middleware or point-to-point API integration through the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a>.</p>
+        <p class="govuk-body"><strong>Description:</strong> The revenues and benefits functions are provided by different systems from different vendors, connected via middleware or point-to-point API integration through the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a>.</p>
         <p class="govuk-body"><strong>Conditions:</strong> Councils with specific requirements in one area, or where historical mergers and shared service arrangements brought different systems together. Requires mature integration capability.</p>
         <h4 class="govuk-heading-s">Characteristics</h4>
         <ul class="govuk-list govuk-list--bullet">
@@ -286,7 +286,7 @@ parent_title: Revenues and benefits
       </ul>
       <h4 class="govuk-heading-s">Drivers and trade-offs</h4>
       <p class="govuk-body"><strong>Why councils choose this:</strong> Cost reduction &mdash; revenues and benefits is a high-cost function and shared service savings can be significant. Staff resilience across multiple councils. Increasingly driven by financial pressures.</p>
-      <p class="govuk-body"><strong>Trade-offs:</strong> Governance complexity requiring agreement across participating councils. Exit arrangements are complex. Configurable multi-authority support in the system is required for CTR scheme variation. See the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities layer</a> for shared service pattern considerations.</p>
+      <p class="govuk-body"><strong>Trade-offs:</strong> Governance complexity requiring agreement across participating councils. Exit arrangements are complex. Configurable multi-authority support in the system is required for CTR scheme variation. See the <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities layer</a> for shared service pattern considerations.</p>
     </div>
   </details>
 
@@ -305,7 +305,7 @@ parent_title: Revenues and benefits
       </ul>
       <h4 class="govuk-heading-s">Drivers and trade-offs</h4>
       <p class="govuk-body"><strong>Drivers for cloud migration:</strong> Reduction in internal IT infrastructure overhead. Regular feature updates without major upgrade projects. Alignment with broader council cloud strategies.</p>
-      <p class="govuk-body"><strong>Barriers to cloud migration:</strong> Data sovereignty concerns (financial and personal data on third-party infrastructure). Legacy <a class="govuk-link" href="../../../../index.html#integration">integration</a> dependencies that are difficult to migrate. Cost of migration project alongside ongoing system use. Vendor cloud offerings may not yet have full feature parity with on-premise versions.</p>
+      <p class="govuk-body"><strong>Barriers to cloud migration:</strong> Data sovereignty concerns (financial and personal data on third-party infrastructure). Legacy <a class="govuk-link" href="{{ prefix }}index.html#integration">integration</a> dependencies that are difficult to migrate. Cost of migration project alongside ongoing system use. Vendor cloud offerings may not yet have full feature parity with on-premise versions.</p>
     </div>
   </details>
 
@@ -319,40 +319,40 @@ parent_title: Revenues and benefits
   <div class="govuk-inset-text">
     <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Payments capability</h3>
     <strong class="govuk-tag govuk-tag--yellow govuk-!-margin-bottom-2">Hypothesis &mdash; not validated</strong>
-    <p class="govuk-body">Council tax and rates payment processing uses the same underlying payment mechanisms (direct debit, card payment, online banking) as other council billing services (trade waste, garden waste subscriptions, planning fees, licensing fees). In principle, these could share a single <a class="govuk-link" href="../../../../payments.html">Payments capability</a> at the LGAM Capabilities layer. In practice, the revenues system typically manages its own direct debit runs (which must align with the statutory billing schedule) and some councils have integrated their revenues payment processing with a shared payments platform while others have not.</p>
-    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities &mdash; Payments layer</a>. Relevant to councils considering consolidation of payment platforms across service areas.</p>
+    <p class="govuk-body">Council tax and rates payment processing uses the same underlying payment mechanisms (direct debit, card payment, online banking) as other council billing services (trade waste, garden waste subscriptions, planning fees, licensing fees). In principle, these could share a single <a class="govuk-link" href="../../../payments.html">Payments capability</a> at the LGAM Capabilities layer. In practice, the revenues system typically manages its own direct debit runs (which must align with the statutory billing schedule) and some councils have integrated their revenues payment processing with a shared payments platform while others have not.</p>
+    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="{{ prefix }}index.html#capabilities">LGAM Capabilities &mdash; Payments layer</a>. Relevant to councils considering consolidation of payment platforms across service areas.</p>
     <p class="govuk-body"><strong>What would validate or invalidate this:</strong> Analysis of how councils currently route revenues payments; whether integrated suite vendors support separation of the payment component; the contractual flexibility to use a shared payment platform alongside a revenues vendor&rsquo;s own payment module.</p>
   </div>
 
   <div class="govuk-inset-text">
     <h3 class="govuk-heading-m govuk-!-margin-bottom-2">E-billing portal pattern</h3>
     <strong class="govuk-tag govuk-tag--yellow govuk-!-margin-bottom-2">Hypothesis &mdash; not validated</strong>
-    <p class="govuk-body">The self-service billing portal pattern &mdash; view your account, see what you owe, pay online, report a change &mdash; is architecturally similar for council tax, business rates, trade waste, garden waste subscriptions, licensing renewals, and parking permits. A shared portal framework or pattern could reduce the cost of building and maintaining service-specific portals. This would draw on the shared <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a> and <a class="govuk-link" href="../../../../payments.html">Payments</a> capabilities.</p>
-    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities &mdash; Forms layer</a>; potentially also a Business Area pattern reusable across billing services.</p>
+    <p class="govuk-body">The self-service billing portal pattern &mdash; view your account, see what you owe, pay online, report a change &mdash; is architecturally similar for council tax, business rates, trade waste, garden waste subscriptions, licensing renewals, and parking permits. A shared portal framework or pattern could reduce the cost of building and maintaining service-specific portals. This would draw on the shared <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Forms</a> and <a class="govuk-link" href="../../../payments.html">Payments</a> capabilities.</p>
+    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="{{ prefix }}index.html#capabilities">LGAM Capabilities &mdash; Forms layer</a>; potentially also a Business Area pattern reusable across billing services.</p>
     <p class="govuk-body"><strong>What would validate or invalidate this:</strong> Analysis of council portal architectures; assessment of whether the revenues management system can expose account data via API to a shared portal; user research on whether residents experience separate portals as a problem.</p>
   </div>
 
   <div class="govuk-inset-text">
     <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Identity verification</h3>
     <strong class="govuk-tag govuk-tag--yellow govuk-!-margin-bottom-2">Hypothesis &mdash; not validated</strong>
-    <p class="govuk-body">Housing benefit assessment requires identity verification of claimants. Other council services also require citizen identity verification &mdash; housing applications, blue badge applications, social care assessments. In principle, a shared identity verification capability from the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities layer</a> could serve multiple services. GOV.UK One Login may become relevant here as it matures.</p>
-    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="../../../../index.html#capabilities">LGAM Capabilities &mdash; Identity layer</a>. Relevant to councils with multiple point-to-point identity verification implementations.</p>
+    <p class="govuk-body">Housing benefit assessment requires identity verification of claimants. Other council services also require citizen identity verification &mdash; housing applications, blue badge applications, social care assessments. In principle, a shared identity verification capability from the <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities layer</a> could serve multiple services. GOV.UK One Login may become relevant here as it matures.</p>
+    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="{{ prefix }}index.html#capabilities">LGAM Capabilities &mdash; Identity layer</a>. Relevant to councils with multiple point-to-point identity verification implementations.</p>
     <p class="govuk-body"><strong>What would validate or invalidate this:</strong> Assessment of how councils currently verify identity for benefits and other services; maturity of GOV.UK One Login for local authority use cases.</p>
   </div>
 
   <div class="govuk-inset-text">
     <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Data matching platform</h3>
     <strong class="govuk-tag govuk-tag--yellow govuk-!-margin-bottom-2">Hypothesis &mdash; not validated</strong>
-    <p class="govuk-body">The single person discount review capability &mdash; matching council data against credit reference agency data &mdash; uses a data matching capability that could in principle support fraud detection across other council services. Housing benefit fraud detection, housing application fraud, and blue badge fraud all require similar approaches. A shared <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a> matching platform could reduce the cost of service-specific implementations.</p>
-    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="../../../../index.html#data-and-information">LGAM Data and Information layer</a> and potentially a cross-cutting Capability.</p>
+    <p class="govuk-body">The single person discount review capability &mdash; matching council data against credit reference agency data &mdash; uses a data matching capability that could in principle support fraud detection across other council services. Housing benefit fraud detection, housing application fraud, and blue badge fraud all require similar approaches. A shared <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a> matching platform could reduce the cost of service-specific implementations.</p>
+    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="{{ prefix }}index.html#data-information">LGAM Data and Information layer</a> and potentially a cross-cutting Capability.</p>
     <p class="govuk-body"><strong>What would validate or invalidate this:</strong> Legal gateway analysis (each service requires its own specific legal basis for data matching); assessment of how councils currently procure and manage credit reference agency data.</p>
   </div>
 
   <div class="govuk-inset-text">
     <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Document management</h3>
     <strong class="govuk-tag govuk-tag--yellow govuk-!-margin-bottom-2">Hypothesis &mdash; not validated</strong>
-    <p class="govuk-body">Evidence scanning and indexing for housing benefit assessment is functionally identical to document capture requirements in social care, housing, planning, and HR. A shared document management platform serving multiple service areas is technically straightforward. In local government, service-specific implementations are common but the business case for consolidation is clear. This aligns with the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities layer</a> and <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a>.</p>
-    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="../../../../index.html#data-and-information">LGAM Data and Information layer</a>; potentially also a reusable pattern for the Capabilities layer (forms with document upload).</p>
+    <p class="govuk-body">Evidence scanning and indexing for housing benefit assessment is functionally identical to document capture requirements in social care, housing, planning, and HR. A shared document management platform serving multiple service areas is technically straightforward. In local government, service-specific implementations are common but the business case for consolidation is clear. This aligns with the <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities layer</a> and <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a>.</p>
+    <p class="govuk-body"><strong>Where this applies:</strong> <a class="govuk-link" href="{{ prefix }}index.html#data-information">LGAM Data and Information layer</a>; potentially also a reusable pattern for the Capabilities layer (forms with document upload).</p>
     <p class="govuk-body"><strong>What would validate or invalidate this:</strong> Analysis of existing document management implementations across council service areas; assessment of whether the revenues and benefits vendor system can integrate with a shared document management platform.</p>
   </div>
 

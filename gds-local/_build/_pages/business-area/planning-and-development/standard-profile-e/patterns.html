@@ -147,7 +147,7 @@ parent_title: Planning and development
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; High</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Medium</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; High</span></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology">Foundational Technology</a></td>
         <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
       </tr>
       <tr class="govuk-table__row">
@@ -155,7 +155,7 @@ parent_title: Planning and development
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; High</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Medium</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; High</span></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a></td>
         <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
       </tr>
       <tr class="govuk-table__row">
@@ -163,7 +163,7 @@ parent_title: Planning and development
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-none">&mdash;</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a></td>
         <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Partial</span></td>
       </tr>
       <tr class="govuk-table__row">
@@ -171,7 +171,7 @@ parent_title: Planning and development
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information</a></td>
         <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
       </tr>
       <tr class="govuk-table__row">
@@ -179,7 +179,7 @@ parent_title: Planning and development
         <td class="govuk-table__cell"><span class="pd-matrix-check">&#10003; Yes</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-partial">&#10003; Partial</span></td>
         <td class="govuk-table__cell"><span class="pd-matrix-none">&mdash;</span></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces</a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces">Council Interfaces</a></td>
         <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Partial</span></td>
       </tr>
     </tbody>
@@ -213,7 +213,7 @@ parent_title: Planning and development
       </tr>
     </tbody>
   </table>
-  <p class="govuk-body">GIS is typically a <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> corporate capability, shared across planning, highways, environmental services, housing, and asset management. The planning-specific requirement is for the constraint datasets (conservation areas, TPOs, listed buildings, Article 4 directions, flood zones) that are queried during application processing and plan-making.</p>
+  <p class="govuk-body">GIS is typically a <a class="govuk-link" href="{{ prefix }}index.html#foundational-technology">Foundational Technology</a> corporate capability, shared across planning, highways, environmental services, housing, and asset management. The planning-specific requirement is for the constraint datasets (conservation areas, TPOs, listed buildings, Article 4 directions, flood zones) that are queried during application processing and plan-making.</p>
 
   <h3 class="govuk-heading-m" id="document-management">Document management</h3>
   <p class="govuk-body">All three sub-areas generate and manage large volumes of documents, though with different characteristics:</p>
@@ -222,7 +222,7 @@ parent_title: Planning and development
     <li><strong>Building control</strong> &mdash; technical drawings, structural calculations, inspection reports, certificates. Commercially sensitive (not publicly accessible in the same way as DM documents).</li>
     <li><strong>Planning policy</strong> &mdash; plan documents through multiple versions, evidence base studies, consultation representations, examination library. Long-retention, version-controlled.</li>
   </ul>
-  <p class="govuk-body">Document management is a <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> layer concern. The specific indexing taxonomies and retention rules differ between sub-areas, but the underlying storage, retrieval, and versioning infrastructure is shared.</p>
+  <p class="govuk-body">Document management is a <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> layer concern. The specific indexing taxonomies and retention rules differ between sub-areas, but the underlying storage, retrieval, and versioning infrastructure is shared.</p>
 
   <h3 class="govuk-heading-m" id="consultation">Public consultation</h3>
   <p class="govuk-body">Both development management and planning policy require public consultation, but the statutory requirements differ:</p>
@@ -265,10 +265,10 @@ parent_title: Planning and development
   <p class="govuk-body">Whether a shared consultation infrastructure could serve both is a question worth investigating, but the differences in statutory requirements, response format, and downstream processing suggest that significant adaptation would be needed.</p>
 
   <h3 class="govuk-heading-m" id="uprn">Address / property register (LLPG/UPRN)</h3>
-  <p class="govuk-body">All three sub-areas depend on the Local Land and Property Gazetteer (LLPG) and the Unique Property Reference Number (UPRN) for property identification. This is a <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> layer concern that planning consumes but does not own. The quality and completeness of the LLPG directly affects the accuracy of spatial queries, neighbour identification, constraint checking, and cross-referencing between DM and BC cases for the same property.</p>
+  <p class="govuk-body">All three sub-areas depend on the Local Land and Property Gazetteer (LLPG) and the Unique Property Reference Number (UPRN) for property identification. This is a <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information</a> layer concern that planning consumes but does not own. The quality and completeness of the LLPG directly affects the accuracy of spatial queries, neighbour identification, constraint checking, and cross-referencing between DM and BC cases for the same property.</p>
 
   <h3 class="govuk-heading-m" id="register">Planning register / public access</h3>
-  <p class="govuk-body">Both development management and building control maintain statutory registers of applications and decisions/completions. These are currently separate registers with different statutory requirements, but the underlying pattern (a public-facing searchable register of regulatory cases) is shared. The emerging Digital Planning Register from the ODP community is initially focused on DM but the pattern could extend to BC. The register sits in the <a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces</a> layer as a public-facing data service.</p>
+  <p class="govuk-body">Both development management and building control maintain statutory registers of applications and decisions/completions. These are currently separate registers with different statutory requirements, but the underlying pattern (a public-facing searchable register of regulatory cases) is shared. The emerging Digital Planning Register from the ODP community is initially focused on DM but the pattern could extend to BC. The register sits in the <a class="govuk-link" href="{{ prefix }}index.html#council-interfaces">Council Interfaces</a> layer as a public-facing data service.</p>
 
   <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
 
@@ -291,7 +291,7 @@ parent_title: Planning and development
   <div class="pd-hypothesis-card pd-hypothesis-card--data">
     <h4 class="govuk-heading-m">Structured data submission pattern</h4>
     <p class="govuk-body">PlanX's core innovation is replacing static PDF forms with dynamic, conditional data collection that queries spatial constraints in real-time. This pattern &mdash; capturing structured data rather than document uploads, with business rules embedded in the submission flow &mdash; is not inherently planning-specific.</p>
-    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> The structured data submission pattern could apply to building control applications, licensing applications, environmental permit applications, and other regulatory submissions that currently rely on PDF forms and manual validation. Connects to <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a> and <a class="govuk-link" href="../../../../index.html#integration">Integration</a> capabilities in LGAM.</p>
+    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> The structured data submission pattern could apply to building control applications, licensing applications, environmental permit applications, and other regulatory submissions that currently rely on PDF forms and manual validation. Connects to <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Forms</a> and <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> capabilities in LGAM.</p>
     <div class="pd-hypothesis-footer">
       <span class="govuk-tag govuk-tag--purple">Scope: cross-BA (beyond planning)</span>
       <span class="govuk-tag govuk-tag--yellow">Requires validation</span>
@@ -302,7 +302,7 @@ parent_title: Planning and development
   <div class="pd-hypothesis-card pd-hypothesis-card--constraint">
     <h4 class="govuk-heading-m">Constraint data platform</h4>
     <p class="govuk-body">The Planning Data Platform's approach &mdash; standardising, harmonising, and publishing spatial constraint data from local authorities as machine-readable open data &mdash; creates value beyond planning. Constraint data (conservation areas, flood zones, environmental designations) is relevant to highways, environmental services, housing, and economic development.</p>
-    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A broader "local authority constraint data platform" could serve multiple business areas, building on the standards and infrastructure established by the Planning Data Platform. This aligns with the <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> layer's data sharing ambitions.</p>
+    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A broader "local authority constraint data platform" could serve multiple business areas, building on the standards and infrastructure established by the Planning Data Platform. This aligns with the <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information</a> layer's data sharing ambitions.</p>
     <div class="pd-hypothesis-footer">
       <span class="govuk-tag govuk-tag--purple">Scope: cross-BA</span>
       <span class="govuk-tag govuk-tag--yellow">Requires validation</span>
@@ -313,7 +313,7 @@ parent_title: Planning and development
   <div class="pd-hypothesis-card pd-hypothesis-card--case">
     <h4 class="govuk-heading-m">Case management workflow pattern</h4>
     <p class="govuk-body">The development management workflow &mdash; receive application, validate, consult, assess, determine &mdash; shares structural similarities with other regulatory workflows: licensing (receive application, check, consult, decide), environmental health (receive complaint, investigate, assess, enforce), and building control (receive application, check plans, inspect, certify).</p>
-    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A shared regulatory case management platform could serve multiple business areas, with configurable business rules, statutory timescales, and consultation requirements for each service. This is a well-known pattern in enterprise architecture but has proven difficult to implement in practice. The <a class="govuk-link" href="../../../../index.html#capabilities">Workflow capability</a> in LGAM is the natural home for any shared case management infrastructure.</p>
+    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A shared regulatory case management platform could serve multiple business areas, with configurable business rules, statutory timescales, and consultation requirements for each service. This is a well-known pattern in enterprise architecture but has proven difficult to implement in practice. The <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Workflow capability</a> in LGAM is the natural home for any shared case management infrastructure.</p>
     <div class="pd-hypothesis-footer">
       <span class="govuk-tag govuk-tag--purple">Scope: cross-BA</span>
       <span class="govuk-tag govuk-tag--red">Low confidence</span>
@@ -324,7 +324,7 @@ parent_title: Planning and development
   <div class="pd-hypothesis-card pd-hypothesis-card--consult">
     <h4 class="govuk-heading-m">Public consultation platform</h4>
     <p class="govuk-body">Multiple council services require public consultation: planning applications, local plan preparation, licensing, traffic regulation orders, public health, budget consultations. Each typically uses a different tool or process.</p>
-    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A shared council consultation platform could serve multiple services, with configurable statutory requirements, response formats, and audit trails for each type of consultation. Relevant to the <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> layer.</p>
+    <p class="govuk-body govuk-!-margin-bottom-0"><strong>Hypothesis:</strong> A shared council consultation platform could serve multiple services, with configurable statutory requirements, response formats, and audit trails for each type of consultation. Relevant to the <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> layer.</p>
     <div class="pd-hypothesis-footer">
       <span class="govuk-tag govuk-tag--purple">Scope: cross-BA</span>
       <span class="govuk-tag govuk-tag--yellow">Requires validation</span>

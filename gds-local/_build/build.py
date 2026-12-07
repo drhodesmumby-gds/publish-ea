@@ -354,7 +354,10 @@ def build_page(target_filename, front_matter, blocks, is_preview=False):
 
     parts.append("</body>\n</html>\n")
 
-    return "".join(parts)
+    # {{ prefix }} may also appear in page content (e.g. links to the LGAM home
+    # page or other root-level pages). Resolve it here so a link is right
+    # wherever the page is written: preview/, its live target, any depth.
+    return "".join(parts).replace("{{ prefix }}", prefix)
 
 
 def update_index_links(pages):

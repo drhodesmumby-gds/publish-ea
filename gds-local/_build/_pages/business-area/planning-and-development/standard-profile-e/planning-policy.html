@@ -360,7 +360,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Analytical tools for preparing the technical studies that underpin Local Plan policies. These include housing needs calculators, employment land demand models, viability assessment tools, and spatial constraint analysis.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Housing needs assessment (using ONS/census data), employment land review, strategic housing land availability assessment (SHLAA/HELAA), retail capacity assessment, infrastructure capacity modelling, viability assessment.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Evidence base studies are typically commissioned from specialist consultancies who use their own proprietary tools. Some authorities build internal capability using GIS, spreadsheets, and statistical software. There is limited standardisation of tools or methodologies across the sector.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> The underlying analytical capabilities (statistical analysis, spatial modelling, data visualisation) are potentially reusable across other council functions that require evidence-based policy-making. See <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> for the broader GIS and business intelligence platform context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The underlying analytical capabilities (statistical analysis, spatial modelling, data visualisation) are potentially reusable across other council functions that require evidence-based policy-making. See <a class="govuk-link" href="{{ prefix }}index.html#foundational-technology">Foundational Technology</a> for the broader GIS and business intelligence platform context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -373,7 +373,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Managing the statutory public consultation process for Local Plan preparation. Must capture, register, categorise, and enable formal response to potentially thousands of individual representations at each stage of plan preparation (Regulation 18 and Regulation 19).</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Consultation document publication, representation submission (online and offline), representation registration and acknowledgement, categorisation by policy/paragraph, officer summary and response, submission to Planning Inspectorate for examination, examination library management.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Authorities use a range of consultation platforms, often separate from their DM public access system. Specialist consultation platforms (such as Commonplace, Citizen Space, or bespoke systems) provide features for capturing structured representations linked to specific plan policies. Some authorities use more basic systems that require significant manual processing.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Partially reusable. Public consultation is also required for DM applications, licensing, and other council consultations. However, the statutory requirements for plan-making consultation (formal representations, examination library) differ from DM consultation (public comments within a notification period). A shared consultation infrastructure is a hypothesis worth exploring. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for the consultation forms context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Partially reusable. Public consultation is also required for DM applications, licensing, and other council consultations. However, the statutory requirements for plan-making consultation (formal representations, examination library) differ from DM consultation (public comments within a notification period). A shared consultation infrastructure is a hypothesis worth exploring. See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for the consultation forms context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -386,7 +386,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Publishing the Local Plan and associated policies map in accessible formats. Emerging requirement (under the Levelling Up and Regeneration Act) for plans to be published in a prescribed digital format, moving beyond PDF publication to structured, machine-readable policy data.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Plan document publication (web and PDF), interactive policies map (GIS-based), policy text management and versioning, digital plan format (emerging).</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Most authorities publish the Local Plan as PDF documents with a separate policies map (often a static image or a basic web map). Some authorities use their website CMS. The Levelling Up and Regeneration Act's requirement for digital plan format will require new technology to produce and publish structured policy data.</p>
-      <p class="govuk-body"><strong>Emerging opportunity:</strong> If plan policies are published as structured data (rather than PDF documents), they could be consumed directly by DM back-office systems to provide the contextual policy guidance that the Graduate Planning Officer persona needs. This is the "rules-as-code" vision &mdash; a direct <a class="govuk-link" href="../../../../index.html#integration">Integration</a> layer connection between PP and DM.</p>
+      <p class="govuk-body"><strong>Emerging opportunity:</strong> If plan policies are published as structured data (rather than PDF documents), they could be consumed directly by DM back-office systems to provide the contextual policy guidance that the Graduate Planning Officer persona needs. This is the "rules-as-code" vision &mdash; a direct <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> layer connection between PP and DM.</p>
       <p class="govuk-body"><strong>Reusability:</strong> The document publication pattern is generic, but the structured policy data format will be planning-specific.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> The digital plan format specification is still emerging.</p>
     </div>
@@ -400,7 +400,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Tracking plan policy effectiveness against monitoring indicators, maintaining housing delivery data, calculating five-year housing land supply, and producing the Annual Monitoring Report (AMR).</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Housing completions monitoring, employment land take-up, retail floorspace monitoring, policy indicator tracking, five-year housing land supply calculation, AMR production, housing delivery test data.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Monitoring typically relies on manual data extraction from the DM back-office system, supplemented by site visits and external data sources. Some authorities use business intelligence tools (Power BI, Metabase) for visualisation. The ODP end-to-end pilots are using these tools to map benefits. Automated monitoring from structured DM data is an aspiration rather than current reality for most authorities.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> The business intelligence and reporting tools are <a class="govuk-link" href="../../../../index.html#foundational-technology">corporate Foundational Technology capabilities</a>. The specific monitoring indicators and calculations are planning-specific, but the tooling (dashboards, data pipelines) is shared.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The business intelligence and reporting tools are <a class="govuk-link" href="{{ prefix }}index.html#foundational-technology">corporate Foundational Technology capabilities</a>. The specific monitoring indicators and calculations are planning-specific, but the tooling (dashboards, data pipelines) is shared.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -413,7 +413,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Supporting community-led neighbourhood plan preparation, including neighbourhood area designation, plan preparation guidance, consultation management, and referendum arrangements.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Neighbourhood area designation processing, consultation on draft neighbourhood plans, referendum administration, neighbourhood plan adoption and publication.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Neighbourhood planning support varies significantly. Some authorities provide dedicated web pages and guidance; others manage neighbourhood plans through general planning policy processes. The volume of neighbourhood plans varies greatly between authorities (some have none; others have dozens).</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific, though the community engagement patterns may overlap with other participatory council activities. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for the broader public consultation context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific, though the community engagement patterns may overlap with other participatory council activities. See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for the broader public consultation context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -522,37 +522,37 @@ flowchart TD
     </thead>
     <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
         <td class="govuk-table__cell">Consultation portal, Local Plan website</td>
         <td class="govuk-table__cell">Public-facing platforms for viewing consultation documents, submitting representations, and accessing the adopted Local Plan and policies map. Citizen engagement at scale &mdash; potentially thousands of respondents.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
         <td class="govuk-table__cell">Website, API (emerging)</td>
         <td class="govuk-table__cell">Plan documents and consultation responses via the council website. Emerging: plan policies published as structured data APIs ("rules-as-code") for consumption by DM back-office and PropTech applications.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a>, Notifications, Forms</td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Document Management</a>, Notifications, Forms</td>
         <td class="govuk-table__cell">Version-controlled document management for plan documents through multiple consultation and examination stages. Notification of consultees and representors at each stage. Less reliance on Payments and Workflow capabilities than DM.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
         <td class="govuk-table__cell">Data feeds (ONS, DLUHC), Planning Inspectorate</td>
         <td class="govuk-table__cell">Ingestion of external datasets for the evidence base: census data, population projections, housing targets, economic data. Submission of plan documents and examination library to the Planning Inspectorate.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
         <td class="govuk-table__cell">Census/ONS data, housing completions, employment land, LLPG/UPRN, spatial constraint data</td>
         <td class="govuk-table__cell">Heavy data dependency. Evidence base draws on census, ONS population projections, housing completions monitoring, employment land take-up, retail floorspace, biodiversity data, flood risk mapping. Spatial data for the policies map (constraint designations, site allocations, settlement boundaries).</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
         <td class="govuk-table__cell">GIS (intensive use), business intelligence</td>
         <td class="govuk-table__cell">Advanced GIS for spatial strategy &mdash; site assessment, constraint mapping, settlement analysis, policies map production. Business intelligence tools for monitoring and AMR production.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
         <td class="govuk-table__cell">Consultation data handling, pre-submission sensitivity</td>
         <td class="govuk-table__cell">Representations may contain personal data requiring GDPR compliance. Emerging plan policies (particularly site allocations) may be commercially or politically sensitive before public consultation. Less complex security requirements than DM (no PII redaction from public register).</td>
       </tr>
@@ -709,7 +709,7 @@ flowchart TD
         <h4 class="govuk-heading-s">Characteristics</h4>
         <ul class="govuk-list govuk-list--bullet">
           <li>Plan policies as structured, machine-readable data</li>
-          <li>Direct policy-to-DM <a class="govuk-link" href="../../../../index.html#integration">integration</a> (contextual guidance for officers)</li>
+          <li>Direct policy-to-DM <a class="govuk-link" href="{{ prefix }}index.html#integration">integration</a> (contextual guidance for officers)</li>
           <li>Automated monitoring from structured application data</li>
           <li>Evidence base built on open, interoperable datasets</li>
           <li>Requires significant investment in data standards and tooling</li>
