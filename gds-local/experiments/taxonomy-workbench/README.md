@@ -24,7 +24,7 @@ The mapping is workable as a curated, exportable data set: 22 LGAM domains mappe
 
 ## How to open or run it
 
-Open `index.html` in this folder. The page is a built page: its source is `_build/_pages/experiments/taxonomy-workbench/index.html`, and `python3 _build/build.py` assembles it into this folder. `generate_taxonomy_workbench.py` generates that source from the taxonomy data; run it from `gds-local/` with `python3 experiments/taxonomy-workbench/generate_taxonomy_workbench.py`. Note that the committed page source has hand edits made after the last generator run, so regenerating it will overwrite them.
+Open `index.html` in this folder. The page is a built page: its source is `_build/_pages/experiments/taxonomy-workbench/index.html`, and `python3 _build/build.py` assembles it into this folder. `generate_taxonomy_workbench.py` generates that source from the taxonomy data; run it from `gds-local/` with `python3 experiments/taxonomy-workbench/generate_taxonomy_workbench.py`. The committed page source has hand edits made after the last generator run, so the generator refuses to run (exits non-zero, writes nothing) while that file exists. Running it with `--force` overwrites the hand edits.
 
 ## Dependencies
 

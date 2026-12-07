@@ -8,6 +8,7 @@ taxonomy datasets (mappings, hierarchy, powers & duties) for zero-dependency cli
 import json
 import os
 import re
+import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
@@ -2398,4 +2399,9 @@ layout: "full-width"
     print(f"Successfully generated: {OUTPUT_PAGE} ({len(html_content)} bytes)")
 
 if __name__ == "__main__":
+    if os.path.exists(OUTPUT_PAGE) and "--force" not in sys.argv[1:]:
+        print("Refusing to overwrite " + OUTPUT_PAGE + ": the existing page has hand edits the generator lacks "
+              "(modal markup, 'Linked Services' wording, services toggle). Pass --force to overwrite them.",
+              file=sys.stderr)
+        sys.exit(1)
     build_workbench_page()
