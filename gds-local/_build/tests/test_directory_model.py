@@ -1,0 +1,118 @@
+import os
+import sys
+import unittest
+
+BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BUILD_DIR)
+
+from directory_model import (PageRecord, build_content_tree, detect_features,  # noqa: E402
+                             first_sentence, nest_versions, place)
+from lgam_home import Domain, HomeDefs  # noqa: E402
+
+
+def rec(source, **kw):
+    base = dict(title=source, status="draft", description="", caption="", preview_href=source,
+                live_href=None, features=[], last_modified=None, created=None, last_published=None)
+    base.update(kw)
+    return PageRecord(source=source, **base)
+
+
+def site_rec(name):
+    return rec(name, status="published", live_href=f"../{name}")
+
+
+def node(root, key):
+    stack = [root]
+    while stack:
+        n = stack.pop()
+        if n.key == key:
+            return n
+        stack.extend(n.children)
+    raise KeyError(key)
+
+
+HOME = HomeDefs(
+    layer_definitions={"business-areas": "Service domains."},
+    domains={"business-areas": {"planning and development": Domain("Planning and development", "Planning.")}},
+    sublayers={"foundational-technology": ["artificial intelligence"]},
+)
+
+PD = "business-area/planning-and-development/"
+SAMPLE_RECORDS = [
+    rec(PD + "hub-lite/index.html", description="Lightweight hub. More detail.", status="published",
+        last_modified=100, created=50, last_published=300),
+    rec(PD + "hub-lite/building-control.html", status="draft", last_modified=90, created=20),
+    rec(PD + "component-mockups.html"),
+    rec("integration/topic.html"),
+]
+
+
+class DirectoryModelTests(unittest.TestCase):
+    def setUp(self):
+        self.root, self.warnings = build_content_tree(SAMPLE_RECORDS, [site_rec("index.html")], HOME)
+
+    def test_place(self):
+        self.assertEqual(place("business-area/planning-and-development/hub-lite/index.html"),
+                         ("business-area", "planning-and-development", "hub-lite"))
+        self.assertEqual(place("business-area/planning-and-development/component-mockups.html"),
+                         ("business-area", "planning-and-development", None))
+        self.assertEqual(place("integration/topic.html"), ("integration", None, None))
+        self.assertEqual(place("payments.html"), (None, None, None))
+
+    def test_nest_versions(self):
+        out = nest_versions([rec("cm/index.html"), rec("cm/v1-index.html"), rec("cm/architect.html"),
+                             rec("lt/index-v2.html")])
+        self.assertEqual([r.source for r in out], ["cm/architect.html", "cm/index.html", "lt/index-v2.html"])
+        self.assertEqual([v.source for v in out[1].versions], ["cm/v1-index.html"])
+
+    def test_first_sentence(self):
+        self.assertEqual(first_sentence("Maps planning functions. Conceptually dense."), "Maps planning functions.")
+        self.assertEqual(first_sentence("No full stop"), "No full stop")
+
+    def test_features(self):
+        self.assertEqual(
+            detect_features({"page_modules": "tenders"},
+                            '<script src="../js/diagram-renderer.js"></script>'
+                            '<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js">'),
+            ["tenders", "mermaid", "diagram explorer"])
+        self.assertEqual(detect_features({"page_modules": " "}, "<p>mermaid</p>"), [])
+
+    def test_tree_shape(self):
+        root = self.root
+        self.assertEqual([c.label for c in root.children][:2], ["Site", "Public Channels"])
+        self.assertEqual(len(root.children), 11)
+        ba = node(root, "business-area")
+        pd = node(root, "business-area/planning-and-development")
+        self.assertEqual(ba.definition, HOME.layer_definitions["business-areas"])
+        self.assertEqual(pd.definition, "Planning.")
+        self.assertEqual(pd.children[-1].kind, "direct")
+        self.assertEqual(pd.children[-1].key, "business-area/planning-and-development/_direct")
+        self.assertTrue(node(root, "integration").is_leaf())
+        self.assertEqual(node(root, "public-channels").all_pages(), [])
+        self.assertTrue(node(root, "site").is_leaf())
+
+    def test_aggregates(self):
+        fam = node(self.root, "business-area/planning-and-development/hub-lite")
+        self.assertEqual(fam.status_counts(), {"published": 1, "modified": 0, "draft": 1})
+        self.assertEqual(fam.last_modified(), 100)
+        self.assertEqual(fam.last_published(), 300)
+        self.assertEqual(fam.created(), 20)
+        self.assertEqual(fam.description(), "Lightweight hub.")
+
+    def test_unmatched_domain_warns(self):
+        root, warnings = build_content_tree([rec("business-area/made-up/x.html")], [], HOME)
+        self.assertIsNone(node(root, "business-area/made-up").definition)
+        self.assertTrue(any("made-up" in w for w in warnings))
+
+    def test_sublayer_folder_warns(self):
+        root, warnings = build_content_tree(
+            [rec("foundational-technology/artificial-intelligence/x/y.html")], [], HOME)
+        self.assertTrue(any("sublayer" in w for w in warnings))
+
+    def test_root_source_warns(self):
+        root, warnings = build_content_tree([rec("payments.html")], [], HOME)
+        self.assertTrue(any("payments.html" in w for w in warnings))
+
+
+if __name__ == "__main__":
+    unittest.main()
