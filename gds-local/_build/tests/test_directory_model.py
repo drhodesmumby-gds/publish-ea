@@ -6,7 +6,7 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BUILD_DIR)
 
 from directory_model import (PageRecord, build_content_tree, detect_features,  # noqa: E402
-                             first_sentence, nest_versions, place)
+                             first_sentence, nest_versions, place, proper_case)
 from lgam_home import Domain, HomeDefs  # noqa: E402
 
 
@@ -117,6 +117,24 @@ class DirectoryModelTests(unittest.TestCase):
         root, warnings = build_content_tree([rec("payments.html")], [], HOME)
         self.assertTrue(any("payments.html" in w for w in warnings))
 
+
+class ProperCaseTests(unittest.TestCase):
+    def test_proper_case(self):
+        self.assertEqual(proper_case("Planning and development"), "Planning and Development")
+        self.assertEqual(proper_case("Adult social care"), "Adult Social Care")
+        self.assertEqual(proper_case("Standard profile e"), "Standard Profile E")
+        self.assertEqual(proper_case("Pages directly in Planning and Development"),
+                         "Pages Directly in Planning and Development")
+        self.assertEqual(proper_case("and then"), "And Then")
+        self.assertEqual(proper_case("GOV.UK forms via API"), "GOV.UK Forms via API")
+        self.assertEqual(proper_case("Children's social care"), "Children's Social Care")
+
+    def test_tree_group_labels_are_proper_case(self):
+        root, _ = build_content_tree(SAMPLE_RECORDS, [], HOME)
+        pd = node(root, PD.rstrip("/"))
+        self.assertEqual(pd.label, "Planning and Development")
+        self.assertEqual([c.label for c in pd.children],
+                         ["Hub Lite", "Pages Directly in Planning and Development"])
 
 if __name__ == "__main__":
     unittest.main()

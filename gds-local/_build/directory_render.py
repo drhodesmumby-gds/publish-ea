@@ -53,10 +53,10 @@ def _colour_style(colour):
 # ---------------------------------------------------------------- tree
 
 def _tree_label(node, parent):
-    """Tree label. "Pages directly in X" is shortened to "Other pages" under X,
+    """Tree label. "Pages Directly in X" is shortened to "Other Pages" under X,
     with the parent named for screen readers (the panel heading keeps the full label)."""
     if node.kind == "direct" and parent is not None:
-        return (f'Other pages<span class="govuk-visually-hidden"> in {_e(parent.label)}</span>')
+        return (f'Other Pages<span class="govuk-visually-hidden"> in {_e(parent.label)}</span>')
     return _e(node.label)
 
 

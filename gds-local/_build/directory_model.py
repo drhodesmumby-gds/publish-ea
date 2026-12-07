@@ -143,8 +143,28 @@ def detect_features(blocks, html_out):
     return list(dict.fromkeys(features))
 
 
+# Words kept lower case inside a proper-cased label (GOV.UK style title case)
+_SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into",
+                "nor", "of", "on", "or", "per", "the", "to", "via", "vs", "with"}
+
+
+def proper_case(text):
+    """Title-case a group label: capitalise each word except small joining words
+    (after the first), and leave words that already contain a capital (GOV.UK, API)."""
+    words = text.split(" ")
+    out = []
+    for i, word in enumerate(words):
+        if any(ch.isupper() for ch in word):
+            out.append(word)
+        elif i > 0 and word in _SMALL_WORDS:
+            out.append(word)
+        else:
+            out.append(word[:1].upper() + word[1:])
+    return " ".join(out)
+
+
 def _folder_label(folder):
-    return folder.replace("-", " ").capitalize()
+    return proper_case(folder.replace("-", " ").capitalize())
 
 
 def _sorted_pages(pages):
@@ -157,7 +177,7 @@ def _add_direct(parent, pages):
     if not pages:
         return
     if parent.children:
-        parent.children.append(Node(f"{parent.key}/_direct", f"Pages directly in {parent.label}",
+        parent.children.append(Node(f"{parent.key}/_direct", f"Pages Directly in {parent.label}",
                                     "direct", parent.colour, pages=pages))
     else:
         parent.pages = pages
@@ -214,4 +234,4 @@ def build_content_tree(records, site_pages, home):
 
 def _domain_label(home, layer, dfolder):
     dom = domain_definition(home, layer.anchor, dfolder) if layer.anchor else None
-    return dom.label if dom else _folder_label(dfolder)
+    return proper_case(dom.label) if dom else _folder_label(dfolder)

@@ -51,7 +51,7 @@ def fake_git(unstaged, mtime):
 
 def make_tree():
     """A small hand-built tree: fresh records every call."""
-    hub = Node(PD + "hub-lite", "Hub lite", "family", "#0000FF", pages=[
+    hub = Node(PD + "hub-lite", "Hub Lite", "family", "#0000FF", pages=[
         rec(PD + "hub-lite/index.html", title="Hub index", status="published",
             live_href="../business-area/planning-and-development/index.html", features=["tenders"],
             last_modified=DEC_07, created=DEC_07 - 86400 * 30, last_published=DEC_07,
@@ -60,9 +60,9 @@ def make_tree():
         rec(PD + "hub-lite/b.html", title="B page"),
         rec(PD + "hub-lite/c.html", title="C page", caption="A caption"),
     ])
-    direct = Node(PD + "_direct", "Pages directly in Planning and development", "direct", "#0000FF",
+    direct = Node(PD + "_direct", "Pages Directly in Planning and Development", "direct", "#0000FF",
                   pages=[rec(PD + "component-mockups.html", title="Component mockups")])
-    domain = Node(PD.rstrip("/"), "Planning and development", "domain", "#0000FF",
+    domain = Node(PD.rstrip("/"), "Planning and Development", "domain", "#0000FF",
                   definition="Planning things.", definition_href="../index.html#business-areas",
                   children=[hub, direct])
     layer = Node("business-area", "Business Areas", "layer", "#0000FF",
@@ -90,10 +90,10 @@ class DirectoryRenderTests(unittest.TestCase):
 
     def test_direct_pages_tree_label_is_short(self):
         tree = self.html.split('aria-label="Content tree"', 1)[1].split("</nav>", 1)[0]
-        self.assertIn('Other pages<span class="govuk-visually-hidden"> in Planning and development</span>', tree)
-        self.assertNotIn("Pages directly in", tree)
+        self.assertIn('Other Pages<span class="govuk-visually-hidden"> in Planning and Development</span>', tree)
+        self.assertNotIn("Pages Directly in", tree)
         # the panel heading keeps the full label
-        self.assertIn("Pages directly in Planning and development", self.html)
+        self.assertIn("Pages Directly in Planning and Development", self.html)
 
     def test_branch_columns(self):
         html = self.html
