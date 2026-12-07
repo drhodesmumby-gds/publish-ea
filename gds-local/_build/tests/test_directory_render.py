@@ -1,0 +1,184 @@
+import datetime
+import json
+import os
+import sys
+import unittest
+
+BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BUILD_DIR)
+
+from directory_model import Node, PageRecord  # noqa: E402
+from directory_render import render_directory, render_sidecar  # noqa: E402
+from experiments import Experiment  # noqa: E402
+
+DEC_07 = int(datetime.datetime(2026, 12, 7, 12, tzinfo=datetime.timezone.utc).timestamp())
+PD = "business-area/planning-and-development/"
+
+
+def rec(source, **kw):
+    base = dict(title=source, status="draft", description="", caption="", preview_href=source,
+                live_href=None, features=[], last_modified=None, created=None, last_published=None)
+    base.update(kw)
+    return PageRecord(source=source, **base)
+
+
+def rec_with_source(source):
+    return rec(source)
+
+
+def exp(name, listed=True, status="active"):
+    return Experiment(name=name, title=name.title(), status=status,
+                      started=datetime.date(2026, 8, 20), updated=datetime.date(2026, 8, 21),
+                      summary=f"Summary of {name}.", open="index.html", listed=listed,
+                      contents=["page"], entry_href=f"../experiments/{name}/index.html",
+                      readme_href=f"../experiments/{name}/README.html")
+
+
+class FakeGit:
+    def __init__(self, unstaged, mtime):
+        self.unstaged = set(unstaged)
+        self._mtime = mtime
+
+    def mtime(self, path):
+        return self._mtime
+
+
+def fake_git(unstaged, mtime):
+    return FakeGit(unstaged, mtime)
+
+
+def make_tree():
+    """A small hand-built tree: fresh records every call."""
+    hub = Node(PD + "hub-lite", "Hub lite", "family", "#0000FF", pages=[
+        rec(PD + "hub-lite/index.html", title="Hub index", status="published",
+            live_href="../business-area/planning-and-development/index.html", features=["tenders"],
+            last_modified=DEC_07, created=DEC_07 - 86400 * 30, last_published=DEC_07,
+            discrepancy="older-than-live", description="Lightweight hub. More detail."),
+        rec(PD + "hub-lite/a.html", title="A & <B>", last_modified=DEC_07 - 86400),
+        rec(PD + "hub-lite/b.html", title="B page"),
+        rec(PD + "hub-lite/c.html", title="C page", caption="A caption"),
+    ])
+    direct = Node(PD + "_direct", "Pages directly in Planning and development", "direct", "#0000FF",
+                  pages=[rec(PD + "component-mockups.html", title="Component mockups")])
+    domain = Node(PD.rstrip("/"), "Planning and development", "domain", "#0000FF",
+                  definition="Planning things.", definition_href="../index.html#business-areas",
+                  children=[hub, direct])
+    layer = Node("business-area", "Business Areas", "layer", "#0000FF",
+                 definition="Service domains.", definition_href="../index.html#business-areas",
+                 children=[domain])
+    empty = Node("security", "Security", "layer", "#CC0000")
+    site = Node("site", "Site", "site", "#0b0c0c",
+                pages=[rec("index.html", title="Home", status="published", live_href="../index.html")])
+    return Node("all", "All content", "all", "#0b0c0c", children=[site, layer, empty])
+
+
+EXPERIMENTS = [exp("a"), exp("parked-one", status="parked"), exp("old", status="archived")]
+
+
+class DirectoryRenderTests(unittest.TestCase):
+    def setUp(self):
+        self.html = render_directory(make_tree(), list(EXPERIMENTS))
+
+    def test_every_node_has_a_panel_and_anchor(self):
+        for key in ("all", "site", "business-area", "business-area--planning-and-development",
+                    "business-area--planning-and-development--hub-lite",
+                    "business-area--planning-and-development--_direct", "security"):
+            self.assertIn(f'id="node-{key}"', self.html)
+            self.assertIn(f'href="#node-{key}"', self.html)
+
+    def test_branch_columns(self):
+        html = self.html
+        self.assertIn("<th", html)
+        for h in ("Group", "Pages", "Status", "Last modified", "Last published", "Created"):
+            self.assertIn(f">{h}</th>", html)
+        self.assertNotIn(">Status mix<", html)
+        self.assertNotIn(">Uncommitted</th>", html)
+
+    def test_leaf_columns(self):
+        for h in ("Page", "Description"):
+            self.assertIn(f">{h}</th>", self.html)
+
+    def test_status_lines(self):
+        self.assertIn("1 published", self.html)
+        self.assertIn("3 draft", self.html)
+        self.assertNotIn("0 modified", self.html)
+
+    def test_leaf_row(self):
+        html = self.html
+        self.assertIn('data-source="business-area/planning-and-development/hub-lite/index.html"', html)
+        self.assertIn("live ↗", html)
+        self.assertIn(">tenders<", html)
+        self.assertIn("07 Dec 2026", html)
+        self.assertIn('href="../business-area/planning-and-development/index.html"', html)
+        self.assertIn(">hub-lite/index.html<", html)  # path relative to the domain
+
+    def test_missing_dates(self):
+        self.assertIn("Not yet committed", self.html)
+        self.assertIn("—", self.html)
+
+    def test_discrepancy_markup(self):
+        self.assertIn("Live page changed after this working copy.", self.html)
+        self.assertIn('aria-expanded="false"', self.html)
+        self.assertIn('aria-controls="why-1"', self.html)
+        self.assertIn('id="why-1"', self.html)
+
+    def test_concept_panel(self):
+        self.assertIn("Service domains.", self.html)
+        self.assertIn('href="../index.html#business-areas"', self.html)
+        self.assertIn("No definition on the LGAM home page yet.", self.html)  # security layer
+
+    def test_tree(self):
+        html = self.html
+        self.assertIn('<nav class="lgam-dir-tree" aria-label="Content tree">', html)
+        self.assertIn('style="--lgam-dir-colour: #0000FF"', html)
+        self.assertIn("lgam-dir-tree__item--empty", html)  # security has no pages
+        self.assertIn('data-node="business-area--planning-and-development--hub-lite"', html)
+
+    def test_breadcrumb(self):
+        self.assertIn("2 groups", self.html)
+        self.assertIn("5 pages", self.html)
+
+    def test_unlisted_not_in_committed(self):
+        html = render_directory(make_tree(), [exp("a", listed=True), exp("secret", listed=False)])
+        self.assertIn("experiments/a/", html)
+        self.assertNotIn("secret", html)
+
+    def test_archived_collapsed(self):
+        self.assertRegex(self.html, r"<details[^>]*>\s*<summary[^>]*>[^<]*1 archived")
+        self.assertNotRegex(self.html, r"<details[^>]*\bopen\b")
+
+    def test_no_local_state(self):
+        self.assertEqual(self.html.lower().count("uncommitted"), 0)
+
+    def test_page_shell(self):
+        html = self.html
+        self.assertIn("<title>LGAM preview directory</title>", html)
+        self.assertIn('<link rel="stylesheet" href="../css/application.css">', html)
+        self.assertIn('href="#content"', html)
+        self.assertIn('href="#experiments"', html)
+        self.assertIn("Draft and modified pages, and experiments. Nothing here is linked from the live site.",
+                      html)
+        self.assertLess(html.index('src="directory.js"'), html.index('src="directory-local.js"'))
+        self.assertLess(html.index("initAll()"), html.index('src="directory.js"'))
+
+    def test_deterministic(self):
+        self.assertEqual(self.html, render_directory(make_tree(), list(EXPERIMENTS)))
+
+    def test_sidecar(self):
+        js = render_sidecar([rec_with_source("x.html"), rec_with_source("y.html")],
+                            [exp("secret", listed=False)],
+                            fake_git(unstaged={"_build/_pages/x.html"}, mtime=500), 900)
+        self.assertTrue(js.startswith("window.LGAM_DIRECTORY_LOCAL = "))
+        data = json.loads(js.split("=", 1)[1].rstrip().rstrip(";"))
+        self.assertEqual(data["generated"], 900)
+        self.assertEqual(data["uncommitted"], {"x.html": 500})
+        self.assertEqual(data["unlisted"][0]["name"], "secret")
+        self.assertEqual(data["unlisted"][0]["started"], "2026-08-20")
+
+    def test_html_escaping(self):
+        self.assertIn("A &amp; &lt;B&gt;", self.html)
+        self.assertNotIn("A & <B>", self.html)
+
+
+if __name__ == "__main__":
+    unittest.main()
