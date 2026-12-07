@@ -10,7 +10,7 @@ Page statuses (for built pages in _pages/):
   - draft:     built to preview/ only. Not linked from index.
   - modified:  built to preview/ only (root keeps last-published version). Linked from index.
 
-Hand-authored pages (index.html, gds-local-alt.html):
+Hand-authored pages (index.html):
   - Root file = published version (edit directly to publish)
   - If a working copy exists in _build/_hand/, it is used for preview/ instead
   - This allows unapproved changes to be previewed without affecting the live site
@@ -41,7 +41,7 @@ PREVIEW_DIR = os.path.join(GDS_LOCAL_DIR, "preview")
 
 # Hand-authored files to include in preview. A file with a working copy in
 # _hand/ but no root version is preview-only (draft).
-HAND_AUTHORED_FILES = ["index.html", "gds-local-alt.html", "alignment-demo.html"]
+HAND_AUTHORED_FILES = ["index.html"]
 
 
 _LOCAL_REF_RE = re.compile(r'''((?:href|src)\s*=\s*["'])([^"'#?]+)''', re.I)

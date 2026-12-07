@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates gds-local/_build/_pages/taxonomy-mapping.html
+Generates gds-local/_build/_pages/experiments/taxonomy-workbench/index.html
 Combines front matter, responsive GOV.UK 3-pane workbench HTML, CSS, and embedded
 taxonomy datasets (mappings, hierarchy, powers & duties) for zero-dependency client execution.
 """
@@ -10,9 +10,9 @@ import os
 import re
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
+GDS_LOCAL_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 TAXONOMY_DIR = os.path.join(GDS_LOCAL_DIR, "resources", "taxonomy")
-OUTPUT_PAGE = os.path.join(SCRIPT_DIR, "_pages", "taxonomy-mapping.html")
+OUTPUT_PAGE = os.path.join(GDS_LOCAL_DIR, "_build", "_pages", "experiments", "taxonomy-workbench", "index.html")
 
 def load_json(filename):
     path = os.path.join(TAXONOMY_DIR, filename)
