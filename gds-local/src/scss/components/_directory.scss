@@ -235,6 +235,12 @@ $lgam-dir-dot: govuk-colour("orange");
   color: $lgam-dir-muted;
 }
 
+.lgam-dir-variant {
+  display: block;
+  @include govuk-font(16);
+  color: $lgam-dir-muted;
+}
+
 .lgam-dir-path {
   display: block;
   font-family: monospace;

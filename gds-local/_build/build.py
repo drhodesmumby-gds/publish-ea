@@ -484,6 +484,7 @@ def _page_record(filename, fm, blocks, git):
         created=git.created(source),
         last_published=git.last_published(source, target) if live else None,
         discrepancy=discrepancy,
+        variant=fm.get("variant", ""),
     )
 
 

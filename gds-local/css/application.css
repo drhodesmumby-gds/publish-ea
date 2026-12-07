@@ -12370,6 +12370,32 @@ body.feedback-modal-open {
   color: var(--govuk-secondary-text-colour, #484949);
 }
 
+.lgam-dir-variant {
+  display: block;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-variant {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-variant {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-variant {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-variant {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
 .lgam-dir-path {
   display: block;
   font-family: monospace;

@@ -121,6 +121,20 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertIn('href="../business-area/planning-and-development/index.html"', html)
         self.assertIn(">hub-lite/index.html<", html)  # path relative to the domain
 
+    def test_variant_is_shown_on_the_row(self):
+        from directory_model import PageRecord
+        page = PageRecord(source=PD + "hub-testing/hub-tech.html", title="Planning and Development",
+                          status="draft", description="", caption="", preview_href="x.html",
+                          live_href=None, features=[], last_modified=None, created=None,
+                          last_published=None, variant="Technology and architecture view")
+        from directory_render import _page_row
+
+        class C:
+            def next(self):
+                return 1
+        row = _page_row(page, C())
+        self.assertIn('<span class="lgam-dir-variant">Variant: Technology and architecture view</span>', row)
+
     def test_missing_dates(self):
         self.assertIn("Not yet committed", self.html)
         self.assertIn("—", self.html)

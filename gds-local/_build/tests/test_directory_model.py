@@ -118,6 +118,17 @@ class DirectoryModelTests(unittest.TestCase):
         self.assertTrue(any("payments.html" in w for w in warnings))
 
 
+class VariantTests(unittest.TestCase):
+    def test_base_page_sorts_before_its_variant(self):
+        hub = "business-area/planning-and-development/hub-testing/"
+        recs = [rec(hub + "development-management-tech.html", title="Development Management",
+                    variant="Technology and architecture view"),
+                rec(hub + "development-management.html", title="Development Management")]
+        root, _ = build_content_tree(recs, [], HOME)
+        pages = node(root, PD + "hub-testing").pages
+        self.assertEqual([p.variant for p in pages], ["", "Technology and architecture view"])
+
+
 class ProperCaseTests(unittest.TestCase):
     def test_proper_case(self):
         self.assertEqual(proper_case("Planning and development"), "Planning and Development")

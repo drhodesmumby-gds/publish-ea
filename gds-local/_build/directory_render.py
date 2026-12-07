@@ -207,10 +207,12 @@ def _page_row(page, counter, version=False):
     lp = _date(page.last_published) if page.last_published is not None else NONE
     cr = _date(page.created) if page.created is not None else NOT_COMMITTED
     row_class = "govuk-table__row lgam-dir-row--version" if version else "govuk-table__row"
+    variant_html = (f'<span class="lgam-dir-variant">Variant: {_e(page.variant)}</span>'
+                    if page.variant else "")
     return (f'<tr class="{row_class}" data-status="{_e(page.status)}" data-source="{_e(page.source)}">'
             f'<td class="govuk-table__cell lgam-dir-page">'
             f'<a class="govuk-link" href="{_e(page.preview_href)}">{_e(page.title)}</a>'
-            f'<span class="lgam-dir-path">{_e(_relative_path(page.source))}</span>{features_html}</td>'
+            f'{variant_html}<span class="lgam-dir-path">{_e(_relative_path(page.source))}</span>{features_html}</td>'
             f'<td class="govuk-table__cell">{status_html}</td>'
             f'<td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">{_e(lm)}</td>'
             f'<td class="govuk-table__cell lgam-dir-date">{_e(lp)}</td>'

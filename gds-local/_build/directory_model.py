@@ -28,6 +28,7 @@ class PageRecord:
     created: "int | None"
     last_published: "int | None"
     discrepancy: "str | None" = None
+    variant: str = ""           # front matter `variant`, e.g. "Technology and architecture view"
     versions: list = field(default_factory=list)
 
 
@@ -168,7 +169,8 @@ def _folder_label(folder):
 
 
 def _sorted_pages(pages):
-    return sorted(pages, key=lambda p: (p.title, p.source))
+    # A page's variants (same title, `variant` set) follow the base page
+    return sorted(pages, key=lambda p: (p.title, bool(p.variant), p.variant, p.source))
 
 
 def _add_direct(parent, pages):
