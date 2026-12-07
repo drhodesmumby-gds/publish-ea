@@ -1,619 +1,574 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+<head>
 <meta charset="utf-8">
-<title>LGAM Preview Index</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.css">
-<style>
-  .directory-desc { color: #505a5f; font-size: 16px; }
-  .directory-section { margin-bottom: 40px; padding: 20px; background: #f3f2f1; border-left: 10px solid #b1b4b6; }
-  .directory-subsection { margin-top: 20px; }
-  .directory-page-name { font-family: monospace; font-size: 14px; color: #505a5f; }
-  .govuk-details { background: #fff; padding: 15px; border: 1px solid #b1b4b6; }
-</style>
-</head><body class="govuk-template__body">
-<script type="module" src="https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.js"></script>
-<script type="module">import { initAll } from "https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.js"; initAll();</script>
-<div class="govuk-width-container" style="max-width: 90%; padding: 30px 0;">
-<h1 class="govuk-heading-l">LGAM Preview Pages</h1>
-<p class="govuk-body">These pages are drafts or have unapproved modifications. They are not linked from the live site.</p>
-<div class="directory-section" style="border-left-color: #0b0c0c;">
-<h2 class="govuk-heading-m">Hand-authored pages</h2>
-<ul class="govuk-list govuk-list--bullet">
-<li><a class="govuk-link" href="index.html">index.html</a> <strong class="govuk-tag govuk-tag--green">published</strong></li>
-<li><a class="govuk-link" href="gds-local-alt.html">gds-local-alt.html</a> <strong class="govuk-tag govuk-tag--green">published</strong></li>
-<li><a class="govuk-link" href="alignment-demo.html">alignment-demo.html</a> <strong class="govuk-tag govuk-tag--grey">draft</strong></li>
+<title>LGAM preview directory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../css/application.css">
+</head>
+<body class="govuk-template__body">
+<script>document.body.className += ' js-enabled' + ('noModule' in HTMLScriptElement.prototype ? ' govuk-frontend-supported' : '');</script>
+<a href="#main-content" class="govuk-skip-link" data-module="govuk-skip-link">Skip to main content</a>
+<div class="govuk-width-container lgam-dir-container">
+<main class="govuk-main-wrapper" id="main-content">
+<h1 class="govuk-heading-l">LGAM preview directory</h1>
+<p class="govuk-body">Draft and modified pages, and experiments. Nothing here is linked from the live site.</p>
+<div class="govuk-tabs" data-module="govuk-tabs">
+<h2 class="govuk-tabs__title">Contents</h2>
+<ul class="govuk-tabs__list">
+<li class="govuk-tabs__list-item govuk-tabs__list-item--selected"><a class="govuk-tabs__tab" href="#content">Content <span class="lgam-dir-tab-count">54</span></a></li>
+<li class="govuk-tabs__list-item"><a class="govuk-tabs__tab" href="#experiments">Experiments <span class="lgam-dir-tab-count" data-exp-count="tab">0</span></a></li>
 </ul>
+<div class="govuk-tabs__panel" id="content">
+<div class="lgam-dir">
+<nav class="lgam-dir-tree" aria-label="Content tree">
+<ul class="lgam-dir-tree__list lgam-dir-tree__list--root">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--all">
+<a class="lgam-dir-tree__link" href="#node-all" data-node="all"><span class="lgam-dir-tree__label">All content</span> <span class="lgam-dir-tree__count">54<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--site" style="--lgam-dir-colour: #0b0c0c">
+<a class="lgam-dir-tree__link" href="#node-site" data-node="site"><span class="lgam-dir-tree__label">Site</span> <span class="lgam-dir-tree__count">3<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer lgam-dir-tree__item--empty" style="--lgam-dir-colour: #CC00CC">
+<a class="lgam-dir-tree__link" href="#node-public-channels" data-node="public-channels"><span class="lgam-dir-tree__label">Public Channels</span> <span class="lgam-dir-tree__count">0<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer lgam-dir-tree__item--empty" style="--lgam-dir-colour: #800080">
+<a class="lgam-dir-tree__link" href="#node-council-interfaces" data-node="council-interfaces"><span class="lgam-dir-tree__label">Council Interfaces</span> <span class="lgam-dir-tree__count">0<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer lgam-dir-tree__item--empty" style="--lgam-dir-colour: #000080">
+<a class="lgam-dir-tree__link" href="#node-capabilities" data-node="capabilities"><span class="lgam-dir-tree__label">Capabilities</span> <span class="lgam-dir-tree__count">0<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #0000FF">
+<a class="lgam-dir-tree__link" href="#node-business-area" data-node="business-area"><span class="lgam-dir-tree__label">Business Areas</span> <span class="lgam-dir-tree__count">39<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--domain">
+<a class="lgam-dir-tree__link" href="#node-business-area--adult-social-care" data-node="business-area--adult-social-care"><span class="lgam-dir-tree__label">Adult social care</span> <span class="lgam-dir-tree__count">7<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--adult-social-care--standard-profile-e" data-node="business-area--adult-social-care--standard-profile-e"><span class="lgam-dir-tree__label">Standard profile e</span> <span class="lgam-dir-tree__count">4<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--adult-social-care--viewpoints" data-node="business-area--adult-social-care--viewpoints"><span class="lgam-dir-tree__label">Viewpoints</span> <span class="lgam-dir-tree__count">2<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--direct">
+<a class="lgam-dir-tree__link" href="#node-business-area--adult-social-care--_direct" data-node="business-area--adult-social-care--_direct"><span class="lgam-dir-tree__label">Pages directly in Adult social care</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+</ul>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--domain">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development" data-node="business-area--planning-and-development"><span class="lgam-dir-tree__label">Planning and development</span> <span class="lgam-dir-tree__count">28<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--case-management" data-node="business-area--planning-and-development--case-management"><span class="lgam-dir-tree__label">Case management</span> <span class="lgam-dir-tree__count">6<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--hub-lite" data-node="business-area--planning-and-development--hub-lite"><span class="lgam-dir-tree__label">Hub lite</span> <span class="lgam-dir-tree__count">4<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--hub-max" data-node="business-area--planning-and-development--hub-max"><span class="lgam-dir-tree__label">Hub max</span> <span class="lgam-dir-tree__count">4<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--hub-testing" data-node="business-area--planning-and-development--hub-testing"><span class="lgam-dir-tree__label">Hub testing</span> <span class="lgam-dir-tree__count">6<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--lite-max" data-node="business-area--planning-and-development--lite-max"><span class="lgam-dir-tree__label">Lite max</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--lite-transformation" data-node="business-area--planning-and-development--lite-transformation"><span class="lgam-dir-tree__label">Lite transformation</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--standard-profile-e" data-node="business-area--planning-and-development--standard-profile-e"><span class="lgam-dir-tree__label">Standard profile e</span> <span class="lgam-dir-tree__count">5<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--direct">
+<a class="lgam-dir-tree__link" href="#node-business-area--planning-and-development--_direct" data-node="business-area--planning-and-development--_direct"><span class="lgam-dir-tree__label">Pages directly in Planning and development</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+</ul>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--domain">
+<a class="lgam-dir-tree__link" href="#node-business-area--revenues-and-benefits" data-node="business-area--revenues-and-benefits"><span class="lgam-dir-tree__label">Revenues and benefits</span> <span class="lgam-dir-tree__count">4<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--family">
+<a class="lgam-dir-tree__link" href="#node-business-area--revenues-and-benefits--standard-profile-d" data-node="business-area--revenues-and-benefits--standard-profile-d"><span class="lgam-dir-tree__label">Standard profile d</span> <span class="lgam-dir-tree__count">4<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer lgam-dir-tree__item--empty" style="--lgam-dir-colour: #696969">
+<a class="lgam-dir-tree__link" href="#node-corporate-areas" data-node="corporate-areas"><span class="lgam-dir-tree__label">Corporate Areas</span> <span class="lgam-dir-tree__count">0<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #008080">
+<a class="lgam-dir-tree__link" href="#node-foundational-technology" data-node="foundational-technology"><span class="lgam-dir-tree__label">Foundational Technology</span> <span class="lgam-dir-tree__count">2<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #6B6B00">
+<a class="lgam-dir-tree__link" href="#node-integration" data-node="integration"><span class="lgam-dir-tree__label">Integration</span> <span class="lgam-dir-tree__count">5<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #CC0000">
+<a class="lgam-dir-tree__link" href="#node-security" data-node="security"><span class="lgam-dir-tree__label">Security</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #800000">
+<a class="lgam-dir-tree__link" href="#node-data-and-information" data-node="data-and-information"><span class="lgam-dir-tree__label">Data and Information</span> <span class="lgam-dir-tree__count">1<span class="govuk-visually-hidden"> page</span></span></a>
+</li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--layer" style="--lgam-dir-colour: #626a6e">
+<a class="lgam-dir-tree__link" href="#node-topics" data-node="topics"><span class="lgam-dir-tree__label">Topics</span> <span class="lgam-dir-tree__count">3<span class="govuk-visually-hidden"> pages</span></span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--domain">
+<a class="lgam-dir-tree__link" href="#node-topics--data-sharing" data-node="topics--data-sharing"><span class="lgam-dir-tree__label">Data sharing</span> <span class="lgam-dir-tree__count">3<span class="govuk-visually-hidden"> pages</span></span></a>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="lgam-dir-main">
+<section class="lgam-dir-panel" id="node-all">
+<div class="lgam-dir-crumb">Content › <h2 class="lgam-dir-crumb__current">All content</h2> <span class="lgam-dir-crumb__meta">· 11 groups · 54 pages</span></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-group="site"><td class="govuk-table__cell"><a class="govuk-link" href="#node-site">Site</a></td><td class="govuk-table__cell govuk-table__cell--numeric">3</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 2"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 2 published, 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--published"></span>2 published</li><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">14 Apr 2026</td></tr>
+<tr class="govuk-table__row" data-group="public-channels"><td class="govuk-table__cell"><a class="govuk-link" href="#node-public-channels">Public Channels</a><p class="lgam-dir-desc">Public channels are how service users interact with councils.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">0</td><td class="govuk-table__cell lgam-dir-muted">No pages</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td></tr>
+<tr class="govuk-table__row" data-group="council-interfaces"><td class="govuk-table__cell"><a class="govuk-link" href="#node-council-interfaces">Council Interfaces</a><p class="lgam-dir-desc">Interfaces through which councils deliver services and information.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">0</td><td class="govuk-table__cell lgam-dir-muted">No pages</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td></tr>
+<tr class="govuk-table__row" data-group="capabilities"><td class="govuk-table__cell"><a class="govuk-link" href="#node-capabilities">Capabilities</a><p class="lgam-dir-desc">Capabilities used by council&#x27;s interfaces to help them meet the needs of their service users.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">0</td><td class="govuk-table__cell lgam-dir-muted">No pages</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td></tr>
+<tr class="govuk-table__row" data-group="business-area"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area">Business Areas</a><p class="lgam-dir-desc">Business areas cover the specific functions each council must provide. Each area features individual technology components designed for a specific need.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">39</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 4"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 35"></span></span><span class="govuk-visually-hidden">Status bar: 4 published, 35 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--published"></span>4 published</li><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>35 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date">29 Apr 2026</td></tr>
+<tr class="govuk-table__row" data-group="corporate-areas"><td class="govuk-table__cell"><a class="govuk-link" href="#node-corporate-areas">Corporate Areas</a><p class="lgam-dir-desc">Corporate areas are required functions not specific to councils, each with their own individual technology components.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">0</td><td class="govuk-table__cell lgam-dir-muted">No pages</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">—</td></tr>
+<tr class="govuk-table__row" data-group="foundational-technology"><td class="govuk-table__cell"><a class="govuk-link" href="#node-foundational-technology">Foundational Technology</a><p class="lgam-dir-desc">Technology platforms and capabilities that underpin council service delivery.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">2</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 2"></span></span><span class="govuk-visually-hidden">Status bar: 2 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>2 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">06 May 2026</td></tr>
+<tr class="govuk-table__row" data-group="integration"><td class="govuk-table__cell"><a class="govuk-link" href="#node-integration">Integration</a><p class="lgam-dir-desc">Integrations ensure systems, applications, and data sources can seamlessly connect and share information to provide consistent data and unified digital experiences across the organisation.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">5</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 5"></span></span><span class="govuk-visually-hidden">Status bar: 5 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>5 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">06 May 2026</td></tr>
+<tr class="govuk-table__row" data-group="security"><td class="govuk-table__cell"><a class="govuk-link" href="#node-security">Security</a><p class="lgam-dir-desc">Security encompasses all capabilities, tools, and practices that protect the organisation&#x27;s people, data, systems, and services from threats and ensure resilience against disruption.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">06 May 2026</td></tr>
+<tr class="govuk-table__row" data-group="data-and-information"><td class="govuk-table__cell"><a class="govuk-link" href="#node-data-and-information">Data and Information</a><p class="lgam-dir-desc">Data and information management encompasses the capabilities, tools, and practices that equip the organisation to collect, manage, understand, and utilise its data and information assets in an effective manner.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">06 May 2026</td></tr>
+<tr class="govuk-table__row" data-group="topics"><td class="govuk-table__cell"><a class="govuk-link" href="#node-topics">Topics</a></td><td class="govuk-table__cell govuk-table__cell--numeric">3</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 3"></span></span><span class="govuk-visually-hidden">Status bar: 3 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>3 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">24 Jun 2026</td></tr>
+</tbody>
+</table>
 </div>
-<div class="directory-section" style="border-left-color: #0000FF;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Business Area</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-s govuk-!-margin-bottom-0">Adult Social Care</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+</section>
+<section class="lgam-dir-panel" id="node-site">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Site</h2> <span class="lgam-dir-crumb__meta">· 3 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="site" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-site">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-site" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">3</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">2</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/index.html">Adult social care</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Business area overview utilizing a single-column accordion layout with live-filtered service lists from an API, followed by categorized bullet points detailing capabilities and key data sources.</td>
-</tr>
-</tbody></table>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Standard Profile E</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="published" data-source="index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="index.html">Local Government Architecture Model - GOV.UK</a><span class="lgam-dir-path">index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../index.html">live ↗<span class="govuk-visually-hidden">: Local Government Architecture Model - GOV.UK on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">14 Apr 2026</td><td class="govuk-table__cell lgam-dir-desc-cell"></td></tr>
+<tr class="govuk-table__row" data-status="published" data-source="gds-local-alt.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="gds-local-alt.html">Local government architecture model - GOV.UK</a><span class="lgam-dir-path">gds-local-alt.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../gds-local-alt.html">live ↗<span class="govuk-visually-hidden">: Local government architecture model - GOV.UK on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">14 Apr 2026</td><td class="govuk-table__cell lgam-dir-desc-cell"></td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="alignment-demo.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="alignment-demo.html">Architecture Alignment Demo - Local Government Architecture Model - GOV.UK</a><span class="lgam-dir-path">alignment-demo.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell"></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-public-channels">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Public Channels</h2> <span class="lgam-dir-crumb__meta">· 0 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #CC00CC">
+<p class="lgam-dir-concept__text">Public channels are how service users interact with councils.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#public-channels">LGAM home page</a></p>
+</div>
+<p class="govuk-body lgam-dir-muted">No pages here yet.</p>
+</section>
+<section class="lgam-dir-panel" id="node-council-interfaces">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Council Interfaces</h2> <span class="lgam-dir-crumb__meta">· 0 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #800080">
+<p class="lgam-dir-concept__text">Interfaces through which councils deliver services and information.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#council-interfaces">LGAM home page</a></p>
+</div>
+<p class="govuk-body lgam-dir-muted">No pages here yet.</p>
+</section>
+<section class="lgam-dir-panel" id="node-capabilities">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Capabilities</h2> <span class="lgam-dir-crumb__meta">· 0 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #000080">
+<p class="lgam-dir-concept__text">Capabilities used by council&#x27;s interfaces to help them meet the needs of their service users.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#capabilities">LGAM home page</a></p>
+</div>
+<p class="govuk-body lgam-dir-muted">No pages here yet.</p>
+</section>
+<section class="lgam-dir-panel" id="node-business-area">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Business Areas</h2> <span class="lgam-dir-crumb__meta">· 3 groups · 39 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #0000FF">
+<p class="lgam-dir-concept__text">Business areas cover the specific functions each council must provide. Each area features individual technology components designed for a specific need.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#business-areas">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/assessment-and-care.html">Assessment and care management</a><br><span class="directory-page-name">assessment-and-care.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Architecture profile for assessment and care management — the core case-based workflow from referral through care arrangement and review</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/index.html">Adult social care</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Standard Profile prototype (Structure E) — value-stream pages for Adult Social Care with structured placeholder content</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/patterns.html">Cross-cutting patterns</a><br><span class="directory-page-name">patterns.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Shared components, reusable capabilities, and cross-council patterns across Adult Social Care sub-areas</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/safeguarding.html">Safeguarding and multi-agency practice</a><br><span class="directory-page-name">safeguarding.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Architecture profile for safeguarding adults and multi-agency information sharing — enquiries, MASH, shared care records, and deprivation of liberty</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Viewpoints</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-group="business-area--adult-social-care"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--adult-social-care">Adult social care</a><p class="lgam-dir-desc">The provision of support services for adults with physical or mental health needs, and their carers.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">7</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 7"></span></span><span class="govuk-visually-hidden">Status bar: 7 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>7 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">29 Apr 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a><p class="lgam-dir-desc">The processing of planning applications, building control, and local spatial planning. View Planning Hub detail →</p></td><td class="govuk-table__cell govuk-table__cell--numeric">28</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 4"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 24"></span></span><span class="govuk-visually-hidden">Status bar: 4 published, 24 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--published"></span>4 published</li><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>24 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date">24 Jun 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--revenues-and-benefits"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--revenues-and-benefits">Revenues and benefits</a><p class="lgam-dir-desc">The collection of council tax and business rates, and administration of housing benefit.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">4</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 4"></span></span><span class="govuk-visually-hidden">Status bar: 4 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>4 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">01 Oct 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--adult-social-care">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <h2 class="lgam-dir-crumb__current">Adult social care</h2> <span class="lgam-dir-crumb__meta">· 3 groups · 7 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #0000FF">
+<p class="lgam-dir-concept__text">The provision of support services for adults with physical or mental health needs, and their carers.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#business-areas">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/viewpoints/dependency.html">Architecture view - Adult Social Care</a><br><span class="directory-page-name">dependency.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Interactive architecture visualization featuring a physics-driven, color-coded node graph of dependencies mapped to LGAM layers, paired with structured data tables providing formal translation mapping into ArchiMate terminology.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/adult-social-care/viewpoints/service-trace.html">Example architecture - Adult Social Care</a><br><span class="directory-page-name">service-trace.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Alternative architectural visualizations using pure CSS grid layouts to present systems structurally: a spatial zone layout indicating flow, and a radiating hub-and-spoke diagram emphasizing non-hierarchical relationships.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-s govuk-!-margin-bottom-0">Planning And Development</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Case Management</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-group="business-area--adult-social-care--standard-profile-e"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--adult-social-care--standard-profile-e">Standard profile e</a><p class="lgam-dir-desc">Standard Profile prototype (Structure E) — value-stream pages for Adult Social Care with structured placeholder content</p></td><td class="govuk-table__cell govuk-table__cell--numeric">4</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 4"></span></span><span class="govuk-visually-hidden">Status bar: 4 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>4 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">01 Oct 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--adult-social-care--viewpoints"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--adult-social-care--viewpoints">Viewpoints</a><p class="lgam-dir-desc">Interactive architecture visualization featuring a physics-driven, color-coded node graph of dependencies mapped to LGAM layers, paired with structured data tables providing formal translation mapping into ArchiMate terminology.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">2</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 2"></span></span><span class="govuk-visually-hidden">Status bar: 2 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>2 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">24 Jun 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--adult-social-care--_direct"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--adult-social-care--_direct">Pages directly in Adult social care</a></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">29 Apr 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--adult-social-care--standard-profile-e">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--adult-social-care">Adult social care</a> › <h2 class="lgam-dir-crumb__current">Standard profile e</h2> <span class="lgam-dir-crumb__meta">· 4 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--adult-social-care--standard-profile-e" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--adult-social-care--standard-profile-e">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--adult-social-care--standard-profile-e" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/architect.html">Planning case management: architecture and integration view</a><br><span class="directory-page-name">architect.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Technical architect view of planning case management — capability boundaries, integration characteristics, failure modes, data ownership, and what makes planning technically distinct. Assumes familiarity with enterprise integration patterns.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/decision-maker.html">Planning case management: strategy and procurement view</a><br><span class="directory-page-name">decision-maker.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Decision-maker view of planning case management — what planning technology depends on, questions to ask suppliers and colleagues, how to think about scope and boundaries. Assumes non-technical readers making investment, procurement or service decisions.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/index.html">Planning case management</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Landing page for the planning case management concept prototype. Routes users to persona-targeted versions of the content based on their role and needs.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/v1-index.html">Planning case management (v1 — generic)</a><br><span class="directory-page-name">v1-index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">SUPERSEDED — earlier generic version that attempted to serve all audiences. Retained for comparison. See case-management/index.html for the current persona-targeted approach.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/information-and-integration.html">Information and integration</a><br><span class="directory-page-name">v1-information-and-integration.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Data exchange requirements, interface considerations, questions about access and continuity, and a worked example comparing two approaches to planning payments integration.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/case-management/reuse-and-boundaries.html">Reuse and boundaries</a><br><span class="directory-page-name">v1-reuse-and-boundaries.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Questions and architectural patterns for deciding what belongs inside a planning product versus shared council capabilities. Includes a suggested reuse pattern and guidance on when separation may not be appropriate.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/standard-profile-e/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/index.html">Adult social care</a><span class="lgam-dir-path">standard-profile-e/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Standard Profile prototype (Structure E) — value-stream pages for Adult Social Care with structured placeholder content</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/standard-profile-e/assessment-and-care.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/assessment-and-care.html">Assessment and care management</a><span class="lgam-dir-path">standard-profile-e/assessment-and-care.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architecture profile for assessment and care management — the core case-based workflow from referral through care arrangement and review</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/standard-profile-e/patterns.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/patterns.html">Cross-cutting patterns</a><span class="lgam-dir-path">standard-profile-e/patterns.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Shared components, reusable capabilities, and cross-council patterns across Adult Social Care sub-areas</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/standard-profile-e/safeguarding.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/standard-profile-e/safeguarding.html">Safeguarding and multi-agency practice</a><span class="lgam-dir-path">standard-profile-e/safeguarding.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architecture profile for safeguarding adults and multi-agency information sharing — enquiries, MASH, shared care records, and deprivation of liberty</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--adult-social-care--viewpoints">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--adult-social-care">Adult social care</a> › <h2 class="lgam-dir-crumb__current">Viewpoints</h2> <span class="lgam-dir-crumb__meta">· 2 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--adult-social-care--viewpoints" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--adult-social-care--viewpoints">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--adult-social-care--viewpoints" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">2</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">2</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/component-mockups.html">LGAM component comparison and mockups</a><br><span class="directory-page-name">component-mockups.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Interactive comparison and mockups for contextual LGAM node definitions, unified constraint links, and Standard Profile architecture entity links.</td>
-</tr>
-</tbody></table>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Hub Lite</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/viewpoints/dependency.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/viewpoints/dependency.html">Architecture view - Adult Social Care</a><span class="lgam-dir-path">viewpoints/dependency.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Interactive architecture visualization featuring a physics-driven, color-coded node graph of dependencies mapped to LGAM layers, paired with structured data tables providing formal translation mapping into ArchiMate terminology.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/viewpoints/service-trace.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/viewpoints/service-trace.html">Example architecture - Adult Social Care</a><span class="lgam-dir-path">viewpoints/service-trace.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Alternative architectural visualizations using pure CSS grid layouts to present systems structurally: a spatial zone layout indicating flow, and a radiating hub-and-spoke diagram emphasizing non-hierarchical relationships.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--adult-social-care--_direct">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--adult-social-care">Adult social care</a> › <h2 class="lgam-dir-crumb__current">Pages directly in Adult social care</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--adult-social-care--_direct" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--adult-social-care--_direct">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--adult-social-care--_direct" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/building-control.html">Building Control</a><br><span class="directory-page-name">building-control.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">published</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Overview of the LGAM-aligned technology architecture for building control. Introduces the core technology components required to support building regulations compliance and inspection.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/development-management.html">Development management</a><br><span class="directory-page-name">development-management.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">published</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Overview of the LGAM-aligned technology architecture for development management. Introduces the core technology components required to support planning application processing.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/index.html">Planning Hub</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">published</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Overview of the Planning and Development domain. Introduces the three planning value streams and their shared LGAM technology requirements.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/planning-policy.html">Planning Policy</a><br><span class="directory-page-name">planning-policy.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--green">published</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Overview of the LGAM-aligned technology architecture for planning policy. Introduces the core technology components required to support spatial plan-making and evidence gathering.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Hub Max</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/adult-social-care/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/adult-social-care/index.html">Adult social care</a><span class="lgam-dir-path">index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">29 Apr 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Business area overview utilizing a single-column accordion layout with live-filtered service lists from an API, followed by categorized bullet points detailing capabilities and key data sources.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <h2 class="lgam-dir-crumb__current">Planning and development</h2> <span class="lgam-dir-crumb__meta">· 8 groups · 28 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #0000FF">
+<p class="lgam-dir-concept__text">The processing of planning applications, building control, and local spatial planning. View Planning Hub detail →</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#business-areas">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-max/building-control.html">Building Control</a><br><span class="directory-page-name">building-control.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Explores the technical lifecycle of building regulations enforcement. Uses interactive accordion tabs to contrast legacy anti-patterns with target architectures, featuring detailed SVG flowcharts that illustrate offline mobile fieldwork and complex BIM data integration.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-max/development-management.html">Development management</a><br><span class="directory-page-name">development-management.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Details the architecture for processing planning applications. Features a central API-first data flow diagram, followed by phased accordion sections contrasting legacy bottlenecks with target state solutions like ML data extraction and decoupled edge registers.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-max/hub.html">Planning Hub</a><br><span class="directory-page-name">hub.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Domain hub outlining planning value streams via a card-based navigation concept. Establishes overarching architectural principles using accordions, and sets data modeling expectations before routing users to detailed technical lifecycles.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-max/planning-policy.html">Planning Policy</a><br><span class="directory-page-name">planning-policy.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Describes architectures for spatial evidence gathering and mass citizen engagement. Employs tabbed breakdowns to contrast manual legacy workflows with data-driven pipelines, supported by comparative SVG diagrams illustrating reproducible analytics and geospatial platforms.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Hub Testing</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--case-management"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--case-management">Case management</a><p class="lgam-dir-desc">Landing page for the planning case management concept prototype.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">6</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 6"></span></span><span class="govuk-visually-hidden">Status bar: 6 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>6 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">20 Aug 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--hub-lite"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--hub-lite">Hub lite</a><p class="lgam-dir-desc">Overview of the Planning and Development domain.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">4</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 4"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 0"></span></span><span class="govuk-visually-hidden">Status bar: 4 published</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--published"></span>4 published</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date">02 Jul 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--hub-max"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--hub-max">Hub max</a><p class="lgam-dir-desc">Domain hub outlining planning value streams via a card-based navigation concept.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">4</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 4"></span></span><span class="govuk-visually-hidden">Status bar: 4 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>4 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">24 Jun 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--hub-testing"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--hub-testing">Hub testing</a><p class="lgam-dir-desc">Reconstructed hub-testing Planning Hub overview with modernised LGAM component styling and GOV.UK layout alignment.</p></td><td class="govuk-table__cell govuk-table__cell--numeric">6</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 6"></span></span><span class="govuk-visually-hidden">Status bar: 6 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>6 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">24 Nov 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--lite-max"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--lite-max">Lite max</a><p class="lgam-dir-desc">LGAM accordion layout with research insights and business cases</p></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">29 Jun 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--lite-transformation"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--lite-transformation">Lite transformation</a><p class="lgam-dir-desc">Assessment view with capability heatmap and maturity tool</p></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">29 Jun 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--standard-profile-e"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--standard-profile-e">Standard profile e</a><p class="lgam-dir-desc">Standard Profile prototype (Structure E) — value-stream pages for Planning and Development with substantive evidence-informed content</p></td><td class="govuk-table__cell govuk-table__cell--numeric">5</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 5"></span></span><span class="govuk-visually-hidden">Status bar: 5 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>5 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">01 Oct 2026</td></tr>
+<tr class="govuk-table__row" data-group="business-area--planning-and-development--_direct"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--planning-and-development--_direct">Pages directly in Planning and development</a></td><td class="govuk-table__cell govuk-table__cell--numeric">1</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 1"></span></span><span class="govuk-visually-hidden">Status bar: 1 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>1 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--case-management">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Case management</h2> <span class="lgam-dir-crumb__meta">· 6 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--case-management" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--case-management">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--case-management" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">6</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">6</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/building-control.html">Building Control</a><br><span class="directory-page-name">building-control.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Reconstructed hub-testing Building Control page with LGAM domain links and GOV.UK alignment refinements.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/development-management-tech.html">Development Management</a> <strong class="govuk-tag govuk-tag--blue" style="font-size:12px;margin-left:4px;">Technology and architecture view</strong><br><span class="directory-page-name">development-management-tech.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Development Management guidance focused on technology, data, and architecture in line with Rewiring the State.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/development-management.html">Development Management</a><br><span class="directory-page-name">development-management.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Reconstructed hub-testing Development Management page with LGAM domain links and GOV.UK alignment refinements.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/hub-tech.html">Planning and Development</a> <strong class="govuk-tag govuk-tag--blue" style="font-size:12px;margin-left:4px;">Technology and architecture view</strong><br><span class="directory-page-name">hub-tech.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Planning Hub overview focused on technology, data, and architecture in line with Rewiring the State.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/hub.html">Planning and Development</a><br><span class="directory-page-name">hub.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Reconstructed hub-testing Planning Hub overview with modernised LGAM component styling and GOV.UK layout alignment.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/planning-policy.html">Planning Policy</a><br><span class="directory-page-name">planning-policy.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Reconstructed hub-testing Planning Policy page with LGAM domain links and GOV.UK alignment refinements.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Lite Max</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/case-management/v1-information-and-integration.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/information-and-integration.html">Information and integration</a><span class="lgam-dir-path">case-management/v1-information-and-integration.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Data exchange requirements, interface considerations, questions about access and continuity, and a worked example comparing two approaches to planning payments integration.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/case-management/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/index.html">Planning case management</a><span class="lgam-dir-path">case-management/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Landing page for the planning case management concept prototype. Routes users to persona-targeted versions of the content based on their role and needs.</td></tr>
+<tr class="govuk-table__row lgam-dir-row--version" data-status="draft" data-source="business-area/planning-and-development/case-management/v1-index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/v1-index.html">Planning case management (v1 — generic)</a><span class="lgam-dir-path">case-management/v1-index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">SUPERSEDED — earlier generic version that attempted to serve all audiences. Retained for comparison. See case-management/index.html for the current persona-targeted approach.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/case-management/architect.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/architect.html">Planning case management: architecture and integration view</a><span class="lgam-dir-path">case-management/architect.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Technical architect view of planning case management — capability boundaries, integration characteristics, failure modes, data ownership, and what makes planning technically distinct. Assumes familiarity with enterprise integration patterns.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/case-management/decision-maker.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/decision-maker.html">Planning case management: strategy and procurement view</a><span class="lgam-dir-path">case-management/decision-maker.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Decision-maker view of planning case management — what planning technology depends on, questions to ask suppliers and colleagues, how to think about scope and boundaries. Assumes non-technical readers making investment, procurement or service decisions.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/case-management/v1-reuse-and-boundaries.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/case-management/reuse-and-boundaries.html">Reuse and boundaries</a><span class="lgam-dir-path">case-management/v1-reuse-and-boundaries.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">20 Aug 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Questions and architectural patterns for deciding what belongs inside a planning product versus shared council capabilities. Includes a suggested reuse pattern and guidance on when separation may not be appropriate.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--hub-lite">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Hub lite</h2> <span class="lgam-dir-crumb__meta">· 4 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--hub-lite" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--hub-lite">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--hub-lite" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">4</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/lite-max/index.html">Planning and development</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">06 Jul 2026</span></td>
-<td class="govuk-table__cell">LGAM accordion layout with research insights and business cases</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Lite Transformation</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="published" data-source="business-area/planning-and-development/hub-lite/building-control.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/building-control.html">Building Control</a><span class="lgam-dir-path">hub-lite/building-control.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../business-area/planning-and-development/building-control.html">live ↗<span class="govuk-visually-hidden">: Building Control on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">02 Jul 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Overview of the LGAM-aligned technology architecture for building control. Introduces the core technology components required to support building regulations compliance and inspection.</td></tr>
+<tr class="govuk-table__row" data-status="published" data-source="business-area/planning-and-development/hub-lite/development-management.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/development-management.html">Development management</a><span class="lgam-dir-path">hub-lite/development-management.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../business-area/planning-and-development/development-management.html">live ↗<span class="govuk-visually-hidden">: Development management on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">02 Jul 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Overview of the LGAM-aligned technology architecture for development management. Introduces the core technology components required to support planning application processing.</td></tr>
+<tr class="govuk-table__row" data-status="published" data-source="business-area/planning-and-development/hub-lite/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/index.html">Planning Hub</a><span class="lgam-dir-path">hub-lite/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../business-area/planning-and-development/index.html">live ↗<span class="govuk-visually-hidden">: Planning Hub on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">02 Jul 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Overview of the Planning and Development domain. Introduces the three planning value streams and their shared LGAM technology requirements.</td></tr>
+<tr class="govuk-table__row" data-status="published" data-source="business-area/planning-and-development/hub-lite/planning-policy.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-lite/planning-policy.html">Planning Policy</a><span class="lgam-dir-path">hub-lite/planning-policy.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--published">published</strong><br><a class="govuk-link lgam-dir-live" href="../business-area/planning-and-development/planning-policy.html">live ↗<span class="govuk-visually-hidden">: Planning Policy on the live site</span></a></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">11 Aug 2026</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">02 Jul 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Overview of the LGAM-aligned technology architecture for planning policy. Introduces the core technology components required to support spatial plan-making and evidence gathering.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--hub-max">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Hub max</h2> <span class="lgam-dir-crumb__meta">· 4 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--hub-max" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--hub-max">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--hub-max" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/lite-transformation/index-v2.html">Planning & Development</a><br><span class="directory-page-name">index-v2.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">06 Jul 2026</span></td>
-<td class="govuk-table__cell">Assessment view with capability heatmap and maturity tool</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Standard Profile E</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-max/building-control.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-max/building-control.html">Building Control</a><span class="lgam-dir-path">hub-max/building-control.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Explores the technical lifecycle of building regulations enforcement. Uses interactive accordion tabs to contrast legacy anti-patterns with target architectures, featuring detailed SVG flowcharts that illustrate offline mobile fieldwork and complex BIM data integration.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-max/development-management.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-max/development-management.html">Development management</a><span class="lgam-dir-path">hub-max/development-management.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">tenders</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Details the architecture for processing planning applications. Features a central API-first data flow diagram, followed by phased accordion sections contrasting legacy bottlenecks with target state solutions like ML data extraction and decoupled edge registers.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-max/hub.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-max/hub.html">Planning Hub</a><span class="lgam-dir-path">hub-max/hub.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">tenders</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Domain hub outlining planning value streams via a card-based navigation concept. Establishes overarching architectural principles using accordions, and sets data modeling expectations before routing users to detailed technical lifecycles.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-max/planning-policy.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-max/planning-policy.html">Planning Policy</a><span class="lgam-dir-path">hub-max/planning-policy.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Describes architectures for spatial evidence gathering and mass citizen engagement. Employs tabbed breakdowns to contrast manual legacy workflows with data-driven pipelines, supported by comparative SVG diagrams illustrating reproducible analytics and geospatial platforms.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--hub-testing">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Hub testing</h2> <span class="lgam-dir-crumb__meta">· 6 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--hub-testing" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--hub-testing">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--hub-testing" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">6</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">6</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/building-control.html">Building control</a><br><span class="directory-page-name">building-control.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Architecture profile for Building Control — building regulations compliance, inspection, and the Building Safety Act regime</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/development-management.html">Development management</a><br><span class="directory-page-name">development-management.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Architecture profile for Development Management — planning application processing, validation, determination, and enforcement</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/index.html">Planning and development</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Standard Profile prototype (Structure E) — value-stream pages for Planning and Development with substantive evidence-informed content</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/patterns.html">Cross-cutting patterns</a><br><span class="directory-page-name">patterns.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Shared components, reusable capabilities, and cross-council patterns across Planning and Development sub-areas</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/planning-policy.html">Planning policy</a><br><span class="directory-page-name">planning-policy.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Architecture profile for Planning Policy — local plan-making, evidence gathering, consultation, and spatial strategy</td>
-</tr>
-</tbody></table>
-</div></details></div>
-</div></details></div>
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-s govuk-!-margin-bottom-0">Revenues And Benefits</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">Standard Profile D</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/building-control.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/building-control.html">Building Control</a><span class="lgam-dir-path">hub-testing/building-control.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Reconstructed hub-testing Building Control page with LGAM domain links and GOV.UK alignment refinements.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/development-management-tech.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/development-management-tech.html">Development Management</a><span class="lgam-dir-path">hub-testing/development-management-tech.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Development Management guidance focused on technology, data, and architecture in line with Rewiring the State.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/development-management.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/development-management.html">Development Management</a><span class="lgam-dir-path">hub-testing/development-management.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Nov 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Reconstructed hub-testing Development Management page with LGAM domain links and GOV.UK alignment refinements.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/planning-policy.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/planning-policy.html">Planning Policy</a><span class="lgam-dir-path">hub-testing/planning-policy.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Reconstructed hub-testing Planning Policy page with LGAM domain links and GOV.UK alignment refinements.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/hub-tech.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/hub-tech.html">Planning and Development</a><span class="lgam-dir-path">hub-testing/hub-tech.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Planning Hub overview focused on technology, data, and architecture in line with Rewiring the State.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/hub-testing/hub.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/hub-testing/hub.html">Planning and Development</a><span class="lgam-dir-path">hub-testing/hub.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Reconstructed hub-testing Planning Hub overview with modernised LGAM component styling and GOV.UK layout alignment.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--lite-max">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Lite max</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--lite-max" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--lite-max">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--lite-max" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/ecosystem.html">Dependencies and landscape</a><br><span class="directory-page-name">ecosystem.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">External dependencies, architecture variation, and reusable capability hypotheses for Revenues and Benefits</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/index.html">Revenues and benefits</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Standard Profile prototype (Structure D) — overview of the Revenues and Benefits business area including definition, boundary, functions, and applicability</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/service-landscape.html">How the service works</a><br><span class="directory-page-name">service-landscape.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Functions, service drivers, and statutory constraints for the Revenues and Benefits business area</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/technology.html">Technology and capabilities</a><br><span class="directory-page-name">technology.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Technology components and LGAM layer relationships for the Revenues and Benefits business area</td>
-</tr>
-</tbody></table>
-</div></details></div>
-</div></details></div>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #800000;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Data And Information</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/lite-max/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/lite-max/index.html">Planning and development</a><span class="lgam-dir-path">lite-max/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">29 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">LGAM accordion layout with research insights and business cases</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--lite-transformation">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Lite transformation</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--lite-transformation" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--lite-transformation">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--lite-transformation" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="data-and-information/data-analytics.html">Data & Analytics</a><br><span class="directory-page-name">data-analytics.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">High-level domain overview explaining the council context and capabilities. Structurally uses an interactive accordion for core capabilities, a highlighted feature box for strategic considerations, and bulleted lists for tools and standards.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #008080;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Foundational Technology</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/lite-transformation/index-v2.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/lite-transformation/index-v2.html">Planning &amp; Development</a><span class="lgam-dir-path">lite-transformation/index-v2.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">06 Jul 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">29 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Assessment view with capability heatmap and maturity tool</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--standard-profile-e">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Standard profile e</h2> <span class="lgam-dir-crumb__meta">· 5 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--standard-profile-e" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--standard-profile-e">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--standard-profile-e" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">5</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">5</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="foundational-technology/ai-automation.html">AI & Automation</a><br><span class="directory-page-name">ai-automation.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Employs a sequential GOV.UK-style narrative, utilizing `<nav-contents>` for quick navigation and `govuk-accordion` for progressive disclosure of capabilities. A custom `.feature-box` highlights strategic considerations, creating a scannable reference for council leaders.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="foundational-technology/platform-infrastructure.html">Platform & Infrastructure</a><br><span class="directory-page-name">platform-infrastructure.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Replicates the standardized GOV.UK blueprint with structured `<main-content>` sections and `govuk-list` enumerations. It presents foundational IT concepts through expandable accordions and highlighted feature boxes, ensuring complex infrastructure strategies remain easily digestible.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #6B6B00;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Integration</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/standard-profile-e/building-control.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/building-control.html">Building control</a><span class="lgam-dir-path">standard-profile-e/building-control.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architecture profile for Building Control — building regulations compliance, inspection, and the Building Safety Act regime</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/standard-profile-e/patterns.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/patterns.html">Cross-cutting patterns</a><span class="lgam-dir-path">standard-profile-e/patterns.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Shared components, reusable capabilities, and cross-council patterns across Planning and Development sub-areas</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/standard-profile-e/development-management.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/development-management.html">Development management</a><span class="lgam-dir-path">standard-profile-e/development-management.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span><span class="lgam-dir-feature">diagram explorer</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architecture profile for Development Management — planning application processing, validation, determination, and enforcement</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/standard-profile-e/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/index.html">Planning and development</a><span class="lgam-dir-path">standard-profile-e/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Standard Profile prototype (Structure E) — value-stream pages for Planning and Development with substantive evidence-informed content</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/standard-profile-e/planning-policy.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/standard-profile-e/planning-policy.html">Planning policy</a><span class="lgam-dir-path">standard-profile-e/planning-policy.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architecture profile for Planning Policy — local plan-making, evidence gathering, consultation, and spatial strategy</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--planning-and-development--_direct">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--planning-and-development">Planning and development</a> › <h2 class="lgam-dir-crumb__current">Pages directly in Planning and development</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--planning-and-development--_direct" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--planning-and-development--_direct">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--planning-and-development--_direct" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="integration/asynchronous-messaging.html">Asynchronous Messaging</a><br><span class="directory-page-name">asynchronous-messaging.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Details async messaging patterns using a sequential GOV.UK layout. It relies on text structures like bulleted lists, inset text, and simple tables to present use cases, architectural components, and standards, completely avoiding visual diagrams.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="integration/bulk-data-movement.html">Bulk Data Movement</a><br><span class="directory-page-name">bulk-data-movement.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Describes bulk data movement concepts through a structured, text-first GOV.UK layout. It conveys architectural models sequentially using bulleted use cases, a prominent warning block, and a comparative table of tools rather than visual flowcharts.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="integration/index.html">Integration & Interoperability</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Serves as the domain hub, utilizing a feature box and expandable accordion panels for key capabilities. Its narrative flows sequentially from domain context to practical considerations, functioning as a structured textual index without complex graphics.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="integration/synchronous-api.html">Synchronous API Integration</a><br><span class="directory-page-name">synchronous-api.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Outlines synchronous API integration using a text-heavy, accessible GOV.UK template. It explains architectural models and tool examples via descriptive lists, warning banners, and a categorized data table instead of using visual architectural diagrams.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="integration/topic.html">Integration & Interoperability</a><br><span class="directory-page-name">topic.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Acts as a topic overview utilizing a dashboard-style layout with custom grid cards linking to specific patterns. It blends narrative context with a highlighted taxonomy table to visually map the enabling technology stack.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #b1b4b6;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">General</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/planning-and-development/component-mockups.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/planning-and-development/component-mockups.html">LGAM component comparison and mockups</a><span class="lgam-dir-path">component-mockups.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Interactive comparison and mockups for contextual LGAM node definitions, unified constraint links, and Standard Profile architecture entity links.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--revenues-and-benefits">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <h2 class="lgam-dir-crumb__current">Revenues and benefits</h2> <span class="lgam-dir-crumb__meta">· 1 group · 4 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #0000FF">
+<p class="lgam-dir-concept__text">The collection of council tax and business rates, and administration of housing benefit.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#business-areas">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="payments.html">Payments</a><br><span class="directory-page-name">payments.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">07 Dec 2026</span></td>
-<td class="govuk-table__cell">Explains payment capability integration. The layout follows a linear instructional paradigm, prominently featuring a primary call-to-action button. It leverages a feature-box for assessment questions and a govuk-accordion to condense technical API patterns, prioritizing practical actionability.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="planning-and-development.html">Planning and development</a><br><span class="directory-page-name">planning-and-development.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">06 Jul 2026</span></td>
-<td class="govuk-table__cell">Maps planning functions and open datasets. Conceptually data-dense, it employs a custom, filterable lgam-accordion and multi-column lists with color-coded govuk-tag typologies. Uniquely, it blends static layout with client-side JavaScript to fetch live taxonomy data.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="taxonomy-mapping.html">Taxonomy Mapping Workbench</a><br><span class="directory-page-name">taxonomy-mapping.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">20 Aug 2026</span></td>
-<td class="govuk-table__cell">Interactive workbench for visualising, curating, and exporting mappings between LGAM domains and official ESD statutory functions and services.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #CC0000;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Security</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-group="business-area--revenues-and-benefits--standard-profile-d"><td class="govuk-table__cell"><a class="govuk-link" href="#node-business-area--revenues-and-benefits--standard-profile-d">Standard profile d</a><p class="lgam-dir-desc">Standard Profile prototype (Structure D) — overview of the Revenues and Benefits business area including definition, boundary, functions, and applicability</p></td><td class="govuk-table__cell govuk-table__cell--numeric">4</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 4"></span></span><span class="govuk-visually-hidden">Status bar: 4 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>4 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">01 Oct 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-business-area--revenues-and-benefits--standard-profile-d">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-business-area">Business Areas</a> › <a class="govuk-link" href="#node-business-area--revenues-and-benefits">Revenues and benefits</a> › <h2 class="lgam-dir-crumb__current">Standard profile d</h2> <span class="lgam-dir-crumb__meta">· 4 pages</span></div>
+<div class="lgam-dir-filters" data-leaf="business-area--revenues-and-benefits--standard-profile-d" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-business-area--revenues-and-benefits--standard-profile-d">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-business-area--revenues-and-benefits--standard-profile-d" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">4</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="security/cyber-security.html">Cyber Security</a><br><span class="directory-page-name">cyber-security.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Acts as a capability guide for councils. Structurally, it utilizes standard GOV.UK hierarchies, employing a govuk-accordion for capability breakdowns and a styled feature-box for key considerations, delivering a categorized, scannable narrative without relying on diagrams.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-<div class="directory-section" style="border-left-color: #626a6e;">
-<details class="govuk-details" data-module="govuk-details" open>
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">Topics</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-4">
-<div class="directory-subsection">
-<details class="govuk-details" data-module="govuk-details">
-<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-s govuk-!-margin-bottom-0">Data Sharing</span></summary>
-<div class="govuk-details__text govuk-!-padding-top-2">
-<table class="govuk-table">
-<thead class="govuk-table__header"><tr>
-<th class="govuk-table__header" style="width:30%">Page</th>
-<th class="govuk-table__header" style="width:15%">Status</th>
-<th class="govuk-table__header" style="width:15%">Last updated</th>
-<th class="govuk-table__header" style="width:40%">Description</th>
-</tr></thead>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/revenues-and-benefits/standard-profile-d/ecosystem.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/ecosystem.html">Dependencies and landscape</a><span class="lgam-dir-path">standard-profile-d/ecosystem.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">External dependencies, architecture variation, and reusable capability hypotheses for Revenues and Benefits</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/revenues-and-benefits/standard-profile-d/service-landscape.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/service-landscape.html">How the service works</a><span class="lgam-dir-path">standard-profile-d/service-landscape.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Functions, service drivers, and statutory constraints for the Revenues and Benefits business area</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/revenues-and-benefits/standard-profile-d/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/index.html">Revenues and benefits</a><span class="lgam-dir-path">standard-profile-d/index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Standard Profile prototype (Structure D) — overview of the Revenues and Benefits business area including definition, boundary, functions, and applicability</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="business-area/revenues-and-benefits/standard-profile-d/technology.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="business-area/revenues-and-benefits/standard-profile-d/technology.html">Technology and capabilities</a><span class="lgam-dir-path">standard-profile-d/technology.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">01 Oct 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Technology components and LGAM layer relationships for the Revenues and Benefits business area</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-corporate-areas">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Corporate Areas</h2> <span class="lgam-dir-crumb__meta">· 0 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #696969">
+<p class="lgam-dir-concept__text">Corporate areas are required functions not specific to councils, each with their own individual technology components.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#corporate-areas">LGAM home page</a></p>
+</div>
+<p class="govuk-body lgam-dir-muted">No pages here yet.</p>
+</section>
+<section class="lgam-dir-panel" id="node-foundational-technology">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Foundational Technology</h2> <span class="lgam-dir-crumb__meta">· 2 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #008080">
+<p class="lgam-dir-concept__text">Technology platforms and capabilities that underpin council service delivery.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#foundational-technology">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-filters" data-leaf="foundational-technology" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-foundational-technology">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-foundational-technology" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">2</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">2</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
 <tbody class="govuk-table__body">
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="topics/data-sharing/index.html">Data Sharing</a><br><span class="directory-page-name">index.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Conceptual topic hub that routes users to specific sharing patterns via a grid of custom cards. Features an inset text model definition and a custom-styled taxonomy table with colored capability tags.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="topics/data-sharing/inter-authority-partner.html">Inter-authority and partner sharing</a><br><span class="directory-page-name">inter-authority-partner.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Technical pattern guide detailing horizontal multi-agency sharing. Visually centers around an interactive Mermaid data flow diagram and utilizes a phase-based accordion with nested tabs to contrast target architectures against legacy anti-patterns.</td>
-</tr>
-<tr class="govuk-table__row">
-<td class="govuk-table__cell"><a class="govuk-link" href="topics/data-sharing/statutory-cross-government.html">Statutory cross-government sharing</a><br><span class="directory-page-name">statutory-cross-government.html</span></td>
-<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--grey">draft</strong></td>
-<td class="govuk-table__cell"><span class="directory-desc">03 Dec 2026</span></td>
-<td class="govuk-table__cell">Architectural specification for central-to-local API integration. Employs an interactive Mermaid flowchart and a complex tabbed accordion structure to compare target data flows with legacy anti-patterns across different lifecycle phases.</td>
-</tr>
-</tbody></table>
-</div></details></div>
-</div></details></div>
-</div></body></html>
+<tr class="govuk-table__row" data-status="draft" data-source="foundational-technology/ai-automation.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="foundational-technology/ai-automation.html">AI &amp; Automation</a><span class="lgam-dir-path">ai-automation.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">06 May 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Employs a sequential GOV.UK-style narrative, utilizing `&lt;nav-contents&gt;` for quick navigation and `govuk-accordion` for progressive disclosure of capabilities. A custom `.feature-box` highlights strategic considerations, creating a scannable reference for council leaders.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="foundational-technology/platform-infrastructure.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="foundational-technology/platform-infrastructure.html">Platform &amp; Infrastructure</a><span class="lgam-dir-path">platform-infrastructure.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">06 May 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Replicates the standardized GOV.UK blueprint with structured `&lt;main-content&gt;` sections and `govuk-list` enumerations. It presents foundational IT concepts through expandable accordions and highlighted feature boxes, ensuring complex infrastructure strategies remain easily digestible.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-integration">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Integration</h2> <span class="lgam-dir-crumb__meta">· 5 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #6B6B00">
+<p class="lgam-dir-concept__text">Integrations ensure systems, applications, and data sources can seamlessly connect and share information to provide consistent data and unified digital experiences across the organisation.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#integration">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-filters" data-leaf="integration" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-integration">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-integration" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">5</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">5</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-status="draft" data-source="integration/asynchronous-messaging.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="integration/asynchronous-messaging.html">Asynchronous Messaging</a><span class="lgam-dir-path">asynchronous-messaging.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Details async messaging patterns using a sequential GOV.UK layout. It relies on text structures like bulleted lists, inset text, and simple tables to present use cases, architectural components, and standards, completely avoiding visual diagrams.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="integration/bulk-data-movement.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="integration/bulk-data-movement.html">Bulk Data Movement</a><span class="lgam-dir-path">bulk-data-movement.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Describes bulk data movement concepts through a structured, text-first GOV.UK layout. It conveys architectural models sequentially using bulleted use cases, a prominent warning block, and a comparative table of tools rather than visual flowcharts.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="integration/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="integration/index.html">Integration &amp; Interoperability</a><span class="lgam-dir-path">index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">06 May 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Serves as the domain hub, utilizing a feature box and expandable accordion panels for key capabilities. Its narrative flows sequentially from domain context to practical considerations, functioning as a structured textual index without complex graphics.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="integration/topic.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="integration/topic.html">Integration &amp; Interoperability</a><span class="lgam-dir-path">topic.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Acts as a topic overview utilizing a dashboard-style layout with custom grid cards linking to specific patterns. It blends narrative context with a highlighted taxonomy table to visually map the enabling technology stack.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="integration/synchronous-api.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="integration/synchronous-api.html">Synchronous API Integration</a><span class="lgam-dir-path">synchronous-api.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">25 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Outlines synchronous API integration using a text-heavy, accessible GOV.UK template. It explains architectural models and tool examples via descriptive lists, warning banners, and a categorized data table instead of using visual architectural diagrams.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-security">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Security</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #CC0000">
+<p class="lgam-dir-concept__text">Security encompasses all capabilities, tools, and practices that protect the organisation&#x27;s people, data, systems, and services from threats and ensure resilience against disruption.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#security">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-filters" data-leaf="security" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-security">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-security" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-status="draft" data-source="security/cyber-security.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="security/cyber-security.html">Cyber Security</a><span class="lgam-dir-path">cyber-security.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">06 May 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Acts as a capability guide for councils. Structurally, it utilizes standard GOV.UK hierarchies, employing a govuk-accordion for capability breakdowns and a styled feature-box for key considerations, delivering a categorized, scannable narrative without relying on diagrams.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-data-and-information">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Data and Information</h2> <span class="lgam-dir-crumb__meta">· 1 page</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #800000">
+<p class="lgam-dir-concept__text">Data and information management encompasses the capabilities, tools, and practices that equip the organisation to collect, manage, understand, and utilise its data and information assets in an effective manner.</p>
+<p class="lgam-dir-concept__source">Source: <a class="govuk-link" href="../index.html#data-information">LGAM home page</a></p>
+</div>
+<div class="lgam-dir-filters" data-leaf="data-and-information" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-data-and-information">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-data-and-information" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">1</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-status="draft" data-source="data-and-information/data-analytics.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="data-and-information/data-analytics.html">Data &amp; Analytics</a><span class="lgam-dir-path">data-analytics.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">07 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">06 May 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">High-level domain overview explaining the council context and capabilities. Structurally uses an interactive accordion for core capabilities, a highlighted feature box for strategic considerations, and bulleted lists for tools and standards.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-topics">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <h2 class="lgam-dir-crumb__current">Topics</h2> <span class="lgam-dir-crumb__meta">· 1 group · 3 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #626a6e">
+<p class="lgam-dir-concept__text lgam-dir-muted">No definition on the LGAM home page yet.</p>
+</div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--branch">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Group</th><th scope="col" class="govuk-table__header">Pages</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-group="topics--data-sharing"><td class="govuk-table__cell"><a class="govuk-link" href="#node-topics--data-sharing">Data sharing</a></td><td class="govuk-table__cell govuk-table__cell--numeric">3</td><td class="govuk-table__cell"><div class="lgam-dir-bar"><span class="lgam-dir-bar__track" aria-hidden="true"><span class="lgam-dir-bar__segment lgam-dir-bar__segment--published" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--modified" style="flex: 0"></span><span class="lgam-dir-bar__segment lgam-dir-bar__segment--draft" style="flex: 3"></span></span><span class="govuk-visually-hidden">Status bar: 3 draft</span></div><ul class="lgam-dir-counts"><li><span class="lgam-dir-swatch lgam-dir-swatch--draft"></span>3 draft</li></ul></td><td class="govuk-table__cell lgam-dir-date">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date">24 Jun 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="lgam-dir-panel" id="node-topics--data-sharing">
+<div class="lgam-dir-crumb"><a class="govuk-link" href="#node-all">Content</a> › <a class="govuk-link" href="#node-topics">Topics</a> › <h2 class="lgam-dir-crumb__current">Data sharing</h2> <span class="lgam-dir-crumb__meta">· 3 pages</span></div>
+<div class="lgam-dir-concept" style="--lgam-dir-colour: #626a6e">
+<p class="lgam-dir-concept__text lgam-dir-muted">No definition on the LGAM home page yet.</p>
+</div>
+<div class="lgam-dir-filters" data-leaf="topics--data-sharing" hidden><label class="govuk-label lgam-dir-filters__label" for="filter-node-topics--data-sharing">Filter pages</label><input class="govuk-input lgam-dir-filters__input" id="filter-node-topics--data-sharing" type="search" autocomplete="off" spellcheck="false"><div class="lgam-dir-chips" role="group" aria-label="Status"><button type="button" class="lgam-dir-chip" data-filter="all" aria-pressed="true">All <span class="lgam-dir-chip__count">3</span></button><button type="button" class="lgam-dir-chip" data-filter="draft" aria-pressed="false">Draft <span class="lgam-dir-chip__count">3</span></button><button type="button" class="lgam-dir-chip" data-filter="modified" aria-pressed="false">Modified <span class="lgam-dir-chip__count">0</span></button><button type="button" class="lgam-dir-chip" data-filter="published" aria-pressed="false">Published <span class="lgam-dir-chip__count">0</span></button></div></div>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Page</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Last modified</th><th scope="col" class="govuk-table__header">Last published</th><th scope="col" class="govuk-table__header">Created</th><th scope="col" class="govuk-table__header">Description</th></tr></thead>
+<tbody class="govuk-table__body">
+<tr class="govuk-table__row" data-status="draft" data-source="topics/data-sharing/index.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="topics/data-sharing/index.html">Data Sharing</a><span class="lgam-dir-path">index.html</span></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Conceptual topic hub that routes users to specific sharing patterns via a grid of custom cards. Features an inset text model definition and a custom-styled taxonomy table with colored capability tags.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="topics/data-sharing/inter-authority-partner.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="topics/data-sharing/inter-authority-partner.html">Inter-authority and partner sharing</a><span class="lgam-dir-path">inter-authority-partner.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Technical pattern guide detailing horizontal multi-agency sharing. Visually centers around an interactive Mermaid data flow diagram and utilizes a phase-based accordion with nested tabs to contrast target architectures against legacy anti-patterns.</td></tr>
+<tr class="govuk-table__row" data-status="draft" data-source="topics/data-sharing/statutory-cross-government.html"><td class="govuk-table__cell lgam-dir-page"><a class="govuk-link" href="topics/data-sharing/statutory-cross-government.html">Statutory cross-government sharing</a><span class="lgam-dir-path">statutory-cross-government.html</span><div class="lgam-dir-features"><span class="lgam-dir-feature">mermaid</span></div></td><td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--draft">draft</strong></td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">03 Dec 2026</td><td class="govuk-table__cell lgam-dir-date">—</td><td class="govuk-table__cell lgam-dir-date lgam-dir-date--created">24 Jun 2026</td><td class="govuk-table__cell lgam-dir-desc-cell">Architectural specification for central-to-local API integration. Employs an interactive Mermaid flowchart and a complex tabbed accordion structure to compare target data flows with legacy anti-patterns across different lifecycle phases.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</div>
+<div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="experiments">
+<div class="lgam-dir">
+<nav class="lgam-dir-tree" aria-label="Experiments tree">
+<ul class="lgam-dir-tree__list lgam-dir-tree__list--root">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--all"><a class="lgam-dir-tree__link" href="#exp-all" data-exp-filter="all"><span class="lgam-dir-tree__label">All experiments</span> <span class="lgam-dir-tree__count" data-exp-count="all">0</span></a>
+<ul class="lgam-dir-tree__list">
+<li class="lgam-dir-tree__item lgam-dir-tree__item--status"><a class="lgam-dir-tree__link" href="#exp-all" data-exp-filter="active"><span class="lgam-dir-tree__label">Active</span> <span class="lgam-dir-tree__count" data-exp-count="active">0</span></a></li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--status"><a class="lgam-dir-tree__link" href="#exp-all" data-exp-filter="parked"><span class="lgam-dir-tree__label">Parked</span> <span class="lgam-dir-tree__count" data-exp-count="parked">0</span></a></li>
+<li class="lgam-dir-tree__item lgam-dir-tree__item--status"><a class="lgam-dir-tree__link" href="#exp-all" data-exp-filter="archived"><span class="lgam-dir-tree__label">Archived</span> <span class="lgam-dir-tree__count" data-exp-count="archived">0</span></a></li>
+</ul>
+</li>
+</ul>
+</nav>
+<div class="lgam-dir-main">
+<section class="lgam-dir-experiments" id="exp-all">
+<h2 class="govuk-heading-m">Experiments</h2>
+<div class="lgam-dir-table-wrap">
+<table class="govuk-table lgam-dir-table lgam-dir-table--experiments">
+<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">Experiment</th><th scope="col" class="govuk-table__header">Status</th><th scope="col" class="govuk-table__header">Dates</th><th scope="col" class="govuk-table__header">Purpose</th></tr></thead>
+<tbody class="govuk-table__body" data-experiments>
+
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script src="../js/govuk-frontend.min.js"></script>
+<script>window.GOVUKFrontend.initAll();</script>
+<script src="directory.js"></script>
+<script src="directory-local.js"></script>
+</body>
+</html>

@@ -1,0 +1,454 @@
+/* ==========================================================================
+   LGAM - PREVIEW DIRECTORY (preview/directory.html)
+   Tree on the left, selected panel on the right. Layer colours arrive via the
+   --lgam-dir-colour custom property set inline on tree items and concept panels.
+   ========================================================================== */
+
+$lgam-dir-text: govuk-colour("black");
+$lgam-dir-muted: govuk-functional-colour("secondary-text");
+$lgam-dir-border: govuk-colour("black", $variant: "tint-80");
+$lgam-dir-light: govuk-colour("black", $variant: "tint-95");
+$lgam-dir-empty: govuk-colour("black", $variant: "tint-25");
+$lgam-dir-published: govuk-colour("green");
+$lgam-dir-modified: govuk-colour("yellow", $variant: "shade-25");
+$lgam-dir-draft: govuk-colour("black", $variant: "tint-50");
+$lgam-dir-local: govuk-colour("yellow", $variant: "tint-80");
+$lgam-dir-dot: govuk-colour("orange");
+
+.lgam-dir-container {
+  max-width: 90rem;
+
+  @include govuk-media-query($from: tablet) {
+    padding: 0 govuk-spacing(3);
+  }
+}
+
+.lgam-dir {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: govuk-spacing(6);
+  align-items: start;
+
+  @include govuk-media-query($until: tablet) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lgam-dir-muted {
+  color: $lgam-dir-muted;
+}
+
+/* ---------------------------------------------------------------- tree */
+
+.lgam-dir-tree {
+  @include govuk-font(16);
+}
+
+.lgam-dir-tree__list {
+  margin: 0;
+  padding: 0 0 0 govuk-spacing(3);
+  list-style: none;
+}
+
+.lgam-dir-tree__list--root,
+.lgam-dir-tree__list--root > li > .lgam-dir-tree__list {
+  padding-left: 0;
+}
+
+.lgam-dir-tree__link {
+  display: flex;
+  justify-content: space-between;
+  gap: govuk-spacing(1);
+  padding: 2px govuk-spacing(1);
+  color: $lgam-dir-text;
+  text-decoration: none;
+
+  &:hover .lgam-dir-tree__label {
+    text-decoration: underline;
+  }
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+
+}
+
+.lgam-dir-tree__label {
+  flex: 1;
+}
+
+.lgam-dir-tree__count {
+  color: $lgam-dir-muted;
+  font-weight: normal;
+}
+
+.lgam-dir-tree__item--site,
+.lgam-dir-tree__item--layer {
+  margin-top: govuk-spacing(1);
+
+  > .lgam-dir-tree__link {
+    font-weight: bold;
+
+    &::before {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: 4px;
+      height: 1em;
+      background: var(--lgam-dir-colour, #{$lgam-dir-text});
+    }
+  }
+}
+
+.lgam-dir-tree__item--empty > .lgam-dir-tree__link {
+  color: $lgam-dir-empty;
+  font-weight: normal;
+}
+
+.lgam-dir-tree__item--family > .lgam-dir-tree__link,
+.lgam-dir-tree__item--direct > .lgam-dir-tree__link {
+  color: govuk-colour("black", $variant: "tint-25");
+}
+
+.lgam-dir-tree .lgam-dir-tree__link[aria-current="true"] {
+  background: govuk-functional-colour("link");
+  color: govuk-colour("white");
+
+  .lgam-dir-tree__count {
+    color: govuk-colour("white");
+  }
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.lgam-dir-panel {
+  margin-bottom: govuk-spacing(7);
+}
+
+.lgam-dir-crumb {
+  @include govuk-font(16);
+  margin-bottom: govuk-spacing(2);
+  color: $lgam-dir-muted;
+}
+
+.lgam-dir-crumb__current {
+  display: inline;
+  margin: 0;
+  @include govuk-font(24, $weight: bold);
+  color: $lgam-dir-text;
+}
+
+.lgam-dir-concept {
+  @include govuk-font(16);
+  margin: 0 0 govuk-spacing(4);
+  padding: govuk-spacing(2) govuk-spacing(3);
+  border-left: 4px solid var(--lgam-dir-colour, #{$lgam-dir-text});
+  background: $lgam-dir-light;
+
+  p {
+    margin: 0;
+  }
+}
+
+.lgam-dir-concept__source {
+  margin-top: govuk-spacing(1);
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $lgam-dir-muted;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.lgam-dir-table-wrap {
+  overflow-x: auto;
+}
+
+.lgam-dir-table {
+  @include govuk-font(16);
+
+  .govuk-table__header {
+    white-space: nowrap;
+  }
+
+  .govuk-table__cell {
+    vertical-align: top;
+  }
+}
+
+.lgam-dir-date {
+  white-space: nowrap;
+}
+
+.lgam-dir-page {
+  min-width: 12rem;
+}
+
+.lgam-dir-desc {
+  margin: govuk-spacing(1) 0 0;
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $lgam-dir-muted;
+}
+
+.lgam-dir-path {
+  display: block;
+  font-family: monospace;
+  font-size: 14px;
+  color: $lgam-dir-muted;
+  overflow-wrap: anywhere;
+}
+
+.lgam-dir-row--version .lgam-dir-page {
+  padding-left: govuk-spacing(5);
+
+  &::before {
+    content: "↳ ";
+    color: $lgam-dir-muted;
+  }
+}
+
+.lgam-dir-features {
+  margin-top: 2px;
+}
+
+.lgam-dir-feature {
+  display: inline-block;
+  margin: 2px 4px 0 0;
+  padding: 0 4px;
+  border: 1px solid $lgam-dir-border;
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+  color: govuk-colour("black", $variant: "tint-25");
+}
+
+.lgam-dir-readme {
+  display: inline-block;
+  margin-top: govuk-spacing(1);
+}
+
+/* Status bar: proportions only; the counts below it carry the information. */
+.lgam-dir-bar__track {
+  display: flex;
+  width: 90px;
+  height: 6px;
+  margin: 4px 0 3px;
+  background: $lgam-dir-light;
+}
+
+.lgam-dir-bar__segment {
+  display: block;
+}
+
+.lgam-dir-counts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lgam-dir-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.lgam-dir-bar__segment--published,
+.lgam-dir-swatch--published {
+  background: $lgam-dir-published;
+}
+
+.lgam-dir-bar__segment--modified,
+.lgam-dir-swatch--modified {
+  background: $lgam-dir-modified;
+}
+
+.lgam-dir-bar__segment--draft,
+.lgam-dir-swatch--draft {
+  background: $lgam-dir-draft;
+}
+
+/* ---------------------------------------------------------------- tags */
+
+.lgam-dir-tag {
+  @extend .govuk-tag;
+  padding: 1px 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.lgam-dir-tag--published {
+  @extend .govuk-tag--green;
+}
+
+.lgam-dir-tag--modified {
+  @extend .govuk-tag--yellow;
+}
+
+.lgam-dir-tag--draft {
+  @extend .govuk-tag--grey;
+}
+
+.lgam-dir-tag--discrepancy {
+  @extend .govuk-tag--red;
+}
+
+.lgam-dir-live {
+  display: inline-block;
+  margin-top: govuk-spacing(1);
+}
+
+.lgam-dir-discrepancy {
+  margin-top: govuk-spacing(1);
+}
+
+.lgam-dir-why {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 1px solid $lgam-dir-text;
+  border-radius: 12px;
+  background: govuk-colour("white");
+  color: $lgam-dir-text;
+  @include govuk-typography-common;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+
+  &[aria-expanded="true"] {
+    background: $lgam-dir-text;
+    color: govuk-colour("white");
+  }
+}
+
+.lgam-dir-why__text {
+  display: block;
+  margin-top: govuk-spacing(1);
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lgam-dir-why__text[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- filters */
+
+.lgam-dir-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: govuk-spacing(2);
+  margin-bottom: govuk-spacing(3);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.lgam-dir-filters__label {
+  margin: 0;
+}
+
+.lgam-dir-filters__input {
+  width: 14rem;
+  margin: 0;
+}
+
+.lgam-dir-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: govuk-spacing(1);
+}
+
+.lgam-dir-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid $lgam-dir-border;
+  border-radius: 12px;
+  background: govuk-colour("white");
+  color: $lgam-dir-text;
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+
+  &[aria-pressed="true"] {
+    border-color: $lgam-dir-text;
+    background: $lgam-dir-text;
+    color: govuk-colour("white");
+  }
+}
+
+/* Local-only UI (created by directory.js from the git-ignored sidecar). */
+.lgam-dir-chip--local {
+  border-style: dashed;
+  border-color: $lgam-dir-text;
+  background: $lgam-dir-local;
+}
+
+.lgam-dir-local {
+  background: $lgam-dir-local;
+}
+
+.lgam-dir-unlisted {
+  margin-top: govuk-spacing(1);
+  cursor: default;
+}
+
+.lgam-dir-local-note {
+  display: block;
+  @include govuk-typography-common;
+  font-size: 14px;
+  line-height: 1.4;
+  background: $lgam-dir-local;
+}
+
+.lgam-dir-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: $lgam-dir-dot;
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------- experiments */
+
+.lgam-dir-archived {
+  margin-top: govuk-spacing(4);
+}
+
+.lgam-dir-archived__summary {
+  @include govuk-font(19, $weight: bold);
+  margin-bottom: govuk-spacing(3);
+  color: govuk-functional-colour("link");
+  cursor: pointer;
+
+  &:focus {
+    @include govuk-focused-text;
+  }
+}
+
+.lgam-dir-tab-count {
+  font-weight: normal;
+  color: $lgam-dir-muted;
+}
