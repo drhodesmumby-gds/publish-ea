@@ -88,7 +88,7 @@ contents: [page, generator, taxonomy JSON]   # labels shown in the directory
 
 The body covers what it is, what question it explored, what it found, how to open or run it, its dependencies, and why it has its current status. Parked and archived experiments keep pinned copies of data or scripts that have since changed elsewhere, and load third-party libraries from version-pinned CDN URLs.
 
-`listed: false` means the experiment is absent from the committed directory and shown only locally, through the sidecar. It is still public by URL on GitHub Pages. The build warns about a folder without a README, or with a missing or unknown `status`, `started` or `updated`.
+`listed: false` means the experiment is absent from the committed directory and shown only locally, through the sidecar. It is still public by URL on GitHub Pages. The build prints `[directory]` warnings (it does not fail) for a folder without a README; a missing or unknown `status`; a missing `title` or `summary`; a missing or invalid `started` or `updated` date; and a `listed` value that is not `true` or `false` (treated as unlisted).
 
 ### Page source format
 
@@ -164,7 +164,7 @@ This repository is a shared monorepo, and `preview/` mirrors the live site. Test
 - committable screenshot, log or trace files outside `assets/`
 - `preview/directory-local.js` (the local-only sidecar) if it has been force-added to git
 
-Run `python3 _build/check_artefacts.py` on its own for the last two checks. Treat any warning as something to resolve before committing.
+Running `python3 _build/check_artefacts.py` on its own performs the stray-file check only; the preview and tracked-sidecar checks run only as part of `build.py`. Treat any warning as something to resolve before committing.
 
 ## Architecture: The 9-Layer Model
 
@@ -201,6 +201,7 @@ Relationships flow downward: channels route to interfaces, interfaces use capabi
 | `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` | Generates the ESD→LGAM taxonomy mapping workbench page source (refuses to overwrite it without `--force`) |
 | `_build/lgam_home.py`, `git_info.py`, `directory_model.py`, `discrepancies.py`, `experiments.py`, `directory_render.py`, `directory_assets/` | Preview directory build modules (tests in `_build/tests/`) |
 | `preview/directory.html` | **Generated** — deterministic preview directory (Content and Experiments tabs) |
+| `preview/directory.js` | **Generated** — copied by `build.py` from `_build/directory_assets/directory.js`; the directory's client-side script |
 | `preview/directory-local.js` | **Generated, git-ignored** — local-only sidecar (uncommitted state, unlisted experiments) |
 | `js/feedback-modal.js` | Progressive enhancement — feedback modal (MoJ dialog pattern) |
 | `js/govuk-frontend.min.js` | **Copied** — GOV.UK Frontend JS bundle |
