@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Guard against testing artefacts polluting the repository.
 
-Two checks, both warning-only (they never fail the build):
+Three checks, all warning-only (they never fail the build):
 
 1. Preview check — called by build.py with the set of files it wrote into
    preview/. Anything else in preview/ was hand-placed or is stale output
@@ -11,6 +11,10 @@ Two checks, both warning-only (they never fail the build):
    heap snapshots, browser profiles) that git *could* commit, i.e. tracked or
    untracked-but-not-ignored, outside the folders where such files are
    legitimate. Git-ignored locations such as .scratch/ are never reported.
+
+3. Tracked local check — local-only build output (the preview directory's
+   sidecar, preview/directory-local.js) must stay git-ignored; it is reported
+   if it has been force-added.
 
 Run standalone for the stray check only:
 
@@ -42,6 +46,9 @@ ARTEFACT_DIR_NAMES = {
 ALLOWED_ASSET_DIRS = ("assets/",)
 
 IGNORED_NAMES = {".DS_Store"}
+
+# Build output that is local to one working copy and git-ignored (relative to gds-local/).
+LOCAL_ONLY_FILES = ("preview/directory-local.js",)
 MAX_LISTED = 20
 
 
@@ -113,6 +120,23 @@ def check_strays(base_dir=GDS_LOCAL_DIR):
             "site asset, put it under assets/.",
         )
     return strays
+
+
+def check_tracked_local(gds_local_dir=GDS_LOCAL_DIR):
+    """Report local-only build output that git is tracking (it must stay ignored)."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z", "--", *LOCAL_ONLY_FILES],
+            cwd=gds_local_dir, capture_output=True, text=True, check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return []
+    tracked = sorted(p for p in out.split("\0") if p)
+    for path in tracked:
+        print(f"\n  [artefacts] local-only file is tracked: {path}")
+        print(f"      It holds this working copy's state and must not be committed. "
+              f"Run: git rm --cached {path}")
+    return tracked
 
 
 if __name__ == "__main__":

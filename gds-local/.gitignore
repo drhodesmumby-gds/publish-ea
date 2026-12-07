@@ -1,6 +1,9 @@
 # Testing artefacts and agent working files — never commit.
 # See AGENTS.md, "Testing artefacts".
 
+# Local-only preview directory data (see AGENTS.md)
+preview/directory-local.js
+
 # Local scratch area for screenshots, harnesses, experiments and research
 .scratch/
 
