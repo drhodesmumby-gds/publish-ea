@@ -62,9 +62,47 @@
       });
     }
 
+    function headingOf(panel) {
+      return panel.querySelector('.lgam-dir-crumb__current');
+    }
+
+    function inView(node) {
+      var rect = node.getBoundingClientRect();
+      return rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight);
+    }
+
+    function revealHeading(panel) {
+      var heading = headingOf(panel);
+      if (heading && !inView(heading)) heading.scrollIntoView({ block: 'start' });
+    }
+
+    function focusHeading(panel) {
+      var heading = headingOf(panel);
+      if (!heading) return;
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+      revealHeading(panel);
+    }
+
+    function inPanel(node) {
+      return !!(node && node.closest && node.closest('.lgam-dir-panel'));
+    }
+
+    // Switch panel. When the trigger (or current focus) is inside a panel, that
+    // panel is about to be hidden, so focus moves to the new panel's heading.
+    // Tree links keep focus on the tree; the new heading is scrolled into view.
+    function switchTo(panel, fromPanel) {
+      showPanel(panel);
+      if (fromPanel) {
+        focusHeading(panel);
+      } else {
+        revealHeading(panel);
+      }
+    }
+
     function syncToHash() {
       var panel = panelFor(location.hash);
-      if (panel) showPanel(panel);
+      if (panel && panel.hidden) switchTo(panel, inPanel(document.activeElement));
     }
 
     if (panels.length) {
@@ -82,7 +120,7 @@
         } else {
           location.hash = panel.id;
         }
-        showPanel(panel);
+        switchTo(panel, inPanel(link));
       });
     }
 
