@@ -137,7 +137,7 @@ parent_title: Revenues and benefits
 
   <p class="govuk-body-l">This page describes the technology components that support the revenues and benefits business area, and how those components relate to the layers of the Local Government Architecture Model.</p>
 
-  <p class="govuk-body">Technology in revenues and benefits is characterised by a small number of specialist, service-specific systems &mdash; principally the revenues management system and the benefits assessment engine &mdash; supported by shared council <a href="../../../../index.html#capabilities" class="govuk-link">capabilities</a> (payments, forms, notifications) from the Capabilities layer. The revenues and benefits domain has one of the most developed third-party market offerings of any local government service area, with a handful of specialist vendors providing integrated suites.</p>
+  <p class="govuk-body">Technology in revenues and benefits is characterised by a small number of specialist, service-specific systems &mdash; principally the revenues management system and the benefits assessment engine &mdash; supported by shared council <a href="{{ prefix }}index.html#capabilities" class="govuk-link">capabilities</a> (payments, forms, notifications) from the Capabilities layer. The revenues and benefits domain has one of the most developed third-party market offerings of any local government service area, with a handful of specialist vendors providing integrated suites.</p>
 
   <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
 
@@ -327,7 +327,7 @@ flowchart LR
         <li>Annual CTR scheme rule configuration</li>
       </ul>
       <h4 class="govuk-heading-s">Reusability</h4>
-      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The housing benefit and CTR means-testing rules are specific to this service. However, the underlying means-testing capability (income and capital assessment) has some reuse potential for other council services that assess eligibility (free school meals, blue badge). In practice, this is rarely exploited because vendor products do not expose their calculation engines as shared services. See <a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a> for the broader context.</p>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The housing benefit and CTR means-testing rules are specific to this service. However, the underlying means-testing capability (income and capital assessment) has some reuse potential for other council services that assess eligibility (free school meals, blue badge). In practice, this is rarely exploited because vendor products do not expose their calculation engines as shared services. See <a href="{{ prefix }}index.html#capabilities" class="govuk-link">Capabilities</a> for the broader context.</p>
       <p class="govuk-body"><strong>Note on Universal Credit transition:</strong> The working-age housing benefit caseload is declining as claimants are migrated to DWP Universal Credit. Councils retain pensioner housing benefit and the CTR scheme. The long-term future of the benefits assessment engine is therefore to become primarily a pensioner housing benefit and CTR system.</p>
     </div>
   </details>
@@ -351,7 +351,7 @@ flowchart LR
         <li>Correspondence and decision letter access</li>
       </ul>
       <h4 class="govuk-heading-s">Reusability</h4>
-      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Potentially reusable</span> The e-billing pattern &mdash; view a bill, make a payment, report a change &mdash; is architecturally similar to other council billing functions (trade waste, planning fees, licensing renewals, garden waste subscriptions). In principle the portal pattern could be abstracted and reused via the shared <a href="../../../../index.html#capabilities" class="govuk-link">Forms</a> and <a href="../../../../index.html#capabilities" class="govuk-link">Payments</a> capabilities; in practice, portal implementations tend to be service-specific because the back-end data model differs between service areas.</p>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Potentially reusable</span> The e-billing pattern &mdash; view a bill, make a payment, report a change &mdash; is architecturally similar to other council billing functions (trade waste, planning fees, licensing renewals, garden waste subscriptions). In principle the portal pattern could be abstracted and reused via the shared <a href="{{ prefix }}index.html#capabilities" class="govuk-link">Forms</a> and <a href="{{ prefix }}index.html#capabilities" class="govuk-link">Payments</a> capabilities; in practice, portal implementations tend to be service-specific because the back-end data model differs between service areas.</p>
     </div>
   </details>
 
@@ -370,7 +370,7 @@ flowchart LR
         <li>Audit trail of evidence received and assessed</li>
       </ul>
       <h4 class="govuk-heading-s">Reusability</h4>
-      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span> Document scanning, indexing, and retrieval is a generic capability with applications across council services. Housing, social care, planning, and licensing all handle significant volumes of documents. Many councils operate a shared document management platform. This component aligns with both the <a href="../../../../index.html#data-and-information" class="govuk-link">Data and Information layer</a> and the <a href="../../../../index.html#capabilities" class="govuk-link">Capabilities layer</a> (forms and evidence capture).</p>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span> Document scanning, indexing, and retrieval is a generic capability with applications across council services. Housing, social care, planning, and licensing all handle significant volumes of documents. Many councils operate a shared document management platform. This component aligns with both the <a href="{{ prefix }}index.html#data-information" class="govuk-link">Data and Information layer</a> and the <a href="{{ prefix }}index.html#capabilities" class="govuk-link">Capabilities layer</a> (forms and evidence capture).</p>
     </div>
   </details>
 
@@ -389,7 +389,7 @@ flowchart LR
         <li>Reconciliation of local property records with VOA list</li>
       </ul>
       <h4 class="govuk-heading-s">Reusability</h4>
-      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The VOA interface is specific to revenues and benefits. The VOA data formats and integration patterns are defined by VOA and HMRC. This is an <a href="../../../../index.html#integration" class="govuk-link">Integration layer</a> component specifically for revenues.</p>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The VOA interface is specific to revenues and benefits. The VOA data formats and integration patterns are defined by VOA and HMRC. This is an <a href="{{ prefix }}index.html#integration" class="govuk-link">Integration layer</a> component specifically for revenues.</p>
     </div>
   </details>
 
@@ -408,7 +408,7 @@ flowchart LR
         <li>HMRC Real Time Information (RTI) earnings verification (via DWP gateway)</li>
       </ul>
       <h4 class="govuk-heading-s">Reusability</h4>
-      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The DWP/CIS and RTI integrations are specific to housing benefit and CTR assessment. Access is governed by data sharing agreements specific to local authority benefits administration. This is an <a href="../../../../index.html#integration" class="govuk-link">Integration layer</a> component.</p>
+      <p class="govuk-body"><span class="govuk-tag govuk-tag--grey">Service-specific</span> The DWP/CIS and RTI integrations are specific to housing benefit and CTR assessment. Access is governed by data sharing agreements specific to local authority benefits administration. This is an <a href="{{ prefix }}index.html#integration" class="govuk-link">Integration layer</a> component.</p>
     </div>
   </details>
 
@@ -560,37 +560,37 @@ flowchart TD
     </thead>
     <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
         <td class="govuk-table__cell">Self-service portal, council website, telephone</td>
         <td class="govuk-table__cell">Citizen and business-facing access to billing accounts, payment, change of circumstances, benefit claims. The self-service portal is the primary digital channel; phone and in-person remain important for residents with limited digital access.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
         <td class="govuk-table__cell">API gateway (VOA, DWP, HMRC)</td>
         <td class="govuk-table__cell">Receives statutory data feeds from VOA (valuation list updates) and DWP (CIS verification, Universal Credit notifications). Outbound interfaces for housing benefit subsidy claims and enforcement agent data exchange.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../payments.html">Payments</a>, <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a>, Notifications, Identity</td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../payments.html">Payments</a>, <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Forms</a>, Notifications, Identity</td>
         <td class="govuk-table__cell">Council tax and rates payment collection (and housing benefit/DHP outbound payments). Online application forms for discounts, exemptions, and benefit claims. Annual billing notifications, recovery notices, and determination letters &mdash; one of the highest-volume notification use cases. Identity verification for benefit claimants.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
         <td class="govuk-table__cell">VOA data feed, DWP/CIS gateway, HMRC RTI, enforcement agent exchange</td>
         <td class="govuk-table__cell">Automated inbound feed from VOA for valuation list changes. Real-time and batch connection to DWP CIS for benefit verification and UC migration notifications. HMRC RTI earnings data via DWP gateway. Bidirectional data exchange with enforcement agents following liability orders.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
         <td class="govuk-table__cell">Council tax register, LLPG/UPRN, benefits caseload data</td>
         <td class="govuk-table__cell">The council tax register (liable persons, banding, discounts) is a key council data asset consumed by electoral registration and housing. The revenues system depends on LLPG/UPRN for property address matching. Benefits caseload data supports subsidy claims and DWP audit.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
         <td class="govuk-table__cell">Infrastructure (on-premise / cloud-hosted)</td>
         <td class="govuk-table__cell">Hosting for revenues and benefits systems. The revenues management system and benefits assessment engine are typically hosted on the same infrastructure, often provided or managed by the specialist vendor. Migration to cloud-hosted models is underway in the sector.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
         <td class="govuk-table__cell">Role-based access, audit logging, data sharing agreements</td>
         <td class="govuk-table__cell">Revenues and benefits systems hold sensitive financial and personal data (income, capital, benefit history). Role-based access must restrict staff to relevant data and functions. Strong audit logging of all access is required. Data sharing agreements with DWP, HMRC, and credit reference agencies require formal legal gateways and governance.</td>
       </tr>
