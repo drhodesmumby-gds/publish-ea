@@ -10,7 +10,12 @@ Page statuses (for built pages in _pages/):
   - draft:     built to preview/ only. Not linked from index.
   - modified:  built to preview/ only (root keeps last-published version). Linked from index.
 
-Hand-authored pages (index.html):
+Experiment sources (_pages/experiments/**):
+  - built straight to experiments/<name>/ whatever their status; not built to
+    preview/ and not shown in the Content tab.
+
+Hand-authored pages (index.html only; experiments such as the graph view and
+alignment demo live in experiments/<name>/):
   - Root file = published version (edit directly to publish)
   - If a working copy exists in _build/_hand/, it is used for preview/ instead
   - This allows unapproved changes to be previewed without affecting the live site

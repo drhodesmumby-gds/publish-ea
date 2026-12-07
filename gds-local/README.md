@@ -40,6 +40,8 @@ python3 _build/build.py
 
 This compiles SCSS, copies the GOV.UK Frontend JS bundle, and assembles HTML pages from shared partials (`_build/_partials/`) and page sources (`_build/_pages/`). See `_build/WORKFLOW.md` for full details.
 
+It also generates the preview directory, `preview/directory.html` (Content and Experiments tabs). A git-ignored local sidecar, `preview/directory-local.js`, adds uncommitted state and unlisted experiments on your own machine only.
+
 **Editing content:**
 - Subpages: edit source files in `_build/_pages/`, then rebuild
 - Main index: edit `index.html` directly (hand-authored)
@@ -47,12 +49,29 @@ This compiles SCSS, copies the GOV.UK Frontend JS bundle, and assembles HTML pag
 
 Do not edit generated HTML files in root or `preview/` directly — they're overwritten by the build.
 
+**Experiments:** prototypes and parked work live in `experiments/<name>/`, one folder for the whole life of the experiment (the folder never moves when its status changes). Each has a `README.md` with front matter:
+
+```yaml
+---
+title: Taxonomy mapping workbench
+status: active          # active | parked | archived
+started: 2026-08-20
+updated: 2026-08-20
+summary: Curate ESD functions and services against LGAM domains.
+open: index.html        # entry file, relative to the folder; default index.html
+listed: true            # false = unlisted; default true
+contents: [page, generator, taxonomy JSON]   # labels shown in the directory
+---
+```
+
+`listed: false` hides an experiment from the committed directory (it is shown only locally, through the sidecar), but it is still public by URL on GitHub Pages. Sources under `_build/_pages/experiments/` build straight to `experiments/<name>/`, whatever their status. The interactive graph view that used to be `gds-local-alt.html` is now `experiments/graph-view/`.
+
 ## Contributing
 
 1. Fork the repository
 2. Create a branch for your changes
-3. Edit source files and rebuild
-4. Commit both sources and generated output
+3. Edit source files
+4. Stage the sources, run `python3 _build/build.py`, stage the generated output, then commit. Stage before building because the directory's dates come from git and staged files count as committed, so the directory is correct in the same commit that contains it
 5. Open a PR against [gds-dtx/publish-ea](https://github.com/gds-dtx/publish-ea)
 
 See `_build/WORKFLOW.md` for the publication status system (published/draft/modified).
@@ -62,14 +81,16 @@ See `_build/WORKFLOW.md` for the publication status system (published/draft/modi
 ```
 gds-local/
 ├── index.html                  # Main LGAM page (hand-authored)
-├── gds-local-alt.html          # Interactive graph view (hand-authored)
+├── experiments/                # One folder per experiment, each with a README.md
+│   ├── graph-view/             # Interactive graph view (was gds-local-alt.html)
+│   └── taxonomy-workbench/     # Includes generate_taxonomy_workbench.py
 ├── _build/
 │   ├── build.py                # Build script
 │   ├── _partials/              # Shared HTML fragments
 │   ├── _pages/                 # Page source files (edit these)
 │   ├── _hand/                  # Working copies of hand-authored pages
-│   └── generate_taxonomy_workbench.py
-├── preview/                    # Generated preview pages (all statuses)
+│   └── tests/                  # Unit tests (python3 -m unittest discover -s _build/tests -t _build)
+├── preview/                    # Generated preview pages and directory (all statuses)
 ├── css/                        # Compiled CSS (generated)
 ├── js/                         # JavaScript (GOV.UK Frontend + feedback modal)
 ├── src/scss/                   # SCSS source files (edit these)
