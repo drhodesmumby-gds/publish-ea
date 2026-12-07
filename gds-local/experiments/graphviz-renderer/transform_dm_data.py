@@ -3,9 +3,11 @@
 Transform dm-data.json: subcontainer model — type as single string,
 splits, new components, multi-container membership, uses edges.
 """
-import json, copy
+import json, copy, os
 
-with open('js/diagrams/dm-data.json') as f:
+DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dm-data.json')
+
+with open(DATA_PATH) as f:
     d = json.load(f)
 
 # -----------------------------------------------------------------------
@@ -637,7 +639,7 @@ d['relationships'] = [r for r in d['relationships'] if not is_superseded(r)]
 # -----------------------------------------------------------------------
 # Write output
 # -----------------------------------------------------------------------
-with open('js/diagrams/dm-data.json', 'w') as f:
+with open(DATA_PATH, 'w') as f:
     json.dump(d, f, indent=2)
     f.write('\n')
 

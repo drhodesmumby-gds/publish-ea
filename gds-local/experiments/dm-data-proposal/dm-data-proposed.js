@@ -17,7 +17,7 @@
     var fs = require('node:fs');
     var vm = require('node:vm');
     var path = require('node:path');
-    var dmCode = fs.readFileSync(path.join(__dirname, 'dm-data.js'), 'utf8');
+    var dmCode = fs.readFileSync(path.join(__dirname, 'dm-data-2026-10-21.js'), 'utf8');
     var sandbox = { window: {} };
     vm.createContext(sandbox);
     vm.runInContext(dmCode, sandbox);

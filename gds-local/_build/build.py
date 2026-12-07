@@ -10,7 +10,7 @@ Page statuses (for built pages in _pages/):
   - draft:     built to preview/ only. Not linked from index.
   - modified:  built to preview/ only (root keeps last-published version). Linked from index.
 
-Hand-authored pages (index.html, gds-local-alt.html):
+Hand-authored pages (index.html):
   - Root file = published version (edit directly to publish)
   - If a working copy exists in _build/_hand/, it is used for preview/ instead
   - This allows unapproved changes to be previewed without affecting the live site
@@ -41,7 +41,7 @@ PREVIEW_DIR = os.path.join(GDS_LOCAL_DIR, "preview")
 
 # Hand-authored files to include in preview. A file with a working copy in
 # _hand/ but no root version is preview-only (draft).
-HAND_AUTHORED_FILES = ["index.html", "gds-local-alt.html", "alignment-demo.html"]
+HAND_AUTHORED_FILES = ["index.html"]
 
 
 _LOCAL_REF_RE = re.compile(r'''((?:href|src)\s*=\s*["'])([^"'#?]+)''', re.I)
@@ -160,6 +160,11 @@ def enhance_mermaid_diagrams(html_content):
 def read_partial(name):
     with open(os.path.join(PARTIALS_DIR, name), "r", encoding="utf-8") as f:
         return f.read()
+
+
+def is_experiment_source(filename):
+    """Experiment sources build straight to experiments/ at the site root."""
+    return filename.replace(os.sep, "/").startswith("experiments/")
 
 
 def parse_page(filepath):
@@ -652,6 +657,14 @@ def main():
         status = fm.get("status", "draft")
         target = fm.get("target", filename)
 
+        if is_experiment_source(filename):
+            out_path = os.path.join(GDS_LOCAL_DIR, filename)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(build_page(filename, fm, blocks))
+            print(f"  [experiment] {filename}")
+            continue
+
         # Preview location: drafts preview at their target path, so links written
         # against target names resolve in preview exactly as they will once
         # published. Published and modified pages keep the source path, which
@@ -769,7 +782,9 @@ def main():
                     preview_written.add(os.path.join(target_dir, rel_inside))
         # Drafts previewed at a different folder need their diagrams alongside them
         for draft_src_dir, preview_dirs in sorted(draft_preview_dirs.items()):
-            if not (src_dir == draft_src_dir or src_dir.startswith(draft_src_dir + os.sep)):
+            # Only the draft's own folder and a diagrams/ folder directly beneath it; deeper
+            # folders belong to other page families (e.g. hub-testing/) and must not be mirrored.
+            if src_dir not in (draft_src_dir, os.path.join(draft_src_dir, "diagrams")):
                 continue
             rel_inside = os.path.relpath(diag_rel, draft_src_dir)
             for preview_dir in sorted(preview_dirs):

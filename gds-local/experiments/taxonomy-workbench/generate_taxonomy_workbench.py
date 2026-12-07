@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates gds-local/_build/_pages/taxonomy-mapping.html
+Generates gds-local/_build/_pages/experiments/taxonomy-workbench/index.html
 Combines front matter, responsive GOV.UK 3-pane workbench HTML, CSS, and embedded
 taxonomy datasets (mappings, hierarchy, powers & duties) for zero-dependency client execution.
 """
@@ -8,11 +8,12 @@ taxonomy datasets (mappings, hierarchy, powers & duties) for zero-dependency cli
 import json
 import os
 import re
+import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
+GDS_LOCAL_DIR = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 TAXONOMY_DIR = os.path.join(GDS_LOCAL_DIR, "resources", "taxonomy")
-OUTPUT_PAGE = os.path.join(SCRIPT_DIR, "_pages", "taxonomy-mapping.html")
+OUTPUT_PAGE = os.path.join(GDS_LOCAL_DIR, "_build", "_pages", "experiments", "taxonomy-workbench", "index.html")
 
 def load_json(filename):
     path = os.path.join(TAXONOMY_DIR, filename)
@@ -2398,4 +2399,9 @@ layout: "full-width"
     print(f"Successfully generated: {OUTPUT_PAGE} ({len(html_content)} bytes)")
 
 if __name__ == "__main__":
+    if os.path.exists(OUTPUT_PAGE) and "--force" not in sys.argv[1:]:
+        print("Refusing to overwrite " + OUTPUT_PAGE + ": the existing page has hand edits the generator lacks "
+              "(modal markup, 'Linked Services' wording, services toggle). Pass --force to overwrite them.",
+              file=sys.stderr)
+        sys.exit(1)
     build_workbench_page()

@@ -1,0 +1,747 @@
+<title>BA Profile Structures</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f8f8f6;
+    --surface: #ffffff;
+    --surface-alt: #f0eff0;
+    --text: #1a1a1a;
+    --text-muted: #505a5f;
+    --accent: #1d70b8;
+    --accent-light: #e8f0fa;
+    --border: #d4d4d4;
+    --border-light: #e8e8e8;
+    --tag-process: #28a197;
+    --tag-capability: #1d70b8;
+    --tag-integration: #4c2c92;
+    --tag-market: #d4351c;
+    --tag-risk: #f47738;
+    --tag-outcome: #00703c;
+    --tag-requirement: #5694ca;
+    --tag-data: #912b88;
+    --hub-bg: #1d70b8;
+    --hub-text: #ffffff;
+    --page-bg: #ffffff;
+    --cross-bg: #f0eff0;
+    --element-dot: #1d70b8;
+    --arrow: #505a5f;
+    --highlight: #fef7e5;
+    --highlight-border: #f3c74d;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1c1e;
+      --surface: #242628;
+      --surface-alt: #2e3033;
+      --text: #e4e4e4;
+      --text-muted: #9da3a8;
+      --accent: #5ea3e6;
+      --accent-light: #1e2d3d;
+      --border: #404347;
+      --border-light: #353739;
+      --hub-bg: #1a4a80;
+      --hub-text: #e4e4e4;
+      --page-bg: #242628;
+      --cross-bg: #2e3033;
+      --element-dot: #5ea3e6;
+      --arrow: #9da3a8;
+      --highlight: #3a3324;
+      --highlight-border: #8a7a30;
+      --tag-process: #3dbdb3;
+      --tag-capability: #5ea3e6;
+      --tag-integration: #7b5cbf;
+      --tag-market: #e86050;
+      --tag-risk: #f5955e;
+      --tag-outcome: #3da06e;
+      --tag-requirement: #7eb4e0;
+      --tag-data: #b45aac;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #1a1c1e;
+    --surface: #242628;
+    --surface-alt: #2e3033;
+    --text: #e4e4e4;
+    --text-muted: #9da3a8;
+    --accent: #5ea3e6;
+    --accent-light: #1e2d3d;
+    --border: #404347;
+    --border-light: #353739;
+    --hub-bg: #1a4a80;
+    --hub-text: #e4e4e4;
+    --page-bg: #242628;
+    --cross-bg: #2e3033;
+    --element-dot: #5ea3e6;
+    --arrow: #9da3a8;
+    --highlight: #3a3324;
+    --highlight-border: #8a7a30;
+    --tag-process: #3dbdb3;
+    --tag-capability: #5ea3e6;
+    --tag-integration: #7b5cbf;
+    --tag-market: #e86050;
+    --tag-risk: #f5955e;
+    --tag-outcome: #3da06e;
+    --tag-requirement: #7eb4e0;
+    --tag-data: #b45aac;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Source Sans 3', system-ui, sans-serif;
+    line-height: 1.5;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-block: 2rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0 0 0.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0 0 2rem;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 2.5rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 2px solid var(--accent);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--text);
+  }
+
+  p, li {
+    font-size: 0.92rem;
+    color: var(--text-muted);
+  }
+
+  .key-insight {
+    background: var(--highlight);
+    border-left: 4px solid var(--highlight-border);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .key-insight p {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.92rem;
+  }
+
+  .key-insight strong { font-weight: 700; }
+
+  /* Mapping table */
+  .mapping-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin: 1rem 0 2rem;
+  }
+
+  .mapping-table th {
+    background: var(--surface-alt);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.5rem 0.6rem;
+    border-bottom: 2px solid var(--border);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .mapping-table td {
+    padding: 0.5rem 0.6rem;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: top;
+    color: var(--text);
+  }
+
+  .mapping-table tr:hover td { background: var(--accent-light); }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .dot-primary { background: var(--element-dot); }
+  .dot-secondary { background: var(--border); }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    margin: 0.1rem 0.15rem 0.1rem 0;
+    white-space: nowrap;
+    color: #fff;
+  }
+
+  .tag-process { background: var(--tag-process); }
+  .tag-capability { background: var(--tag-capability); }
+  .tag-integration { background: var(--tag-integration); }
+  .tag-market { background: var(--tag-market); }
+  .tag-risk { background: var(--tag-risk); }
+  .tag-outcome { background: var(--tag-outcome); }
+  .tag-requirement { background: var(--tag-requirement); }
+  .tag-data { background: var(--tag-data); }
+
+  /* Structure diagrams */
+  .structures {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    margin: 1.5rem 0;
+  }
+
+  @media (min-width: 700px) {
+    .structures { grid-template-columns: 1fr 1fr; }
+  }
+
+  .structure-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+  }
+
+  .structure-card h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .structure-label {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.1rem 0.5rem;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .structure-desc {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin: 0.25rem 0 1rem;
+  }
+
+  /* Page boxes inside structure diagrams */
+  .page-diagram {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .page-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.8rem;
+    background: var(--page-bg);
+    font-size: 0.82rem;
+  }
+
+  .page-box.hub {
+    background: var(--hub-bg);
+    color: var(--hub-text);
+    border-color: var(--hub-bg);
+  }
+
+  .page-box.hub .page-title { color: var(--hub-text); }
+  .page-box.hub .page-content { color: rgba(255,255,255,0.85); }
+
+  .page-box.cross {
+    background: var(--cross-bg);
+    border-style: dashed;
+  }
+
+  .page-title {
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: 0.2rem;
+    color: var(--text);
+  }
+
+  .page-content {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .page-elements {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 0.3rem;
+  }
+
+  .page-tasks {
+    margin-top: 0.3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15rem;
+  }
+
+  .child-pages {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.4rem;
+    margin-left: 1rem;
+    position: relative;
+  }
+
+  .child-pages::before {
+    content: '';
+    position: absolute;
+    left: -0.7rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+
+  @media (max-width: 500px) {
+    .child-pages { grid-template-columns: 1fr; }
+  }
+
+  .connector {
+    text-align: center;
+    color: var(--arrow);
+    font-size: 0.75rem;
+    padding: 0.15rem 0;
+  }
+
+  /* Comparison table */
+  .comparison {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin: 1rem 0;
+  }
+
+  .comparison th {
+    background: var(--surface-alt);
+    padding: 0.5rem 0.7rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .comparison td {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid var(--border-light);
+    vertical-align: top;
+    color: var(--text);
+  }
+
+  .comparison .criterion {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pro { color: var(--tag-outcome); }
+  .con { color: var(--tag-market); }
+  .neutral { color: var(--text-muted); }
+
+  /* Example applications */
+  .examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 600px) {
+    .examples { grid-template-columns: 1fr; }
+  }
+
+  .example-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.82rem;
+  }
+
+  .example-card h4 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  .example-card .file-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+
+  .example-card .file-list li { color: var(--text); }
+  .example-card .file-list .indent { padding-left: 1rem; color: var(--text-muted); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0.5rem 0 1rem;
+    font-size: 0.78rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--text-muted);
+  }
+
+  ul { padding-left: 1.2rem; }
+  li { margin-bottom: 0.3rem; }
+</style>
+
+<h1>Business Area Standard Profile</h1>
+<p class="subtitle">Page structure options — informed by user stories and profile elements</p>
+
+<div class="key-insight">
+  <p><strong>Core tension:</strong> The 10 profile elements are a content production model (what to research). The user stories describe a content consumption model (what questions people bring). Pages should be structured around how people use the content, not how it was produced. Evidence (element 10) is woven through as confidence markers, not isolated as a separate page.</p>
+</div>
+
+<h2>How user stories map to profile elements</h2>
+<p>Each user story cluster draws on multiple profile elements. A page structure that mirrors the elements forces readers to reassemble answers across pages.</p>
+
+<div class="legend">
+  <span class="legend-item"><span class="dot dot-primary"></span> Primary source</span>
+  <span class="legend-item"><span class="dot dot-secondary"></span> Contributing source</span>
+</div>
+
+<div style="overflow-x:auto">
+<table class="mapping-table">
+  <thead>
+    <tr>
+      <th>User story cluster</th>
+      <th>Profile elements</th>
+      <th>Core question</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="tag tag-process">Process</span> Business processes and services</td>
+      <td><span class="dot dot-primary"></span>1 Definition <span class="dot dot-primary"></span>2 Functions <span class="dot dot-primary"></span>4 Drivers <span class="dot dot-secondary"></span>3 Applicability</td>
+      <td>What does this service do and what shapes it?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-requirement">Requirements</span> Requirements and constraints</td>
+      <td><span class="dot dot-primary"></span>3 Applicability <span class="dot dot-primary"></span>4 Drivers <span class="dot dot-secondary"></span>7 External <span class="dot dot-secondary"></span>10 Evidence</td>
+      <td>What constraints shape the architecture?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-capability">Capabilities</span> Capabilities and boundaries</td>
+      <td><span class="dot dot-primary"></span>5 Components <span class="dot dot-primary"></span>6 LGAM rels <span class="dot dot-secondary"></span>9 Reusable</td>
+      <td>What technology is needed and where are the boundaries?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-data">Data</span> Data and information</td>
+      <td><span class="dot dot-primary"></span>5 Components <span class="dot dot-primary"></span>6 LGAM rels <span class="dot dot-secondary"></span>7 External</td>
+      <td>What data drives the service and who owns it?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-integration">Integration</span> Integrations and technology</td>
+      <td><span class="dot dot-primary"></span>5 Components <span class="dot dot-primary"></span>6 LGAM rels <span class="dot dot-primary"></span>7 External</td>
+      <td>How do systems connect?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-risk">Risks</span> Risks, anti-patterns, trade-offs</td>
+      <td><span class="dot dot-primary"></span>4 Drivers <span class="dot dot-primary"></span>8 Variation <span class="dot dot-secondary"></span>10 Evidence</td>
+      <td>What could go wrong or already has?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-market">Market</span> Markets, products, procurement</td>
+      <td><span class="dot dot-primary"></span>5 Components <span class="dot dot-primary"></span>8 Variation <span class="dot dot-primary"></span>9 Reusable <span class="dot dot-secondary"></span>10 Evidence</td>
+      <td>What's available and what have others done?</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-outcome">Outcomes</span> Outcomes and value</td>
+      <td><span class="dot dot-primary"></span>1 Definition <span class="dot dot-secondary"></span>4 Drivers <span class="dot dot-secondary"></span>8 Variation <span class="dot dot-secondary"></span>9 Reusable</td>
+      <td>Why does this matter and what could change?</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Two candidate structures</h2>
+<p>Both integrate evidence as inline confidence markers rather than a separate page. Both use the build system's existing hub + child page pattern.</p>
+
+<div class="structures">
+  <div class="structure-card">
+    <h3><span class="structure-label">D</span> User-task pages</h3>
+    <p class="structure-desc">Pages organised by the questions users bring. Consistent structure regardless of how many sub-areas the BA has.</p>
+
+    <div class="page-diagram">
+      <div class="page-box hub">
+        <div class="page-title">index.html — About this business area</div>
+        <div class="page-content">Definition, boundary, functions overview, council applicability, drivers summary. The "what is this and why does it matter?" page.</div>
+        <div class="page-elements">← Elements 1, 2 (summary), 3, 4 (summary)</div>
+        <div class="page-tasks">
+          <span class="tag tag-process">Process</span>
+          <span class="tag tag-requirement">Requirements</span>
+          <span class="tag tag-outcome">Outcomes</span>
+        </div>
+      </div>
+
+      <div class="connector">↓</div>
+
+      <div class="page-box">
+        <div class="page-title">service-landscape.html — How the service works</div>
+        <div class="page-content">Functions in detail, service drivers, constraints, statutory framework, process characteristics. What shapes this service and how it operates.</div>
+        <div class="page-elements">← Elements 2 (detail), 4 (detail)</div>
+        <div class="page-tasks">
+          <span class="tag tag-process">Process</span>
+          <span class="tag tag-requirement">Requirements</span>
+          <span class="tag tag-risk">Risks</span>
+        </div>
+      </div>
+
+      <div class="page-box">
+        <div class="page-title">technology.html — Technology and capabilities</div>
+        <div class="page-content">Components, LGAM layer relationships, capability boundaries, data architecture. What technology exists and how it maps to the LGAM.</div>
+        <div class="page-elements">← Elements 5, 6, parts of 9</div>
+        <div class="page-tasks">
+          <span class="tag tag-capability">Capabilities</span>
+          <span class="tag tag-data">Data</span>
+          <span class="tag tag-integration">Integration</span>
+        </div>
+      </div>
+
+      <div class="page-box">
+        <div class="page-title">ecosystem.html — Dependencies and landscape</div>
+        <div class="page-content">External relationships, integration patterns, architecture variation, market landscape, reusable-capability hypotheses. What it connects to and what options exist.</div>
+        <div class="page-elements">← Elements 7, 8, parts of 5, 9</div>
+        <div class="page-tasks">
+          <span class="tag tag-integration">Integration</span>
+          <span class="tag tag-market">Market</span>
+          <span class="tag tag-risk">Risks</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="structure-card">
+    <h3><span class="structure-label">E</span> Value-stream pages</h3>
+    <p class="structure-desc">Pages organised by sub-area / function group. Each sub-area gets the full architecture stack. Adapts to BA complexity.</p>
+
+    <div class="page-diagram">
+      <div class="page-box hub">
+        <div class="page-title">index.html — About this business area</div>
+        <div class="page-content">Definition, boundary, functions overview, council applicability, drivers summary. Navigation to sub-area pages.</div>
+        <div class="page-elements">← Elements 1, 2 (summary), 3, 4 (summary)</div>
+        <div class="page-tasks">
+          <span class="tag tag-process">Process</span>
+          <span class="tag tag-requirement">Requirements</span>
+          <span class="tag tag-outcome">Outcomes</span>
+        </div>
+      </div>
+
+      <div class="connector">↓ one page per sub-area</div>
+
+      <div class="child-pages">
+        <div class="page-box">
+          <div class="page-title">[sub-area-1].html</div>
+          <div class="page-content">Functions, drivers, components, LGAM rels, external deps, variation — all scoped to this sub-area</div>
+          <div class="page-elements">← El. 2,4,5,6,7,8 scoped</div>
+          <div class="page-tasks">
+            <span class="tag tag-capability">Cap</span>
+            <span class="tag tag-integration">Int</span>
+            <span class="tag tag-market">Mkt</span>
+          </div>
+        </div>
+        <div class="page-box">
+          <div class="page-title">[sub-area-2].html</div>
+          <div class="page-content">Same structure, different sub-area</div>
+          <div class="page-elements">← El. 2,4,5,6,7,8 scoped</div>
+        </div>
+        <div class="page-box">
+          <div class="page-title">[sub-area-3].html</div>
+          <div class="page-content">Same structure, different sub-area</div>
+          <div class="page-elements">← El. 2,4,5,6,7,8 scoped</div>
+        </div>
+      </div>
+
+      <div class="connector">↓</div>
+
+      <div class="page-box cross">
+        <div class="page-title">patterns.html — Cross-cutting patterns</div>
+        <div class="page-content">Shared components, reusable-capability hypotheses, cross-council patterns, common dependencies, evidence synthesis.</div>
+        <div class="page-elements">← Elements 5 (shared), 7 (shared), 9, 10</div>
+        <div class="page-tasks">
+          <span class="tag tag-market">Market</span>
+          <span class="tag tag-outcome">Outcomes</span>
+          <span class="tag tag-risk">Risks</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>How each structure applies to the three BAs</h2>
+
+<div class="examples">
+  <div class="example-card">
+    <h4>Planning and Development</h4>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.5rem">Clear sub-areas, rich evidence</p>
+    <strong style="font-size:0.78rem">Structure D:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li>service-landscape.html</li>
+      <li>technology.html</li>
+      <li>ecosystem.html</li>
+    </ul>
+    <strong style="font-size:0.78rem;margin-top:0.5rem;display:block">Structure E:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li class="indent">development-management.html</li>
+      <li class="indent">building-control.html</li>
+      <li class="indent">planning-policy.html</li>
+      <li>patterns.html</li>
+    </ul>
+  </div>
+
+  <div class="example-card">
+    <h4>Revenues and Benefits</h4>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.5rem">2 main sub-areas, heavy external deps</p>
+    <strong style="font-size:0.78rem">Structure D:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li>service-landscape.html</li>
+      <li>technology.html</li>
+      <li>ecosystem.html</li>
+    </ul>
+    <strong style="font-size:0.78rem;margin-top:0.5rem;display:block">Structure E:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li class="indent">revenues.html</li>
+      <li class="indent">benefits.html</li>
+      <li>patterns.html</li>
+    </ul>
+  </div>
+
+  <div class="example-card">
+    <h4>Adult Social Care</h4>
+    <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.5rem">Blurred sub-areas, multi-agency</p>
+    <strong style="font-size:0.78rem">Structure D:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li>service-landscape.html</li>
+      <li>technology.html</li>
+      <li>ecosystem.html</li>
+    </ul>
+    <strong style="font-size:0.78rem;margin-top:0.5rem;display:block">Structure E:</strong>
+    <ul class="file-list">
+      <li>index.html</li>
+      <li class="indent">assessment-and-care.html</li>
+      <li class="indent">safeguarding.html</li>
+      <li>patterns.html</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Trade-offs</h2>
+
+<div style="overflow-x:auto">
+<table class="comparison">
+  <thead>
+    <tr>
+      <th>Criterion</th>
+      <th>D — User-task pages</th>
+      <th>E — Value-stream pages</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="criterion">Consistency</td>
+      <td><span class="pro">Same 4 pages for every BA</span> — predictable, comparable</td>
+      <td><span class="neutral">Page count varies</span> — 3 pages for a simple BA, 5+ for a complex one</td>
+    </tr>
+    <tr>
+      <td class="criterion">Depth per sub-area</td>
+      <td><span class="con">Sub-areas share pages</span> — technology for DM and BC on one page</td>
+      <td><span class="pro">Full stack per sub-area</span> — DM gets its own complete picture</td>
+    </tr>
+    <tr>
+      <td class="criterion">Cross-cutting visibility</td>
+      <td><span class="pro">Natural</span> — shared components appear where they're relevant</td>
+      <td><span class="neutral">Explicit page needed</span> — patterns.html carries the shared view</td>
+    </tr>
+    <tr>
+      <td class="criterion">Duplication risk</td>
+      <td><span class="pro">Low</span> — content lives in one place</td>
+      <td><span class="con">Medium</span> — shared components appear on multiple sub-area pages</td>
+    </tr>
+    <tr>
+      <td class="criterion">Fits user stories</td>
+      <td><span class="pro">Direct</span> — each page answers a cluster of story types</td>
+      <td><span class="neutral">Indirect</span> — stories answered within each sub-area, but cross-sub-area questions need the patterns page</td>
+    </tr>
+    <tr>
+      <td class="criterion">Works for flat BAs</td>
+      <td><span class="pro">Yes</span> — same structure regardless of sub-area count</td>
+      <td><span class="con">Collapses</span> — a BA with 1 sub-area becomes hub + 1 page + patterns</td>
+    </tr>
+    <tr>
+      <td class="criterion">Mirrors existing P&D hub-lite</td>
+      <td><span class="neutral">Different pattern</span> — pages by task not sub-area</td>
+      <td><span class="pro">Similar pattern</span> — hub + sub-area child pages</td>
+    </tr>
+    <tr>
+      <td class="criterion">Scalability</td>
+      <td><span class="pro">Fixed</span> — adding content means longer pages, not more pages</td>
+      <td><span class="neutral">Variable</span> — adding sub-areas means more pages</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="key-insight">
+  <p><strong>Possible hybrid:</strong> Structure D's consistent page set as the default, but with Structure E's value-stream sub-pages available as a deeper layer where a sub-area has enough distinct content to warrant its own page. The hub + task pages become the Standard Profile; value-stream deep-dives become optional supplements. This avoids forcing every BA into E's sub-area model while allowing rich BAs like P&D to go deeper.</p>
+</div>
+
+<h2>Recommendation for the prototype exercise</h2>
+<p>The phased approach (placeholder → substantive → refined) is itself a test of whether the structure works. Two approaches to testing:</p>
+<ul>
+  <li><strong>Test one structure across all three BAs</strong> — simpler, faster, answers "does this structure work?"</li>
+  <li><strong>Test D for one BA and E for another</strong> — answers "which structure works better?" but makes cross-BA comparison harder</li>
+</ul>
+<p>If the goal is to establish a repeatable format, testing one structure (probably D, since it's more consistent) across all three seems more informative. Structure E's sub-area pattern could be explored as a Phase B extension for P&D specifically.</p>

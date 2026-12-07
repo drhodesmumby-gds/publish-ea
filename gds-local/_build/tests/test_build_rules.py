@@ -8,6 +8,7 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GDS_LOCAL = os.path.dirname(BUILD_DIR)
 sys.path.insert(0, BUILD_DIR)
 
+import build  # noqa: E402
 import check_artefacts  # noqa: E402
 
 SIDECAR = "preview/directory-local.js"
@@ -47,3 +48,9 @@ class SidecarRulesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExperimentSourceTest(unittest.TestCase):
+    def test_is_experiment_source(self):
+        self.assertTrue(build.is_experiment_source("experiments/taxonomy-workbench/index.html"))
+        self.assertFalse(build.is_experiment_source("business-area/x.html"))
