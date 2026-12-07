@@ -31,7 +31,9 @@ def exp(name, listed=True, status="active"):
                       started=datetime.date(2026, 8, 20), updated=datetime.date(2026, 8, 21),
                       summary=f"Summary of {name}.", open="index.html", listed=listed,
                       contents=["page"], entry_href=f"../experiments/{name}/index.html",
-                      readme_href=f"../experiments/{name}/README.html")
+                      readme_href=f"https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/{name}/README.md",
+                      local_entry_href=f"../experiments/{name}/index.html",
+                      local_readme_href=f"../experiments/{name}/README.md")
 
 
 class FakeGit:
@@ -174,6 +176,16 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertEqual(data["uncommitted"], {"x.html": 500})
         self.assertEqual(data["unlisted"][0]["name"], "secret")
         self.assertEqual(data["unlisted"][0]["started"], "2026-08-20")
+        self.assertEqual(data["unlisted"][0]["readme_href"], "../experiments/secret/README.md")
+        self.assertEqual(data["links"]["secret"], {"entry": "../experiments/secret/index.html",
+                                                    "readme": "../experiments/secret/README.md"})
+
+    def test_committed_readme_links_are_github(self):
+        gh = "https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/"
+        self.assertIn(f'href="{gh}', self.html)
+        self.assertNotIn("README.html", self.html)
+        self.assertNotIn('href="../experiments/a/README.md"', self.html)
+        self.assertIn('data-experiment="', self.html)
 
     def test_html_escaping(self):
         self.assertIn("A &amp; &lt;B&gt;", self.html)

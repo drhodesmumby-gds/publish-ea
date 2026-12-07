@@ -100,13 +100,17 @@
       }
     }
 
+    function defaultPanelNode() {
+      return document.getElementById('node-all') || panels[0] || null;
+    }
+
     function syncToHash() {
-      var panel = panelFor(location.hash);
+      var panel = panelFor(location.hash) || (location.hash ? null : defaultPanelNode());
       if (panel && panel.hidden) switchTo(panel, inPanel(document.activeElement));
     }
 
     if (panels.length) {
-      showPanel(panelFor(location.hash) || document.getElementById('node-all') || panels[0]);
+      showPanel(panelFor(location.hash) || defaultPanelNode());
       window.addEventListener('hashchange', syncToHash);
       window.addEventListener('popstate', syncToHash);
       document.addEventListener('click', function (event) {
@@ -316,6 +320,21 @@
       all('[data-exp-count="' + key + '"]').forEach(function (node) {
         var n = parseInt(node.textContent, 10);
         node.textContent = String((isNaN(n) ? 0 : n) + 1);
+      });
+    }
+
+    // Working-copy links: the committed page links READMEs on GitHub; locally they open the files on disk.
+    if (local && local.links && typeof local.links === 'object') {
+      all('tr[data-experiment]').forEach(function (row) {
+        var links = local.links[row.getAttribute('data-experiment')];
+        if (!links) return;
+        var entry = row.querySelector('td a.govuk-link:not(.lgam-dir-readme)');
+        var readme = row.querySelector('.lgam-dir-readme');
+        [[entry, links.entry], [readme, links.readme]].forEach(function (pair) {
+          if (!pair[0] || !pair[1]) return;
+          pair[0].setAttribute('href', pair[1]);
+          all('.lgam-dir-ext', pair[0]).forEach(function (mark) { mark.parentNode.removeChild(mark); });
+        });
       });
     }
 

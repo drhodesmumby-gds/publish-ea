@@ -50,14 +50,17 @@ class ExperimentsTests(unittest.TestCase):
         e = exps[0]
         self.assertEqual((e.open, e.listed, e.contents), ("index.html", True, []))
         self.assertEqual(e.entry_href, "../experiments/foo/index.html")
-        self.assertEqual(e.readme_href, "../experiments/foo/README.html")
+        self.assertEqual(e.readme_href, "https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/foo/README.md")
+        self.assertEqual(e.local_entry_href, "../experiments/foo/index.html")
+        self.assertEqual(e.local_readme_href, "../experiments/foo/README.md")
         self.assertEqual(e.started, datetime.date(2026, 1, 2))
         self.assertEqual(warns, [])
 
     def test_readme_only(self):
         self.make("bar", readme(open="README.md"))
         exps, _ = load_experiments(self.root)
-        self.assertEqual(exps[0].entry_href, "../experiments/bar/README.html")
+        self.assertEqual(exps[0].entry_href, "https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/bar/README.md")
+        self.assertEqual(exps[0].local_entry_href, "../experiments/bar/README.md")
 
     def test_other_open_as_is(self):
         self.make("baz", readme(open="demo/page.html"))

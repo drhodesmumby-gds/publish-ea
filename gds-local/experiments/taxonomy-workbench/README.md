@@ -12,7 +12,7 @@ contents: [page, generator, taxonomy JSON]
 
 ## What it is
 
-An interactive, three-pane workbench for mapping the official Enterprise Service Delivery (ESD) functions and services onto LGAM domains. Curators can assign or unmap functions, add rationale notes, inspect statutory powers and duties, and export the result.
+An interactive, three-pane workbench for mapping the official Electronic Service Delivery (ESD) functions and services onto LGAM domains. Curators can assign or unmap functions, add rationale notes, inspect statutory powers and duties, and export the result.
 
 ## What it was exploring
 

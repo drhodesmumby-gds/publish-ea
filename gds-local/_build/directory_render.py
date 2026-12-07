@@ -254,6 +254,9 @@ def _panel(node, ancestors, counter):
 EXPERIMENT_TAG = {"active": "published", "parked": "modified", "archived": "draft"}
 
 
+_EXT = '<span class="lgam-dir-ext" aria-hidden="true"> ↗</span>'
+
+
 def _experiment_row(exp, row_id=None):
     status = exp.status if exp.status in EXPERIMENT_TAG else "archived"
     id_attr = f' id="{row_id}"' if row_id else ""
@@ -264,14 +267,15 @@ def _experiment_row(exp, row_id=None):
         dates.append(f"updated {_day(exp.updated)}")
     labels = "".join(f'<span class="lgam-dir-feature">{_e(c)}</span>' for c in exp.contents)
     labels_html = f'<div class="lgam-dir-features">{labels}</div>' if labels else ""
-    return (f'<tr class="govuk-table__row" data-status="{_e(exp.status)}"{id_attr}>'
-            f'<td class="govuk-table__cell"><a class="govuk-link" href="{_e(exp.entry_href)}">{_e(exp.title)}</a>'
+    entry_ext = _EXT if exp.entry_href.startswith("https://") else ""
+    return (f'<tr class="govuk-table__row" data-status="{_e(exp.status)}" data-experiment="{_e(exp.name)}"{id_attr}>'
+            f'<td class="govuk-table__cell"><a class="govuk-link" href="{_e(exp.entry_href)}">{_e(exp.title)}{entry_ext}</a>'
             f'<span class="lgam-dir-path">experiments/{_e(exp.name)}/</span></td>'
             f'<td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--{EXPERIMENT_TAG[status]}">'
             f"{_e(exp.status)}</strong></td>"
             f'<td class="govuk-table__cell lgam-dir-date">{"<br>".join(_e(d) for d in dates)}</td>'
             f'<td class="govuk-table__cell">{_e(exp.summary)}{labels_html}'
-            f'<a class="govuk-link lgam-dir-readme" href="{_e(exp.readme_href)}">README'
+            f'<a class="govuk-link lgam-dir-readme" href="{_e(exp.readme_href)}">README{_EXT}'
             f'<span class="govuk-visually-hidden"> for {_e(exp.title)}</span></a></td></tr>')
 
 
@@ -399,8 +403,18 @@ def _experiment_dict(exp):
     return data
 
 
-def render_sidecar(records, unlisted, git, generated):
-    """Return the local-only sidecar script (preview/directory-local.js; git-ignored)."""
+def _local_experiment_dict(exp):
+    data = _experiment_dict(exp)
+    data["entry_href"] = exp.local_entry_href or exp.entry_href
+    data["readme_href"] = exp.local_readme_href or exp.readme_href
+    return data
+
+
+def render_sidecar(records, experiments, git, generated):
+    """Return the local-only sidecar script (preview/directory-local.js; git-ignored).
+
+    `links` carries working-copy hrefs for every experiment, so local README links open
+    the files on disk; the committed directory links to GitHub instead."""
     uncommitted = {}
     for rec in _iter_records(records):
         if rec.source and "_build/_pages/" + rec.source in git.unstaged:
@@ -408,6 +422,8 @@ def render_sidecar(records, unlisted, git, generated):
     data = {
         "generated": generated,
         "uncommitted": uncommitted,
-        "unlisted": [_experiment_dict(e) for e in unlisted if not e.listed],
+        "unlisted": [_local_experiment_dict(e) for e in experiments if not e.listed],
+        "links": {e.name: {"entry": e.local_entry_href or e.entry_href,
+                           "readme": e.local_readme_href or e.readme_href} for e in experiments},
     }
     return "window.LGAM_DIRECTORY_LOCAL = " + json.dumps(data, sort_keys=True, indent=1) + ";\n"

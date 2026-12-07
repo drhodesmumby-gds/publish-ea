@@ -36,4 +36,4 @@ Open either page from a web server (for example `python3 -m http.server` from th
 
 ## Why it is active
 
-The layout question is not settled. The pages were last changed on 22 October 2026 and are kept as a working basis for further layout research.
+The layout question is not settled. The pages were last changed on 22 October 2026 (the started and updated dates are estimates, not recorded when the work was done) and are kept as a working basis for further layout research.

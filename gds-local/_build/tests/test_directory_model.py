@@ -75,6 +75,10 @@ class DirectoryModelTests(unittest.TestCase):
                             '<script src="../js/diagram-renderer.js"></script>'
                             '<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js">'),
             ["tenders", "mermaid", "diagram explorer"])
+        self.assertEqual(
+            detect_features({"page_modules": "mermaid"},
+                            '<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js">'),
+            ["mermaid"])
         self.assertEqual(detect_features({"page_modules": " "}, "<p>mermaid</p>"), [])
 
     def test_tree_shape(self):

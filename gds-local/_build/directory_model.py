@@ -140,7 +140,7 @@ def detect_features(blocks, html_out):
         features.append("mermaid")
     if any("diagram-renderer.js" in s for s in srcs):
         features.append("diagram explorer")
-    return features
+    return list(dict.fromkeys(features))
 
 
 def _folder_label(folder):
