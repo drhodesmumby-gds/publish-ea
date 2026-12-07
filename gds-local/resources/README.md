@@ -39,8 +39,3 @@ Raw ESD services list. Source data, not directly loaded by any page.
 
 ### esd-powers-and-duties.json
 ESD statutory powers and duties. Used by `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` to populate the inspector pane.
-
-## Other files
-
-### planning_and_development.html
-A standalone resource/prototype page for the Planning & Development domain — not part of the build system.
