@@ -36,6 +36,38 @@ PREVIEW_DIR = os.path.join(GDS_LOCAL_DIR, "preview")
 HAND_AUTHORED_FILES = ["index.html", "gds-local-alt.html", "alignment-demo.html"]
 
 
+_LOCAL_REF_RE = re.compile(r'''((?:href|src)\s*=\s*["'])([^"'#?]+)''', re.I)
+
+
+def _repoint_hand_preview(preview_path):
+    """Fix relative links in a hand-authored page copied into preview/.
+
+    Hand-authored pages are written for the site root, so a copy in preview/
+    sits one level deeper. A relative reference that resolves inside preview/
+    is left alone; one that only resolves at the root (shared CSS/JS, root-only
+    pages) gets a "../" so it keeps pointing at the same file.
+    """
+    with open(preview_path, encoding="utf-8") as f:
+        text = f.read()
+    page_dir = os.path.dirname(preview_path)
+    root_dir = os.path.join(GDS_LOCAL_DIR, os.path.relpath(page_dir, PREVIEW_DIR))
+
+    def repoint(match):
+        url = match.group(2)
+        if re.match(r"^(?:[a-z][a-z0-9+.-]*:|/|\{)", url, re.I):
+            return match.group(0)
+        if os.path.exists(os.path.join(page_dir, url)):
+            return match.group(0)
+        if os.path.exists(os.path.join(root_dir, url)):
+            return match.group(1) + os.path.relpath(os.path.join(root_dir, url), page_dir)
+        return match.group(0)
+
+    new_text = _LOCAL_REF_RE.sub(repoint, text)
+    if new_text != text:
+        with open(preview_path, "w", encoding="utf-8") as f:
+            f.write(new_text)
+
+
 def _redirect_html(rel_url):
     """Return a redirect shim page pointing at rel_url."""
     return f"""<!DOCTYPE html>
@@ -726,7 +758,21 @@ def main():
             os.makedirs(os.path.dirname(root_path), exist_ok=True)
             with open(root_path, "w", encoding="utf-8") as f:
                 f.write(published_output)
-                
+
+            # Mirror the live address in preview too, so links written against
+            # the published path (back-links, cross-links) resolve in preview
+            # exactly as they do live. The source-path copy above stays for
+            # side-by-side comparison of variants.
+            if target != preview_rel:
+                if target in preview_targets:
+                    print(f"\nERROR: Multiple pages preview at '{target}': {preview_targets[target]} and {filename} (live-path copy)", file=sys.stderr)
+                    sys.exit(1)
+                preview_targets[target] = filename
+                mirror_path = os.path.join(PREVIEW_DIR, target)
+                os.makedirs(os.path.dirname(mirror_path), exist_ok=True)
+                with open(mirror_path, "w", encoding="utf-8") as f:
+                    f.write(build_page(target, fm, blocks, is_preview=True))
+
             if target != filename:
                 print(f"  [published]  {filename} -> {target}")
             else:
@@ -777,6 +823,11 @@ def main():
                 diag_root = os.path.join(GDS_LOCAL_DIR, target_dir, rel_inside)
                 os.makedirs(os.path.dirname(diag_root), exist_ok=True)
                 shutil.copy2(diag_src, diag_root)
+                # ...and beside the live-path copy in preview
+                if target_dir != pub_src_dir:
+                    diag_mirror = os.path.join(PREVIEW_DIR, target_dir, rel_inside)
+                    os.makedirs(os.path.dirname(diag_mirror), exist_ok=True)
+                    shutil.copy2(diag_src, diag_mirror)
         # Drafts previewed at a different folder need their diagrams alongside them
         for draft_src_dir, preview_dirs in sorted(draft_preview_dirs.items()):
             if not (src_dir == draft_src_dir or src_dir.startswith(draft_src_dir + os.sep)):
@@ -796,6 +847,7 @@ def main():
 
     # Handle hand-authored files for preview
     print("\nHand-authored pages:")
+    hand_copied = []
     for filename in HAND_AUTHORED_FILES:
         hand_path = os.path.join(HAND_DIR, filename)
         root_path = os.path.join(GDS_LOCAL_DIR, filename)
@@ -804,17 +856,24 @@ def main():
         if os.path.exists(hand_path) and not os.path.exists(root_path):
             # Preview-only hand-authored page (never published)
             shutil.copy2(hand_path, preview_path)
+            hand_copied.append(preview_path)
             print(f"  [draft]      {filename} (preview from _hand/, not published)")
         elif os.path.exists(hand_path):
             # Working copy exists — use it for preview (root stays as published)
             shutil.copy2(hand_path, preview_path)
+            hand_copied.append(preview_path)
             print(f"  [modified]   {filename} (preview from _hand/, root unchanged)")
         elif os.path.exists(root_path):
             # No working copy — root IS the current version, copy to preview
             shutil.copy2(root_path, preview_path)
+            hand_copied.append(preview_path)
             print(f"  [published]  {filename} (copied to preview)")
         else:
             print(f"  [skip]       {filename} (not found)")
+    # Repoint only once every hand page is in place, so links between them
+    # resolve to their preview copies rather than the live root versions.
+    for preview_path in hand_copied:
+        _repoint_hand_preview(preview_path)
 
     # Generate preview link index
     generate_preview_index(pages_meta)
