@@ -782,7 +782,9 @@ def main():
                     preview_written.add(os.path.join(target_dir, rel_inside))
         # Drafts previewed at a different folder need their diagrams alongside them
         for draft_src_dir, preview_dirs in sorted(draft_preview_dirs.items()):
-            if not (src_dir == draft_src_dir or src_dir.startswith(draft_src_dir + os.sep)):
+            # Only the draft's own folder and a diagrams/ folder directly beneath it; deeper
+            # folders belong to other page families (e.g. hub-testing/) and must not be mirrored.
+            if src_dir not in (draft_src_dir, os.path.join(draft_src_dir, "diagrams")):
                 continue
             rel_inside = os.path.relpath(diag_rel, draft_src_dir)
             for preview_dir in sorted(preview_dirs):
