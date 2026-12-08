@@ -17,7 +17,8 @@ EXPERIMENT_LABELS = {"active": "Active", "parked": "Parked", "archived": "Archiv
 NOT_COMMITTED = "Not yet committed"
 NONE = "—"
 
-INTRO = ("All pages, whatever their status, and experiments. These preview copies and experiments "
+INTRO = ("All pages, whatever their status, and experiments. Each page opens as its preview copy; "
+         "published and modified pages also link to their live version. Preview copies and experiments "
          "are not linked from the live site, but anyone with the address can open them.")
 
 

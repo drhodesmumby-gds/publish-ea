@@ -209,8 +209,10 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertIn('<link rel="stylesheet" href="../css/application.css">', html)
         self.assertIn('href="#content"', html)
         self.assertIn('href="#experiments"', html)
-        self.assertIn("All pages, whatever their status, and experiments. These preview copies and experiments "
-                      "are not linked from the live site, but anyone with the address can open them.", html)
+        self.assertIn("All pages, whatever their status, and experiments. Each page opens as its preview copy; "
+                      "published and modified pages also link to their live version. Preview copies and "
+                      "experiments are not linked from the live site, but anyone with the address can open them.",
+                      html)
         self.assertLess(html.index('src="directory.js"'), html.index('src="directory-local.js"'))
         self.assertLess(html.index("initAll()"), html.index('src="directory.js"'))
 
