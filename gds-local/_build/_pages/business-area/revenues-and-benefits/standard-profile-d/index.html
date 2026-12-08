@@ -1,0 +1,244 @@
+---
+title: Revenues and benefits
+caption: Business Area Standard Profile
+status: draft
+description: "Standard Profile prototype (Structure D) — overview of the Revenues and Benefits business area including definition, boundary, functions, and applicability"
+layout: default
+parent: "{{ prefix }}index.html#business-areas"
+parent_title: Business Areas
+---
+<style>
+  .rb-profile-card { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  .rb-flex-row { display: flex; flex-wrap: wrap; }
+  .rb-profile-card--current { border: 2px solid #1d70b8; border-top: 4px solid #1d70b8; }
+  .rb-profile-card--landscape { border: 1px solid #b1b4b6; border-top: 4px solid #00703c; }
+  .rb-profile-card--technology { border: 1px solid #b1b4b6; border-top: 4px solid #1d70b8; }
+  .rb-profile-card--ecosystem { border: 1px solid #b1b4b6; border-top: 4px solid #505a5f; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#definition">Definition and boundary</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#functions">Principal functions</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#applicability">Council applicability</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#drivers">Service drivers</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#profile-pages">Standard Profile pages</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format.</p>
+      <p class="govuk-body">It explores a structured, repeatable approach to describing business area architectures. Content is placeholder and the format may change based on feedback.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Business Area Standard Profile</span>
+  <h1 class="govuk-heading-xl">Revenues and benefits</h1>
+
+  <p class="govuk-body-l">Revenues and benefits encompasses the statutory functions by which local authorities assess, bill, collect, and recover council tax and business rates (NNDR), and administer means-tested benefits including housing benefit and council tax support. It is one of the highest-volume transactional services in local government, touching most households and businesses in every billing authority area.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 1. Definition and boundary -->
+  <h2 class="govuk-heading-l" id="definition">Definition and boundary</h2>
+
+  <h3 class="govuk-heading-m">What this business area includes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Council tax administration</strong> &mdash; billing, collection, in-year changes, discounts, exemptions, single person discount, and recovery of arrears</li>
+    <li><strong>Business rates (NNDR)</strong> &mdash; non-domestic rating list administration, billing, collection, reliefs, and recovery</li>
+    <li><strong>Housing benefit administration</strong> &mdash; means-tested benefit for eligible renters (being transferred to DWP Universal Credit for working-age claimants)</li>
+    <li><strong>Council tax support (CTS) / council tax reduction (CTR)</strong> &mdash; locally designed schemes replacing council tax benefit, reducing council tax liability for qualifying low-income residents</li>
+    <li><strong>Discretionary housing payments (DHP)</strong> &mdash; short-term awards to help tenants meet housing costs not covered by housing benefit</li>
+    <li><strong>Benefit fraud investigation</strong> &mdash; detection and investigation of fraudulent housing benefit claims, shared with DWP via the Single Fraud Investigation Service</li>
+    <li><strong>Annual billing and rate-setting process</strong> &mdash; supporting the statutory annual cycle including precept collection, council tax base calculation, and collection fund accounting</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">What this business area excludes</h3>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Corporate finance and treasury management</strong> &mdash; investment, borrowing, treasury strategy (Corporate Areas: Finance)</li>
+    <li><strong>Debt recovery as a cross-cutting function</strong> &mdash; where councils operate consolidated debt management across service lines, this sits in the <a href="../../../../index.html#capabilities" class="govuk-link">Capabilities layer</a></li>
+    <li><strong>Welfare and crisis support funds</strong> &mdash; local welfare assistance schemes, food bank referrals, and hardship funds administered under social care or community services business areas</li>
+    <li><strong>Universal Credit administration</strong> &mdash; Universal Credit itself is administered by DWP; councils interact with it but do not deliver it</li>
+    <li><strong>Accounts payable and receivable (general)</strong> &mdash; internal financial processing (Corporate Areas: Finance)</li>
+  </ul>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Boundary questions:</strong> The boundary between revenues and benefits and corporate finance is not always clear-cut. The council tax base calculation is a revenues function, but the resulting collection fund accounting feeds directly into corporate finance. Some councils manage these as a single integrated function; others separate them. The LGAM boundary follows the statutory distinction: the collection and assessment functions sit in this business area; the treasury and strategic financial management functions sit in the Corporate Areas layer.</p>
+  </div>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Overlap with other LGAM areas</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body">Revenues and benefits has functional overlaps with several other LGAM areas:</p>
+      <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+        <li><strong>Corporate Areas &mdash; Finance:</strong> The collection fund, precept remittances, and the council tax base calculation are inputs to the statutory finance return (LGFS) and sit in Corporate Finance. Some councils run these as combined functions.</li>
+        <li><strong><a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a> &mdash; Payments:</strong> Council tax and rates payment processing uses the council's shared <a href="../../../../index.html#capabilities" class="govuk-link">payments capability</a>. Benefit payments (housing benefit, DHP) also pass through the payments layer, potentially sharing infrastructure with other council payment functions.</li>
+        <li><strong><a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a> &mdash; Identity:</strong> Benefit assessment requires identity verification for claimants. This may share infrastructure with other council identity verification needs (housing applications, blue badge).</li>
+        <li><strong><a href="../../../../index.html#data-and-information" class="govuk-link">Data and Information</a> &mdash; Address Register:</strong> The council tax and business rates systems depend on an accurate property database, typically linked to the LLPG (Local Land and Property Gazetteer) via UPRN. This is a <a href="../../../../index.html#data-and-information" class="govuk-link">Data and Information layer</a> concern that this business area consumes.</li>
+      </ul>
+    </div>
+  </details>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Principal functions -->
+  <h2 class="govuk-heading-l" id="functions">Principal functions</h2>
+
+  <p class="govuk-body">The revenues and benefits business area maps to 13 function areas in the <a href="https://standards.esd.org.uk/" class="govuk-link">ESD/LGA service taxonomy</a>. These functions represent the range of services that councils in this area may deliver.</p>
+
+  <p class="govuk-body">The mapping is approximate &mdash; the ESD taxonomy is not structured around the LGAM business area model, and some function areas span multiple LGAM domains. The mapping below reflects the primary association; see the <a href="service-landscape.html" class="govuk-link">How the service works</a> page for the full service list.</p>
+
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Advice and welfare rights</strong> &mdash; debt advice, welfare rights, financial support including council tax and benefit queries</li>
+    <li><strong>Benefits</strong> &mdash; parent taxonomy grouping covering the full range of benefit types</li>
+    <li><strong>Business rates</strong> &mdash; non-domestic rating, reliefs, billing, and account enquiries</li>
+    <li><strong>Carer and disability benefits</strong> &mdash; disabled facilities grant, employment and support allowance</li>
+    <li><strong>Community support</strong> &mdash; local crisis support and hardship funds</li>
+    <li><strong>Death and benefits</strong> &mdash; bereavement-related benefit notifications and adjustments</li>
+    <li><strong>Family benefits</strong> &mdash; school clothing grants, free school meals, nursery education grants</li>
+    <li><strong>Grants and aid</strong> &mdash; discretionary grant schemes administered through revenues and benefits</li>
+    <li><strong>Grants for children and young people</strong> &mdash; youth opportunity, early years, and gifted and talented awards</li>
+    <li><strong>Heating and housing benefits</strong> &mdash; housing benefit administration, home repair assistance, rent determination</li>
+    <li><strong>Low income benefits</strong> &mdash; council tax support, local welfare assistance, Universal Credit interactions</li>
+    <li><strong>Advice and benefits</strong> &mdash; combined advice and benefit assessment services</li>
+    <li><strong>Information communication technology</strong> &mdash; <em>Note: this ESD mapping to revenues and benefits is considered incorrect and is excluded from the service landscape analysis</em></li>
+  </ul>
+
+  <p class="govuk-body">See the <a href="service-landscape.html#functions" class="govuk-link">Functions and services section</a> of the service landscape page for the full list of mapped services within each function area.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 3. Council applicability -->
+  <h2 class="govuk-heading-l" id="applicability">Council applicability</h2>
+
+  <p class="govuk-body">Responsibility for revenues and benefits functions varies significantly by council tier. This business area is primarily a billing authority function &mdash; not all council types have all responsibilities.</p>
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-half">
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">District councils</dt>
+          <dd class="govuk-summary-list__value">Billing authorities. Full responsibility for council tax collection and business rates collection. Administer housing benefit and council tax support for their area. Account for the largest volume of revenues and benefits activity.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Unitary authorities</dt>
+          <dd class="govuk-summary-list__value">Billing authorities with the same revenues and benefits responsibilities as district councils, plus some precepting authority responsibilities where they collect on behalf of police and fire. Also typically deliver the broader social care and welfare functions that interact with benefits.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Metropolitan borough councils</dt>
+          <dd class="govuk-summary-list__value">Billing authorities. Full revenues and benefits responsibilities equivalent to unitary authorities.</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <dl class="govuk-summary-list">
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">London borough councils</dt>
+          <dd class="govuk-summary-list__value">Billing authorities. Full revenues and benefits responsibilities. The Greater London Authority is a major precepting body; borough councils collect on its behalf.</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">County councils</dt>
+          <dd class="govuk-summary-list__value">Not billing authorities. County councils set precepts that district councils collect on their behalf. County councils do not operate revenues and benefits systems, but they receive income from the collection fund and may deliver some benefit-adjacent services (e.g. education benefits such as free school meals eligibility).</dd>
+        </div>
+        <div class="govuk-summary-list__row">
+          <dt class="govuk-summary-list__key">Parish and town councils</dt>
+          <dd class="govuk-summary-list__value">Not billing authorities. Set precepts that district councils collect. No direct revenues and benefits technology responsibility.</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m">Delivery variation</h3>
+  <p class="govuk-body">Some billing authorities deliver revenues and benefits through shared service arrangements with neighbouring councils. These arrangements typically share staff and technology but each authority remains legally responsible for its own billing. Examples include combined back-office services across multiple district councils within a county area.</p>
+
+  <p class="govuk-body">The Universal Credit transition is progressively transferring responsibility for housing benefit for working-age claimants from local authorities to DWP. Councils retain responsibility for pensioner housing benefit and for council tax support (which is a locally-designed scheme and has not been transferred). This is reducing the volume of housing benefit claims administered by local authorities but increasing the complexity of data exchange with DWP.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. Service drivers summary -->
+  <h2 class="govuk-heading-l" id="drivers">Service drivers</h2>
+
+  <p class="govuk-body">The revenues and benefits business area is characterised by several structural drivers that shape its technology requirements. These drivers are described in detail on the <a href="service-landscape.html#characteristics" class="govuk-link">How the service works</a> page.</p>
+
+  <h3 class="govuk-heading-m">Key drivers summary</h3>
+
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>High transaction volume</strong> &mdash; hundreds of thousands to millions of billing, payment, and correspondence events per year in a typical billing authority, with seasonal peaks around the annual billing run</li>
+    <li><strong>Annual cycle dependency</strong> &mdash; most revenues activity is structured around the statutory annual billing cycle (typically February to March for council tax, April for business rates), with rate-setting, billing runs, and direct debit mandates all timed accordingly</li>
+    <li><strong>External data dependency</strong> &mdash; the Valuation Office Agency provides and maintains property valuations (council tax bands, rateable values for NNDR); councils cannot set rates without VOA data and must reflect valuation list changes in their systems promptly</li>
+    <li><strong>DWP/Universal Credit transition</strong> &mdash; ongoing transfer of housing benefit for working-age claimants to DWP requires councils to maintain real-time data exchange with DWP systems via the <a href="../../../../index.html#integration" class="govuk-link">Integration layer</a> and manage a gradually declining caseload alongside pensioner housing benefit</li>
+    <li><strong>Regulatory complexity</strong> &mdash; the Local Government Finance Act 1992 (council tax) and Local Government Finance Act 1988 (business rates) establish detailed statutory frameworks for billing, recovery, and appeals that systems must support</li>
+    <li><strong>Means-test sensitivity</strong> &mdash; housing benefit and council tax support require means-testing with evidence verification, creating data handling obligations (financial details, third-party income verification with HMRC)</li>
+  </ul>
+
+  <p class="govuk-body">See the <a href="service-landscape.html#statutory" class="govuk-link">Statutory and regulatory framework</a> section for the key legislation relevant to this business area.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 5. Standard Profile pages -->
+  <h2 class="govuk-heading-l" id="profile-pages">Standard Profile pages</h2>
+
+  <p class="govuk-body">This profile is structured across four pages, each covering a different aspect of the business area:</p>
+
+  <div class="govuk-grid-row govuk-!-margin-top-6 rb-flex-row">
+    <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+      <div class="rb-profile-card rb-profile-card--current govuk-!-padding-4">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">About this business area</h3>
+          <p class="govuk-body govuk-!-font-size-16">Definition, boundary, functions overview, applicability by council tier, and drivers summary. Covers what this business area includes and excludes, and its relationship to other LGAM areas.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0"><strong>You are here</strong></p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+      <div class="rb-profile-card rb-profile-card--landscape govuk-!-padding-4">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="service-landscape.html" class="govuk-link">How the service works</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">Full function and service list from the ESD/LGA taxonomy, visual service characteristics (high-volume, annual-cycle-driven, externally-dependent, regulatory, means-tested), and the statutory and regulatory framework.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="service-landscape.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View page&nbsp;<span aria-hidden="true">&rarr;</span></a>
+          <span class="govuk-tag govuk-tag--yellow govuk-!-margin-left-2">Draft</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row rb-flex-row">
+    <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+      <div class="rb-profile-card rb-profile-card--technology govuk-!-padding-4">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="technology.html" class="govuk-link">Technology and capabilities</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">Architecture zone diagram, component summary cards, detailed component descriptions, and LGAM layer diagram mapping revenues and benefits technology components to the nine-layer model.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="technology.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View page&nbsp;<span aria-hidden="true">&rarr;</span></a>
+          <span class="govuk-tag govuk-tag--yellow govuk-!-margin-left-2">Draft</span>
+        </p>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half govuk-!-margin-bottom-4">
+      <div class="rb-profile-card rb-profile-card--ecosystem govuk-!-padding-4">
+        <div>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-1">
+            <a href="ecosystem.html" class="govuk-link">Dependencies and landscape</a>
+          </h3>
+          <p class="govuk-body govuk-!-font-size-16">External dependencies grouped by type, side-by-side architecture variation comparison (integrated suite vs best-of-breed), and reusable capability hypotheses for shared investment across council service areas.</p>
+        </div>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a href="ecosystem.html" class="govuk-link govuk-!-font-size-14 govuk-!-font-weight-bold">View page&nbsp;<span aria-hidden="true">&rarr;</span></a>
+          <span class="govuk-tag govuk-tag--yellow govuk-!-margin-left-2">Draft</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+</main-content>

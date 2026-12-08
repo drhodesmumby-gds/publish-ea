@@ -1,0 +1,90 @@
+---
+config:
+  flowchart:
+    curve: stepBefore
+---
+flowchart LR
+  %% Actors
+  applicant(["Applicant"])
+  public(["Public"])
+  consultees(["Statutory Consultees"])
+
+  %% External systems (L1)
+  subgraph EXT["External Systems"]
+    natportal["National Submission Portal"]
+    mapping["Base Mapping Service"]
+    opendata["National Data Platform"]
+    titlereg["Title / Ownership Registry"]
+  end
+
+  %% System boundary
+  subgraph SYSTEM["Planning and Development System"]
+
+    subgraph PORTAL["Submission Portal #91;Container#93;"]
+      portal_intake["Application Intake #91;Domain#93;"]
+      portal_fees("Fee Calculation #91;Reusable#93;")
+      portal_spatial("Constraint Lookup #91;Reusable#93;")
+    end
+
+    subgraph VALIDATE["Validation Engine #91;Container#93;"]
+      rules_check["Completeness Check #91;Domain#93;"]
+      rules_engine("Rules Engine #91;Reusable#93;")
+    end
+
+    subgraph CMS["Case Management #91;Container#93;"]
+      cms_reg["Registration #91;Domain#93;"]
+      cms_alloc["Officer Allocation #91;Domain#93;"]
+      cms_assess["Policy Assessment #91;Domain#93;"]
+      cms_determ["Determination #91;Domain#93;"]
+      cms_payment("Payment Processing #91;Reusable#93;")
+      cms_notify("Notifications #91;Reusable#93;")
+      cms_workflow("Workflow Engine #91;Reusable#93;")
+    end
+
+    subgraph CONSULT["Consultation #91;Container#93;"]
+      consult_public["Public Comments #91;Domain#93;"]
+      consult_statutory["Consultee Mgmt #91;Domain#93;"]
+      consult_notify("Notification Dispatch #91;Reusable#93;")
+    end
+
+    subgraph DATASVC["Data and Spatial #91;Container#93;"]
+      gis["Spatial Querying #91;Domain#93;"]
+      gis_platform("GIS Platform #91;Reusable#93;")
+      docmgmt("Document Mgmt #91;Reusable#93;")
+      register["Planning Register #91;Domain#93;"]
+    end
+
+  end
+
+  %% Primary flows
+  applicant --> portal_intake
+  natportal --> portal_intake
+  portal_intake --> rules_check
+  rules_check -->|"Validated"| cms_reg
+  cms_reg --> cms_alloc
+  cms_alloc --> cms_assess
+  cms_assess --> cms_determ
+  cms_determ --> consult_statutory
+  consultees <--> consult_statutory
+  consult_public <--> public
+
+  %% Data and spatial flows
+  cms_assess -.-> gis
+  portal_spatial -.-> gis
+  gis -.-> gis_platform
+  gis_platform <-.-> mapping
+  cms_determ -.-> docmgmt
+  cms_determ -->|"Decisions"| register
+  register -.-> opendata
+  cms_assess -.-> titlereg
+
+  %% Styles
+  classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c
+  classDef domain fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c
+  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+
+  class applicant,public,consultees person
+  class portal_intake,rules_check,cms_reg,cms_alloc,cms_assess,cms_determ,consult_public,consult_statutory,gis,register domain
+  class portal_fees,portal_spatial,rules_engine,cms_payment,cms_notify,cms_workflow,consult_notify,gis_platform,docmgmt reusable
+  class natportal,mapping,opendata,titlereg external

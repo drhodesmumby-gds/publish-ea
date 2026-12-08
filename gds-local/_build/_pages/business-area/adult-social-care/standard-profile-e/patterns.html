@@ -1,0 +1,392 @@
+---
+title: Cross-cutting patterns
+caption: Adult social care
+status: draft
+description: "Shared components, reusable capabilities, and cross-council patterns across Adult Social Care sub-areas"
+layout: default
+parent: index.html
+parent_title: Adult social care
+---
+<style>
+  /* Component matrix */
+  .asc-matrix-check { color: #00703c; font-weight: bold; }
+  .asc-matrix-partial { color: #f47738; font-weight: bold; }
+  .asc-matrix-none { color: #b1b4b6; }
+
+  /* Hypothesis cards */
+  .asc-hypothesis-card {
+    background: #f3f2f1;
+    border-left: 4px solid #1d70b8;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .asc-hypothesis-card--care    { border-left-color: #00703c; }
+  .asc-hypothesis-card--identity { border-left-color: #1d70b8; }
+  .asc-hypothesis-card--case    { border-left-color: #4c2c92; }
+  .asc-hypothesis-card--provider { border-left-color: #d4351c; }
+  .asc-hypothesis-card--mash    { border-left-color: #f47738; }
+  .asc-hypothesis-card h4 { margin-top: 0; margin-bottom: 8px; }
+  .asc-hypothesis-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #b1b4b6;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Cross-council cards */
+  .asc-cross-card {
+    border: 1px solid #b1b4b6;
+    padding: 15px 20px;
+    background: #fff;
+    height: 100%;
+    margin-bottom: 15px;
+  }
+  .asc-cross-card h3 { margin-top: 0; margin-bottom: 8px; }
+
+  .asc-card-row { margin-bottom: 30px; }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#shared">Shared components</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#reusable">Reusable-capability hypotheses</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#cross-council">Cross-council patterns</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#evidence">Evidence position</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format (Structure E).</p>
+      <p class="govuk-body">Content is structured placeholder material drawing on the sub-area profiles, draft architectural principles, and general domain knowledge. Reusability assertions are explicitly labelled as hypotheses and have not been validated with practitioners or through primary research.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Adult social care</span>
+  <h1 class="govuk-heading-xl">Cross-cutting patterns</h1>
+
+  <p class="govuk-body-l">This page summarises technology components shared across the two Adult Social Care sub-areas, identifies hypotheses about broader capability reuse, and assesses the current evidence position for the ASC Standard Profile.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 1. Shared components -->
+  <h2 class="govuk-heading-l" id="shared">Shared components</h2>
+
+  <p class="govuk-body">Several technology components are used across both the <a href="assessment-and-care.html" class="govuk-link">Assessment and care management</a> and the <a href="safeguarding.html" class="govuk-link">Safeguarding and multi-agency practice</a> sub-areas. In most council architectures, these are provided by the same platform or system.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+
+  <table class="govuk-table">
+    <caption class="govuk-table__caption govuk-table__caption--m">Component matrix across ASC sub-areas</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header" style="width: 22%;">Component</th>
+        <th scope="col" class="govuk-table__header" style="width: 15%;">LGAM layer</th>
+        <th scope="col" class="govuk-table__header" style="width: 10%;">Assessment</th>
+        <th scope="col" class="govuk-table__header" style="width: 10%;">Safeguarding</th>
+        <th scope="col" class="govuk-table__header" style="width: 15%;">Reusability</th>
+        <th scope="col" class="govuk-table__header" style="width: 28%;">Key difference</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>ASC case management</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#business-areas" class="govuk-link">Business Areas</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--red">Service-specific</span></td>
+        <td class="govuk-table__cell">Same platform; safeguarding module uses shared client record</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>Document management</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
+        <td class="govuk-table__cell">Different document types; same underlying storage</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>Client portal</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#public-channels" class="govuk-link">Public Channels</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-partial">~ Partial</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Pattern</span></td>
+        <td class="govuk-table__cell">Self-referral in both; safeguarding concern submission is simpler</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>Provider register (CQC)</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#data-information" class="govuk-link">Data</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">External</span></td>
+        <td class="govuk-table__cell">Commissioning vs safeguarding risk context</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>LLPG / UPRN</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#data-information" class="govuk-link">Data</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
+        <td class="govuk-table__cell">Same addressing; safeguarding adds MASH geographic analysis</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>Identity and authentication</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#security" class="govuk-link">Security</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
+        <td class="govuk-table__cell">Safeguarding requires cross-organisational auth (NHS, police)</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><strong>Notifications</strong></td>
+        <td class="govuk-table__cell"><a href="../../../../index.html#capabilities" class="govuk-link">Capabilities</a></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="asc-matrix-check">&#10003; Core</span></td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--green">Corporate</span></td>
+        <td class="govuk-table__cell">Safeguarding notifications are time-critical and multi-agency</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Integration note:</strong> The key architectural requirement for shared components in ASC is that they support a unified view of the client across both sub-areas. A safeguarding enquiry must be visible in the context of the adult's wider care history. This argues for integration at the data layer (shared client record) rather than at the application layer (separate portals or systems that do not share data).</p>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Reusable-capability hypotheses -->
+  <h2 class="govuk-heading-l" id="reusable">Reusable-capability hypotheses</h2>
+
+  <p class="govuk-body">The following are hypotheses about capabilities within Adult Social Care that may have broader reuse potential &mdash; either across other LGAM Business Areas within the council, or across councils. These are explicitly labelled as unvalidated hypotheses. None have been tested through primary research with practitioners or architects.</p>
+
+  <div class="asc-hypothesis-card asc-hypothesis-card--care">
+    <h4 class="govuk-heading-s">Shared care record platform as cross-service infrastructure</h4>
+    <p class="govuk-body">The event-driven shared care record platform (pub/sub broker, identity resolution engine, unified read-only view) that supports ASC safeguarding and multi-agency practice could serve multiple council services beyond adult social care &mdash; including children's social care, public health, community safety, and housing (where homelessness intersects with health and social care needs). This would represent a significant cross-organisational shared infrastructure investment, potentially led by the NHS ICS but with broader council participation.</p>
+    <details class="govuk-details">
+      <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What would need to be true</span></summary>
+      <div class="govuk-details__text">Common information governance framework acceptable to all participating organisations; sufficient benefit across services to justify the integration cost per service; shared identity resolution that works for all use cases; and technical capability in participating organisations to implement the required event publishing.</div>
+    </details>
+    <div class="asc-hypothesis-footer">
+      <span class="govuk-tag govuk-tag--blue">Cross-organisational</span>
+      <span class="govuk-tag govuk-tag--yellow">Unvalidated hypothesis</span>
+      <span class="govuk-tag govuk-tag--red">No primary evidence</span>
+    </div>
+  </div>
+
+  <div class="asc-hypothesis-card asc-hypothesis-card--identity">
+    <h4 class="govuk-heading-s">Identity resolution as cross-agency capability</h4>
+    <p class="govuk-body">The identity resolution engine &mdash; which matches citizen records across council, NHS, and police systems using NHS Number and demographic data &mdash; is a candidate for reuse in any multi-agency context. Potential contexts include children's safeguarding, community safety (MAPPA, anti-social behaviour), and housing (homelessness and health).</p>
+    <details class="govuk-details">
+      <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What would need to be true</span></summary>
+      <div class="govuk-details__text">Different use cases may require different matching logic, confidence thresholds, and access controls. A shared identity resolution engine would need to be sufficiently configurable to serve multiple contexts without compromising accuracy in any of them.</div>
+    </details>
+    <div class="asc-hypothesis-footer">
+      <span class="govuk-tag govuk-tag--blue">Cross-agency</span>
+      <span class="govuk-tag govuk-tag--yellow">Unvalidated hypothesis</span>
+      <span class="govuk-tag govuk-tag--red">No primary evidence</span>
+    </div>
+  </div>
+
+  <div class="asc-hypothesis-card asc-hypothesis-card--case">
+    <h4 class="govuk-heading-s">Case management workflow pattern (assess / plan / review)</h4>
+    <p class="govuk-body">The assess &ndash; plan &ndash; review lifecycle that structures ASC case management is not unique to adult social care. The same basic lifecycle appears in children's social care, housing, and other case-based council services. A shared case management workflow engine could serve multiple business areas.</p>
+    <details class="govuk-details">
+      <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What would need to be true</span></summary>
+      <div class="govuk-details__text">Each service has statutory procedural requirements that differ sufficiently to challenge a common platform; the integration requirements are also different; and organisational boundaries make shared platforms challenging to govern and procure. The hypothesis is contested.</div>
+    </details>
+    <div class="asc-hypothesis-footer">
+      <span class="govuk-tag govuk-tag--blue">Cross-BA</span>
+      <span class="govuk-tag govuk-tag--yellow">Contested hypothesis</span>
+    </div>
+  </div>
+
+  <div class="asc-hypothesis-card asc-hypothesis-card--provider">
+    <h4 class="govuk-heading-s">Provider portal and marketplace pattern</h4>
+    <p class="govuk-body">The provider interaction pattern in ASC &mdash; a portal through which commissioned service providers receive package notifications, confirm delivery, submit invoices, and report incidents &mdash; is architecturally similar to provider interactions in other commissioned service domains (children's social care, public health, community safety).</p>
+    <details class="govuk-details">
+      <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What would need to be true</span></summary>
+      <div class="govuk-details__text">Provider organisations would need to operate across multiple council service domains for cross-service sharing to be valuable. In adult social care, most commissioned providers are care-specific; cross-domain reuse within a single council is more plausible than cross-council reuse.</div>
+    </details>
+    <div class="asc-hypothesis-footer">
+      <span class="govuk-tag govuk-tag--blue">Within council</span>
+      <span class="govuk-tag govuk-tag--yellow">Unvalidated hypothesis</span>
+    </div>
+  </div>
+
+  <div class="asc-hypothesis-card asc-hypothesis-card--mash">
+    <h4 class="govuk-heading-s">MASH referral intake as a reusable pattern</h4>
+    <p class="govuk-body">The Multi-Agency Safeguarding Hub model &mdash; a co-located or virtually integrated referral intake with secure information sharing across partner organisations &mdash; could potentially apply to other multi-agency referral pathways, including community mental health crisis teams, MAPPA, and community safety partnerships.</p>
+    <details class="govuk-details">
+      <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What would need to be true</span></summary>
+      <div class="govuk-details__text">Each multi-agency context has different participating organisations, legal bases for information sharing, and decision-making processes. A truly generic MASH platform would need to be highly configurable. The information governance requirements would need to be agreed across all participating organisations for each use case.</div>
+    </details>
+    <div class="asc-hypothesis-footer">
+      <span class="govuk-tag govuk-tag--blue">Cross-agency</span>
+      <span class="govuk-tag govuk-tag--yellow">Unvalidated hypothesis</span>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 3. Cross-council patterns -->
+  <h2 class="govuk-heading-l" id="cross-council">Cross-council patterns</h2>
+
+  <p class="govuk-body">Evidence of comparable approaches and cross-council collaboration in ASC technology.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+
+  <div class="govuk-grid-row asc-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-cross-card">
+        <h3 class="govuk-heading-s">Regional shared care records</h3>
+        <span class="govuk-tag govuk-tag--green">Active</span>
+        <p class="govuk-body govuk-!-margin-top-2 govuk-!-font-size-16">NHS-led programmes (Great North Care Record, One London, others) with council participation. Provide shared read-only care record views across health and social care.</p>
+        <details class="govuk-details">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Detail</span></summary>
+          <div class="govuk-details__text">Varying maturity. Some councils actively contribute ASC data; others receive health data but do not yet publish. Technical architecture typically uses FHIR-based data exchange, national NHS Spine for identity, and regional data integration platforms.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-cross-card">
+        <h3 class="govuk-heading-s">Vendor user communities</h3>
+        <span class="govuk-tag govuk-tag--blue">Established</span>
+        <p class="govuk-body govuk-!-margin-top-2 govuk-!-font-size-16">ASC case management vendors (Liquidlogic/Access, Mosaic/Civica, Eclipse/OLM) maintain user groups where councils share configuration, integration approaches, and workarounds.</p>
+        <details class="govuk-details">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Detail</span></summary>
+          <div class="govuk-details__text">These communities are a significant source of practical architecture knowledge but are vendor-specific. Learning from one community rarely transfers to councils using a different system. ADASS and LGA provide cross-vendor forums but with less technical depth.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="asc-cross-card">
+        <h3 class="govuk-heading-s">DHSC digital programmes</h3>
+        <span class="govuk-tag govuk-tag--yellow">Emerging</span>
+        <p class="govuk-body govuk-!-margin-top-2 govuk-!-font-size-16">Department of Health and Social Care digital initiatives aimed at improving ASC data, interoperability, and digital capability across the sector.</p>
+        <details class="govuk-details">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Detail</span></summary>
+          <div class="govuk-details__text">Unlike Planning (where ODP provides a coordinated digital programme), ASC digital transformation is more fragmented. DHSC programmes tend to focus on data collection (ASC-CLD) and regulation (CQC data) rather than shared architecture. No ASC equivalent of the ODP community currently exists.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. Evidence position -->
+  <h2 class="govuk-heading-l" id="evidence">Evidence position</h2>
+
+  <p class="govuk-body">The following table summarises the evidence base that informed this profile and identifies significant gaps.</p>
+
+  <table class="govuk-table">
+    <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Evidence maturity assessment</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header" style="width: 25%;">Source</th>
+        <th scope="col" class="govuk-table__header" style="width: 15%;">Maturity</th>
+        <th scope="col" class="govuk-table__header" style="width: 20%;">Coverage</th>
+        <th scope="col" class="govuk-table__header" style="width: 40%;">Notes</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">Existing ASC draft page</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Unvalidated</span></td>
+        <td class="govuk-table__cell">Functions, data sources</td>
+        <td class="govuk-table__cell">Covers ESD functions/services, capabilities, and data sources. Does not cover architecture description or technology components.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">LGAM architectural principles</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Draft</span></td>
+        <td class="govuk-table__cell">Shared care records only</td>
+        <td class="govuk-table__cell">Two ASC-specific principles: event-driven shared infrastructure (good) vs manual download-and-patch (bad). Reflected in safeguarding profile.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">ESD taxonomy mapping</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Draft</span></td>
+        <td class="govuk-table__cell">9 functions, 73 services</td>
+        <td class="govuk-table__cell">Useful for scope definition. Not structured around LGAM or architecture description.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">ArchiMate models</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--red">Not maintained</span></td>
+        <td class="govuk-table__cell">Historical</td>
+        <td class="govuk-table__cell">Exist in resources/ but unvalidated and not used in this profile.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">Primary council research</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--red">Not conducted</span></td>
+        <td class="govuk-table__cell">None</td>
+        <td class="govuk-table__cell">Most significant gap. No equivalent of the ODP research programme for ASC. Interviews with 4&ndash;6 councils recommended as priority.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">CQC / NHS Digital data</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Catalogued</span></td>
+        <td class="govuk-table__cell">Data sources only</td>
+        <td class="govuk-table__cell">Key data sources catalogued. Architectural implications (especially ASC-CLD data specification) not analysed in depth.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell">Shared care record programmes</td>
+        <td class="govuk-table__cell"><span class="govuk-tag govuk-tag--yellow">Referenced</span></td>
+        <td class="govuk-table__cell">Architecture pattern only</td>
+        <td class="govuk-table__cell">Regional programmes referenced in safeguarding profile. Technical architectures and lessons learned not analysed.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Priority evidence development:</strong> (1) Interviews with ASC system owners and architects in 4&ndash;6 councils representing different system choices and ICS relationships; (2) analysis of the ASC-CLD data specification to confirm the required data model; (3) engagement with regional shared care record programmes to understand the actual technical architecture; (4) review by ADASS and/or LGA technology advisers to sense-check against current practice.</p>
+  </div>
+
+</main-content>

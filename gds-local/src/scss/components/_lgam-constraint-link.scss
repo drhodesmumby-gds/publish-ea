@@ -1,0 +1,193 @@
+/* ==========================================================================
+   LGAM - CONSTRAINT LINK
+   Unified 2-part interactive constraint/driver link (Legislation, Time limit,
+   Data standard, Rule schedule, Governance). Mirrors .lgam-domain-link
+   geometry using shared --lgam-* CSS tokens from _lgam-domain-link.scss.
+
+   Usage:
+     <button type="button" class="lgam-constraint-link lgam-constraint-link--legislation">
+       <span class="lgam-constraint-link__kind">Legislation</span>
+       <span class="lgam-constraint-link__body">
+         <span class="lgam-constraint-link__title">Town and Country Planning Act 1990</span>
+         <span class="lgam-constraint-link__arrow" aria-hidden="true">&#8594;</span>
+       </span>
+     </button>
+
+   Modifiers:
+     .lgam-constraint-link--sm
+     .lgam-constraint-link--legislation
+     .lgam-constraint-link--time-requirement / --timeRequirement
+     .lgam-constraint-link--data-standard / --dataStandard
+     .lgam-constraint-link--rule-schedule / --ruleSchedule
+     .lgam-constraint-link--governance / --operationalConstraint
+   ========================================================================== */
+
+.lgam-constraint-link {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden;
+  border: 2px solid #383f43;
+  border-radius: var(--lgam-radius);
+  background: #ffffff;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  &:hover .lgam-constraint-link__body {
+    background: #f8f8f8;
+  }
+
+  &:hover .lgam-constraint-link__title {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffdd00;
+    outline-offset: 0;
+    box-shadow: inset 0 0 0 2px #0b0c0c;
+  }
+}
+
+.lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-left-std);
+  font-size: var(--lgam-font-std);
+  font-weight: 700;
+  line-height: var(--lgam-lh-std);
+  white-space: nowrap;
+  color: #ffffff;
+  background-color: #383f43;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-right-std);
+  background: #ffffff;
+  color: #0b0c0c;
+  font-size: var(--lgam-font-std);
+  font-weight: 400;
+  line-height: var(--lgam-lh-std);
+}
+
+.lgam-constraint-link__title {
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: inherit;
+}
+
+.lgam-constraint-link__arrow {
+  color: #505a5f;
+  font-weight: 400;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Selected drawer state */
+.lgam-constraint-link.is-drawer-selected {
+  border-color: #0b0c0c !important;
+
+  .lgam-constraint-link__body {
+    background: #0b0c0c !important;
+    color: #ffffff !important;
+  }
+
+  .lgam-constraint-link__title,
+  .lgam-constraint-link__arrow {
+    color: #ffffff !important;
+    text-decoration: none;
+  }
+}
+
+/* Small variant */
+.lgam-constraint-link--sm {
+  .lgam-constraint-link__kind {
+    flex: 1 0 var(--lgam-rail-sm);
+    padding: var(--lgam-pad-left-sm);
+    font-size: var(--lgam-font-sm);
+    line-height: var(--lgam-lh-sm);
+  }
+
+  .lgam-constraint-link__body {
+    flex: 9999 1 var(--lgam-body-min-sm);
+    padding: var(--lgam-pad-right-sm);
+    font-size: var(--lgam-font-sm);
+    line-height: var(--lgam-lh-sm);
+  }
+}
+
+/* Subtype colour modifiers (kebab-case and camelCase aliases) */
+.lgam-constraint-link--legislation {
+  border-color: #4c2c92;
+  .lgam-constraint-link__kind { background-color: #4c2c92; }
+}
+
+.lgam-constraint-link--time-requirement,
+.lgam-constraint-link--timeRequirement {
+  border-color: #6e5100;
+  .lgam-constraint-link__kind { background-color: #6e5100; }
+}
+
+.lgam-constraint-link--data-standard,
+.lgam-constraint-link--dataStandard {
+  border-color: #10403c;
+  .lgam-constraint-link__kind { background-color: #10403c; }
+}
+
+.lgam-constraint-link--rule-schedule,
+.lgam-constraint-link--ruleSchedule {
+  border-color: #003078;
+  .lgam-constraint-link__kind { background-color: #003078; }
+}
+
+.lgam-constraint-link--governance,
+.lgam-constraint-link--operationalConstraint {
+  border-color: #383f43;
+  .lgam-constraint-link__kind { background-color: #383f43; }
+}
+
+/* Inspector constraint groups */
+.lgam-constraint-group {
+  margin-top: 12px;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+.lgam-constraint-group__heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #505a5f;
+  margin: 0 0 6px;
+}
+
+.lgam-constraint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}

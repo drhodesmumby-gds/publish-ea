@@ -9268,6 +9268,558 @@ body.govuk-template__body .ht-diagram .ht-diagram-zoom-btn:focus:not(:focus-visi
 }
 
 /* ==========================================================================
+   LGAM - CONSTRAINT LINK
+   Unified 2-part interactive constraint/driver link (Legislation, Time limit,
+   Data standard, Rule schedule, Governance). Mirrors .lgam-domain-link
+   geometry using shared --lgam-* CSS tokens from _lgam-domain-link.scss.
+
+   Usage:
+     <button type="button" class="lgam-constraint-link lgam-constraint-link--legislation">
+       <span class="lgam-constraint-link__kind">Legislation</span>
+       <span class="lgam-constraint-link__body">
+         <span class="lgam-constraint-link__title">Town and Country Planning Act 1990</span>
+         <span class="lgam-constraint-link__arrow" aria-hidden="true">&#8594;</span>
+       </span>
+     </button>
+
+   Modifiers:
+     .lgam-constraint-link--sm
+     .lgam-constraint-link--legislation
+     .lgam-constraint-link--time-requirement / --timeRequirement
+     .lgam-constraint-link--data-standard / --dataStandard
+     .lgam-constraint-link--rule-schedule / --ruleSchedule
+     .lgam-constraint-link--governance / --operationalConstraint
+   ========================================================================== */
+.lgam-constraint-link {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden;
+  border: 2px solid #383f43;
+  border-radius: var(--lgam-radius);
+  background: #ffffff;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.lgam-constraint-link:hover .lgam-constraint-link__body {
+  background: #f8f8f8;
+}
+.lgam-constraint-link:hover .lgam-constraint-link__title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lgam-constraint-link:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px #0b0c0c;
+}
+
+.lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-left-std);
+  font-size: var(--lgam-font-std);
+  font-weight: 700;
+  line-height: var(--lgam-lh-std);
+  white-space: nowrap;
+  color: #ffffff;
+  background-color: #383f43;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-right-std);
+  background: #ffffff;
+  color: #0b0c0c;
+  font-size: var(--lgam-font-std);
+  font-weight: 400;
+  line-height: var(--lgam-lh-std);
+}
+
+.lgam-constraint-link__title {
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: inherit;
+}
+
+.lgam-constraint-link__arrow {
+  color: #505a5f;
+  font-weight: 400;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* Selected drawer state */
+.lgam-constraint-link.is-drawer-selected {
+  border-color: #0b0c0c !important;
+}
+.lgam-constraint-link.is-drawer-selected .lgam-constraint-link__body {
+  background: #0b0c0c !important;
+  color: #ffffff !important;
+}
+.lgam-constraint-link.is-drawer-selected .lgam-constraint-link__title,
+.lgam-constraint-link.is-drawer-selected .lgam-constraint-link__arrow {
+  color: #ffffff !important;
+  text-decoration: none;
+}
+
+/* Small variant */
+.lgam-constraint-link--sm .lgam-constraint-link__kind {
+  flex: 1 0 var(--lgam-rail-sm);
+  padding: var(--lgam-pad-left-sm);
+  font-size: var(--lgam-font-sm);
+  line-height: var(--lgam-lh-sm);
+}
+.lgam-constraint-link--sm .lgam-constraint-link__body {
+  flex: 9999 1 var(--lgam-body-min-sm);
+  padding: var(--lgam-pad-right-sm);
+  font-size: var(--lgam-font-sm);
+  line-height: var(--lgam-lh-sm);
+}
+
+/* Subtype colour modifiers (kebab-case and camelCase aliases) */
+.lgam-constraint-link--legislation {
+  border-color: #4c2c92;
+}
+.lgam-constraint-link--legislation .lgam-constraint-link__kind {
+  background-color: #4c2c92;
+}
+
+.lgam-constraint-link--time-requirement,
+.lgam-constraint-link--timeRequirement {
+  border-color: #6e5100;
+}
+.lgam-constraint-link--time-requirement .lgam-constraint-link__kind,
+.lgam-constraint-link--timeRequirement .lgam-constraint-link__kind {
+  background-color: #6e5100;
+}
+
+.lgam-constraint-link--data-standard,
+.lgam-constraint-link--dataStandard {
+  border-color: #10403c;
+}
+.lgam-constraint-link--data-standard .lgam-constraint-link__kind,
+.lgam-constraint-link--dataStandard .lgam-constraint-link__kind {
+  background-color: #10403c;
+}
+
+.lgam-constraint-link--rule-schedule,
+.lgam-constraint-link--ruleSchedule {
+  border-color: #003078;
+}
+.lgam-constraint-link--rule-schedule .lgam-constraint-link__kind,
+.lgam-constraint-link--ruleSchedule .lgam-constraint-link__kind {
+  background-color: #003078;
+}
+
+.lgam-constraint-link--governance,
+.lgam-constraint-link--operationalConstraint {
+  border-color: #383f43;
+}
+.lgam-constraint-link--governance .lgam-constraint-link__kind,
+.lgam-constraint-link--operationalConstraint .lgam-constraint-link__kind {
+  background-color: #383f43;
+}
+
+/* Inspector constraint groups */
+.lgam-constraint-group {
+  margin-top: 12px;
+}
+.lgam-constraint-group:first-child {
+  margin-top: 0;
+}
+
+.lgam-constraint-group__heading {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #505a5f;
+  margin: 0 0 6px;
+}
+
+.lgam-constraint-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   LGAM - ENTITY LINK
+   2-part structured link for Standard Profile architecture entities
+   (Function, Application, Technology, Platform, Service, Data/Exchange,
+   External actor). Uses a tinted left category rail + internal 2px divider,
+   bold left label, and regular title on a crisp white body.
+
+   Usage:
+     <button type="button" class="lgam-entity-link lgam-entity-link--inline lgam-entity-link--function">
+       <span class="lgam-entity-link__kind">Function</span>
+       <span class="lgam-entity-link__body">
+         <span class="lgam-entity-link__title">Validate application</span>
+         <span class="lgam-entity-link__meta">
+           <span class="lgam-entity-link__verb">validates</span>
+           <span class="lgam-entity-link__arrow" aria-hidden="true">&#8594;</span>
+         </span>
+       </span>
+     </button>
+
+   Modifiers:
+     .lgam-entity-link--sm
+     .lgam-entity-link--inline
+     .lgam-entity-link--function / --businessFunction
+     .lgam-entity-link--lac / --application
+     .lgam-entity-link--ltc / --technology
+     .lgam-entity-link--platform
+     .lgam-entity-link--service / --platformService
+     .lgam-entity-link--exchange / --referenceData
+     .lgam-entity-link--actor / --external
+   ========================================================================== */
+.lgam-entity-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+  overflow: hidden;
+  border: 2px solid #1d70b8;
+  border-radius: var(--lgam-radius);
+  background-color: #1d70b8;
+  padding: 0;
+  margin: 0;
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.lgam-entity-link:hover .lgam-entity-link__body {
+  background: #f8f8f8;
+}
+.lgam-entity-link:hover .lgam-entity-link__title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lgam-entity-link:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px #0b0c0c;
+}
+
+.lgam-entity-link__kind {
+  flex: 1 0 var(--lgam-rail-std);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-left-std);
+  font-size: var(--lgam-font-std);
+  font-weight: 700;
+  line-height: var(--lgam-lh-std);
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.lgam-entity-link__body {
+  flex: 9999 1 var(--lgam-body-min-std);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  box-sizing: border-box;
+  padding: var(--lgam-pad-right-std);
+  min-width: 0;
+  font-size: var(--lgam-font-std);
+  font-weight: 400;
+  line-height: var(--lgam-lh-std);
+  color: #0b0c0c;
+  background: #ffffff;
+}
+
+.lgam-entity-link__title {
+  flex: 1 1 5.5rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: inherit;
+}
+
+.lgam-entity-link__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.lgam-entity-link__verb {
+  background: #f3f2f1;
+  color: #383f43;
+  border: 1px solid #b1b4b6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.lgam-entity-link__arrow {
+  color: #505a5f;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+
+/* Selected drawer state */
+.lgam-entity-link.is-drawer-selected {
+  border-color: #0b0c0c !important;
+  background-color: #0b0c0c !important;
+}
+.lgam-entity-link.is-drawer-selected .lgam-entity-link__body {
+  background: #0b0c0c !important;
+  color: #ffffff !important;
+}
+.lgam-entity-link.is-drawer-selected .lgam-entity-link__title,
+.lgam-entity-link.is-drawer-selected .lgam-entity-link__arrow {
+  color: #ffffff !important;
+  text-decoration: none;
+}
+.lgam-entity-link.is-drawer-selected .lgam-entity-link__verb {
+  background: #ffffff !important;
+  color: #0b0c0c !important;
+  border-color: #ffffff !important;
+}
+
+/* Small full-width & inline chip variants */
+.lgam-entity-link--sm .lgam-entity-link__kind {
+  flex: 1 0 var(--lgam-rail-sm);
+}
+.lgam-entity-link--sm .lgam-entity-link__body {
+  flex: 9999 1 var(--lgam-body-min-sm);
+}
+
+.lgam-entity-link--inline {
+  display: inline-grid;
+  grid-template-columns: var(--lgam-rail-inline) auto;
+  gap: 2px;
+  width: auto;
+  max-width: 100%;
+}
+.lgam-entity-link--inline .lgam-entity-link__body {
+  flex-wrap: nowrap;
+}
+.lgam-entity-link--inline .lgam-entity-link__title {
+  flex: 0 1 auto;
+}
+
+.lgam-entity-link--sm .lgam-entity-link__kind,
+.lgam-entity-link--inline .lgam-entity-link__kind {
+  padding: var(--lgam-pad-left-sm);
+  font-size: var(--lgam-font-sm);
+  line-height: var(--lgam-lh-sm);
+}
+.lgam-entity-link--sm .lgam-entity-link__body,
+.lgam-entity-link--inline .lgam-entity-link__body {
+  padding: var(--lgam-pad-right-sm);
+  font-size: var(--lgam-font-sm);
+  line-height: var(--lgam-lh-sm);
+  gap: 4px 6px;
+}
+
+/* Entity type colour modifiers (soft tinted left pill + matching 2px border/gap divider) */
+.lgam-entity-link--function,
+.lgam-entity-link--businessFunction {
+  border-color: #00703c;
+  background-color: #00703c;
+}
+.lgam-entity-link--function .lgam-entity-link__kind,
+.lgam-entity-link--businessFunction .lgam-entity-link__kind {
+  background: #cce2d8;
+  color: #005a30;
+}
+
+.lgam-entity-link--lac,
+.lgam-entity-link--application {
+  border-color: #1d70b8;
+  background-color: #1d70b8;
+}
+.lgam-entity-link--lac .lgam-entity-link__kind,
+.lgam-entity-link--application .lgam-entity-link__kind {
+  background: #dbeeff;
+  color: #003078;
+}
+
+.lgam-entity-link--ltc,
+.lgam-entity-link--technology {
+  border-color: #4c2c92;
+  background-color: #4c2c92;
+}
+.lgam-entity-link--ltc .lgam-entity-link__kind,
+.lgam-entity-link--technology .lgam-entity-link__kind {
+  background: #e8e2f8;
+  color: #3d2375;
+}
+
+.lgam-entity-link--platform {
+  border-color: #10403c;
+  background-color: #10403c;
+}
+.lgam-entity-link--platform .lgam-entity-link__kind {
+  background: #d5ecef;
+  color: #004d5e;
+}
+
+.lgam-entity-link--service,
+.lgam-entity-link--platformService {
+  border-color: #505a5f;
+  background-color: #505a5f;
+}
+.lgam-entity-link--service .lgam-entity-link__kind,
+.lgam-entity-link--platformService .lgam-entity-link__kind {
+  background: #f3f2f1;
+  color: #0b0c0c;
+}
+
+.lgam-entity-link--exchange,
+.lgam-entity-link--referenceData {
+  border-color: #b58900;
+  background-color: #b58900;
+}
+.lgam-entity-link--exchange .lgam-entity-link__kind,
+.lgam-entity-link--referenceData .lgam-entity-link__kind {
+  background: #fff7bf;
+  color: #594d00;
+}
+
+.lgam-entity-link--actor,
+.lgam-entity-link--external {
+  border-color: #f47738;
+  background-color: #f47738;
+}
+.lgam-entity-link--actor .lgam-entity-link__kind,
+.lgam-entity-link--external .lgam-entity-link__kind {
+  background: #fef7e5;
+  color: #6e3619;
+}
+
+/* ==========================================================================
+   LGAM - META CARD
+   A left-border-accented card showing metadata such as LGAM domain/layer.
+   The left border uses the LGAM taxonomy colour. Domain is the primary
+   linked text, layer is secondary caption text.
+
+   Usage (B1c — grey background):
+     <div class="lgam-meta-card lgam-meta-card--bg lgam-meta-card--data">
+       <a href="#data-information" class="lgam-meta-card__domain govuk-link">Geospatial data</a>
+       <span class="lgam-meta-card__layer">Data and Information</span>
+     </div>
+
+   Usage (B1e — bordered):
+     <div class="lgam-meta-card lgam-meta-card--bordered lgam-meta-card--capabilities">
+       <a href="#capabilities" class="lgam-meta-card__domain govuk-link">Payments</a>
+       <span class="lgam-meta-card__layer">Capabilities</span>
+     </div>
+
+   Modifiers:
+     .lgam-meta-card--bg        — light grey background
+     .lgam-meta-card--bordered  — thin monochrome top/right/bottom borders
+     .lgam-meta-card--[layer]   — layer colour for left border
+   ========================================================================== */
+.lgam-meta-card {
+  border-left: 4px solid;
+  padding: 6px 10px;
+  margin-top: 8px;
+}
+
+.lgam-meta-card__domain {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  display: block;
+}
+
+.lgam-meta-card__layer {
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 12px;
+  color: #505a5f;
+  display: block;
+}
+
+/* Grey background variant */
+.lgam-meta-card--bg {
+  background: #f3f2f1;
+}
+
+/* Bordered variant */
+.lgam-meta-card--bordered {
+  border-top: 1px solid #b1b4b6;
+  border-right: 1px solid #b1b4b6;
+  border-bottom: 1px solid #b1b4b6;
+}
+
+/* Layer colour modifiers — using LGAM taxonomy colours */
+.lgam-meta-card--capabilities {
+  border-left-color: #000080;
+}
+
+.lgam-meta-card--business-areas {
+  border-left-color: #0000FF;
+}
+
+.lgam-meta-card--data {
+  border-left-color: #800000;
+}
+
+.lgam-meta-card--integration {
+  border-left-color: #6B6B00;
+}
+
+.lgam-meta-card--security {
+  border-left-color: #CC0000;
+}
+
+.lgam-meta-card--foundational-technology {
+  border-left-color: #008080;
+}
+
+.lgam-meta-card--public-channels {
+  border-left-color: #CC00CC;
+}
+
+.lgam-meta-card--council-interfaces {
+  border-left-color: #800080;
+}
+
+.lgam-meta-card--corporate-areas {
+  border-left-color: #696969;
+}
+
+/* ==========================================================================
        MAIN PRODUCT HEADER
        Full Width Blue Banner
        ========================================================================== */

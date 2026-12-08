@@ -1,0 +1,794 @@
+---
+title: Planning policy
+caption: Planning and development
+status: draft
+description: "Architecture profile for Planning Policy — local plan-making, evidence gathering, consultation, and spatial strategy"
+layout: default
+parent: index.html
+parent_title: Planning and development
+---
+<style>
+  /* Component cards */
+  .pp-component-card {
+    border: 1px solid #b1b4b6;
+    padding: 20px;
+    background: #fff;
+    height: 100%;
+    transition: box-shadow 0.2s ease-in-out;
+  }
+  .pp-component-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-color: #1d70b8;
+  }
+  .pp-component-card h4 { margin-top: 0; margin-bottom: 8px; }
+  .pp-component-card p { margin-bottom: 10px; }
+
+  /* Stat cards */
+  .pp-stat-card {
+    background: #f3f2f1;
+    border-left: 4px solid #1d70b8;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+  }
+  .pp-stat-card .pp-stat-number {
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* Dependency cards */
+  .pp-dep-card {
+    border: 1px solid #b1b4b6;
+    padding: 15px;
+    background: #fff;
+    height: 100%;
+    margin-bottom: 15px;
+  }
+  .pp-dep-card h4 { margin-top: 0; margin-bottom: 8px; }
+
+  /* Comparison feature boxes */
+  .pp-comparison--legacy {
+    border-top: 4px solid #d4351c;
+    background: #f3f2f1;
+    padding: 20px;
+    margin-bottom: 30px;
+    height: 100%;
+  }
+  .pp-comparison--emerging {
+    border-top: 4px solid #00703c;
+    background: #f3f2f1;
+    padding: 20px;
+    margin-bottom: 30px;
+    height: 100%;
+  }
+
+  /* Dependency group heading */
+  .pp-dep-group-heading {
+    border-bottom: 2px solid #1d70b8;
+    padding-bottom: 5px;
+    margin-bottom: 15px;
+  }
+
+  /* Card grid spacing fix */
+  .pp-card-row { margin-bottom: 30px; }
+  .pp-card-row [class*="govuk-grid-column"] { margin-bottom: 15px; }
+
+  /* Provenance and confidence components */
+  .lgam-provenance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 15px;
+    margin: 10px 0 20px;
+    border-left: 4px solid #b1b4b6;
+    background: #f3f2f1;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #505a5f;
+  }
+  .lgam-provenance__level {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .lgam-provenance__detail { margin: 0; }
+  .lgam-provenance--high { border-left-color: #00703c; }
+  .lgam-provenance--high .lgam-provenance__level { background: #00703c; }
+  .lgam-provenance--medium { border-left-color: #f47738; }
+  .lgam-provenance--medium .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--draft { border-left-color: #f47738; background: #fef7e5; }
+  .lgam-provenance--draft .lgam-provenance__level { background: #f47738; }
+  .lgam-provenance--low { border-left-color: #d4351c; }
+  .lgam-provenance--low .lgam-provenance__level { background: #d4351c; }
+  .lgam-confidence {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 2px 8px;
+    margin-left: 5px;
+    vertical-align: baseline;
+  }
+  .lgam-confidence--high { background: #cce2d8; color: #005a30; }
+  .lgam-confidence--medium { background: #fef7e5; color: #6e3619; }
+  .lgam-confidence--low { background: #f6d7d2; color: #942514; }
+</style>
+<nav-contents>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#about">About this function</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#drivers">Service drivers</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#components">Technology components</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#lgam-relationships">LGAM relationships</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#external">External dependencies</a></li>
+  <li class="app-navigation__item"><a class="app-navigation__link" href="#variation">Architecture variation</a></li>
+</nav-contents>
+<main-content>
+
+  <div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+    <div class="govuk-notification-banner__header">
+      <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">Prototype</h2>
+    </div>
+    <div class="govuk-notification-banner__content">
+      <p class="govuk-notification-banner__heading">This page is a prototype of the LGAM Business Area Standard Profile format (Structure E).</p>
+      <p class="govuk-body">Content is evidence-informed but draws on limited reference sources. Planning policy is less well-evidenced than development management in the available research material. The planning-research.md source touches on strategic planners' data needs but does not cover plan-making technology in detail. Content relies significantly on general domain knowledge.</p>
+    </div>
+  </div>
+
+  <span class="govuk-caption-xl">Planning and development</span>
+  <h1 class="govuk-heading-xl">Planning policy</h1>
+
+  <p class="govuk-body-l">Planning policy is the function through which local planning authorities produce the Local Plan (spatial strategy), supplementary planning documents, and neighbourhood plans. It is an evidence-intensive, consultation-heavy, long-cycle function that shapes the policy framework against which individual planning applications are determined.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 1. About this function -->
+  <h2 class="govuk-heading-l" id="about">About this function</h2>
+
+  <p class="govuk-body">Planning policy covers the production of the statutory development plan for a local authority area. The centrepiece is the Local Plan &mdash; a comprehensive spatial strategy that allocates land for housing, employment, and other uses; designates areas for protection; sets design standards; and establishes the policies against which planning applications are determined. The Local Plan is subject to public examination by a government-appointed Planning Inspector before it can be adopted.</p>
+
+  <p class="govuk-body">The function also encompasses:</p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Supplementary planning documents (SPDs)</strong> &mdash; providing additional detail on policies in the Local Plan, such as design codes, affordable housing guidance, or developer contributions</li>
+    <li><strong>Neighbourhood plans</strong> &mdash; community-led plans prepared by parish or town councils (or neighbourhood forums in un-parished areas) that, once adopted, become part of the statutory development plan</li>
+    <li><strong>Evidence base preparation</strong> &mdash; the extensive technical studies required to support plan policies, including housing needs assessments, employment land reviews, strategic flood risk assessments, transport studies, viability assessments, and sustainability appraisals</li>
+    <li><strong>Monitoring and Annual Monitoring Report (AMR)</strong> &mdash; tracking the effectiveness of plan policies against indicators, monitoring housing delivery, and maintaining the five-year housing land supply calculation</li>
+    <li><strong>Community Infrastructure Levy (CIL)</strong> &mdash; where adopted, setting and administering the CIL charging schedule, including viability evidence and examination</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">Service characteristics</h3>
+  <p class="govuk-body">Planning policy is architecturally distinct from development management in several important ways:</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Long cycle</strong> &mdash; a Local Plan takes several years to prepare, with the plan period typically covering 15&ndash;20 years. Technology must support long-running projects rather than individual transactional cases.</li>
+    <li><strong>Evidence-intensive</strong> &mdash; the evidence base for a Local Plan draws on large, diverse datasets: census and population projections, housing completions, employment data, flood risk mapping, biodiversity data, transport modelling. Technology must support data aggregation and analysis rather than individual case processing.</li>
+    <li><strong>Consultation-heavy</strong> &mdash; plan-making involves multiple rounds of public consultation (Regulation 18 and Regulation 19 stages), each requiring the authority to receive, organise, summarise, and respond to potentially thousands of representations.</li>
+    <li><strong>Less transactional</strong> &mdash; unlike DM (which processes individual applications on statutory timescales), planning policy is a project-based function with fewer but larger pieces of work.</li>
+    <li><strong>Cross-boundary dimension</strong> &mdash; the duty to cooperate requires authorities to engage constructively with neighbouring authorities and prescribed bodies on strategic planning matters.</li>
+  </ul>
+
+  <p class="govuk-body">The Strategic Planner persona identified in the ODP user research is directly relevant to planning policy. Strategic planners need access to structured development data via APIs to aggregate cumulative development impacts, but because current applications are stored as isolated PDFs, they are "functionally blind to real-time development trends" and must manually transcribe data from individual files into spreadsheets.</p>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 2. Service drivers and constraints -->
+  <h2 class="govuk-heading-l" id="drivers">Service drivers and constraints</h2>
+
+  <!-- Key characteristic callout row -->
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-stat-card">
+        <span class="pp-stat-number govuk-heading-l govuk-!-margin-bottom-1">15&ndash;20 years</span>
+        <span class="govuk-body">typical Local Plan period; preparation takes several years with multiple consultation stages</span>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-stat-card">
+        <span class="pp-stat-number govuk-heading-l govuk-!-margin-bottom-1">2 regulation stages</span>
+        <span class="govuk-body">Regulation 18 (preparation) and Regulation 19 (publication) each require public consultation generating potentially thousands of representations</span>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-stat-card">
+        <span class="pp-stat-number govuk-heading-l govuk-!-margin-bottom-1">Data-intensive</span>
+        <span class="govuk-body">evidence base draws on census, ONS projections, housing completions, employment data, flood risk mapping, biodiversity data</span>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="govuk-heading-m">Statutory framework</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--blue">Statutory</span></p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Planning and Compulsory Purchase Act 2004</strong> &mdash; establishes the statutory framework for local development documents including the Local Plan</li>
+    <li><strong>Town and Country Planning (Local Planning) (England) Regulations 2012</strong> &mdash; set out the detailed procedure for Local Plan preparation, including the stages of consultation (Regulation 18 preparation, Regulation 19 publication)</li>
+    <li><strong>National Planning Policy Framework (NPPF)</strong> &mdash; sets out the national policies that local plans must be consistent with, including the requirement for plans to be "positively prepared, justified, effective, and consistent with national policy" (tests of soundness)</li>
+    <li><strong>Levelling Up and Regeneration Act 2023</strong> &mdash; introduces plan-making reform including a new requirement for local plans to be in a prescribed digital format, changes to the examination process, and new requirements for supplementary plans (replacing SPDs)</li>
+    <li><strong>Duty to cooperate</strong> &mdash; requires authorities to cooperate with neighbouring authorities and prescribed bodies on strategic planning matters, including housing need, infrastructure provision, and environmental protection</li>
+    <li><strong>Five-year housing land supply</strong> &mdash; authorities must demonstrate a five-year supply of deliverable housing land. Failure to do so weakens the weight of plan policies in determining applications, creating a direct link between policy monitoring and DM decision-making.</li>
+    <li><strong>Strategic Environmental Assessment (SEA) / Sustainability Appraisal (SA)</strong> &mdash; mandatory assessment of the environmental and sustainability effects of plan policies, required at each stage of plan preparation</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">Operational drivers</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--green">Operational</span></p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Data aggregation challenge</strong> &mdash; strategic planners need to aggregate data across hundreds or thousands of individual planning applications and monitoring datasets. The document-centric legacy architecture makes this "dangerously slow, highly prone to human error, and entirely unsuited to the demands of modern, data-driven urban governance".</li>
+    <li><strong>Consultation volume</strong> &mdash; Local Plan consultations can generate thousands of individual representations, each requiring registration, categorisation, and a formal response. Managing this volume with a statutory audit trail is a significant technology challenge.</li>
+    <li><strong>Housing targets</strong> &mdash; national housing targets create political pressure on plan-making, with the Local Plan required to demonstrate how the authority's housing need will be met. The evidence base for housing figures is technically complex and politically sensitive.</li>
+    <li><strong>Plan preparation timescales</strong> &mdash; the government's ambition (reinforced by the Levelling Up and Regeneration Act) is for plans to be prepared more quickly. This creates pressure for more efficient evidence gathering, consultation, and examination processes.</li>
+  </ul>
+
+  <h3 class="govuk-heading-m">Structural constraints</h3>
+  <p class="govuk-body"><span class="govuk-tag govuk-tag--red">Structural</span></p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+    <li><strong>Evidence base tools are fragmented</strong> &mdash; the evidence base for a Local Plan draws on multiple specialist tools and datasets that are not well integrated. Housing needs assessments, employment land reviews, and transport studies typically use different tools and produce PDF reports rather than interoperable data.</li>
+    <li><strong>Consultation platforms are separate from DM</strong> &mdash; plan-making consultation typically uses a different platform from DM consultation (public comments on planning applications), despite similar underlying requirements for capturing and managing public input</li>
+    <li><strong>Local Plan publication is often PDF-based</strong> &mdash; many authorities publish their Local Plan as a PDF document with an accompanying policies map, rather than as structured, machine-readable data that could be consumed by downstream systems (such as DM back-office policy guidance)</li>
+    <li><strong>Monitoring data is manually assembled</strong> &mdash; the Annual Monitoring Report typically requires manual data extraction from the DM back-office, housing completions data, and external sources, rather than automated reporting from integrated systems</li>
+  </ul>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 3. Technology components -->
+  <h2 class="govuk-heading-l" id="components">Technology components</h2>
+
+  <p class="govuk-body">Planning policy requires technology components focused on evidence analysis, public engagement, and document management rather than transactional case processing.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+
+  <!-- Architecture zone diagram -->
+  <div class="arch-diagram-container" aria-label="Architecture zone diagram showing the five planning policy technology components across four zones: Evidence Gathering, Plan Production, Consultation/Examination, and Monitoring">
+    <pre class="mermaid">
+flowchart LR
+  subgraph EVIDENCE["EVIDENCE GATHERING"]
+    evidence["Policy evidence<br/>base tools"]
+  end
+
+  subgraph PLANPROD["PLAN PRODUCTION"]
+    localplan["Local Plan<br/>publication system"]
+  end
+
+  subgraph CONSULT["CONSULTATION / EXAMINATION"]
+    consultation["Consultation<br/>platform"]
+    neighbourhood["Neighbourhood<br/>planning portal"]
+  end
+
+  subgraph MONITORING["MONITORING"]
+    amr["Monitoring /<br/>AMR reporting"]
+  end
+
+  subgraph DATASPATIAL["DATA / SPATIAL"]
+    census["Census / ONS /<br/>housing completions"]
+    spatial["Spatial data /<br/>policies map"]
+    dmdata["DM structured<br/>application data"]
+  end
+
+  evidence -->|"Informs"| localplan
+  localplan -.->|"Publish"| consultation
+  consultation -.->|"Feedback"| amr
+  dmdata -.->|"DM feed"| amr
+  evidence -.->|"Data queries"| census
+  evidence -.->|"Spatial analysis"| spatial
+  neighbourhood -->|"Community input"| consultation
+
+  classDef core fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c
+  classDef blueborder fill:#fff,stroke:#1d70b8,stroke-width:2px,color:#0b0c0c
+  classDef community fill:#fff,stroke:#00703c,stroke-width:2px,color:#0b0c0c
+  classDef dmfeed fill:#fff,stroke:#800000,stroke-width:2px,color:#0b0c0c
+
+  class localplan core
+  class evidence,consultation,amr,census,spatial blueborder
+  class neighbourhood community
+  class dmdata dmfeed
+    </pre>
+  </div>
+
+  <p class="govuk-body">The diagram above shows the four functional zones of planning policy. The <strong>evidence gathering</strong> zone draws on specialist analytical tools and external datasets; the <strong>plan production</strong> zone manages plan document authoring and the interactive policies map; the <strong>consultation/examination</strong> zone handles statutory engagement with the public and the Planning Inspectorate; and the <strong>monitoring</strong> zone tracks plan effectiveness &mdash; drawing data directly from DM structured application records where available.</p>
+
+  <!-- Component card grid -->
+  <h3 class="govuk-heading-m">Component overview</h3>
+
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-component-card">
+        <h4 class="govuk-heading-s">Policy evidence base tools</h4>
+        <p class="govuk-body-s">Analytical tools for housing needs assessment, employment land demand, viability assessment, and spatial constraint analysis.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--yellow">Partially reusable</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-pp-evidence">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-component-card">
+        <h4 class="govuk-heading-s">Consultation platform</h4>
+        <p class="govuk-body-s">Managing statutory public consultation for Local Plan preparation &mdash; capturing and responding to thousands of representations.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--yellow">Partially reusable</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-pp-consultation">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-component-card">
+        <h4 class="govuk-heading-s">Local Plan publication system</h4>
+        <p class="govuk-body-s">Publishing the Local Plan and policies map, with emerging requirements for structured digital plan formats under the Levelling Up and Regeneration Act.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--yellow">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-pp-publication">View detail</a>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-component-card">
+        <h4 class="govuk-heading-s">Monitoring and AMR reporting tools</h4>
+        <p class="govuk-body-s">Tracking plan policy effectiveness, housing delivery, and five-year housing land supply &mdash; drawing on DM structured data where available.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--green">Reusable &mdash; corporate</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-pp-monitoring">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-component-card">
+        <h4 class="govuk-heading-s">Neighbourhood planning portal</h4>
+        <p class="govuk-body-s">Supporting community-led neighbourhood plan preparation, including area designation, consultation, referendum administration, and adoption.</p>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--yellow">Service-specific</span></p>
+        <a class="govuk-link govuk-body-s" href="#detail-pp-neighbourhood">View detail</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed component definitions -->
+  <h3 class="govuk-heading-m">Component detail</h3>
+
+  <details class="govuk-details" id="detail-pp-evidence">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Policy evidence base tools</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Analytical tools for preparing the technical studies that underpin Local Plan policies. These include housing needs calculators, employment land demand models, viability assessment tools, and spatial constraint analysis.</p>
+      <p class="govuk-body"><strong>Functions supported:</strong> Housing needs assessment (using ONS/census data), employment land review, strategic housing land availability assessment (SHLAA/HELAA), retail capacity assessment, infrastructure capacity modelling, viability assessment.</p>
+      <p class="govuk-body"><strong>Current landscape:</strong> Evidence base studies are typically commissioned from specialist consultancies who use their own proprietary tools. Some authorities build internal capability using GIS, spreadsheets, and statistical software. There is limited standardisation of tools or methodologies across the sector.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The underlying analytical capabilities (statistical analysis, spatial modelling, data visualisation) are potentially reusable across other council functions that require evidence-based policy-making. See <a class="govuk-link" href="../../../../index.html#foundational-technology">Foundational Technology</a> for the broader GIS and business intelligence platform context.</p>
+      <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-pp-consultation">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Consultation platform</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Managing the statutory public consultation process for Local Plan preparation. Must capture, register, categorise, and enable formal response to potentially thousands of individual representations at each stage of plan preparation (Regulation 18 and Regulation 19).</p>
+      <p class="govuk-body"><strong>Functions supported:</strong> Consultation document publication, representation submission (online and offline), representation registration and acknowledgement, categorisation by policy/paragraph, officer summary and response, submission to Planning Inspectorate for examination, examination library management.</p>
+      <p class="govuk-body"><strong>Current landscape:</strong> Authorities use a range of consultation platforms, often separate from their DM public access system. Specialist consultation platforms (such as Commonplace, Citizen Space, or bespoke systems) provide features for capturing structured representations linked to specific plan policies. Some authorities use more basic systems that require significant manual processing.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Partially reusable. Public consultation is also required for DM applications, licensing, and other council consultations. However, the statutory requirements for plan-making consultation (formal representations, examination library) differ from DM consultation (public comments within a notification period). A shared consultation infrastructure is a hypothesis worth exploring. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for the consultation forms context.</p>
+      <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-pp-publication">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Local Plan publication system</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Publishing the Local Plan and associated policies map in accessible formats. Emerging requirement (under the Levelling Up and Regeneration Act) for plans to be published in a prescribed digital format, moving beyond PDF publication to structured, machine-readable policy data.</p>
+      <p class="govuk-body"><strong>Functions supported:</strong> Plan document publication (web and PDF), interactive policies map (GIS-based), policy text management and versioning, digital plan format (emerging).</p>
+      <p class="govuk-body"><strong>Current landscape:</strong> Most authorities publish the Local Plan as PDF documents with a separate policies map (often a static image or a basic web map). Some authorities use their website CMS. The Levelling Up and Regeneration Act's requirement for digital plan format will require new technology to produce and publish structured policy data.</p>
+      <p class="govuk-body"><strong>Emerging opportunity:</strong> If plan policies are published as structured data (rather than PDF documents), they could be consumed directly by DM back-office systems to provide the contextual policy guidance that the Graduate Planning Officer persona needs. This is the "rules-as-code" vision &mdash; a direct <a class="govuk-link" href="../../../../index.html#integration">Integration</a> layer connection between PP and DM.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The document publication pattern is generic, but the structured policy data format will be planning-specific.</p>
+      <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> The digital plan format specification is still emerging.</p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-pp-monitoring">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Monitoring and AMR reporting tools</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Tracking plan policy effectiveness against monitoring indicators, maintaining housing delivery data, calculating five-year housing land supply, and producing the Annual Monitoring Report (AMR).</p>
+      <p class="govuk-body"><strong>Functions supported:</strong> Housing completions monitoring, employment land take-up, retail floorspace monitoring, policy indicator tracking, five-year housing land supply calculation, AMR production, housing delivery test data.</p>
+      <p class="govuk-body"><strong>Current landscape:</strong> Monitoring typically relies on manual data extraction from the DM back-office system, supplemented by site visits and external data sources. Some authorities use business intelligence tools (Power BI, Metabase) for visualisation. The ODP end-to-end pilots are using these tools to map benefits. Automated monitoring from structured DM data is an aspiration rather than current reality for most authorities.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The business intelligence and reporting tools are <a class="govuk-link" href="../../../../index.html#foundational-technology">corporate Foundational Technology capabilities</a>. The specific monitoring indicators and calculations are planning-specific, but the tooling (dashboards, data pipelines) is shared.</p>
+      <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+    </div>
+  </details>
+
+  <details class="govuk-details" id="detail-pp-neighbourhood">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Neighbourhood planning portal</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Purpose:</strong> Supporting community-led neighbourhood plan preparation, including neighbourhood area designation, plan preparation guidance, consultation management, and referendum arrangements.</p>
+      <p class="govuk-body"><strong>Functions supported:</strong> Neighbourhood area designation processing, consultation on draft neighbourhood plans, referendum administration, neighbourhood plan adoption and publication.</p>
+      <p class="govuk-body"><strong>Current landscape:</strong> Neighbourhood planning support varies significantly. Some authorities provide dedicated web pages and guidance; others manage neighbourhood plans through general planning policy processes. The volume of neighbourhood plans varies greatly between authorities (some have none; others have dozens).</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific, though the community engagement patterns may overlap with other participatory council activities. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for the broader public consultation context.</p>
+      <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
+    </div>
+  </details>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 4. LGAM relationships -->
+  <h2 class="govuk-heading-l" id="lgam-relationships">LGAM relationships</h2>
+
+  <p class="govuk-body">Planning policy's LGAM footprint differs from development management, with heavier emphasis on data analysis and public consultation and less on transactional case processing. The Data and Information layer is the dominant dependency.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+
+  <!-- LGAM layer stack SVG -->
+  <div class="arch-diagram-container" aria-label="LGAM layer stack diagram showing the nine layers as horizontal bands with planning policy components labelled within each relevant layer">
+    <pre class="mermaid">
+flowchart TD
+  subgraph PC["Public Channels"]
+    pc1["Consultation portal"]
+    pc2["Local Plan website"]
+    pc3["Neighbourhood planning pages"]
+  end
+
+  subgraph CI["Council Interfaces"]
+    ci1["Website"]
+    ci2["API (emerging:<br/>rules-as-code)"]
+  end
+
+  subgraph CAP["Capabilities"]
+    cap1["Document Mgmt<br/>(version-controlled plans)"]
+    cap2["Notifications<br/>(consultees)"]
+    cap3["Forms<br/>(representations)"]
+  end
+
+  subgraph BA["Business Areas"]
+    ba1["Planning Policy"]
+    ba2["Development Management"]
+    ba3["Building Control"]
+  end
+
+  subgraph CA["Corporate Areas"]
+    ca1["Legal<br/>(LP adoption, CIL)"]
+    ca2["Finance<br/>(CIL income)"]
+  end
+
+  subgraph FT["Foundational Technology"]
+    ft1["GIS (intensive:<br/>site assessment)"]
+    ft2["Business intelligence<br/>(AMR dashboards)"]
+  end
+
+  subgraph INT["Integration"]
+    int1["ONS / DLUHC data feeds"]
+    int2["Planning Inspectorate"]
+    int3["DM data API"]
+  end
+
+  subgraph SEC["Security"]
+    sec1["GDPR (representation<br/>personal data)"]
+    sec2["Pre-submission<br/>sensitivity"]
+  end
+
+  subgraph DI["Data and Information"]
+    di1["Census / ONS"]
+    di2["Housing completions"]
+    di3["Spatial constraints"]
+    di4["LLPG/UPRN"]
+    di5["Policies map datasets"]
+  end
+
+  PC --- CI --- CAP --- BA --- CA --- FT --- INT --- SEC --- DI
+
+  classDef channels fill:#CC00CC15,stroke:#CC00CC,color:#0b0c0c
+  classDef interfaces fill:#80008015,stroke:#800080,color:#0b0c0c
+  classDef capabilities fill:#00008015,stroke:#000080,color:#0b0c0c
+  classDef business fill:#0000FF15,stroke:#0000FF,color:#0b0c0c
+  classDef corporate fill:#69696915,stroke:#696969,color:#0b0c0c
+  classDef foundational fill:#00808015,stroke:#008080,color:#0b0c0c
+  classDef integration fill:#6B6B0015,stroke:#6B6B00,color:#0b0c0c
+  classDef security fill:#CC000015,stroke:#CC0000,color:#0b0c0c
+  classDef data fill:#80000015,stroke:#800000,color:#0b0c0c
+
+  class pc1,pc2,pc3 channels
+  class ci1,ci2 interfaces
+  class cap1,cap2,cap3 capabilities
+  class ba1,ba2,ba3 business
+  class ca1,ca2 corporate
+  class ft1,ft2 foundational
+  class int1,int2,int3 integration
+  class sec1,sec2 security
+  class di1,di2,di3,di4,di5 data
+    </pre>
+  </div>
+
+  <h3 class="govuk-heading-m">Detailed layer mapping</h3>
+
+  <table class="govuk-table">
+    <caption class="govuk-table__caption govuk-table__caption--m govuk-visually-hidden">Planning policy components mapped to LGAM layers</caption>
+    <thead class="govuk-table__head">
+      <tr class="govuk-table__row">
+        <th scope="col" class="govuk-table__header" style="width: 25%;">LGAM layer</th>
+        <th scope="col" class="govuk-table__header" style="width: 30%;">Components</th>
+        <th scope="col" class="govuk-table__header" style="width: 45%;">PP context</th>
+      </tr>
+    </thead>
+    <tbody class="govuk-table__body">
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell">Consultation portal, Local Plan website</td>
+        <td class="govuk-table__cell">Public-facing platforms for viewing consultation documents, submitting representations, and accessing the adopted Local Plan and policies map. Citizen engagement at scale &mdash; potentially thousands of respondents.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell">Website, API (emerging)</td>
+        <td class="govuk-table__cell">Plan documents and consultation responses via the council website. Emerging: plan policies published as structured data APIs ("rules-as-code") for consumption by DM back-office and PropTech applications.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Document Management</a>, Notifications, Forms</td>
+        <td class="govuk-table__cell">Version-controlled document management for plan documents through multiple consultation and examination stages. Notification of consultees and representors at each stage. Less reliance on Payments and Workflow capabilities than DM.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell">Data feeds (ONS, DLUHC), Planning Inspectorate</td>
+        <td class="govuk-table__cell">Ingestion of external datasets for the evidence base: census data, population projections, housing targets, economic data. Submission of plan documents and examination library to the Planning Inspectorate.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell">Census/ONS data, housing completions, employment land, LLPG/UPRN, spatial constraint data</td>
+        <td class="govuk-table__cell">Heavy data dependency. Evidence base draws on census, ONS population projections, housing completions monitoring, employment land take-up, retail floorspace, biodiversity data, flood risk mapping. Spatial data for the policies map (constraint designations, site allocations, settlement boundaries).</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell">GIS (intensive use), business intelligence</td>
+        <td class="govuk-table__cell">Advanced GIS for spatial strategy &mdash; site assessment, constraint mapping, settlement analysis, policies map production. Business intelligence tools for monitoring and AMR production.</td>
+      </tr>
+      <tr class="govuk-table__row">
+        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell">Consultation data handling, pre-submission sensitivity</td>
+        <td class="govuk-table__cell">Representations may contain personal data requiring GDPR compliance. Emerging plan policies (particularly site allocations) may be commercially or politically sensitive before public consultation. Less complex security requirements than DM (no PII redaction from public register).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 5. External dependencies -->
+  <h2 class="govuk-heading-l" id="external">External dependencies</h2>
+
+  <p class="govuk-body">Planning policy's external dependencies are primarily data and evidence sources, plus the examination process.</p>
+  <div class="lgam-provenance lgam-provenance--draft">
+    <span class="lgam-provenance__level">Draft</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Requires practitioner validation.</p>
+  </div>
+
+  <!-- National bodies -->
+  <h3 class="govuk-heading-m pp-dep-group-heading">National bodies</h3>
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Office for National Statistics (ONS)</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--purple">Inbound</span></p>
+        <p class="govuk-body-s">Census data, mid-year population estimates, household projections, and economic data fundamental to the evidence base.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Census data (population, households, employment) consumed for housing needs assessment and employment land review. Mid-year estimates and 2021 Census outputs inform demographic projections. Data accessed via ONS APIs and bulk download.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">MHCLG / DLUHC</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Housing targets, planning policy guidance, digital plan format specifications, and the Planning Data Platform.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Housing targets (standard method for assessing housing need), planning policy guidance, digital plan format specifications (emerging), DPIF funding for data standardisation, Planning Data Platform for priority datasets. Councils publish monitoring data and plan progress to MHCLG.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Planning Inspectorate</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--turquoise">Outbound</span></p>
+        <p class="govuk-body-s">Conducts the independent examination of the Local Plan. Requirements for submission format and examination library affect technology choices.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">The authority submits the plan, supporting evidence base documents, consultation representations, and the examination library. The Inspectorate issues the Inspector's Report and any main modifications following examination.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statutory consultees (data sources) -->
+  <h3 class="govuk-heading-m pp-dep-group-heading">Evidence and statutory consultees</h3>
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Environment Agency</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Flood risk data for the strategic flood risk assessment. Statutory consultee on plan policies relating to flood risk, water quality, and contamination.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Provides flood zone mapping, flood risk datasets, and climate change allowances for plan-making. Receives consultation requests at Regulation 18 and 19 stages. Returns formal representations and standing advice.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Historic England</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Heritage At Risk register, heritage impact assessments, statutory consultee on plan policies affecting the historic environment.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Conservation area and listed building data feeds into the evidence base and policies map. Receives consultation requests. Returns heritage impact assessments and formal representations at each consultation stage.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Natural England</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">SSSI, habitat, and protected species data. Habitats Regulations Assessment requirements for plans affecting European sites.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Provides biodiversity datasets for Habitats Regulations Assessment. Biodiversity Net Gain requirements. Statutory consultee on sustainability appraisal and on plan policies affecting ecology. Returns formal representations.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local partners -->
+  <h3 class="govuk-heading-m pp-dep-group-heading">Local partners</h3>
+  <div class="govuk-grid-row pp-card-row">
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Neighbouring authorities</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Duty to cooperate requires engagement on strategic cross-boundary matters: housing need distribution, infrastructure, environmental protection.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Statements of common ground document duty to cooperate compliance. Some authorities produce joint evidence base studies or joint local plans. Cross-boundary housing need distribution agreed through formal cooperation. Monitoring data shared for five-year housing land supply calculations.</div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-third">
+      <div class="pp-dep-card">
+        <h4 class="govuk-heading-s">Neighbourhood plan groups</h4>
+        <p class="govuk-body-s"><span class="govuk-tag govuk-tag--blue">Bidirectional</span></p>
+        <p class="govuk-body-s">Parish/town councils and neighbourhood forums preparing neighbourhood plans. The local authority supports designation, consultation, and referendum processes.</p>
+        <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
+          <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
+          <div class="govuk-details__text">Neighbourhood plan groups submit designation applications and draft plans. Local authority processes applications, organises referendum administration, and adopts qualifying plans as part of the statutory development plan. Technical guidance and GIS data provided to groups.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
+
+  <!-- 6. Architecture variation -->
+  <h2 class="govuk-heading-l" id="variation">Architecture variation</h2>
+
+  <p class="govuk-body">Planning policy architecture varies in several dimensions. The two dominant patterns are compared side by side below.</p>
+  <div class="lgam-provenance lgam-provenance--low">
+    <span class="lgam-provenance__level">Low confidence</span>
+    <p class="lgam-provenance__detail">Based on general domain knowledge. Limited evidence available.</p>
+  </div>
+
+  <!-- Side-by-side comparison -->
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-comparison--legacy">
+        <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--red">Dominant</span> PDF-based plan publication</h3>
+        <p class="govuk-body"><strong>Description:</strong> The Local Plan is published as a PDF document with an accompanying static or basic web-based policies map. Evidence base studies are commissioned as PDF reports from consultancies. Consultation is managed through a general-purpose platform or manually. Monitoring is assembled from manual data extraction.</p>
+        <p class="govuk-body"><strong>Conditions:</strong> The dominant pattern across England. Reflects decades of plan-making practice and the limited availability of digital plan publishing tools.</p>
+        <h4 class="govuk-heading-s">Characteristics</h4>
+        <ul class="govuk-list govuk-list--bullet">
+          <li>Plan policies locked in PDF, not machine-readable by DM systems</li>
+          <li>Evidence base data locked in consultancy proprietary systems</li>
+          <li>Monitoring requires manual data extraction from DM back-office</li>
+          <li>Strategic planners unable to aggregate real-time development trends</li>
+          <li>Consultation representations require significant manual processing</li>
+        </ul>
+      </div>
+    </div>
+    <div class="govuk-grid-column-one-half">
+      <div class="pp-comparison--emerging">
+        <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--green">Emerging</span> Digital-first / data-centric</h3>
+        <p class="govuk-body"><strong>Description:</strong> Plan policies published as structured data ("rules-as-code") consumable by DM back-office systems. Evidence base built on open, interoperable data. Monitoring automated from structured DM application data. Consultation managed through specialist platforms with structured representations linked to specific policies.</p>
+        <p class="govuk-body"><strong>Conditions:</strong> Aspirational for most authorities. ODP-aligned authorities and those participating in digital planning programmes are most likely to adopt this approach first. The Levelling Up and Regeneration Act's digital plan format requirement will accelerate adoption.</p>
+        <h4 class="govuk-heading-s">Characteristics</h4>
+        <ul class="govuk-list govuk-list--bullet">
+          <li>Plan policies as structured, machine-readable data</li>
+          <li>Direct policy-to-DM <a class="govuk-link" href="../../../../index.html#integration">integration</a> (contextual guidance for officers)</li>
+          <li>Automated monitoring from structured application data</li>
+          <li>Evidence base built on open, interoperable datasets</li>
+          <li>Requires significant investment in data standards and tooling</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Less common archetypes -->
+  <h3 class="govuk-heading-m">Other archetypes</h3>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Integrated with DM system</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Description:</strong> Planning policy functions (consultation management, monitoring, policies map) are handled within the same back-office system used for development management. Some legacy planning systems include a planning policy or monitoring module.</p>
+      <p class="govuk-body"><strong>Conditions:</strong> Authorities using a comprehensive legacy back-office that includes policy modules. The integration benefits (shared property data, direct monitoring from DM case data) can be valuable.</p>
+      <p class="govuk-body"><strong>Characteristics:</strong></p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Direct access to DM application data for monitoring purposes</li>
+        <li>Shared GIS and property data infrastructure</li>
+        <li>Policy modules may be less well-developed than the DM modules in legacy systems</li>
+        <li>Consultation functionality may be basic compared to specialist platforms</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">Consultancy-dependent model</span>
+    </summary>
+    <div class="govuk-details__text">
+      <p class="govuk-body"><strong>Description:</strong> Planning policy relies heavily on external consultancies for evidence base preparation, using their proprietary tools and methodologies. The authority's internal technology consists primarily of document management (for published plans and consultation responses) and basic monitoring.</p>
+      <p class="govuk-body"><strong>Conditions:</strong> Smaller authorities with limited internal policy resource. Authorities that commission most evidence base studies externally rather than maintaining in-house analytical capability.</p>
+      <p class="govuk-body"><strong>Characteristics:</strong></p>
+      <ul class="govuk-list govuk-list--bullet">
+        <li>Limited internal analytical capability</li>
+        <li>Evidence base studies delivered as PDF reports by consultancies</li>
+        <li>Data and methodology locked within consultancy's proprietary systems</li>
+        <li>Difficulty updating or refreshing evidence base without recommissioning</li>
+        <li>Lower technology investment but higher consultancy spend</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="govuk-inset-text">
+    <p class="govuk-body"><strong>Evidence note:</strong> The available reference material provides limited coverage of planning policy technology. The planning-research.md source focuses on development management, touching on strategic planners' data needs but not covering plan-making technology, consultation platforms, or evidence base tools in detail. This section draws heavily on general domain knowledge and would benefit from targeted research with planning policy teams.</p>
+  </div>
+
+</main-content>
+
+<page-script>
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      primaryColor: '#f8f8f8',
+      primaryBorderColor: '#b1b4b6',
+      primaryTextColor: '#0b0c0c',
+      lineColor: '#0b0c0c',
+      secondaryColor: '#ffffff',
+      tertiaryColor: '#f3f2f1',
+      fontFamily: '"GDS Transport", Arial, sans-serif',
+      fontSize: '14px',
+      clusterBkg: '#f8f8f8',
+      clusterBorder: '#b1b4b6'
+    },
+    flowchart: {
+      padding: 20,
+      nodeSpacing: 30,
+      rankSpacing: 50,
+      htmlLabels: true,
+      curve: 'basis'
+    }
+  });
+</script>
+<script>
+</page-script>
