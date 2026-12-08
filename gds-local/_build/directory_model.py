@@ -1,4 +1,5 @@
 """Content tree model for the preview directory (layer > domain > family > page)."""
+import datetime
 import posixpath
 import re
 from dataclasses import dataclass, field
@@ -28,6 +29,7 @@ class PageRecord:
     created: "int | None"
     last_published: "int | None"
     discrepancy: "str | None" = None
+    variant: str = ""           # front matter `variant`, e.g. "Technology and architecture view"
     versions: list = field(default_factory=list)
 
 
@@ -87,6 +89,22 @@ class Node:
         return ""
 
 
+def page_created(fm, git_created, label):
+    """Created timestamp for a page: front matter `created` (YYYY-MM-DD) wins over git.
+
+    The front matter date keeps a page's creation date true when history is
+    rewritten (for example squashed). Returns (timestamp or None, warning or None).
+    """
+    raw = str(fm.get("created", "") or "").strip()
+    if not raw:
+        return git_created, None
+    try:
+        day = datetime.date.fromisoformat(raw)
+    except ValueError:
+        return git_created, f"{label}: invalid 'created' date '{raw}'; using the git date"
+    return int(datetime.datetime(day.year, day.month, day.day, tzinfo=datetime.timezone.utc).timestamp()), None
+
+
 def place(source):
     """Return (layer folder, domain folder, family folder) for a source path."""
     parts = source.split("/")
@@ -140,15 +158,36 @@ def detect_features(blocks, html_out):
         features.append("mermaid")
     if any("diagram-renderer.js" in s for s in srcs):
         features.append("diagram explorer")
-    return features
+    return list(dict.fromkeys(features))
+
+
+# Words kept lower case inside a proper-cased label (GOV.UK style title case)
+_SMALL_WORDS = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into",
+                "nor", "of", "on", "or", "per", "the", "to", "via", "vs", "with"}
+
+
+def proper_case(text):
+    """Title-case a group label: capitalise each word except small joining words
+    (after the first), and leave words that already contain a capital (GOV.UK, API)."""
+    words = text.split(" ")
+    out = []
+    for i, word in enumerate(words):
+        if any(ch.isupper() for ch in word):
+            out.append(word)
+        elif i > 0 and word in _SMALL_WORDS:
+            out.append(word)
+        else:
+            out.append(word[:1].upper() + word[1:])
+    return " ".join(out)
 
 
 def _folder_label(folder):
-    return folder.replace("-", " ").capitalize()
+    return proper_case(folder.replace("-", " ").capitalize())
 
 
 def _sorted_pages(pages):
-    return sorted(pages, key=lambda p: (p.title, p.source))
+    # A page's variants (same title, `variant` set) follow the base page
+    return sorted(pages, key=lambda p: (p.title, bool(p.variant), p.variant, p.source))
 
 
 def _add_direct(parent, pages):
@@ -157,7 +196,7 @@ def _add_direct(parent, pages):
     if not pages:
         return
     if parent.children:
-        parent.children.append(Node(f"{parent.key}/_direct", f"Pages directly in {parent.label}",
+        parent.children.append(Node(f"{parent.key}/_direct", f"Pages Directly in {parent.label}",
                                     "direct", parent.colour, pages=pages))
     else:
         parent.pages = pages
@@ -214,4 +253,4 @@ def build_content_tree(records, site_pages, home):
 
 def _domain_label(home, layer, dfolder):
     dom = domain_definition(home, layer.anchor, dfolder) if layer.anchor else None
-    return dom.label if dom else _folder_label(dfolder)
+    return proper_case(dom.label) if dom else _folder_label(dfolder)

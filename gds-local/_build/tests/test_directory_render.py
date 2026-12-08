@@ -31,7 +31,9 @@ def exp(name, listed=True, status="active"):
                       started=datetime.date(2026, 8, 20), updated=datetime.date(2026, 8, 21),
                       summary=f"Summary of {name}.", open="index.html", listed=listed,
                       contents=["page"], entry_href=f"../experiments/{name}/index.html",
-                      readme_href=f"../experiments/{name}/README.html")
+                      readme_href=f"https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/{name}/README.md",
+                      local_entry_href=f"../experiments/{name}/index.html",
+                      local_readme_href=f"../experiments/{name}/README.md")
 
 
 class FakeGit:
@@ -49,7 +51,7 @@ def fake_git(unstaged, mtime):
 
 def make_tree():
     """A small hand-built tree: fresh records every call."""
-    hub = Node(PD + "hub-lite", "Hub lite", "family", "#0000FF", pages=[
+    hub = Node(PD + "hub-lite", "Hub Lite", "family", "#0000FF", pages=[
         rec(PD + "hub-lite/index.html", title="Hub index", status="published",
             live_href="../business-area/planning-and-development/index.html", features=["tenders"],
             last_modified=DEC_07, created=DEC_07 - 86400 * 30, last_published=DEC_07,
@@ -58,9 +60,9 @@ def make_tree():
         rec(PD + "hub-lite/b.html", title="B page"),
         rec(PD + "hub-lite/c.html", title="C page", caption="A caption"),
     ])
-    direct = Node(PD + "_direct", "Pages directly in Planning and development", "direct", "#0000FF",
+    direct = Node(PD + "_direct", "Pages Directly in Planning and Development", "direct", "#0000FF",
                   pages=[rec(PD + "component-mockups.html", title="Component mockups")])
-    domain = Node(PD.rstrip("/"), "Planning and development", "domain", "#0000FF",
+    domain = Node(PD.rstrip("/"), "Planning and Development", "domain", "#0000FF",
                   definition="Planning things.", definition_href="../index.html#business-areas",
                   children=[hub, direct])
     layer = Node("business-area", "Business Areas", "layer", "#0000FF",
@@ -85,6 +87,13 @@ class DirectoryRenderTests(unittest.TestCase):
                     "business-area--planning-and-development--_direct", "security"):
             self.assertIn(f'id="node-{key}"', self.html)
             self.assertIn(f'href="#node-{key}"', self.html)
+
+    def test_direct_pages_tree_label_is_short(self):
+        tree = self.html.split('aria-label="Content tree"', 1)[1].split("</nav>", 1)[0]
+        self.assertIn('Other Pages<span class="govuk-visually-hidden"> in Planning and Development</span>', tree)
+        self.assertNotIn("Pages Directly in", tree)
+        # the panel heading keeps the full label
+        self.assertIn("Pages Directly in Planning and Development", self.html)
 
     def test_branch_columns(self):
         html = self.html
@@ -111,6 +120,50 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertIn("07 Dec 2026", html)
         self.assertIn('href="../business-area/planning-and-development/index.html"', html)
         self.assertIn(">hub-lite/index.html<", html)  # path relative to the domain
+
+    def test_variant_is_shown_on_the_row(self):
+        from directory_model import PageRecord
+        page = PageRecord(source=PD + "hub-testing/hub-tech.html", title="Planning and Development",
+                          status="draft", description="", caption="", preview_href="x.html",
+                          live_href=None, features=[], last_modified=None, created=None,
+                          last_published=None, variant="Technology and architecture view")
+        from directory_render import _page_row
+
+        class C:
+            def next(self):
+                return 1
+        row = _page_row(page, C())
+        self.assertIn('<span class="lgam-dir-variant"><strong class="lgam-dir-tag lgam-dir-tag--variant">'
+                      'Variant</strong> Technology and architecture view</span>', row)
+
+    def test_variant_row_attaches_to_its_base(self):
+        from directory_model import Node, PageRecord
+        from directory_render import _leaf
+
+        def rec(source, variant=""):
+            return PageRecord(source=PD + "hub-testing/" + source, title="Development Management",
+                              status="draft", description="", caption="", preview_href=source,
+                              live_href=None, features=[], last_modified=None, created=None,
+                              last_published=None, variant=variant)
+
+        class C:
+            def next(self):
+                return 1
+        leaf = Node(PD + "hub-testing", "Hub Testing", "family", "#0000FF",
+                    pages=[rec("dm.html"), rec("dm-tech.html", "Tech view")])
+        html = _leaf(leaf, C())
+        self.assertEqual(html.count("lgam-dir-row--variant"), 1)
+        self.assertIn('lgam-dir-row--variant" data-status="draft" data-source="' + PD + 'hub-testing/dm-tech.html"', html)
+        # a variant with no base page in the folder stays an ordinary row
+        lone = Node(PD + "x", "X", "family", "#0000FF", pages=[rec("only-tech.html", "Tech view")])
+        self.assertNotIn("lgam-dir-row--variant", _leaf(lone, C()))
+        # when every page of a title is a named variant, the first one leads and the rest attach to it
+        both = Node(PD + "hub-testing", "Hub Testing", "family", "#0000FF",
+                    pages=[rec("dm.html", "Full domain context"), rec("dm-tech.html", "Tech view")])
+        html = _leaf(both, C())
+        self.assertEqual(html.count("lgam-dir-row--variant"), 1)
+        self.assertIn('lgam-dir-row--variant" data-status="draft" data-source="' + PD + 'hub-testing/dm-tech.html"', html)
+        self.assertIn("Full domain context", html)
 
     def test_missing_dates(self):
         self.assertIn("Not yet committed", self.html)
@@ -156,7 +209,9 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertIn('<link rel="stylesheet" href="../css/application.css">', html)
         self.assertIn('href="#content"', html)
         self.assertIn('href="#experiments"', html)
-        self.assertIn("Draft and modified pages, and experiments. Nothing here is linked from the live site.",
+        self.assertIn("All pages, whatever their status, and experiments. Each page opens as its preview copy; "
+                      "published and modified pages also link to their live version. Preview copies and "
+                      "experiments are not linked from the live site, but anyone with the address can open them.",
                       html)
         self.assertLess(html.index('src="directory.js"'), html.index('src="directory-local.js"'))
         self.assertLess(html.index("initAll()"), html.index('src="directory.js"'))
@@ -174,6 +229,16 @@ class DirectoryRenderTests(unittest.TestCase):
         self.assertEqual(data["uncommitted"], {"x.html": 500})
         self.assertEqual(data["unlisted"][0]["name"], "secret")
         self.assertEqual(data["unlisted"][0]["started"], "2026-08-20")
+        self.assertEqual(data["unlisted"][0]["readme_href"], "../experiments/secret/README.md")
+        self.assertEqual(data["links"]["secret"], {"entry": "../experiments/secret/index.html",
+                                                    "readme": "../experiments/secret/README.md"})
+
+    def test_committed_readme_links_are_github(self):
+        gh = "https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/"
+        self.assertIn(f'href="{gh}', self.html)
+        self.assertNotIn("README.html", self.html)
+        self.assertNotIn('href="../experiments/a/README.md"', self.html)
+        self.assertIn('data-experiment="', self.html)
 
     def test_html_escaping(self):
         self.assertIn("A &amp; &lt;B&gt;", self.html)

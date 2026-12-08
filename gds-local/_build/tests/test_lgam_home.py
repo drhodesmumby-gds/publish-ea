@@ -44,6 +44,22 @@ class LgamHomeTests(unittest.TestCase):
         self.assertNotIn("artificial intelligence", d.domains["foundational-technology"])
         self.assertTrue(d.domains["foundational-technology"])
 
+    def test_build_detail_link_is_not_part_of_definition(self):
+        # build.py's update_index_links appends "View X detail →" to published domains
+        with open(INDEX, encoding="utf-8") as f:
+            d = parse_home(f.read())
+        self.assertEqual(domain_definition(d, "business-areas", "planning-and-development").definition,
+                         "The processing of planning applications, building control, and local spatial planning.")
+
+    def test_ordinary_links_stay_in_definition(self):
+        html = ('<section id="capabilities"><h3 class="lgam-badge">C</h3><p>Layer.</p>'
+                '<details class="govuk-details"><summary><span class="govuk-details__summary-text">Forms</span></summary>'
+                '<div class="govuk-details__text">Uses <a href="x.html" class="govuk-link">GOV.UK Forms</a> today.'
+                '<p class="govuk-body"><a href="f.html" class="govuk-link">View Forms detail&nbsp;&rarr;</a></p>'
+                '</div></details></section>')
+        d = parse_home(html)
+        self.assertEqual(d.domains["capabilities"]["forms"].definition, "Uses GOV.UK Forms today.")
+
     def test_parse_tolerates_missing_section(self):
         d = parse_home("<html><body><p>nothing</p></body></html>")
         self.assertEqual(d.layer_definitions, {})

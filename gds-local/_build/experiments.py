@@ -4,6 +4,7 @@ import os
 import re
 from dataclasses import dataclass, field
 
+GITHUB_BLOB_BASE = "https://github.com/gds-dtx/publish-ea/blob/main/gds-local/experiments/"
 STATUSES = ("active", "parked", "archived")
 _KEY = re.compile(r"^([A-Za-z_][\w-]*)\s*:\s*(.*)$")
 
@@ -21,6 +22,8 @@ class Experiment:
     contents: list = field(default_factory=list)
     entry_href: str = ""
     readme_href: str = ""
+    local_entry_href: str = ""
+    local_readme_href: str = ""
 
 
 def _strip_comment(value):
@@ -121,7 +124,8 @@ def load_experiments(experiments_dir):
         started = _date(fm, "started", label, warnings)
         updated = _date(fm, "updated", label, warnings)
         open_ = fm.get("open") or "index.html"
-        entry = "README.html" if open_ == "README.md" else open_
+        github_readme = f"{GITHUB_BLOB_BASE}{name}/README.md"
+        entry_href = github_readme if open_ == "README.md" else f"../experiments/{name}/{open_}"
         listed = fm.get("listed", True)
         if not isinstance(listed, bool):
             warnings.append(f"{label}: listed must be true or false; treating as unlisted")
@@ -132,7 +136,8 @@ def load_experiments(experiments_dir):
             updated=updated, summary=str(summary), open=open_,
             listed=listed,
             contents=contents if isinstance(contents, list) else [str(contents)],
-            entry_href=f"../experiments/{name}/{entry}",
-            readme_href=f"../experiments/{name}/README.html"))
+            entry_href=entry_href, readme_href=github_readme,
+            local_entry_href=f"../experiments/{name}/{open_}",
+            local_readme_href=f"../experiments/{name}/README.md"))
     experiments.sort(key=lambda e: (STATUSES.index(e.status), e.title.lower()))
     return experiments, warnings

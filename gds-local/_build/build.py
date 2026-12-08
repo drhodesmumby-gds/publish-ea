@@ -30,7 +30,7 @@ import sys
 import time
 
 import check_artefacts
-from directory_model import PageRecord, build_content_tree, detect_features
+from directory_model import PageRecord, build_content_tree, detect_features, page_created
 from directory_render import render_directory, render_sidecar
 from discrepancies import classify, find_orphans
 from experiments import load_experiments
@@ -459,7 +459,7 @@ def _read_if_exists(path):
         return f.read()
 
 
-def _page_record(filename, fm, blocks, git):
+def _page_record(filename, fm, blocks, git, warnings):
     """PageRecord for a built page source (git paths are relative to gds-local)."""
     status = fm.get("status", "draft")
     target = fm.get("target", filename)
@@ -471,6 +471,9 @@ def _page_record(filename, fm, blocks, git):
         # Only "modified" compares content, so only it needs the target-path build.
         target_html = build_page(target, fm, blocks) if status == "modified" else ""
         discrepancy = classify(status, source, target, target_html, live_html, git)
+    created, warning = page_created(fm, git.created(source), filename)
+    if warning:
+        warnings.append(warning)
     return PageRecord(
         source=filename,
         title=fm.get("title", filename),
@@ -481,9 +484,10 @@ def _page_record(filename, fm, blocks, git):
         live_href="../" + target if live else None,
         features=detect_features(blocks, fm.get("_preview_html", "")),
         last_modified=git.last_commit(source),
-        created=git.created(source),
+        created=created,
         last_published=git.last_published(source, target) if live else None,
         discrepancy=discrepancy,
+        variant=fm.get("variant", ""),
     )
 
 
@@ -548,7 +552,8 @@ def write_directory(pages_meta, page_blocks, preview_written):
     build_time = int(time.time())
     git = GitInfo.load(GDS_LOCAL_DIR, build_time)
 
-    records = [_page_record(filename, fm, page_blocks[filename], git)
+    record_warnings = []
+    records = [_page_record(filename, fm, page_blocks[filename], git, record_warnings)
                for filename, fm in pages_meta]
 
     # Every root file a source owns: its target, plus any redirect shims.
@@ -578,7 +583,7 @@ def write_directory(pages_meta, page_blocks, preview_written):
     preview_written.update({"directory.html", "directory-local.js", "directory.js"})
 
     print("\nPreview directory: preview/directory.html")
-    for warning in warnings + exp_warnings:
+    for warning in record_warnings + warnings + exp_warnings:
         print(f"  [directory]  {warning}")
 
 

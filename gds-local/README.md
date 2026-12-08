@@ -94,9 +94,8 @@ gds-local/
 ├── css/                        # Compiled CSS (generated)
 ├── js/                         # JavaScript (GOV.UK Frontend + feedback modal)
 ├── src/scss/                   # SCSS source files (edit these)
-├── resources/                  # JSON data models and reference data
-│   └── taxonomy/               # ESD taxonomy data for the mapping workbench
-└── json/                       # External graph data
+└── resources/                  # JSON data models and reference data
+    └── taxonomy/               # ESD taxonomy data for the mapping workbench
 ```
 
 ## Further documentation

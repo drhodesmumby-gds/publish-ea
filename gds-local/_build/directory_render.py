@@ -17,7 +17,9 @@ EXPERIMENT_LABELS = {"active": "Active", "parked": "Parked", "archived": "Archiv
 NOT_COMMITTED = "Not yet committed"
 NONE = "—"
 
-INTRO = "Draft and modified pages, and experiments. Nothing here is linked from the live site."
+INTRO = ("All pages, whatever their status, and experiments. Each page opens as its preview copy; "
+         "published and modified pages also link to their live version. Preview copies and experiments "
+         "are not linked from the live site, but anyone with the address can open them.")
 
 
 def _e(value):
@@ -52,7 +54,15 @@ def _colour_style(colour):
 
 # ---------------------------------------------------------------- tree
 
-def _tree_item(node):
+def _tree_label(node, parent):
+    """Tree label. "Pages Directly in X" is shortened to "Other Pages" under X,
+    with the parent named for screen readers (the panel heading keeps the full label)."""
+    if node.kind == "direct" and parent is not None:
+        return (f'Other Pages<span class="govuk-visually-hidden"> in {_e(parent.label)}</span>')
+    return _e(node.label)
+
+
+def _tree_item(node, parent=None):
     count = len(node.all_pages())
     classes = ["lgam-dir-tree__item", f"lgam-dir-tree__item--{node.kind}"]
     style = ""
@@ -63,12 +73,12 @@ def _tree_item(node):
     anchor = _node_id(node.key)
     out = [f'<li class="{" ".join(classes)}"{style}>',
            f'<a class="lgam-dir-tree__link" href="#{anchor}" data-node="{anchor[5:]}">'
-           f'<span class="lgam-dir-tree__label">{_e(node.label)}</span> '
+           f'<span class="lgam-dir-tree__label">{_tree_label(node, parent)}</span> '
            f'<span class="lgam-dir-tree__count">{count}'
            f'<span class="govuk-visually-hidden"> {"page" if count == 1 else "pages"}</span></span></a>']
     if node.children:
         out.append('<ul class="lgam-dir-tree__list">')
-        out.extend(_tree_item(child) for child in node.children)
+        out.extend(_tree_item(child, node) for child in node.children)
         out.append("</ul>")
     out.append("</li>")
     return "\n".join(out)
@@ -172,7 +182,7 @@ class _Counter:
         return self.n
 
 
-def _page_row(page, counter, version=False):
+def _page_row(page, counter, version=False, variant_of_base=False):
     status = page.status if page.status in STATUSES else "draft"
     features = "".join(f'<span class="lgam-dir-feature">{_e(f)}</span>' for f in page.features)
     features_html = f'<div class="lgam-dir-features">{features}</div>' if features else ""
@@ -198,11 +208,17 @@ def _page_row(page, counter, version=False):
     lm = _date(page.last_modified) if page.last_modified is not None else NOT_COMMITTED
     lp = _date(page.last_published) if page.last_published is not None else NONE
     cr = _date(page.created) if page.created is not None else NOT_COMMITTED
-    row_class = "govuk-table__row lgam-dir-row--version" if version else "govuk-table__row"
+    row_class = "govuk-table__row"
+    if version:
+        row_class += " lgam-dir-row--version"
+    elif variant_of_base:
+        row_class += " lgam-dir-row--variant"
+    variant_html = ('<span class="lgam-dir-variant"><strong class="lgam-dir-tag lgam-dir-tag--variant">'
+                    f'Variant</strong> {_e(page.variant)}</span>' if page.variant else "")
     return (f'<tr class="{row_class}" data-status="{_e(page.status)}" data-source="{_e(page.source)}">'
             f'<td class="govuk-table__cell lgam-dir-page">'
             f'<a class="govuk-link" href="{_e(page.preview_href)}">{_e(page.title)}</a>'
-            f'<span class="lgam-dir-path">{_e(_relative_path(page.source))}</span>{features_html}</td>'
+            f'{variant_html}<span class="lgam-dir-path">{_e(_relative_path(page.source))}</span>{features_html}</td>'
             f'<td class="govuk-table__cell">{status_html}</td>'
             f'<td class="govuk-table__cell lgam-dir-date lgam-dir-date--modified">{_e(lm)}</td>'
             f'<td class="govuk-table__cell lgam-dir-date">{_e(lp)}</td>'
@@ -231,8 +247,11 @@ def _leaf(node, counter):
         return '<p class="govuk-body lgam-dir-muted">No pages here yet.</p>'
     head = "".join(_th(h) for h in ("Page", "Status", "Last modified", "Last published", "Created", "Description"))
     rows = []
+    # Pages arrive sorted so same-titled pages sit together: the first leads, later variants attach to it
+    seen = set()
     for page in node.pages:
-        rows.append(_page_row(page, counter))
+        rows.append(_page_row(page, counter, variant_of_base=bool(page.variant) and page.title in seen))
+        seen.add(page.title)
         rows.extend(_page_row(v, counter, version=True) for v in page.versions)
     return (_filters(node) + "\n"
             '<div class="lgam-dir-table-wrap">\n<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">\n'
@@ -254,6 +273,9 @@ def _panel(node, ancestors, counter):
 EXPERIMENT_TAG = {"active": "published", "parked": "modified", "archived": "draft"}
 
 
+_EXT = '<span class="lgam-dir-ext" aria-hidden="true"> ↗</span>'
+
+
 def _experiment_row(exp, row_id=None):
     status = exp.status if exp.status in EXPERIMENT_TAG else "archived"
     id_attr = f' id="{row_id}"' if row_id else ""
@@ -264,14 +286,15 @@ def _experiment_row(exp, row_id=None):
         dates.append(f"updated {_day(exp.updated)}")
     labels = "".join(f'<span class="lgam-dir-feature">{_e(c)}</span>' for c in exp.contents)
     labels_html = f'<div class="lgam-dir-features">{labels}</div>' if labels else ""
-    return (f'<tr class="govuk-table__row" data-status="{_e(exp.status)}"{id_attr}>'
-            f'<td class="govuk-table__cell"><a class="govuk-link" href="{_e(exp.entry_href)}">{_e(exp.title)}</a>'
+    entry_ext = _EXT if exp.entry_href.startswith("https://") else ""
+    return (f'<tr class="govuk-table__row" data-status="{_e(exp.status)}" data-experiment="{_e(exp.name)}"{id_attr}>'
+            f'<td class="govuk-table__cell"><a class="govuk-link" href="{_e(exp.entry_href)}">{_e(exp.title)}{entry_ext}</a>'
             f'<span class="lgam-dir-path">experiments/{_e(exp.name)}/</span></td>'
             f'<td class="govuk-table__cell"><strong class="lgam-dir-tag lgam-dir-tag--{EXPERIMENT_TAG[status]}">'
             f"{_e(exp.status)}</strong></td>"
             f'<td class="govuk-table__cell lgam-dir-date">{"<br>".join(_e(d) for d in dates)}</td>'
             f'<td class="govuk-table__cell">{_e(exp.summary)}{labels_html}'
-            f'<a class="govuk-link lgam-dir-readme" href="{_e(exp.readme_href)}">README'
+            f'<a class="govuk-link lgam-dir-readme" href="{_e(exp.readme_href)}">README{_EXT}'
             f'<span class="govuk-visually-hidden"> for {_e(exp.title)}</span></a></td></tr>')
 
 
@@ -399,8 +422,18 @@ def _experiment_dict(exp):
     return data
 
 
-def render_sidecar(records, unlisted, git, generated):
-    """Return the local-only sidecar script (preview/directory-local.js; git-ignored)."""
+def _local_experiment_dict(exp):
+    data = _experiment_dict(exp)
+    data["entry_href"] = exp.local_entry_href or exp.entry_href
+    data["readme_href"] = exp.local_readme_href or exp.readme_href
+    return data
+
+
+def render_sidecar(records, experiments, git, generated):
+    """Return the local-only sidecar script (preview/directory-local.js; git-ignored).
+
+    `links` carries working-copy hrefs for every experiment, so local README links open
+    the files on disk; the committed directory links to GitHub instead."""
     uncommitted = {}
     for rec in _iter_records(records):
         if rec.source and "_build/_pages/" + rec.source in git.unstaged:
@@ -408,6 +441,8 @@ def render_sidecar(records, unlisted, git, generated):
     data = {
         "generated": generated,
         "uncommitted": uncommitted,
-        "unlisted": [_experiment_dict(e) for e in unlisted if not e.listed],
+        "unlisted": [_local_experiment_dict(e) for e in experiments if not e.listed],
+        "links": {e.name: {"entry": e.local_entry_href or e.entry_href,
+                           "readme": e.local_readme_href or e.readme_href} for e in experiments},
     }
     return "window.LGAM_DIRECTORY_LOCAL = " + json.dumps(data, sort_keys=True, indent=1) + ";\n"

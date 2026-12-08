@@ -1,3 +1,5 @@
+import contextlib
+import io
 import os
 import subprocess
 import sys
@@ -39,18 +41,27 @@ class SidecarRulesTest(unittest.TestCase):
     def test_check_tracked_local_reports_tracked_sidecar(self):
         repo = self._tmp_repo()
         _git(repo, "add", "-f", SIDECAR)
-        self.assertEqual(check_artefacts.check_tracked_local(repo), [SIDECAR])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = check_artefacts.check_tracked_local(repo)
+        self.assertEqual(result, [SIDECAR])
+        self.assertIn("git rm --cached " + SIDECAR, out.getvalue())
 
     def test_check_tracked_local_ignores_untracked_sidecar(self):
         repo = self._tmp_repo()
-        self.assertEqual(check_artefacts.check_tracked_local(repo), [])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            result = check_artefacts.check_tracked_local(repo)
+        self.assertEqual(result, [])
+        self.assertEqual(out.getvalue(), "")
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class ExperimentSourceTest(unittest.TestCase):
     def test_is_experiment_source(self):
         self.assertTrue(build.is_experiment_source("experiments/taxonomy-workbench/index.html"))
         self.assertFalse(build.is_experiment_source("business-area/x.html"))
+
+
+if __name__ == "__main__":
+    unittest.main()

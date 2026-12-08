@@ -6,7 +6,7 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BUILD_DIR)
 
 from directory_model import (PageRecord, build_content_tree, detect_features,  # noqa: E402
-                             first_sentence, nest_versions, place)
+                             first_sentence, nest_versions, page_created, place, proper_case)
 from lgam_home import Domain, HomeDefs  # noqa: E402
 
 
@@ -75,6 +75,10 @@ class DirectoryModelTests(unittest.TestCase):
                             '<script src="../js/diagram-renderer.js"></script>'
                             '<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js">'),
             ["tenders", "mermaid", "diagram explorer"])
+        self.assertEqual(
+            detect_features({"page_modules": "mermaid"},
+                            '<script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js">'),
+            ["mermaid"])
         self.assertEqual(detect_features({"page_modules": " "}, "<p>mermaid</p>"), [])
 
     def test_tree_shape(self):
@@ -112,6 +116,52 @@ class DirectoryModelTests(unittest.TestCase):
     def test_root_source_warns(self):
         root, warnings = build_content_tree([rec("payments.html")], [], HOME)
         self.assertTrue(any("payments.html" in w for w in warnings))
+
+
+class VariantTests(unittest.TestCase):
+    def test_base_page_sorts_before_its_variant(self):
+        hub = "business-area/planning-and-development/hub-testing/"
+        recs = [rec(hub + "development-management-tech.html", title="Development Management",
+                    variant="Technology and architecture view"),
+                rec(hub + "development-management.html", title="Development Management")]
+        root, _ = build_content_tree(recs, [], HOME)
+        pages = node(root, PD + "hub-testing").pages
+        self.assertEqual([p.variant for p in pages], ["", "Technology and architecture view"])
+
+
+class ProperCaseTests(unittest.TestCase):
+    def test_proper_case(self):
+        self.assertEqual(proper_case("Planning and development"), "Planning and Development")
+        self.assertEqual(proper_case("Adult social care"), "Adult Social Care")
+        self.assertEqual(proper_case("Standard profile e"), "Standard Profile E")
+        self.assertEqual(proper_case("Pages directly in Planning and Development"),
+                         "Pages Directly in Planning and Development")
+        self.assertEqual(proper_case("and then"), "And Then")
+        self.assertEqual(proper_case("GOV.UK forms via API"), "GOV.UK Forms via API")
+        self.assertEqual(proper_case("Children's social care"), "Children's Social Care")
+
+    def test_tree_group_labels_are_proper_case(self):
+        root, _ = build_content_tree(SAMPLE_RECORDS, [], HOME)
+        pd = node(root, PD.rstrip("/"))
+        self.assertEqual(pd.label, "Planning and Development")
+        self.assertEqual([c.label for c in pd.children],
+                         ["Hub Lite", "Pages Directly in Planning and Development"])
+
+
+class CreatedDateTests(unittest.TestCase):
+    OCT_01 = 1790812800  # 2026-10-01T00:00:00Z
+
+    def test_front_matter_date_overrides_git(self):
+        self.assertEqual(page_created({"created": "2026-10-01"}, 1796000000, "x.html"), (self.OCT_01, None))
+
+    def test_git_date_when_no_front_matter(self):
+        self.assertEqual(page_created({}, 1796000000, "x.html"), (1796000000, None))
+        self.assertEqual(page_created({"created": ""}, None, "x.html"), (None, None))
+
+    def test_invalid_front_matter_date_warns_and_falls_back(self):
+        ts, warning = page_created({"created": "1 October"}, 1796000000, "x.html")
+        self.assertEqual(ts, 1796000000)
+        self.assertEqual(warning, "x.html: invalid 'created' date '1 October'; using the git date")
 
 
 if __name__ == "__main__":

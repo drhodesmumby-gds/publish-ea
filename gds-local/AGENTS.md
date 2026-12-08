@@ -122,6 +122,8 @@ redirect_from:
 - `layout` — `default` (sidebar + main) or `full-width` (no sidebar)
 - `parent` / `parent_title` — back-link for hierarchical navigation (optional)
 - `redirect_from` — generates a redirect shim at the old path (optional)
+- `variant` — names this page as a variant of a same-titled page, e.g. "Technology and architecture view". Shown in the browser title and as a Variant tag in the preview directory (optional)
+- `created` — creation date (`YYYY-MM-DD`) shown in the preview directory, overriding the date from git history; use it where history has been rewritten (optional)
 
 **Content blocks:**
 - `<nav-contents>` — sidebar navigation list items

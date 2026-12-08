@@ -28,7 +28,7 @@ Open `index.html` in this folder from a web server (for example `python3 -m http
 
 ## Dependencies and pinned files
 
-- `dm-data-2026-10-22.js` and `diagram-renderer-2026-10-22.js`, the versions of `js/diagrams/dm-data.js` and `js/diagram-renderer.js` at commit `caa62c6` (22 Oct 2026). The pinned `dm-data-2026-10-22.js` is byte-identical to `js/diagrams/dm-data-baseline.js`; the copy here is kept in case the baseline is removed.
+- `dm-data-2026-10-22.js` and `diagram-renderer-2026-10-22.js`, the versions of `js/diagrams/dm-data.js` and `js/diagram-renderer.js` at commit `caa62c6` (22 Oct 2026). The pinned `dm-data-2026-10-22.js` is identical to `js/diagrams/dm-data-baseline.js` apart from the global variable name; the copy here is kept in case the baseline is removed.
 - `architecture-renderer.js` (moved from `js/`).
 - `../../css/application.css` and panzoom 9.4.3 from a CDN.
 
