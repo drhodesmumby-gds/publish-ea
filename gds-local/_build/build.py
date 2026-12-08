@@ -35,7 +35,10 @@ from directory_render import render_directory, render_sidecar
 from discrepancies import classify, find_orphans
 from experiments import load_experiments
 from git_info import GitInfo
-from lgam_home import parse_home
+from lgam_home import home_defs_from_taxonomy
+from taxonomy import TaxonomyError
+from taxonomy_render import detail_links, load_and_check, render_section, replace_section
+from taxonomy_version import CHANGELOG_PATH, check_version, committed_taxonomy
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
@@ -376,67 +379,22 @@ def build_page(target_filename, front_matter, blocks, is_preview=False):
     return "".join(parts).replace("{{ prefix }}", prefix)
 
 
-def update_index_links(pages):
-    """Insert/remove 'View X detail' links in index.html based on page status."""
-    index_path = os.path.join(GDS_LOCAL_DIR, "index.html")
-    if not os.path.exists(index_path):
-        print("  [skip] index.html not found")
-        return
+def update_index_taxonomy(pages, taxonomy):
+    """Regenerate the taxonomy section of index.html (between its markers) from the JSON.
 
+    Published and modified pages get a "View X detail" link on their domain.
+    Raises TaxonomyError, before anything is written, if the markers are broken.
+    """
+    index_path = os.path.join(GDS_LOCAL_DIR, "index.html")
     with open(index_path, "r", encoding="utf-8") as f:
         html = f.read()
-
-    original = html
-
-    for filename, fm in pages:
-        index_title = fm.get("index_title", fm.get("title", ""))
-        status = fm.get("status", "draft")
-        target = fm.get("target", filename)
-        
-        if not index_title:
-            continue
-
-        link_url = target if status in ("published", "modified") else filename
-
-        # Build the link paragraph we want to insert/find
-        link_para = (
-            f'<p class="govuk-body govuk-!-margin-top-3 govuk-!-margin-bottom-0">'
-            f'<a href="{link_url}" class="govuk-link">View {fm.get("title", "")} detail&nbsp;&rarr;</a></p>'
-        )
-
-        # Pattern to find existing auto-generated link for this file or target
-        link_pattern = re.compile(
-            r'<p class="govuk-body govuk-!-margin-top-3 govuk-!-margin-bottom-0">'
-            r'<a href="(?:' + re.escape(filename) + r'|' + re.escape(target) + r')"[^>]*>View [^<]+ detail[^<]*</a></p>\n?'
-        )
-
-        # Find the item whose summary text matches the index_title (case-insensitive)
-        summary_pattern = re.compile(
-            r'(<details[^>]*>.*?<summary[^>]*>\s*<span[^>]*>)\s*'
-            + re.escape(index_title)
-            + r'\s*(</span>\s*</summary>.*?<div class="govuk-details__text">)(.*?)(</div>\s*</details>)',
-            re.DOTALL | re.IGNORECASE,
-        )
-
-        match = summary_pattern.search(html)
-        if not match:
-            continue
-
-        details_text = match.group(3)
-
-        if status in ("published", "modified"):
-            if link_pattern.search(details_text):
-                continue
-            first_p_end = re.search(r'</p>', details_text)
-            if first_p_end:
-                insert_pos = match.start(3) + first_p_end.end()
-                html = html[:insert_pos] + "\n                    " + link_para + html[insert_pos:]
-        else:
-            html = link_pattern.sub("", html)
-
-    if html != original:
+    links, warnings = detail_links(pages, taxonomy)
+    for warning in warnings:
+        print(f"  [taxonomy] {warning}")
+    updated = replace_section(html, render_section(taxonomy, links))
+    if updated != html:
         with open(index_path, "w", encoding="utf-8") as f:
-            f.write(html)
+            f.write(updated)
         print("  [updated] index.html")
     else:
         print("  [unchanged] index.html")
@@ -541,7 +499,7 @@ def _site_records(git):
     return records
 
 
-def write_directory(pages_meta, page_blocks, preview_written):
+def write_directory(pages_meta, page_blocks, preview_written, taxonomy):
     """Write preview/directory.html (committed), its script and the local-only sidecar.
 
     directory.html is built from commit data only (staged files count as
@@ -566,8 +524,7 @@ def write_directory(pages_meta, page_blocks, preview_written):
     for path in find_orphans(GDS_LOCAL_DIR, owned, HAND_AUTHORED_FILES):
         records.append(_orphan_record(path, git))
 
-    with open(os.path.join(GDS_LOCAL_DIR, "index.html"), encoding="utf-8") as f:
-        home = parse_home(f.read())
+    home = home_defs_from_taxonomy(taxonomy)
     content, warnings = build_content_tree(records, _site_records(git), home)
     experiments, exp_warnings = load_experiments(os.path.join(GDS_LOCAL_DIR, "experiments"))
 
@@ -590,6 +547,17 @@ def write_directory(pages_meta, page_blocks, preview_written):
 def main():
     render_diagrams = "--render-diagrams" in sys.argv[1:]
     os.chdir(GDS_LOCAL_DIR)
+
+    # The taxonomy JSON is the source of the home page taxonomy: stop before writing anything
+    # (diagram SVGs included) if it or index.html's markers are broken
+    try:
+        taxonomy = load_and_check(GDS_LOCAL_DIR)
+    except TaxonomyError as exc:
+        print(f"[taxonomy] error: {exc}")
+        sys.exit(1)
+    changelog = _read_if_exists(os.path.join(GDS_LOCAL_DIR, CHANGELOG_PATH)) or ""
+    for warning in check_version(taxonomy, committed_taxonomy(GDS_LOCAL_DIR), changelog):
+        print(f"[taxonomy] {warning}")
 
     if render_diagrams:
         print("Rendering Mermaid diagrams to SVG...")
@@ -806,9 +774,13 @@ def main():
                 preview_written.add(os.path.join(preview_dir, rel_inside))
         print(f"  [diagram]    {diag_rel}")
 
-    # Update index.html links (published + modified get links, draft doesn't)
-    print("\nUpdating index.html links...")
-    update_index_links(pages_meta)
+    # Regenerate the index.html taxonomy section (published + modified get detail links)
+    print("\nUpdating index.html taxonomy section...")
+    try:
+        update_index_taxonomy(pages_meta, taxonomy)
+    except TaxonomyError as exc:
+        print(f"  [taxonomy] error: {exc}")
+        sys.exit(1)
 
     # Handle hand-authored files for preview
     print("\nHand-authored pages:")
@@ -843,7 +815,7 @@ def main():
     for preview_path in hand_copied:
         _repoint_hand_preview(preview_path)
 
-    write_directory(pages_meta, page_blocks, preview_written)
+    write_directory(pages_meta, page_blocks, preview_written, taxonomy)
 
     # Warn about testing artefacts (never fails the build)
     print("\nArtefact check:")

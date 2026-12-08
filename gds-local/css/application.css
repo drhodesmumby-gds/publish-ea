@@ -10067,33 +10067,18 @@ body.govuk-template__body .ht-diagram .ht-diagram-zoom-btn:focus:not(:focus-visi
 /* ==========================================================================
    LGAM - LAYER SECTIONS & GRIDS
    ========================================================================== */
+/* --lgam-colour is set on each layer and sublayer from resources/lgam-taxonomy.json */
 .lgam-layer {
   border-left: 10px solid;
+  border-color: var(--lgam-colour);
   padding: 20px;
   margin-bottom: 60px;
   background: #f3f2f1;
   scroll-margin-top: 30px;
 }
 
-/* Layer Border Colors */
-.lgam-layer--channels {
-  border-color: #CC00CC;
-}
-
-.lgam-layer--agents {
-  border-color: #800080;
-}
-
-.lgam-layer--capabilities {
-  border-color: #000080;
-}
-
-.lgam-layer--business {
-  border-color: #0000FF;
-}
-
-.lgam-layer--corporate {
-  border-color: #696969;
+.lgam-layer > h3.lgam-badge {
+  background: var(--lgam-colour);
 }
 
 .lgam-grid {
@@ -10209,26 +10194,6 @@ h3.lgam-badge {
   margin-top: 0;
 }
 
-.badge--blue {
-  background: #CC00CC;
-}
-
-.badge--green {
-  background: #800080;
-}
-
-.badge--teal {
-  background: #008080;
-}
-
-.badge--orange {
-  background: #0000FF;
-}
-
-.badge--grey {
-  background: #696969;
-}
-
 /* ==========================================================================
    LGAM - CONTEXT MAP (Architecture Overview)
    ========================================================================== */
@@ -10327,6 +10292,9 @@ h3.lgam-badge {
   background: #ffffff;
   border: 1px solid #b1b4b6;
   border-left: 4px solid #b1b4b6;
+  /* Each sublayer sets its own --lgam-colour from the taxonomy JSON, which
+     requires a colour on every sublayer, so no fallback is needed */
+  border-color: var(--lgam-colour);
   padding: 0;
   margin-top: 15px;
 }
@@ -10410,27 +10378,6 @@ h3.lgam-badge {
 .lgam-subdomain__card:hover {
   background-color: #f8f8f8;
   cursor: pointer;
-}
-
-/* Sub-domain accent colours (matching manager's green shades) */
-#artificial-intelligence {
-  border-color: #006400;
-}
-
-#devops {
-  border-color: #008000;
-}
-
-#enduser {
-  border-color: #228B22;
-}
-
-#servicemanagement {
-  border-color: #2E8B57;
-}
-
-#infra-hosting {
-  border-color: #556B2F;
 }
 
 /* ==========================================================================

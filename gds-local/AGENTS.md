@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to OpenCode and Claude Code when working with code in this repository.
+This file provides guidance to agents when working with code in this repository subtree.
 
 ## Scope
 
@@ -24,7 +24,7 @@ This project uses the official `govuk-frontend` NPM package for styling and Java
 **Workflow:**
 1. Install dependencies: `npm install` (within `gds-local/`)
 2. Edit custom styles in `src/scss/`
-3. Edit page content in `_build/_pages/`
+3. Edit page content in `_build/_pages/`, and the taxonomy (layers, sublayers and domains) in `resources/lgam-taxonomy.json`
 4. Run the build script: `python3 _build/build.py`
 
 **Commit workflow (stage, build, stage, commit).** The site is deployed straight from the branch with no CI, so `preview/directory.html` is built *before* the commit that contains it:
@@ -68,6 +68,19 @@ This script:
 The build script also generates the preview directory at `preview/directory.html`, with two tabs: a Content tab (pages grouped by LGAM layer and domain, with status, dates and discrepancy tags) and an Experiments tab. Its modules are `_build/lgam_home.py` (parses the home page taxonomy), `git_info.py` (dates from git, staged counts as committed), `directory_model.py`, `discrepancies.py`, `experiments.py` (reads experiment READMEs), `directory_render.py` and `directory_assets/directory.js`; styles are in `src/scss/components/_directory.scss`.
 
 Sources under `_build/_pages/experiments/` are built straight to `experiments/<name>/...` whatever their status (`is_experiment_source` in `build.py`). They are not built to `preview/` and do not appear in the Content tab.
+
+### Taxonomy
+
+`resources/lgam-taxonomy.json` is the canonical LGAM taxonomy: its layers, sublayers and domains, with their IDs, labels, definitions and colours. Array order is display order. The home page's taxonomy section, between `<!-- lgam-taxonomy:start -->` and `<!-- lgam-taxonomy:end -->` in `index.html`, is **generated** from it by `build.py`: edit the JSON, never that section. The rest of `index.html` is hand-authored. The preview directory's layer and domain definitions also come from the JSON.
+
+- **IDs.** A layer's or sublayer's ID is its page anchor (`business-areas`, `devops`, `infra-hosting`). A new domain's ID is made by slugging its label once (lower case, apostrophes removed, `&` as `and`, other characters as `-`). **IDs are frozen**: renaming a domain changes its `label`, never its `id`.
+- **References.** Other models refer to a domain as `"<layer-id>/<domain-id>"`, for example `"business-areas/democratic-services"`. Domain IDs are unique within a layer, not across layers ("Email" is in two). Sublayers group domains for display and are never part of a reference. Never copy a domain's label, layer or code into another model.
+- **Versions.** `schema` (`lgam-taxonomy/0.1`) is the file's format. `version` (`MAJOR.MINOR.PATCH`) is the content. Every change bumps it and adds a `## <version> — <YYYY-MM-DD>` entry to `resources/lgam-taxonomy-CHANGELOG.md`:
+  - **major** when a reference can break: an ID is removed or changed, or a domain, layer or sublayer is split or merged;
+  - **minor** when something is added, or a domain moves to another sublayer;
+  - **patch** for wording, colour or order: a label or definition is reworded, a typo is fixed, a colour changes, or items are reordered within the same parent.
+- **Checks.** The build fails, naming the problem, if the JSON breaks the schema or the markers in `index.html` are missing or duplicated. It prints `[taxonomy]` warnings if the content changed but the version did not, if an ID was removed without a major bump, or if the version has no change log entry.
+- `_build/seed_taxonomy.py` was a one-off that created 1.0.0 from the hand-authored home page. It is kept for the copy round-trip test (`_build/tests/test_seed_taxonomy.py`), which proves the generated section says exactly what the original did.
 
 ### Experiments
 
@@ -133,9 +146,9 @@ redirect_from:
 - `<page-history>` — version history shown in a collapsible details element (optional)
 
 **Statuses and index linking:**
-- `published` — built to root (live) AND preview/. `build.py` automatically adds a "View X detail →" link in the matching `index.html` section.
+- `published` — built to root (live) AND preview/. The generated taxonomy section of `index.html` gets a "View X detail →" link on the domain whose label matches the page's `index_title` (or `title`), looked up only in the layer of the page's folder.
 - `draft` — built to preview/ only. No link appears in `index.html`.
-- `modified` — built to preview/ only (root keeps last-published version). Link remains in `index.html` pointing to the root (last-published) version.
+- `modified` — built to preview/ only (root keeps last-published version). The "View X detail →" link stays, pointing to the root (last-published) version.
 
 ## Testing artefacts
 
@@ -187,13 +200,17 @@ The LGAM describes local government technology as a stack of nine layers (top to
 8. **Security** — cyber security, identity management, access control
 9. **Data and Information** — standards, sharing, analytics, registers
 
-Relationships flow downward: channels route to interfaces, interfaces use capabilities, capabilities support business/corporate areas, all underpinned by foundational technology, integration, security, and data layers.
+The layers are a classification, not a strict stack: relationships between elements are typed and modelled in the metamodel (see "Data Models"), not implied by layer order.
 
 ## Key Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | Main LGAM page — hand-authored, sidebar nav, coloured layer blocks |
+| `index.html` | Main LGAM page — hand-authored, except the taxonomy section between the `lgam-taxonomy` markers, which `build.py` generates |
+| `resources/lgam-taxonomy.json` | **Canonical** taxonomy: layers, sublayers and domains, with IDs, definitions and colours (see "Taxonomy") |
+| `resources/lgam-taxonomy-CHANGELOG.md` | One entry per taxonomy version |
+| `_build/taxonomy.py`, `taxonomy_render.py`, `taxonomy_version.py` | Load and validate the taxonomy, render the home page section, warn about version bumps |
+| `_build/seed_taxonomy.py` | One-off that seeded the taxonomy JSON from the old home page (refuses to overwrite it without `--force`) |
 | `experiments/` | One folder per experiment, each with a `README.md` (see "Experiments"). Includes `experiments/graph-view/` (the interactive **Vis.js Network** graph view, formerly `gds-local-alt.html`; no redirect) |
 | `_build/build.py` | Build script — compiles SCSS, assembles subpages from partials + page sources |
 | `_build/_partials/` | Shared HTML fragments (header, footer, sidebar-lgam, script modules) |
@@ -201,13 +218,13 @@ Relationships flow downward: channels route to interfaces, interfaces use capabi
 | `_build/check_artefacts.py` | Warns about testing artefacts in `preview/` or committable locations (run by `build.py`) |
 | `.scratch/` | **Git-ignored** — local home for all testing artefacts (see "Testing artefacts") |
 | `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` | Generates the ESD→LGAM taxonomy mapping workbench page source (refuses to overwrite it without `--force`) |
-| `_build/lgam_home.py`, `git_info.py`, `directory_model.py`, `discrepancies.py`, `experiments.py`, `directory_render.py`, `directory_assets/` | Preview directory build modules (tests in `_build/tests/`) |
+| `_build/lgam_home.py`, `git_info.py`, `directory_model.py`, `discrepancies.py`, `experiments.py`, `directory_render.py`, `directory_assets/` | Preview directory build modules (tests in `_build/tests/`); `lgam_home.py` holds the folder ↔ layer mapping and builds definitions from the taxonomy JSON |
 | `preview/directory.html` | **Generated** — deterministic preview directory (Content and Experiments tabs) |
 | `preview/directory.js` | **Generated** — copied by `build.py` from `_build/directory_assets/directory.js`; the directory's client-side script |
 | `preview/directory-local.js` | **Generated, git-ignored** — local-only sidecar (uncommitted state, unlisted experiments) |
 | `js/feedback-modal.js` | Progressive enhancement — feedback modal (MoJ dialog pattern) |
 | `js/govuk-frontend.min.js` | **Copied** — GOV.UK Frontend JS bundle |
-| `resources/` | JSON data models (multiple historical versions — see `resources/README.md` for inventory) |
+| `resources/` | The canonical taxonomy JSON, plus historical JSON models (see `resources/README.md` for the inventory) |
 | `resources/taxonomy/` | ESD taxonomy data (functions, services, hierarchy, powers & duties, LGAM mapping) |
 
 ## Tech Stack & Asset Dependencies
@@ -246,7 +263,11 @@ In GOV.UK Frontend v6, the standard `govuk-header` component was split, removing
 
 ## Data Models
 
-**There is no single canonical JSON model yet.** Multiple historical JSON files exist in `resources/` representing different iterations and purposes (graph view, system registry, ESD mapping). See `resources/README.md` for a detailed inventory of each file, its format, and what (if anything) loads it.
+**The taxonomy is canonical; the metamodel is a working basis.**
+
+- `resources/lgam-taxonomy.json` is the single source for layer, sublayer and domain names, definitions and colours (see "Taxonomy" under Development). Refer to domains as `layer-id/domain-id`.
+- The metamodel (element kinds and typed relationships) is **not yet agreed**. The DM model in `js/diagrams/dm-data.js` (used by the Standard Profile E pages) is the working basis for new modelling: start new models from its structure rather than inventing a new one, even if the work later goes in a very different direction. It still copies domain names and hand-assigned codes (`BA-03` and similar); moving it to taxonomy references is planned.
+- Other JSON files in `resources/` are historical iterations (graph view, system registry, ESD mapping). See `resources/README.md` for an inventory of each file, its format, and what (if anything) loads it.
 
 The agreed structural hierarchy for LGAM is:
 
@@ -286,18 +307,20 @@ Mermaid diagrams are used in Standard Profile pages and data-sharing topic pages
 - Follow **GOV.UK Design System** patterns: https://design-system.service.gov.uk/
 - Use the GOV.UK colour palette — each layer has a distinct colour (see Taxonomy Colours below)
 - All pages carry a **service nav** with Documentation, Contact, and Give feedback links
+- **Back-links.** A page family's top page (a hub, or a variant's top page) links back to the LGAM home page with `parent: "{{ prefix }}index.html#<layer-anchor>"`. Child pages link to their own family's top page. A back-link never crosses into another variant.
+- **`{{ prefix }}`** is resolved everywhere in a page, content included, to the relative path to the site root. Use it for links to root-level pages so they work from preview/ and live, at any depth.
 - New subpages: create a file in the appropriate taxonomy-aligned folder (e.g., `_build/_pages/business-area/`) or a specific `topics/` folder (e.g. for cross-cutting concepts like the data sharing hub). Set `status: draft`, run `build.py`, iterate, then flip to `status: published` when ready
 - Ensure accessibility: skip links, semantic HTML, sufficient contrast, ARIA attributes where needed
 
 ## Content Development Rules
 
-- **Taxonomy Alignment:** Always check capabilities and business areas against the official taxonomy before adding them to pages. Do not deviate from the exact naming. Use `resources/lgam-data.json` or `_hand/lgam-content-tracker.csv` as the source of truth for LGAM nodes.
-- **British English:** Always use British English spellings (e.g., categorise, centre, colour, cancelling).
-- **Architectural Principles:** Ensure all domain and capability designs are consistent with the principles defined in `resources/lgam_architectural_principles.md`. If there is a compelling domain-specific reason to deviate, this must be discussed between you and the user and potentially recorded in the principles document. **Do not** include these internal debates or justifications in the public-facing HTML pages.
+- **Taxonomy Alignment:** Always check layers and domains against the taxonomy before adding them to pages. Do not deviate from the exact naming. `resources/lgam-taxonomy.json` is the source of truth.
+- **British English:** Always use British English spellings (e.g., categorise, centre, colour, cancelling) and Oxford commas.
+- **Architectural Principles:** `resources/lgam_architectural_principles.md` is a **draft**. Use it as a guide for domain and capability designs, not as binding rules. Where a design conflicts with it, raise the conflict with the user; the outcome may be recorded in the principles document. **Do not** include these internal debates or justifications in the public-facing HTML pages.
 
 ## LGAM Taxonomy Colours
 
-When adding or styling elements for each LGAM layer, use the following hex codes for consistency:
+When adding or styling elements for each LGAM layer, use the following hex codes for consistency. The build takes the home page's layer and sublayer colours from `resources/lgam-taxonomy.json`; the context-map blocks (`.lgam-context-map__block--*` in `_index.scss`) still hard-code them:
 
 - **Public Channels:** `#CC00CC`
 - **Council Interfaces:** `#800080`

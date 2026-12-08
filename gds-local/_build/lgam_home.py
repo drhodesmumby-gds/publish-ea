@@ -1,4 +1,11 @@
-"""Parse layer and domain definitions from the live LGAM home page (index.html)."""
+"""LGAM layers and the layer and domain definitions the preview directory shows.
+
+The definitions come from resources/lgam-taxonomy.json (home_defs_from_taxonomy).
+parse_home, which reads them from a hand-authored home page, is no longer
+used by the build. It is kept for the tests that prove home_defs_from_taxonomy
+gives the same definitions as the old home page did; seed_taxonomy.py has its
+own parser.
+"""
 import re
 from collections import namedtuple
 from dataclasses import dataclass, field
@@ -36,7 +43,7 @@ def _collapse(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-# The "View X detail →" link that build.py's update_index_links adds to published domains
+# The "View X detail →" link that the generated taxonomy section adds to published domains
 _DETAIL_LINK = re.compile(r"^View .+ detail\s*\u2192?$")
 
 
@@ -159,6 +166,21 @@ def parse_home(html_text):
     parser.feed(html_text)
     parser.close()
     return parser.defs
+
+
+def home_defs_from_taxonomy(data):
+    """HomeDefs from the taxonomy JSON; sublayer domains are listed under their layer."""
+    defs = HomeDefs()
+    for layer in data["layers"]:
+        defs.layer_definitions[layer["id"]] = layer["definition"]
+        domains = defs.domains.setdefault(layer["id"], {})
+        for dom in layer.get("domains", []):
+            domains[normalise_label(dom["label"])] = Domain(dom["label"], dom["definition"])
+        for sub in layer.get("sublayers", []):
+            defs.sublayers.setdefault(layer["id"], []).append(normalise_label(sub["label"]))
+            for dom in sub["domains"]:
+                domains[normalise_label(dom["label"])] = Domain(dom["label"], dom["definition"])
+    return defs
 
 
 def domain_definition(defs, anchor, folder):
