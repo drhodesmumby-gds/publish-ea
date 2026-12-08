@@ -17,7 +17,8 @@ EXPERIMENT_LABELS = {"active": "Active", "parked": "Parked", "archived": "Archiv
 NOT_COMMITTED = "Not yet committed"
 NONE = "—"
 
-INTRO = "Draft and modified pages, and experiments. Nothing here is linked from the live site."
+INTRO = ("All pages, whatever their status, and experiments. These preview copies and experiments "
+         "are not linked from the live site, but anyone with the address can open them.")
 
 
 def _e(value):
