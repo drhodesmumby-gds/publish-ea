@@ -1,8 +1,17 @@
 # resources/
 
-Data files supporting the LGAM site. Multiple JSON models exist from different iterations — consolidation is planned but not yet done.
+Data files supporting the LGAM site.
 
-## LGAM Model Files
+## Canonical taxonomy
+
+### lgam-taxonomy.json
+**Format:** `lgam-taxonomy/0.1`: layers → optional sublayers → domains, with IDs, labels, definitions and colours
+**Created:** December 2026 (version 1.0.0, seeded from the home page)
+**Status:** **Canonical.** `build.py` generates the home page's taxonomy section and the preview directory's definitions from it. Other models refer to a domain as `layer-id/domain-id`. Every change bumps `version` and adds an entry to `lgam-taxonomy-CHANGELOG.md`. See "Taxonomy" in `AGENTS.md`.
+
+## Historical LGAM model files
+
+These are earlier iterations, kept for reference. None is canonical, and their layer and domain names may differ from `lgam-taxonomy.json`.
 
 ### lgam-data.json
 **Format:** Graph (types/nodes/edges)
