@@ -11,7 +11,8 @@ sys.path.insert(0, BUILD_DIR)
 from seed_taxonomy import seed_from_html  # noqa: E402
 from taxonomy import TAXONOMY_PATH, validate  # noqa: E402
 from taxonomy_render import render_section  # noqa: E402
-from tests.html_copy import extract_copy, first_difference, marked_section, old_section  # noqa: E402
+from tests.html_copy import (extract_copy, first_difference, marked_section, old_section,  # noqa: E402
+                             without_detail_links)
 
 # The last commit before the taxonomy JSON: its index.html is the copy baseline
 BASELINE_COMMIT = "af4bccc"
@@ -96,7 +97,17 @@ class LiveIndexTests(BaselineTestCase):
                 self.skipTest("taxonomy has moved on from the seeded 1.0.0")
         with open(os.path.join(GDS_LOCAL, "index.html"), encoding="utf-8") as f:
             live = f.read()
-        self.assertSameCopy(extract_copy(old_section(self.baseline)), extract_copy(marked_section(live)))
+        # "View X detail" links follow page front matter, not the taxonomy, so they are left out
+        self.assertSameCopy(extract_copy(without_detail_links(old_section(self.baseline))),
+                            extract_copy(without_detail_links(marked_section(live))))
+
+    def test_publishing_a_page_does_not_break_the_live_comparison(self):
+        link = ('<p class="govuk-body govuk-!-margin-top-3 govuk-!-margin-bottom-0">'
+                '<a href="capabilities/payments.html" class="govuk-link">View Payments detail&nbsp;&rarr;</a></p>')
+        with_link = render_section(self.seed, {**BASELINE_LINKS, "capabilities/payments": [("capabilities/payments.html", "Payments")]})
+        self.assertIn(link, with_link)
+        self.assertSameCopy(extract_copy(without_detail_links(old_section(self.baseline))),
+                            extract_copy(without_detail_links(with_link)))
 
 
 if __name__ == "__main__":

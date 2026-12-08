@@ -7,6 +7,8 @@ and are never part of a reference.
 import json
 import re
 
+from lgam_home import normalise_label
+
 SCHEMA = "lgam-taxonomy/0.1"
 TAXONOMY_PATH = "resources/lgam-taxonomy.json"  # relative to gds-local/
 
@@ -25,7 +27,13 @@ def slugify(label):
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
+def _require_object(item, where):
+    if not isinstance(item, dict):
+        raise TaxonomyError(f"{where}: must be an object, not {type(item).__name__}")
+
+
 def _require_text(item, key, where):
+    _require_object(item, where)
     value = item.get(key)
     if not isinstance(value, str) or not value.strip():
         raise TaxonomyError(f"{where}: missing or empty '{key}'")
@@ -45,7 +53,7 @@ def _check_colour(item, where):
         raise TaxonomyError(f"{where}: colour '{value}' is not a #RRGGBB hex")
 
 
-def _check_domains(domains, where, seen):
+def _check_domains(domains, where, seen, seen_labels):
     if not isinstance(domains, list) or not domains:
         raise TaxonomyError(f"{where}: 'domains' must be a non-empty list")
     for i, dom in enumerate(domains):
@@ -55,7 +63,11 @@ def _check_domains(domains, where, seen):
         if dom_id in seen:
             raise TaxonomyError(f"{where}: duplicate domain id '{dom_id}'")
         seen.add(dom_id)
-        _require_text(dom, "label", dwhere)
+        label = normalise_label(_require_text(dom, "label", dwhere))
+        if label in seen_labels:
+            # detail links and the preview directory find a domain by its label within a layer
+            raise TaxonomyError(f"{where}: duplicate domain label '{dom['label']}'")
+        seen_labels.add(label)
         _require_text(dom, "definition", dwhere)
 
 
@@ -92,9 +104,9 @@ def validate(data):
         if not has_domains and not has_subs:
             raise TaxonomyError(f"{where}: needs 'domains' or 'sublayers'")
 
-        seen = set()  # domain IDs are unique within a layer, across its sublayers
+        seen, seen_labels = set(), set()  # domain IDs and labels are unique within a layer, across its sublayers
         if has_domains:
-            _check_domains(layer["domains"], where, seen)
+            _check_domains(layer["domains"], where, seen, seen_labels)
             continue
         sublayered.append(layer_id)
         subs = layer["sublayers"]
@@ -109,7 +121,7 @@ def validate(data):
             _require_text(sub, "label", swhere)
             _require_text(sub, "definition", swhere)
             _check_colour(sub, swhere)
-            _check_domains(sub.get("domains"), swhere, seen)
+            _check_domains(sub.get("domains"), swhere, seen, seen_labels)
 
     if len(sublayered) > 1:
         # The home page script finds the sublayer open-all button by a single ID

@@ -66,6 +66,20 @@ class LgamHomeTests(unittest.TestCase):
         self.assertEqual(d.layer_definitions, {})
 
 
+class LayersMatchTaxonomyTests(unittest.TestCase):
+    def test_layer_labels_and_colours_match_the_taxonomy(self):
+        """LAYERS keeps the folder mapping; its labels and colours must not drift from the JSON."""
+        from taxonomy import TAXONOMY_PATH, load_taxonomy
+        data = load_taxonomy(os.path.join(os.path.dirname(BUILD_DIR), TAXONOMY_PATH))
+        by_id = {layer["id"]: layer for layer in data["layers"]}
+        self.assertEqual([l.anchor for l in LAYERS if l.anchor], list(by_id))
+        for layer in LAYERS:
+            if layer.anchor:
+                self.assertEqual((layer.label, layer.colour.upper()),
+                                 (by_id[layer.anchor]["label"], by_id[layer.anchor]["colour"].upper()),
+                                 f"LAYERS entry for {layer.anchor} differs from lgam-taxonomy.json")
+
+
 class HomeDefsFromTaxonomyTests(unittest.TestCase):
     def test_home_defs_match_parse_home(self):
         from seed_taxonomy import seed_from_html

@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -89,11 +90,13 @@ class CommittedTaxonomyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(committed_taxonomy(tmp))
 
+    @unittest.skipIf(shutil.which("git") is None, "git not installed")
     def test_none_when_not_committed(self):
         with tempfile.TemporaryDirectory() as tmp:
             subprocess.run(["git", "init", "-q", tmp], check=True)
             self.assertIsNone(committed_taxonomy(tmp))
 
+    @unittest.skipIf(shutil.which("git") is None, "git not installed")
     def test_reads_head_copy(self):
         here = os.path.dirname(BUILD_DIR)
         data = committed_taxonomy(here)

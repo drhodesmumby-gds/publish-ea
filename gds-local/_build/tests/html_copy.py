@@ -10,6 +10,9 @@ from html.parser import HTMLParser
 from taxonomy_render import END_MARKER, START_MARKER
 
 _SPACE = re.compile(r"[ \t\r\n\f]+")  # ASCII whitespace only: a no-break space is copy
+# A "View X detail" link paragraph, as both the old update_index_links and taxonomy_render write it
+_DETAIL_LINK_P = re.compile(r'<p class="govuk-body govuk-!-margin-top-3 govuk-!-margin-bottom-0">'
+                            r'<a href="[^"]*" class="govuk-link">View [^<]* detail&nbsp;&rarr;</a></p>')
 
 
 class _CopyParser(HTMLParser):
@@ -43,6 +46,11 @@ def extract_copy(html_text):
     parser.close()
     parser._flush()
     return parser.items
+
+
+def without_detail_links(html_text):
+    """The fragment with its "View X detail" link paragraphs removed: they follow pages, not the taxonomy."""
+    return _DETAIL_LINK_P.sub("", html_text)
 
 
 def old_section(html_text):

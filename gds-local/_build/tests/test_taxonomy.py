@@ -136,6 +136,27 @@ class ValidateTests(unittest.TestCase):
         d["layers"].append(extra)
         self.assertInvalid(d, "sublayers")
 
+    def test_non_object_entries(self):
+        for path, value in ((("layers",), ["oops"]),
+                            (("layers", 0, "domains"), ["oops"]),
+                            (("layers", 1, "sublayers"), [1])):
+            d = minimal()
+            target = d
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            self.assertInvalid(d, "must be an object")
+
+    def test_duplicate_label_in_layer(self):
+        d = minimal()
+        d["layers"][0]["domains"][1]["label"] = "email"  # normalises to the same label as "Email"
+        self.assertInvalid(d, "duplicate domain label")
+        d = minimal()  # across sublayers of one layer
+        d["layers"][1]["sublayers"].append(
+            {"id": "s2", "label": "S two", "colour": "#008000", "definition": "Another.",
+             "domains": [{"id": "mail", "label": "Email", "definition": "Again."}]})
+        self.assertInvalid(d, "duplicate domain label")
+
     def test_error_names_the_item(self):
         d = minimal()
         d["layers"][0]["domains"][1]["id"] = "email"
