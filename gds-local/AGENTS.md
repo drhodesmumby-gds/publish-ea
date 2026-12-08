@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to OpenCode and Claude Code when working with code in this repository.
+This file provides guidance to agents when working with code in this repository subtree.
 
 ## Scope
 
