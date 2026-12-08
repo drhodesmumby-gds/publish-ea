@@ -157,6 +157,13 @@ class DirectoryRenderTests(unittest.TestCase):
         # a variant with no base page in the folder stays an ordinary row
         lone = Node(PD + "x", "X", "family", "#0000FF", pages=[rec("only-tech.html", "Tech view")])
         self.assertNotIn("lgam-dir-row--variant", _leaf(lone, C()))
+        # when every page of a title is a named variant, the first one leads and the rest attach to it
+        both = Node(PD + "hub-testing", "Hub Testing", "family", "#0000FF",
+                    pages=[rec("dm.html", "Full domain context"), rec("dm-tech.html", "Tech view")])
+        html = _leaf(both, C())
+        self.assertEqual(html.count("lgam-dir-row--variant"), 1)
+        self.assertIn('lgam-dir-row--variant" data-status="draft" data-source="' + PD + 'hub-testing/dm-tech.html"', html)
+        self.assertIn("Full domain context", html)
 
     def test_missing_dates(self):
         self.assertIn("Not yet committed", self.html)

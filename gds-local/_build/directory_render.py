@@ -245,9 +245,11 @@ def _leaf(node, counter):
         return '<p class="govuk-body lgam-dir-muted">No pages here yet.</p>'
     head = "".join(_th(h) for h in ("Page", "Status", "Last modified", "Last published", "Created", "Description"))
     rows = []
-    bases = {p.title for p in node.pages if not p.variant}
+    # Pages arrive sorted so same-titled pages sit together: the first leads, later variants attach to it
+    seen = set()
     for page in node.pages:
-        rows.append(_page_row(page, counter, variant_of_base=bool(page.variant) and page.title in bases))
+        rows.append(_page_row(page, counter, variant_of_base=bool(page.variant) and page.title in seen))
+        seen.add(page.title)
         rows.extend(_page_row(v, counter, version=True) for v in page.versions)
     return (_filters(node) + "\n"
             '<div class="lgam-dir-table-wrap">\n<table class="govuk-table lgam-dir-table lgam-dir-table--leaf">\n'
