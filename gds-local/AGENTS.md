@@ -78,7 +78,7 @@ Sources under `_build/_pages/experiments/` are built straight to `experiments/<n
 - **Versions.** `schema` (`lgam-taxonomy/0.1`) is the file's format. `version` (`MAJOR.MINOR.PATCH`) is the content. Every change bumps it and adds a `## <version> — <YYYY-MM-DD>` entry to `resources/lgam-taxonomy-CHANGELOG.md`:
   - **major** when a reference can break: an ID is removed or changed, or a domain, layer or sublayer is split or merged;
   - **minor** when something is added, or a domain moves to another sublayer;
-  - **patch** for wording or colour: a label or definition is reworded, a typo is fixed or a colour changes.
+  - **patch** for wording, colour or order: a label or definition is reworded, a typo is fixed, a colour changes, or items are reordered within the same parent.
 - **Checks.** The build fails, naming the problem, if the JSON breaks the schema or the markers in `index.html` are missing or duplicated. It prints `[taxonomy]` warnings if the content changed but the version did not, if an ID was removed without a major bump, or if the version has no change log entry.
 - `_build/seed_taxonomy.py` was a one-off that created 1.0.0 from the hand-authored home page. It is kept for the copy round-trip test (`_build/tests/test_seed_taxonomy.py`), which proves the generated section says exactly what the original did.
 

@@ -6,8 +6,8 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BUILD_DIR)
 
 from taxonomy import TaxonomyError  # noqa: E402
-from taxonomy_render import (END_MARKER, START_MARKER, detail_links, render_section,  # noqa: E402
-                             replace_section)
+from taxonomy_render import (END_MARKER, START_MARKER, detail_links, load_and_check,  # noqa: E402
+                             render_section, replace_section)
 from tests.test_taxonomy import minimal  # noqa: E402
 
 
@@ -142,6 +142,53 @@ class DetailLinkTests(unittest.TestCase):
         links, warnings = detail_links(pages, taxonomy_with_layers())
         self.assertEqual(links, {})
         self.assertEqual(warnings, ["capabilities/x.html: index_title 'Nothing here' matches no domain in capabilities"])
+
+
+class LoadAndCheckTests(unittest.TestCase):
+    """The build's first step: everything it needs from the taxonomy, checked before anything is written."""
+
+    def make_site(self, tmp, index=f"<p>a</p>{START_MARKER}x{END_MARKER}", taxonomy=None):
+        import json
+        os.makedirs(os.path.join(tmp, "resources"))
+        if taxonomy is not False:
+            with open(os.path.join(tmp, "resources", "lgam-taxonomy.json"), "w", encoding="utf-8") as f:
+                json.dump(taxonomy or minimal(), f)
+        if index is not None:
+            with open(os.path.join(tmp, "index.html"), "w", encoding="utf-8") as f:
+                f.write(index)
+
+    def test_valid_site(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_site(tmp)
+            self.assertEqual(load_and_check(tmp), minimal())
+
+    def test_missing_index_is_a_named_error(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_site(tmp, index=None)
+            with self.assertRaisesRegex(TaxonomyError, "index.html"):
+                load_and_check(tmp)
+
+    def test_broken_markers(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_site(tmp, index="<p>no markers</p>")
+            with self.assertRaisesRegex(TaxonomyError, "lgam-taxonomy:start"):
+                load_and_check(tmp)
+
+    def test_missing_or_invalid_json(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            self.make_site(tmp, taxonomy=False)
+            with self.assertRaisesRegex(TaxonomyError, "lgam-taxonomy.json"):
+                load_and_check(tmp)
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = minimal()
+            bad["schema"] = "nope"
+            self.make_site(tmp, taxonomy=bad)
+            with self.assertRaisesRegex(TaxonomyError, "schema"):
+                load_and_check(tmp)
 
 
 if __name__ == "__main__":

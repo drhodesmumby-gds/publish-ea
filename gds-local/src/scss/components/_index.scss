@@ -433,7 +433,9 @@
       background: #ffffff;
       border: 1px solid #b1b4b6;
       border-left: 4px solid #b1b4b6;
-      border-color: var(--lgam-colour, #b1b4b6);
+      /* Set on each sublayer from the taxonomy JSON; no fallback is needed, because
+         a sublayer without its own value inherits its layer's --lgam-colour */
+      border-color: var(--lgam-colour);
       padding: 0;
       margin-top: 15px;
     }

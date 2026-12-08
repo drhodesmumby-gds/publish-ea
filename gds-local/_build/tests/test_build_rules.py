@@ -63,5 +63,14 @@ class ExperimentSourceTest(unittest.TestCase):
         self.assertFalse(build.is_experiment_source("business-area/x.html"))
 
 
+class TaxonomyCheckOrderTest(unittest.TestCase):
+    def test_taxonomy_is_checked_before_diagrams_are_rendered(self):
+        """--render-diagrams writes SVGs, so the taxonomy check must come first in main()."""
+        import inspect
+        src = inspect.getsource(build.main)
+        self.assertIn("load_and_check(", src)
+        self.assertLess(src.index("load_and_check("), src.index("render_diagrams.py"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -36,8 +36,8 @@ from discrepancies import classify, find_orphans
 from experiments import load_experiments
 from git_info import GitInfo
 from lgam_home import home_defs_from_taxonomy
-from taxonomy import TAXONOMY_PATH, TaxonomyError, load_taxonomy
-from taxonomy_render import detail_links, render_section, replace_section
+from taxonomy import TaxonomyError
+from taxonomy_render import detail_links, load_and_check, render_section, replace_section
 from taxonomy_version import CHANGELOG_PATH, check_version, committed_taxonomy
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -548,21 +548,20 @@ def main():
     render_diagrams = "--render-diagrams" in sys.argv[1:]
     os.chdir(GDS_LOCAL_DIR)
 
-    if render_diagrams:
-        print("Rendering Mermaid diagrams to SVG...")
-        subprocess.run([sys.executable, os.path.join(SCRIPT_DIR, "render_diagrams.py")], check=True)
-
-    # The taxonomy JSON is the source of the home page taxonomy: stop before writing anything if it is broken
+    # The taxonomy JSON is the source of the home page taxonomy: stop before writing anything
+    # (diagram SVGs included) if it or index.html's markers are broken
     try:
-        taxonomy = load_taxonomy(os.path.join(GDS_LOCAL_DIR, TAXONOMY_PATH))
-        with open(os.path.join(GDS_LOCAL_DIR, "index.html"), encoding="utf-8") as f:
-            replace_section(f.read(), "")  # checks the markers only
+        taxonomy = load_and_check(GDS_LOCAL_DIR)
     except TaxonomyError as exc:
         print(f"[taxonomy] error: {exc}")
         sys.exit(1)
     changelog = _read_if_exists(os.path.join(GDS_LOCAL_DIR, CHANGELOG_PATH)) or ""
     for warning in check_version(taxonomy, committed_taxonomy(GDS_LOCAL_DIR), changelog):
         print(f"[taxonomy] {warning}")
+
+    if render_diagrams:
+        print("Rendering Mermaid diagrams to SVG...")
+        subprocess.run([sys.executable, os.path.join(SCRIPT_DIR, "render_diagrams.py")], check=True)
 
     print("Running asset pipeline...")
     # 1. Compile SCSS to CSS

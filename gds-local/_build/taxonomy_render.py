@@ -4,10 +4,11 @@ build.py replaces everything between START_MARKER and END_MARKER in index.html
 with render_section(). The rest of index.html stays hand-authored. Colours come
 from the JSON as a --lgam-colour custom property (see _index.scss).
 """
+import os
 from html import escape
 
 from lgam_home import LAYERS, normalise_label
-from taxonomy import TaxonomyError, iter_domains
+from taxonomy import TAXONOMY_PATH, TaxonomyError, iter_domains, load_taxonomy
 
 START_MARKER = "<!-- lgam-taxonomy:start -->"
 END_MARKER = "<!-- lgam-taxonomy:end -->"
@@ -148,3 +149,19 @@ def replace_section(html, section):
     if end < start:
         raise TaxonomyError(f"index.html: '{END_MARKER}' comes before '{START_MARKER}'")
     return html[:start] + section + html[end:]
+
+
+def load_and_check(root):
+    """Load the taxonomy under `root` (gds-local/) and check index.html's markers, before the build writes anything.
+
+    Raises TaxonomyError, naming the problem, for a missing or invalid JSON, a
+    missing or unreadable index.html, or broken markers. Returns the taxonomy.
+    """
+    taxonomy = load_taxonomy(os.path.join(root, TAXONOMY_PATH))
+    try:
+        with open(os.path.join(root, "index.html"), encoding="utf-8") as f:
+            html = f.read()
+    except (OSError, ValueError) as exc:  # ValueError: not UTF-8
+        raise TaxonomyError(f"index.html: cannot be read ({exc})") from exc
+    replace_section(html, "")  # checks the markers only
+    return taxonomy

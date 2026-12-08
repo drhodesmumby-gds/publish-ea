@@ -1,8 +1,10 @@
 """LGAM layers and the layer and domain definitions the preview directory shows.
 
 The definitions come from resources/lgam-taxonomy.json (home_defs_from_taxonomy).
-parse_home, which reads them from a hand-authored home page, is kept for
-seeding the JSON (seed_taxonomy.py) and its round-trip tests only.
+parse_home, which reads them from a hand-authored home page, is no longer
+used by the build. It is kept for the tests that prove home_defs_from_taxonomy
+gives the same definitions as the old home page did; seed_taxonomy.py has its
+own parser.
 """
 import re
 from collections import namedtuple
