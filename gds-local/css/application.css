@@ -4233,28 +4233,28 @@
   }
 }
 
-.govuk-tag {
+.govuk-tag, .lgam-dir-tag {
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 @media print {
-  .govuk-tag {
+  .govuk-tag, .lgam-dir-tag {
     font-family: sans-serif;
   }
 }
-.govuk-tag {
+.govuk-tag, .lgam-dir-tag {
   font-weight: 400;
   font-size: 1.1875rem;
   line-height: 1.3157894737;
 }
 @media print {
-  .govuk-tag {
+  .govuk-tag, .lgam-dir-tag {
     font-size: 14pt;
     line-height: 1.15;
   }
 }
-.govuk-tag {
+.govuk-tag, .lgam-dir-tag {
   color: #0f385c;
   background-color: #d2e2f1;
   display: inline-block;
@@ -4270,22 +4270,22 @@
   overflow-wrap: break-word;
 }
 @media screen and (forced-colors: active) {
-  .govuk-tag {
+  .govuk-tag, .lgam-dir-tag {
     font-weight: bold;
   }
 }
 
-.govuk-tag--green {
+.govuk-tag--green, .lgam-dir-tag--published {
   color: #083d29;
   background-color: #cfe4dc;
 }
 
-.govuk-tag--purple {
+.govuk-tag--purple, .lgam-dir-tag--variant {
   color: #2a1950;
   background-color: #ddd6ec;
 }
 
-.govuk-tag--red {
+.govuk-tag--red, .lgam-dir-tag--discrepancy {
   color: #651b1b;
   background-color: #f4d7d7;
 }
@@ -4305,12 +4305,12 @@
   background-color: #f4d7e5;
 }
 
-.govuk-tag--yellow {
+.govuk-tag--yellow, .lgam-dir-tag--modified {
   color: #7a3c1c;
   background-color: #ffee80;
 }
 
-.govuk-tag--grey {
+.govuk-tag--grey, .lgam-dir-tag--draft {
   color: #0b0c0c;
   background-color: #cecece;
 }
@@ -7591,7 +7591,7 @@
   display: inline;
 }
 
-.lgam-dataset-group .govuk-tag {
+.lgam-dataset-group .govuk-tag, .lgam-dataset-group .lgam-dir-tag {
   position: absolute;
   left: 0;
   top: 50%;
@@ -8720,7 +8720,8 @@
   margin-bottom: 0;
 }
 .ht-page .pattern-group .lgam-tag--anti,
-.ht-page .feature-box .govuk-tag--green {
+.ht-page .feature-box .govuk-tag--green,
+.ht-page .feature-box .lgam-dir-tag--published {
   display: inline-block;
   max-width: none !important;
   white-space: normal;
@@ -9071,7 +9072,7 @@ body:not(.govuk-frontend-supported) .ht-page .ht-tenders-status {
   line-height: 1.4;
   color: #0b0c0c;
 }
-.ht-version-banner .govuk-tag {
+.ht-version-banner .govuk-tag, .ht-version-banner .lgam-dir-tag {
   font-size: 12px;
   max-width: none;
   white-space: nowrap;
@@ -11485,7 +11486,7 @@ h3.lgam-badge {
 }
 
 /* Hide floating BA tags if requested, or restyle them */
-.domain-list-item .govuk-tag {
+.domain-list-item .govuk-tag, .domain-list-item .lgam-dir-tag {
   float: right;
   margin-left: 8px;
 }
@@ -12025,6 +12026,734 @@ h1, h2, h3, h4, h5, h6 {
 /* Prevent body scroll when dialog open */
 body.feedback-modal-open {
   overflow: hidden;
+}
+
+/* ==========================================================================
+   LGAM - PREVIEW DIRECTORY (preview/directory.html)
+   Tree on the left, selected panel on the right. Layer colours arrive via the
+   --lgam-dir-colour custom property set inline on tree items and concept panels.
+   ========================================================================== */
+.lgam-dir-container {
+  max-width: 90rem;
+}
+@media (min-width: 40.0625em) {
+  .lgam-dir-container {
+    padding: 0 15px;
+  }
+}
+
+.lgam-dir {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+@media (max-width: 40.0525em) {
+  .lgam-dir {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lgam-dir-muted {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+/* ---------------------------------------------------------------- tree */
+.lgam-dir-tree {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-tree {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-tree {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-tree {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-tree {
+  font-variant-numeric: tabular-nums;
+}
+
+.lgam-dir-tree__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lgam-dir-tree__item--layer > .lgam-dir-tree__list,
+.lgam-dir-tree__item--site > .lgam-dir-tree__list,
+.lgam-dir-tree__item--domain > .lgam-dir-tree__list {
+  margin: 2px 0 5px 5px;
+  padding-left: 10px;
+  border-left: 1px solid #cecece;
+}
+
+.lgam-dir-tree__link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 5px;
+  color: #0b0c0c;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.lgam-dir-tree__link:hover .lgam-dir-tree__label {
+  text-decoration: underline;
+}
+.lgam-dir-tree__link:focus {
+  outline: 3px solid transparent;
+  color: var(--govuk-focus-text-colour, #0b0c0c);
+  background-color: var(--govuk-focus-colour, #ffdd00);
+  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px var(--govuk-focus-text-colour, #0b0c0c);
+  text-decoration: none;
+}
+@supports not (text-wrap: balance) {
+  .lgam-dir-tree__link:focus {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+.lgam-dir-tree__label {
+  flex: 1;
+}
+
+.lgam-dir-tree__count {
+  flex: none;
+  min-width: 2ch;
+  color: var(--govuk-secondary-text-colour, #484949);
+  font-weight: normal;
+  text-align: right;
+}
+
+.lgam-dir-tree__item--all > .lgam-dir-tree__link {
+  padding-bottom: 10px;
+  font-weight: bold;
+}
+
+.lgam-dir-tree__item--all > .lgam-dir-tree__list {
+  border-top: 2px solid #0b0c0c;
+}
+
+.lgam-dir-tree__item--site,
+.lgam-dir-tree__item--layer,
+.lgam-dir-tree__item--status {
+  border-bottom: 1px solid #cecece;
+}
+
+.lgam-dir-tree__item--site > .lgam-dir-tree__link,
+.lgam-dir-tree__item--layer > .lgam-dir-tree__link {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  font-weight: bold;
+}
+.lgam-dir-tree__item--site > .lgam-dir-tree__link::before,
+.lgam-dir-tree__item--layer > .lgam-dir-tree__link::before {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 4px;
+  height: 1.1em;
+  background: var(--lgam-dir-colour, #0b0c0c);
+}
+
+.lgam-dir-tree__item--empty > .lgam-dir-tree__link {
+  color: #484949;
+  font-weight: normal;
+}
+
+.lgam-dir-tree__item--domain > .lgam-dir-tree__link {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.lgam-dir-tree__item--family > .lgam-dir-tree__link,
+.lgam-dir-tree__item--direct > .lgam-dir-tree__link {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  color: #484949;
+}
+
+.lgam-dir-tree__item--direct > .lgam-dir-tree__link .lgam-dir-tree__label {
+  font-style: italic;
+}
+
+.lgam-dir-tree .lgam-dir-tree__link[aria-current=true] {
+  background: var(--govuk-link-colour, #1a65a6);
+  color: #ffffff;
+}
+.lgam-dir-tree .lgam-dir-tree__link[aria-current=true]::before {
+  background: #ffffff;
+}
+.lgam-dir-tree .lgam-dir-tree__link[aria-current=true] .lgam-dir-tree__count {
+  color: #ffffff;
+}
+
+/* ---------------------------------------------------------------- panels */
+.lgam-dir-panel {
+  margin-bottom: 40px;
+}
+
+.lgam-dir-crumb {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-crumb {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-crumb {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-crumb {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-crumb {
+  margin-bottom: 10px;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.lgam-dir-crumb__current {
+  display: inline;
+  margin: 0;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-crumb__current {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-crumb__current {
+  font-weight: 700;
+  font-size: 1.3125rem;
+  line-height: 1.1904761905;
+}
+@media (min-width: 40.0625em) {
+  .lgam-dir-crumb__current {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+}
+@media print {
+  .lgam-dir-crumb__current {
+    font-size: 18pt;
+    line-height: 1.15;
+  }
+}
+.lgam-dir-crumb__current {
+  color: #0b0c0c;
+}
+
+.lgam-dir-concept {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-concept {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-concept {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-concept {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-concept {
+  margin: 0 0 20px;
+  padding: 10px 15px;
+  border-left: 4px solid var(--lgam-dir-colour, #0b0c0c);
+  background: #f3f3f3;
+}
+.lgam-dir-concept p {
+  margin: 0;
+}
+
+.lgam-dir-concept__source {
+  margin-top: 5px;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-concept__source {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-concept__source {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+/* ---------------------------------------------------------------- tables */
+.lgam-dir-table-wrap {
+  overflow-x: auto;
+}
+
+.lgam-dir-table {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-table {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-table {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-table {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-table .govuk-table__header {
+  white-space: nowrap;
+}
+.lgam-dir-table .govuk-table__cell {
+  vertical-align: top;
+}
+
+.lgam-dir-date {
+  white-space: nowrap;
+}
+
+.lgam-dir-page {
+  min-width: 12rem;
+}
+
+.lgam-dir-desc {
+  margin: 5px 0 0;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-desc {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-desc {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.lgam-dir-variant {
+  display: block;
+  margin: 2px 0;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-variant {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-variant {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .lgam-dir-variant {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.lgam-dir-variant {
+  color: #54319f;
+}
+
+.lgam-dir-tag--variant {
+  margin-right: 4px;
+  font-weight: normal;
+}
+
+.lgam-dir-row--variant .lgam-dir-page {
+  position: relative;
+  padding-left: 30px;
+  box-shadow: inset 3px 0 0 #aa98cf;
+}
+.lgam-dir-row--variant .lgam-dir-page::before {
+  content: "↳";
+  position: absolute;
+  left: 9px;
+  color: #54319f;
+}
+
+.lgam-dir-row--variant .govuk-table__cell {
+  background: #f6f5fa;
+}
+
+.lgam-dir-path {
+  display: block;
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--govuk-secondary-text-colour, #484949);
+  overflow-wrap: anywhere;
+}
+
+.lgam-dir-row--version .lgam-dir-page {
+  padding-left: 25px;
+}
+.lgam-dir-row--version .lgam-dir-page::before {
+  content: "↳ ";
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.lgam-dir-features {
+  margin-top: 2px;
+}
+
+.lgam-dir-feature {
+  display: inline-block;
+  margin: 2px 4px 0 0;
+  padding: 0 4px;
+  border: 1px solid #cecece;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-feature {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-feature {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #484949;
+}
+
+.lgam-dir-readme {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+/* Status bar: proportions only; the counts below it carry the information. */
+.lgam-dir-bar__track {
+  display: flex;
+  width: 90px;
+  height: 6px;
+  margin: 4px 0 3px;
+  background: #f3f3f3;
+}
+
+.lgam-dir-bar__segment {
+  display: block;
+}
+
+.lgam-dir-counts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-counts {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-counts {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lgam-dir-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.lgam-dir-bar__segment--published,
+.lgam-dir-swatch--published {
+  background: #0f7a52;
+}
+
+.lgam-dir-bar__segment--modified,
+.lgam-dir-swatch--modified {
+  background: #bfa600;
+}
+
+.lgam-dir-bar__segment--draft,
+.lgam-dir-swatch--draft {
+  background: #858686;
+}
+
+/* ---------------------------------------------------------------- tags */
+.lgam-dir-tag {
+  padding: 1px 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.lgam-dir-live {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.lgam-dir-discrepancy {
+  margin-top: 5px;
+}
+
+.lgam-dir-why {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  border: 1px solid #0b0c0c;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0b0c0c;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-why {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-why {
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.lgam-dir-why:focus {
+  outline: 3px solid transparent;
+  color: var(--govuk-focus-text-colour, #0b0c0c);
+  background-color: var(--govuk-focus-colour, #ffdd00);
+  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px var(--govuk-focus-text-colour, #0b0c0c);
+  text-decoration: none;
+}
+@supports not (text-wrap: balance) {
+  .lgam-dir-why:focus {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+.lgam-dir-why[aria-expanded=true] {
+  background: #0b0c0c;
+  color: #ffffff;
+}
+
+.lgam-dir-why__text {
+  display: block;
+  margin-top: 5px;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-why__text {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-why__text {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.lgam-dir-why__text[hidden] {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- filters */
+.lgam-dir-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.lgam-dir-filters[hidden] {
+  display: none;
+}
+
+.lgam-dir-filters__label {
+  margin: 0;
+}
+
+.lgam-dir-filters__input {
+  width: 14rem;
+  margin: 0;
+}
+
+.lgam-dir-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.lgam-dir-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid #cecece;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0b0c0c;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-chip {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-chip {
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.lgam-dir-chip:focus {
+  outline: 3px solid transparent;
+  color: var(--govuk-focus-text-colour, #0b0c0c);
+  background-color: var(--govuk-focus-colour, #ffdd00);
+  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px var(--govuk-focus-text-colour, #0b0c0c);
+  text-decoration: none;
+}
+@supports not (text-wrap: balance) {
+  .lgam-dir-chip:focus {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+.lgam-dir-chip[aria-pressed=true] {
+  border-color: #0b0c0c;
+  background: #0b0c0c;
+  color: #ffffff;
+}
+
+/* Local-only UI (created by directory.js from the git-ignored sidecar). */
+.lgam-dir-chip--local {
+  border-style: dashed;
+  border-color: #0b0c0c;
+  background: #fff8cc;
+}
+
+.lgam-dir-local {
+  background: #fff8cc;
+}
+
+.lgam-dir-unlisted {
+  margin-top: 5px;
+  cursor: default;
+}
+
+.lgam-dir-local-note {
+  display: block;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-local-note {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-local-note {
+  font-size: 14px;
+  line-height: 1.4;
+  background: #fff8cc;
+}
+
+.lgam-dir-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #f47738;
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------- experiments */
+.lgam-dir-archived {
+  margin-top: 20px;
+}
+
+.lgam-dir-archived__summary {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .lgam-dir-archived__summary {
+    font-family: sans-serif;
+  }
+}
+.lgam-dir-archived__summary {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .lgam-dir-archived__summary {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.lgam-dir-archived__summary {
+  margin-bottom: 15px;
+  color: var(--govuk-link-colour, #1a65a6);
+  cursor: pointer;
+}
+.lgam-dir-archived__summary:focus {
+  outline: 3px solid transparent;
+  color: var(--govuk-focus-text-colour, #0b0c0c);
+  background-color: var(--govuk-focus-colour, #ffdd00);
+  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px var(--govuk-focus-text-colour, #0b0c0c);
+  text-decoration: none;
+}
+@supports not (text-wrap: balance) {
+  .lgam-dir-archived__summary:focus {
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+.lgam-dir-tab-count {
+  font-weight: normal;
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
 /*# sourceMappingURL=application.css.map */

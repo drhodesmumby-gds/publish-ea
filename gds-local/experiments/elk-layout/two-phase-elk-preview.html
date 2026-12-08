@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template govuk-template--rebranded">
+<head>
+  <meta charset="utf-8">
+  <title>Two-Phase ELK Architecture Preview with Dev Options - LGAM</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="../../css/application.css">
+  <style>
+    body { font-family: "GDS Transport", Arial, sans-serif; background: #f3f2f1; margin: 0; padding: 20px; }
+    .preview-header { max-width: 1400px; margin: 0 auto 15px; }
+    .preview-header h1 { font-size: 26px; margin: 0 0 6px; color: #0b0c0c; }
+    .preview-header p { font-size: 15px; margin: 0; color: #505a5f; }
+    
+    /* Dev controls styling (matching development-management.html) */
+    .dev-controls-container { max-width: 1400px; margin: 0 auto 15px; }
+    .govuk-details { margin-bottom: 0; }
+    .dev-panel {
+      background: #fff;
+      border: 1px solid #b1b4b6;
+      padding: 15px;
+      border-radius: 4px;
+    }
+    .dev-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px 14px;
+      align-items: start;
+    }
+    .dev-label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+      color: #0b0c0c;
+    }
+    .dev-label strong { color: #1d70b8; }
+    .dev-select, .dev-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+      border: 1px solid #505a5f;
+      border-radius: 2px;
+      background: #fff;
+      box-sizing: border-box;
+    }
+    .dev-btn-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e5e5e5;
+    }
+    
+    /* Layout preview grid */
+    .preview-grid { display: grid; grid-template-columns: 3fr 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; min-height: 750px; }
+    .diag-box { background: #fff; border: 2px solid #b1b4b6; position: relative; overflow: hidden; min-height: 750px; height: 80vh; }
+    #diag-container { width: 100%; height: 100%; }
+    #diag-container svg { width: 100%; height: 100%; cursor: grab; }
+    #diag-container svg:active { cursor: grabbing; }
+    .detail-box { background: #fff; border: 2px solid #b1b4b6; padding: 20px; overflow-y: auto; height: 80vh; box-sizing: border-box; }
+    .ctrl-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .ctrl-btn { background: #1d70b8; color: #fff; border: none; padding: 6px 14px; font-size: 13px; cursor: pointer; border-radius: 2px; font-weight: bold; }
+    .ctrl-btn:hover { background: #003078; }
+    .ctrl-btn--sec { background: #f3f2f1; color: #0b0c0c; border: 1px solid #b1b4b6; font-weight: normal; }
+    .ctrl-btn--sec:hover { background: #e8e8e8; }
+    
+    /* Native-style uses edges */
+    .uses-edge-path {
+      fill: none;
+      stroke: #505a5f;
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+    .uses-edge-path.highlighted {
+      stroke: #1d70b8;
+      stroke-width: 2.5;
+      stroke-dasharray: none;
+    }
+    .uses-edge-marker {
+      fill: #505a5f;
+    }
+    .uses-edge-marker.highlighted {
+      fill: #1d70b8;
+    }
+    .junction-dot {
+      fill: #505a5f;
+    }
+    .junction-dot.highlighted {
+      fill: #1d70b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-header">
+    <h1>Two-Phase ELK Architecture Preview &amp; Dev Controls</h1>
+    <p>Phase 1 locks containers &amp; 3 sub-bands into balanced landscape geometry. Phase 2 routes cross-tier capability edges orthogonally.</p>
+  </div>
+
+  <!-- Dev Controls Accordion (copied & expanded from development-management.html) -->
+  <div class="dev-controls-container">
+    <details class="govuk-details" data-module="govuk-details" open>
+      <summary class="govuk-details__summary">
+        <span class="govuk-details__summary-text">ELK Layout &amp; Routing Dev Controls (with Presets)</span>
+      </summary>
+      <div class="govuk-details__text dev-panel">
+        <div class="dev-grid">
+          <!-- Preset selector -->
+          <div style="grid-column: span 2; background: #e8f1f8; padding: 8px 10px; border-radius: 3px; border: 1px solid #1d70b8;">
+            <label class="dev-label" for="dev-preset-select"><strong>Preset Profiles:</strong></label>
+            <select class="dev-select" id="dev-preset-select" style="font-weight: bold;">
+              <option value="preset-balanced">★ Preset 1: Compact Bus Grid (2x4 wrap, merged bus, macro partitions, LR)</option>
+              <option value="preset-pure-3row">Preset 2: Pure 3-Row Landscape (No wrap, merged bus, macro partitions, LR)</option>
+              <option value="preset-staggered">Preset 3: Staggered Zig-Zag Tiers (layerSplit=2, No wrap, LR)</option>
+              <option value="preset-unconstrained">Preset 4: Raw Model Order &amp; Unconstrained (Crossing chaos, side loops, no partitions)</option>
+              <option value="preset-singlephase">Preset 5: Single-Phase Direct ELK (Baseline comparison, unpartitioned)</option>
+              <option value="preset-custom">Custom Configuration</option>
+            </select>
+          </div>
+
+          <!-- Section A: Target ELK Layered Options -->
+          <div style="grid-column: span 2; margin-top: 6px; padding-bottom: 4px; border-bottom: 2px solid #1d70b8; font-weight: bold; color: #1d70b8; font-size: 13px;">
+            Target ELK Layered Options (Testing Suite)
+          </div>
+
+          <!-- allowNonFlowPortsToSwitchSides -->
+          <div>
+            <label class="dev-label" for="dev-switch-sides"><strong>allowNonFlowPortsToSwitchSides:</strong></label>
+            <select class="dev-select" id="dev-switch-sides">
+              <option value="true" selected>true (Exit North to Domain / South to Reusable)</option>
+              <option value="false">false (Fixed East port &mdash; observe side loops &amp; overlaps)</option>
+            </select>
+          </div>
+
+          <!-- contentAlignment -->
+          <div>
+            <label class="dev-label" for="dev-content-alignment"><strong>contentAlignment:</strong></label>
+            <select class="dev-select" id="dev-content-alignment">
+              <option value="H_CENTER" selected>H_CENTER (Center Domain above Assess/Determine)</option>
+              <option value="H_LEFT">H_LEFT (Flush left above Register/Allocate)</option>
+            </select>
+          </div>
+
+          <!-- wrapping.strategy -->
+          <div>
+            <label class="dev-label" for="dev-wrapping"><strong>wrapping.strategy (Reusable):</strong></label>
+            <select class="dev-select" id="dev-wrapping">
+              <option value="MULTI_EDGE" selected>MULTI_EDGE (2x4 compact balanced grid)</option>
+              <option value="OFF">OFF (Single wide 8-node strip)</option>
+            </select>
+          </div>
+
+          <!-- crossingMinimization.strategy -->
+          <div>
+            <label class="dev-label" for="dev-crossing-minimization"><strong>crossingMinimization.strategy:</strong></label>
+            <select class="dev-select" id="dev-crossing-minimization">
+              <option value="INTERACTIVE" selected>INTERACTIVE (Preserve relative order across updates)</option>
+              <option value="LAYER_SWEEP">LAYER_SWEEP (Barycenter re-ordering)</option>
+              <option value="NONE">NONE (Model order)</option>
+            </select>
+          </div>
+
+          <!-- thoroughness -->
+          <div>
+            <label class="dev-label" for="dev-thoroughness"><strong>thoroughness:</strong></label>
+            <input type="number" class="dev-input" id="dev-thoroughness" value="10" min="1" max="30" placeholder="10">
+          </div>
+
+          <!-- layerUnzipping.layerSplit -->
+          <div>
+            <label class="dev-label" for="dev-layer-split"><strong>layerUnzipping.layerSplit:</strong></label>
+            <select class="dev-select" id="dev-layer-split">
+              <option value="1" selected>1 (Flat single tier)</option>
+              <option value="2">2 (Alternating staggered zig-zag tiers)</option>
+            </select>
+          </div>
+
+          <!-- mergeEdges -->
+          <div>
+            <label class="dev-label" for="dev-merge-edges"><strong>mergeEdges (Bus Merging):</strong></label>
+            <select class="dev-select" id="dev-merge-edges">
+              <option value="true" selected>true (Shared bus trunk + junction dots)</option>
+              <option value="false">false (Separate lines for every edge)</option>
+            </select>
+          </div>
+
+          <!-- favorStraightEdges -->
+          <div>
+            <label class="dev-label" for="dev-favor-straight"><strong>nodePlacement.favorStraightEdges:</strong></label>
+            <select class="dev-select" id="dev-favor-straight">
+              <option value="process_only" selected>process_only (Straight horizontal process chain)</option>
+              <option value="true">true (All edges)</option>
+              <option value="false">false (Allow vertical bends)</option>
+            </select>
+          </div>
+
+          <!-- partitioning.activate -->
+          <div>
+            <label class="dev-label" for="dev-partitioning"><strong>partitioning.activate:</strong></label>
+            <select class="dev-select" id="dev-partitioning">
+              <option value="macro" selected>Macro Stage Partitions (Portal &lt; CMS &lt; Consult)</option>
+              <option value="false">false (Unconstrained &mdash; observe Consult jumping)</option>
+            </select>
+          </div>
+
+          <!-- Section B: Mermaid ELK Engine Options (from development-management.html) -->
+          <div style="grid-column: span 2; margin-top: 8px; padding-bottom: 4px; border-bottom: 2px solid #5694ca; font-weight: bold; color: #1d70b8; font-size: 13px;">
+            Mermaid ELK Engine Options (from development-management.html)
+          </div>
+
+          <!-- layeringStrategy -->
+          <div>
+            <label class="dev-label" for="dev-layering"><strong>layeringStrategy:</strong></label>
+            <select class="dev-select" id="dev-layering">
+              <option value="">(default: NETWORK_SIMPLEX)</option>
+              <option value="NETWORK_SIMPLEX">NETWORK_SIMPLEX</option>
+              <option value="LONGEST_PATH">LONGEST_PATH</option>
+              <option value="LONGEST_PATH_SOURCE">LONGEST_PATH_SOURCE</option>
+              <option value="COFFMAN_GRAHAM">COFFMAN_GRAHAM</option>
+              <option value="MIN_WIDTH">MIN_WIDTH</option>
+              <option value="STRETCH_WIDTH">STRETCH_WIDTH</option>
+              <option value="INTERACTIVE">INTERACTIVE</option>
+            </select>
+          </div>
+
+          <!-- layeringLayerBound -->
+          <div>
+            <label class="dev-label" for="dev-layer-bound"><strong>layeringLayerBound:</strong></label>
+            <input type="number" class="dev-input" id="dev-layer-bound" value="" min="1" max="50" placeholder="e.g. 4 (for COFFMAN_GRAHAM)">
+          </div>
+
+          <!-- nodePlacementStrategy -->
+          <div>
+            <label class="dev-label" for="dev-node-placement"><strong>nodePlacementStrategy:</strong></label>
+            <select class="dev-select" id="dev-node-placement">
+              <option value="">(default: BRANDES_KOEPF)</option>
+              <option value="SIMPLE">SIMPLE</option>
+              <option value="NETWORK_SIMPLEX">NETWORK_SIMPLEX</option>
+              <option value="LINEAR_SEGMENTS">LINEAR_SEGMENTS</option>
+              <option value="BRANDES_KOEPF">BRANDES_KOEPF</option>
+            </select>
+          </div>
+
+          <!-- nodePlacementAlignment -->
+          <div>
+            <label class="dev-label" for="dev-node-alignment"><strong>nodePlacementAlignment:</strong></label>
+            <select class="dev-select" id="dev-node-alignment">
+              <option value="">(default: NONE)</option>
+              <option value="NONE">NONE</option>
+              <option value="LEFTUP">LEFTUP</option>
+              <option value="LEFTDOWN">LEFTDOWN</option>
+              <option value="RIGHTUP">RIGHTUP</option>
+              <option value="RIGHTDOWN">RIGHTDOWN</option>
+              <option value="BALANCED">BALANCED</option>
+            </select>
+          </div>
+
+          <!-- cycleBreakingStrategy -->
+          <div>
+            <label class="dev-label" for="dev-cycle-breaking"><strong>cycleBreakingStrategy:</strong></label>
+            <select class="dev-select" id="dev-cycle-breaking">
+              <option value="">(default: GREEDY / INTERACTIVE)</option>
+              <option value="GREEDY">GREEDY</option>
+              <option value="DEPTH_FIRST">DEPTH_FIRST</option>
+              <option value="INTERACTIVE">INTERACTIVE</option>
+              <option value="MODEL_ORDER">MODEL_ORDER</option>
+              <option value="GREEDY_MODEL_ORDER">GREEDY_MODEL_ORDER</option>
+            </select>
+          </div>
+
+          <!-- considerModelOrder -->
+          <div>
+            <label class="dev-label" for="dev-consider-model-order"><strong>considerModelOrder:</strong></label>
+            <select class="dev-select" id="dev-consider-model-order">
+              <option value="">(default: NONE)</option>
+              <option value="NONE">NONE</option>
+              <option value="NODES_AND_EDGES">NODES_AND_EDGES</option>
+              <option value="PREFER_EDGES">PREFER_EDGES</option>
+              <option value="PREFER_NODES">PREFER_NODES</option>
+            </select>
+          </div>
+
+          <!-- forceNodeModelOrder -->
+          <div>
+            <label class="dev-label" for="dev-force-node-model-order"><strong>forceNodeModelOrder:</strong></label>
+            <select class="dev-select" id="dev-force-node-model-order">
+              <option value="">(default: false)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </div>
+
+          <!-- straightenEdges -->
+          <div>
+            <label class="dev-label" for="dev-straighten-edges"><strong>straightenEdges:</strong></label>
+            <select class="dev-select" id="dev-straighten-edges">
+              <option value="">(default: true)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </div>
+
+          <!-- Section C: Architecture Pipeline & Direction -->
+          <div style="grid-column: span 2; margin-top: 8px; padding-bottom: 4px; border-bottom: 2px solid #00703c; font-weight: bold; color: #00703c; font-size: 13px;">
+            Pipeline &amp; Direction Settings
+          </div>
+
+          <!-- Layout Mode -->
+          <div>
+            <label class="dev-label" for="dev-layout-mode"><strong>Layout Pipeline:</strong></label>
+            <select class="dev-select" id="dev-layout-mode">
+              <option value="twophase" selected>Two-Phase (Grid Lock + Channel Router)</option>
+              <option value="singlephase">Single-Phase (All edges direct in ELK)</option>
+            </select>
+          </div>
+
+          <!-- Direction -->
+          <div>
+            <label class="dev-label" for="dev-direction"><strong>Macro Direction:</strong></label>
+            <select class="dev-select" id="dev-direction">
+              <option value="LR" selected>LR (Left to Right)</option>
+              <option value="TB">TB (Top to Bottom)</option>
+            </select>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="dev-btn-bar">
+            <button type="button" class="ctrl-btn" id="dev-apply-btn">Apply &amp; Re-render</button>
+            <button type="button" class="ctrl-btn ctrl-btn--sec" id="dev-reset-btn">Reset Defaults</button>
+            <span id="dev-status-msg" style="font-size: 12px; color: #505a5f; margin-left: 10px;">Status: Ready</span>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="preview-grid">
+    <div>
+      <div class="ctrl-bar">
+        <button type="button" class="ctrl-btn" id="btn-toggle-cms">Toggle Case Management</button>
+        <button type="button" class="ctrl-btn ctrl-btn--sec" id="btn-toggle-consult">Toggle Consultation</button>
+        <button type="button" class="ctrl-btn ctrl-btn--sec" id="btn-toggle-portal">Toggle Portal</button>
+        <button type="button" class="ctrl-btn ctrl-btn--sec" id="btn-expand-all">Expand All</button>
+        <button type="button" class="ctrl-btn ctrl-btn--sec" id="btn-collapse-all">Collapse All</button>
+        <button type="button" class="ctrl-btn ctrl-btn--sec" id="btn-reset-zoom">Reset Zoom</button>
+      </div>
+      <div class="diag-box">
+        <div id="diag-container"></div>
+      </div>
+    </div>
+    <div class="detail-box" id="detail-panel">
+      <h3 style="margin-top:0">Component Details</h3>
+      <p id="placeholder-text" style="color:#505a5f">Click any component node in the diagram to inspect its connections and details.</p>
+      <div id="selected-detail" style="display:none">
+        <h2 id="detail-title" style="font-size:22px;margin:0 0 10px;color:#1d70b8"></h2>
+        <p><strong>Type:</strong> <span id="detail-type"></span></p>
+        <p><strong>Container:</strong> <span id="detail-container"></span></p>
+        <div id="detail-connections">
+          <h4>Capabilities &amp; Connections:</h4>
+          <ul id="detail-conn-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+  <script src="dm-data-2026-10-22.js"></script>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#ffffff',
+        primaryBorderColor: '#0b0c0c',
+        primaryTextColor: '#0b0c0c',
+        lineColor: '#0b0c0c',
+        clusterBkg: '#fafafa',
+        clusterBorder: '#b1b4b6',
+        fontFamily: '"GDS Transport", Arial, sans-serif'
+      },
+      flowchart: {
+        curve: 'stepBefore',
+        htmlLabels: true
+      }
+    });
+
+    const data = window.DM_DATA;
+    let pz = null;
+    let containerStates = {
+      PORTAL: 'collapsed',
+      CMS: 'expanded',
+      CONSULT: 'collapsed',
+      ENFORCE: 'collapsed',
+      PUBREC: 'collapsed'
+    };
+    let activeNodeId = null;
+
+    // Config state from Dev Controls
+    let config = {
+      // Target ELK options
+      switchSides: true,
+      contentAlignment: 'H_CENTER',
+      wrapping: 'MULTI_EDGE',
+      crossingMinimization: 'INTERACTIVE',
+      thoroughness: 10,
+      layerSplit: 1,
+      mergeEdges: true,
+      favorStraight: 'process_only',
+      partitioning: 'macro',
+
+      // Mermaid ELK Engine options (from development-management.html)
+      layeringStrategy: '',
+      layeringLayerBound: '',
+      nodePlacementStrategy: '',
+      nodePlacementAlignment: '',
+      cycleBreakingStrategy: '',
+      considerModelOrder: '',
+      forceNodeModelOrder: '',
+      straightenEdges: '',
+
+      // Pipeline & Direction
+      layoutMode: 'twophase',
+      direction: 'LR'
+    };
+
+    function getComp(id) {
+      return data.components.find(c => c.id === id);
+    }
+
+    // =========================================================================
+    // Phase 1: Generate Mermaid flowchart syntax
+    // =========================================================================
+    function generateMermaidSource() {
+      const L = [];
+      const elkProps = [];
+      if (config.mergeEdges !== undefined && config.mergeEdges !== '') elkProps.push(`    mergeEdges: ${config.mergeEdges}`);
+      if (config.layeringStrategy) elkProps.push(`    layeringStrategy: ${config.layeringStrategy}`);
+      if (config.layeringLayerBound) elkProps.push(`    layeringLayerBound: ${config.layeringLayerBound}`);
+      if (config.nodePlacementStrategy) elkProps.push(`    nodePlacementStrategy: ${config.nodePlacementStrategy}`);
+      if (config.nodePlacementAlignment) elkProps.push(`    nodePlacementAlignment: ${config.nodePlacementAlignment}`);
+      if (config.cycleBreakingStrategy) elkProps.push(`    cycleBreakingStrategy: ${config.cycleBreakingStrategy}`);
+      if (config.considerModelOrder) elkProps.push(`    considerModelOrder: ${config.considerModelOrder}`);
+      if (config.forceNodeModelOrder) elkProps.push(`    forceNodeModelOrder: ${config.forceNodeModelOrder}`);
+      if (config.straightenEdges) elkProps.push(`    straightenEdges: ${config.straightenEdges}`);
+
+      // Fallback mappings if engine strategies not explicitly chosen:
+      if (!config.cycleBreakingStrategy) {
+        if (config.crossingMinimization === 'NONE') {
+          elkProps.push(`    cycleBreakingStrategy: MODEL_ORDER`);
+          if (!config.forceNodeModelOrder) elkProps.push(`    forceNodeModelOrder: true`);
+        } else if (config.crossingMinimization === 'INTERACTIVE') {
+          elkProps.push(`    cycleBreakingStrategy: INTERACTIVE`);
+        } else if (config.crossingMinimization === 'LAYER_SWEEP') {
+          elkProps.push(`    cycleBreakingStrategy: GREEDY`);
+        }
+      }
+      if (!config.nodePlacementStrategy && config.favorStraight === 'true') {
+        elkProps.push(`    nodePlacementStrategy: LINEAR_SEGMENTS`);
+      }
+
+      // Dynamic thoroughness spacing
+      const thoroughness = Math.max(1, Math.min(30, config.thoroughness || 10));
+      const nodeSpacing = 20 + Math.round(thoroughness * 1.5);
+      const rankSpacing = 30 + Math.round(thoroughness * 2.5);
+
+      L.push('---');
+      L.push('config:');
+      L.push('  layout: elk');
+      L.push('  flowchart:');
+      L.push('    inheritDir: false');
+      L.push('    curve: stepBefore');
+      L.push(`    nodeSpacing: ${nodeSpacing}`);
+      L.push(`    rankSpacing: ${rankSpacing}`);
+      if (elkProps.length > 0) {
+        L.push('  elk:');
+        elkProps.forEach(p => L.push(p));
+      }
+      L.push('---');
+      L.push('flowchart ' + config.direction);
+
+      // Actors
+      data.actors.forEach(a => {
+        L.push(`  ${a.id}(["${a.label}"])`);
+      });
+
+      // External
+      if (data.external && data.external.length > 0) {
+        L.push('  subgraph EXT["External Systems"]');
+        data.external.forEach(e => {
+          L.push(`    ${e.id}["${e.label}"]`);
+        });
+        L.push('  end');
+      }
+
+      // System boundary
+      L.push(`  subgraph SYSTEM["${data.meta.system} System"]`);
+
+      // Container order: macro partitions sequence vs natural unpartitioned sequence
+      const orderedContainers = (config.partitioning === 'macro')
+        ? ['PORTAL', 'CMS', 'CONSULT', 'ENFORCE', 'PUBREC']
+        : data.containers.map(c => c.id);
+      const containers = orderedContainers.map(cid => data.containers.find(c => c.id === cid)).filter(Boolean);
+
+      containers.forEach(cont => {
+        const cid = cont.id;
+        L.push(`    subgraph ${cid}["${cont.label} [Container]"]`);
+        L.push('      direction TB');
+
+        const compIds = cont.componentIds || [];
+        const groups = { domain: [], process: [], reusable: [] };
+        compIds.forEach(id => {
+          const c = getComp(id);
+          if (c) groups[c.type || 'process'].push(c);
+        });
+
+        // 1. Process sub-band (Row 1: Top)
+        if (groups.process.length > 0) {
+          L.push(`      subgraph ${cid}_PROC["Process"]`);
+          L.push('        direction LR');
+          groups.process.forEach(c => {
+            const nid = c.containers.length > 1 ? `${cid}_${c.id}` : c.id;
+            L.push(`        ${nid}["${c.label}"]`);
+          });
+
+          // Process chaining based on nodePlacement.favorStraightEdges:
+          if (config.favorStraight === 'process_only' || config.favorStraight === 'true') {
+            for (let i = 0; i < groups.process.length - 1; i++) {
+              const n1 = groups.process[i].containers.length > 1 ? `${cid}_${groups.process[i].id}` : groups.process[i].id;
+              const n2 = groups.process[i+1].containers.length > 1 ? `${cid}_${groups.process[i+1].id}` : groups.process[i+1].id;
+              const hasEdge = data.relationships.some(r => r.type === 'primary' && r.from === groups.process[i].id && r.to === groups.process[i+1].id);
+              if (!hasEdge) {
+                L.push(`        ${n1} ~~~ ${n2}`);
+              }
+            }
+          }
+          L.push('      end');
+        }
+
+        // 2. Capabilities container (Row 2: Bottom)
+        const hasDomain = groups.domain.length > 0;
+        const hasReuse = groups.reusable.length > 0;
+
+        if (hasDomain || hasReuse) {
+          L.push(`      subgraph ${cid}_CAPS["Capabilities"]`);
+          L.push('        direction LR');
+
+          // 2a. Domain capabilities (Left side of Row 2)
+          if (hasDomain) {
+            L.push(`        subgraph ${cid}_DOMAIN["Domain capabilities"]`);
+            L.push('          direction LR');
+            groups.domain.forEach(c => {
+              const nid = c.containers.length > 1 ? `${cid}_${c.id}` : c.id;
+              L.push(`          ${nid}(["${c.label}"])`);
+            });
+            for (let i = 0; i < groups.domain.length - 1; i++) {
+              const n1 = groups.domain[i].containers.length > 1 ? `${cid}_${groups.domain[i].id}` : groups.domain[i].id;
+              const n2 = groups.domain[i+1].containers.length > 1 ? `${cid}_${groups.domain[i+1].id}` : groups.domain[i+1].id;
+              L.push(`          ${n1} ~~~ ${n2}`);
+            }
+            L.push('        end');
+          }
+
+          // 2b. Reusable capabilities (Right side of Row 2)
+          if (hasReuse) {
+            L.push(`        subgraph ${cid}_REUSE["Reusable capabilities"]`);
+            L.push('          direction LR');
+            const sortedReuse = sortReusableByCrossingStrategy(groups.reusable, groups.process, cont);
+
+            if (config.layerSplit === 2 && sortedReuse.length > 2) {
+              const tierA = sortedReuse.filter((_, idx) => idx % 2 === 0);
+              const tierB = sortedReuse.filter((_, idx) => idx % 2 === 1);
+              sortedReuse.forEach(c => {
+                const nid = c.containers.length > 1 ? `${cid}_${c.id}` : c.id;
+                L.push(`          ${nid}("${c.label}")`);
+              });
+              for (let i = 0; i < tierA.length - 1; i++) {
+                const n1 = tierA[i].containers.length > 1 ? `${cid}_${tierA[i].id}` : tierA[i].id;
+                const n2 = tierA[i+1].containers.length > 1 ? `${cid}_${tierA[i+1].id}` : tierA[i+1].id;
+                L.push(`          ${n1} ~~~ ${n2}`);
+              }
+              for (let i = 0; i < tierB.length - 1; i++) {
+                const n1 = tierB[i].containers.length > 1 ? `${cid}_${tierB[i].id}` : tierB[i].id;
+                const n2 = tierB[i+1].containers.length > 1 ? `${cid}_${tierB[i+1].id}` : tierB[i+1].id;
+                L.push(`          ${n1} ~~~ ${n2}`);
+              }
+              const aHead = tierA[0].containers.length > 1 ? `${cid}_${tierA[0].id}` : tierA[0].id;
+              const bHead = tierB[0].containers.length > 1 ? `${cid}_${tierB[0].id}` : tierB[0].id;
+              L.push(`          ${aHead} ~~~ ${bHead}`);
+
+            } else if (config.wrapping === 'MULTI_EDGE' && sortedReuse.length > 4) {
+              const mid = Math.ceil(sortedReuse.length / 2);
+              const rowA = sortedReuse.slice(0, mid);
+              const rowB = sortedReuse.slice(mid);
+              sortedReuse.forEach(c => {
+                const nid = c.containers.length > 1 ? `${cid}_${c.id}` : c.id;
+                L.push(`          ${nid}("${c.label}")`);
+              });
+              for (let i = 0; i < rowA.length - 1; i++) {
+                const n1 = rowA[i].containers.length > 1 ? `${cid}_${rowA[i].id}` : rowA[i].id;
+                const n2 = rowA[i+1].containers.length > 1 ? `${cid}_${rowA[i+1].id}` : rowA[i+1].id;
+                L.push(`          ${n1} ~~~ ${n2}`);
+              }
+              for (let i = 0; i < rowB.length - 1; i++) {
+                const n1 = rowB[i].containers.length > 1 ? `${cid}_${rowB[i].id}` : rowB[i].id;
+                const n2 = rowB[i+1].containers.length > 1 ? `${cid}_${rowB[i+1].id}` : rowB[i+1].id;
+                L.push(`          ${n1} ~~~ ${n2}`);
+              }
+              const aHead = rowA[0].containers.length > 1 ? `${cid}_${rowA[0].id}` : rowA[0].id;
+              const bHead = rowB[0].containers.length > 1 ? `${cid}_${rowB[0].id}` : rowB[0].id;
+              L.push(`          ${aHead} ~~~ ${bHead}`);
+
+            } else {
+              sortedReuse.forEach(c => {
+                const nid = c.containers.length > 1 ? `${cid}_${c.id}` : c.id;
+                L.push(`          ${nid}("${c.label}")`);
+              });
+              for (let i = 0; i < sortedReuse.length - 1; i++) {
+                const n1 = sortedReuse[i].containers.length > 1 ? `${cid}_${sortedReuse[i].id}` : sortedReuse[i].id;
+                const n2 = sortedReuse[i+1].containers.length > 1 ? `${cid}_${sortedReuse[i+1].id}` : sortedReuse[i+1].id;
+                L.push(`          ${n1} ~~~ ${n2}`);
+              }
+            }
+            L.push('        end');
+          }
+
+          // Link Domain -> Reusable side-by-side inside Capabilities
+          if (hasDomain && hasReuse) {
+            L.push(`        ${cid}_DOMAIN ~~~ ${cid}_REUSE`);
+          }
+
+          L.push('      end');
+        }
+
+        // Link Row 1 (Process) -> Row 2 (Capabilities) top-to-bottom
+        if (groups.process.length > 0 && (hasDomain || hasReuse)) {
+          L.push(`      ${cid}_PROC ~~~ ${cid}_CAPS`);
+        }
+
+        L.push('    end');
+      });
+
+      L.push('  end');
+
+      // Macro partitioning anchor sequence: enforce macro stage ordering across containers
+      if (config.partitioning === 'macro') {
+        const activeCms = containerStates['CMS'] === 'expanded' ? 'CMS_cms_reg' : 'CMS';
+        const activeConsult = containerStates['CONSULT'] === 'expanded' ? 'CONSULT_consult_statutory' : 'CONSULT';
+        const activePortal = containerStates['PORTAL'] === 'expanded' ? 'PORTAL_portal_intake' : 'PORTAL';
+        const activePubrec = containerStates['PUBREC'] === 'expanded' ? 'PUBREC_pubrec_register' : 'PUBREC';
+        L.push(`  ${activePortal} ~~~ ${activeCms}`);
+        L.push(`  ${activeCms} ~~~ ${activeConsult}`);
+        L.push(`  ${activeConsult} ~~~ ${activePubrec}`);
+      }
+
+      // Inter-container and process flow relationships
+      data.relationships.forEach(rel => {
+        if (config.layoutMode === 'singlephase' || rel.type !== 'uses') {
+          const fromId = resolveNodeId(rel.from);
+          const toId = resolveNodeId(rel.to);
+          const arrow = rel.type === 'primary' ? '-->' : '-.->';
+          if (rel.label) {
+            L.push(`  ${fromId} ${arrow}|"${rel.label}"| ${toId}`);
+          } else {
+            L.push(`  ${fromId} ${arrow} ${toId}`);
+          }
+        }
+      });
+
+      // View state for collapsed containers
+      for (let cid in containerStates) {
+        L.push(`  ${cid}@{ view: ${containerStates[cid]} }`);
+      }
+
+      // Classes
+      L.push('  classDef person fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
+      L.push('  classDef process fill:#fff,stroke:#0b0c0c,stroke-width:2px,color:#0b0c0c');
+      L.push('  classDef reusable fill:#e6f3ec,stroke:#00703c,stroke-width:2px,color:#0b0c0c');
+      L.push('  classDef domain fill:#fef7e5,stroke:#f47738,stroke-width:2px,color:#0b0c0c');
+      L.push('  classDef external fill:#f3f2f1,stroke:#505a5f,stroke-width:2px,color:#0b0c0c');
+
+      const persons = data.actors.map(a => a.id);
+      if (persons.length) L.push(`  class ${persons.join(',')} person`);
+
+      // Subgraph styles
+      containers.forEach(cont => {
+        const cid = cont.id;
+        L.push(`  style ${cid}_CAPS fill:none,stroke:#b1b4b6,stroke-width:1px,stroke-dasharray:4`);
+        L.push(`  style ${cid}_PROC fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3`);
+        L.push(`  style ${cid}_DOMAIN fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3`);
+        L.push(`  style ${cid}_REUSE fill:none,stroke:#d4d4d4,stroke-width:1px,stroke-dasharray:3`);
+      });
+
+      return L.join('\n');
+    }
+
+    function sortReusableByCrossingStrategy(reusableList, processList, container) {
+      if (config.crossingMinimization === 'NONE') {
+        // NONE: Strictly preserve raw source model order without crossing minimization!
+        return reusableList.slice();
+      }
+
+      if (config.crossingMinimization === 'LAYER_SWEEP') {
+        // LAYER_SWEEP: Order by total relationship degree across the container
+        const connCount = {};
+        reusableList.forEach(c => {
+          connCount[c.id] = data.relationships.filter(r => r.from === c.id || r.to === c.id).length;
+        });
+        return reusableList.slice().sort((a, b) => (connCount[b.id] - connCount[a.id]) || a.label.localeCompare(b.label));
+      }
+
+      // INTERACTIVE (default): Order by caller process step index to minimize crossings and preserve relative stability
+      const procOrder = processList.map(p => p.id);
+      const score = {};
+      reusableList.forEach((c, idx) => {
+        const users = data.relationships
+          .filter(r => r.type === 'uses' && r.to === c.id && container.componentIds.includes(r.from))
+          .map(r => procOrder.indexOf(r.from))
+          .filter(idx => idx >= 0);
+        score[c.id] = users.length ? (users.reduce((a, b) => a + b, 0) / users.length) : (100 + idx);
+      });
+      return reusableList.slice().sort((a, b) => score[a.id] - score[b.id]);
+    }
+
+    function resolveNodeId(rawId) {
+      const c = getComp(rawId);
+      if (!c) return rawId;
+      if (c.containers.length <= 1) return rawId;
+      for (let cid of c.containers) {
+        if (containerStates[cid] === 'expanded') return `${cid}_${rawId}`;
+      }
+      return `${c.containers[0]}_${rawId}`;
+    }
+
+    function findSvgNode(svg, id) {
+      return svg.querySelector(`g.node[id*="-${id}-"]`) || svg.querySelector(`g.node[id$="-${id}"]`);
+    }
+
+    function findSvgCluster(svg, id) {
+      return svg.querySelector(`g.cluster[id*="-${id}-"]`) || svg.querySelector(`g.cluster[id$="-${id}"]`);
+    }
+
+    function getSvgBox(svg, el) {
+      const ctm = svg.getScreenCTM().inverse();
+      const r = el.getBoundingClientRect();
+      const p1 = new DOMPoint(r.left, r.top).matrixTransform(ctm);
+      const p2 = new DOMPoint(r.right, r.bottom).matrixTransform(ctm);
+      return {
+        x: p1.x, y: p1.y,
+        w: p2.x - p1.x, h: p2.y - p1.y,
+        cx: (p1.x + p2.x) / 2, cy: (p1.y + p2.y) / 2
+      };
+    }
+
+    // =========================================================================
+    // Phase 2: Channel-Safe Orthogonal Edge Router with Bus Merging
+    // =========================================================================
+    function routePhase2Edges(svg) {
+      if (config.layoutMode === 'singlephase') return; // In single phase, Mermaid paints edges
+
+      // Ensure marker definition
+      let defs = svg.querySelector('defs');
+      if (!defs) {
+        defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        svg.insertBefore(defs, svg.firstChild);
+      }
+      if (!svg.getElementById('uses-arrowhead')) {
+        const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+        marker.setAttribute('id', 'uses-arrowhead');
+        marker.setAttribute('viewBox', '0 0 10 10');
+        marker.setAttribute('refX', '8');
+        marker.setAttribute('refY', '5');
+        marker.setAttribute('markerWidth', '6');
+        marker.setAttribute('markerHeight', '6');
+        marker.setAttribute('orient', 'auto-start-reverse');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M 0 1.5 L 8 5 L 0 8.5 z');
+        path.setAttribute('class', 'uses-edge-marker');
+        marker.appendChild(path);
+        defs.appendChild(marker);
+      }
+
+      const edgeGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      edgeGroup.setAttribute('class', 'uses-edges-layer');
+
+      // Process each expanded container separately
+      data.containers.forEach(cont => {
+        const cid = cont.id;
+        if (containerStates[cid] !== 'expanded') return;
+
+        // Find sub-band clusters to determine pure obstacle-free horizontal gutter
+        const clProc = findSvgCluster(svg, `${cid}_PROC`);
+        const clCaps = findSvgCluster(svg, `${cid}_CAPS`);
+
+        if (!clProc) return;
+
+        const boxProc = getSvgBox(svg, clProc);
+        const boxCaps = clCaps ? getSvgBox(svg, clCaps) : null;
+
+        // Clean corridor strictly between Row 1 (Process) and Row 2 (Capabilities)
+        const channelY = boxCaps ? (boxProc.y + boxProc.h + boxCaps.y) / 2 : (boxProc.y + boxProc.h + 25);
+
+        // Find all uses relationships in this container
+        const contUses = data.relationships.filter(r =>
+          r.type === 'uses' &&
+          cont.componentIds.includes(r.from) &&
+          cont.componentIds.includes(r.to)
+        );
+
+        // Group edges by target node if mergeEdges is active
+        const edgesByTarget = {};
+        contUses.forEach(rel => {
+          if (!edgesByTarget[rel.to]) edgesByTarget[rel.to] = [];
+          edgesByTarget[rel.to].push(rel);
+        });
+
+        // Channel gutter sub-lane calculation governed by thoroughness
+        const thoroughness = Math.max(1, Math.min(30, config.thoroughness || 10));
+        const laneStep = Math.max(3, Math.round(2 + thoroughness * 0.5));
+        const maxLanes = Math.min(7, Math.max(3, Math.floor(thoroughness / 3)));
+        let channelLaneOffset = 0;
+
+        for (let targetId in edgesByTarget) {
+          const rels = edgesByTarget[targetId];
+          const toComp = getComp(targetId);
+          if (!toComp) return;
+
+          const toNid = toComp.containers.length > 1 ? `${cid}_${targetId}` : targetId;
+          const elTo = findSvgNode(svg, toNid);
+          if (!elTo) return;
+          const boxTo = getSvgBox(svg, elTo);
+
+          // All capabilities are in Row 2, situated below the Process row
+          const isTargetBelow = true;
+
+          // Target entrance port: North (top) face of capability node
+          const xTarget = boxTo.cx;
+          const yTarget = boxTo.y;
+
+          // Assign staggered horizontal sub-lane in the gutter (governed by thoroughness)
+          const laneY = channelY + ((channelLaneOffset % maxLanes) - Math.floor(maxLanes / 2)) * laneStep;
+          channelLaneOffset++;
+
+          if (config.mergeEdges && rels.length > 1) {
+            // MERGED BUS ROUTING: Multiple process sources feed into one consolidated trunk
+            // 1. Unified trunk from laneY into target node
+            const trunkPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            trunkPath.setAttribute('d', `M ${xTarget} ${laneY} V ${yTarget}`);
+            trunkPath.setAttribute('class', 'uses-edge-path');
+            trunkPath.setAttribute('marker-end', 'url(#uses-arrowhead)');
+            trunkPath.setAttribute('data-to', toNid);
+            edgeGroup.appendChild(trunkPath);
+
+            // 2. Individual feeder branches from each process node into the horizontal bus
+            rels.forEach(rel => {
+              const fromComp = getComp(rel.from);
+              if (!fromComp) return;
+              const fromNid = fromComp.containers.length > 1 ? `${cid}_${rel.from}` : rel.from;
+              const elFrom = findSvgNode(svg, fromNid);
+              if (!elFrom) return;
+              const boxFrom = getSvgBox(svg, elFrom);
+
+              let dFeeder;
+              if (config.switchSides) {
+                // Allowed to switch sides: exits North (top) or South (bottom) directly into channel gutter
+                const xSource = boxFrom.cx;
+                const ySource = isTargetBelow ? (boxFrom.y + boxFrom.h) : boxFrom.y;
+                dFeeder = `M ${xSource} ${ySource} V ${laneY} H ${xTarget}`;
+              } else {
+                // Disallowed: fixed East flow port! Exits right side of node and loops around
+                const xSource = boxFrom.x + boxFrom.w;
+                const ySource = boxFrom.cy;
+                dFeeder = `M ${xSource} ${ySource} H ${xSource + 15} V ${laneY} H ${xTarget}`;
+              }
+
+              const feederPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              feederPath.setAttribute('d', dFeeder);
+              feederPath.setAttribute('class', 'uses-edge-path');
+              feederPath.setAttribute('data-from', fromNid);
+              feederPath.setAttribute('data-to', toNid);
+              edgeGroup.appendChild(feederPath);
+            });
+
+            // Junction dot at the bus intersection
+            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.setAttribute('cx', xTarget);
+            dot.setAttribute('cy', laneY);
+            dot.setAttribute('r', '3');
+            dot.setAttribute('class', 'junction-dot');
+            dot.setAttribute('data-to', toNid);
+            edgeGroup.appendChild(dot);
+
+          } else {
+            // DIRECT ORTHOGONAL ROUTING (Single edge or mergeEdges=false)
+            rels.forEach(rel => {
+              const fromComp = getComp(rel.from);
+              if (!fromComp) return;
+              const fromNid = fromComp.containers.length > 1 ? `${cid}_${rel.from}` : rel.from;
+              const elFrom = findSvgNode(svg, fromNid);
+              if (!elFrom) return;
+              const boxFrom = getSvgBox(svg, elFrom);
+
+              let d;
+              if (config.switchSides) {
+                // Allowed to switch sides: direct North/South exit
+                const xSource = boxFrom.cx;
+                const ySource = isTargetBelow ? (boxFrom.y + boxFrom.h) : boxFrom.y;
+                d = `M ${xSource} ${ySource} V ${laneY} H ${xTarget} V ${yTarget}`;
+              } else {
+                // Fixed East flow port: exit right side of node and loop around
+                const xSource = boxFrom.x + boxFrom.w;
+                const ySource = boxFrom.cy;
+                d = `M ${xSource} ${ySource} H ${xSource + 15} V ${laneY} H ${xTarget} V ${yTarget}`;
+              }
+
+              const edgePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              edgePath.setAttribute('d', d);
+              edgePath.setAttribute('class', 'uses-edge-path');
+              edgePath.setAttribute('data-from', fromNid);
+              edgePath.setAttribute('data-to', toNid);
+              edgePath.setAttribute('marker-end', 'url(#uses-arrowhead)');
+              edgeGroup.appendChild(edgePath);
+            });
+          }
+        }
+      });
+
+      // Insert edges behind node cards but in front of container clusters
+      const firstNode = svg.querySelector('g.node');
+      if (firstNode && firstNode.parentNode) {
+        firstNode.parentNode.insertBefore(edgeGroup, firstNode);
+      } else {
+        svg.appendChild(edgeGroup);
+      }
+    }
+
+    // =========================================================================
+    // Render loop & interaction handlers
+    // =========================================================================
+    let renderCount = 0;
+    async function renderDiagram() {
+      const target = document.getElementById('diag-container');
+      const src = generateMermaidSource();
+      const id = `lgam-diag-${++renderCount}`;
+      const statusEl = document.getElementById('dev-status-msg');
+      if (statusEl) statusEl.textContent = 'Rendering layout...';
+
+      console.group(`[ELK Dev Controls] Render #${renderCount}`);
+      console.log('Active Config:', Object.assign({}, config));
+      console.log('Generated Mermaid Source:\n' + src);
+      console.groupEnd();
+
+      try {
+        const { svg: svgHtml } = await mermaid.render(id, src);
+        target.innerHTML = svgHtml;
+        const svgEl = target.querySelector('svg');
+
+        // Phase 2 routing
+        routePhase2Edges(svgEl);
+
+        // Bind interactive handlers
+        bindInteractions(svgEl);
+
+        // Panzoom
+        if (pz) pz.dispose();
+        pz = panzoom(svgEl, {
+          maxZoom: 5,
+          minZoom: 0.3,
+          smoothScroll: false
+        });
+
+        if (statusEl) {
+          statusEl.textContent = `Rendered (Pipeline: ${config.layoutMode}, SwitchSides: ${config.switchSides}, Align: ${config.contentAlignment}, Wrap: ${config.wrapping}, Split: ${config.layerSplit}, Bus: ${config.mergeEdges}, Partition: ${config.partitioning}, Straight: ${config.favorStraight}, Thoroughness: ${config.thoroughness})`;
+        }
+
+      } catch (err) {
+        target.innerHTML = `<p style="color:red;padding:20px">Layout Error: ${err}</p>`;
+        if (statusEl) statusEl.textContent = 'Error during render: ' + err;
+        console.error('Layout Error:', err);
+      }
+    }
+
+    function bindInteractions(svg) {
+      // Container headers toggle expand/collapse
+      svg.querySelectorAll('g.cluster').forEach(cl => {
+        const match = cl.id.match(/^lgam-diag-\d+-([A-Z]+)/);
+        if (match && containerStates.hasOwnProperty(match[1])) {
+          const cid = match[1];
+          const label = cl.querySelector('.cluster-label, text, foreignObject');
+          if (label) {
+            label.style.cursor = 'pointer';
+            label.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleContainer(cid);
+            });
+          }
+        }
+      });
+
+      // Node clicks -> Show detail & highlight connections
+      svg.querySelectorAll('g.node').forEach(nodeEl => {
+        nodeEl.style.cursor = 'pointer';
+        nodeEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nid = extractNodeId(nodeEl.id);
+          selectNode(nid, svg);
+        });
+      });
+    }
+
+    function extractNodeId(elemId) {
+      const parts = elemId.split('-');
+      return parts.slice(3).join('-') || parts[parts.length - 1];
+    }
+
+    function toggleContainer(cid) {
+      syncConfigFromControls();
+      containerStates[cid] = containerStates[cid] === 'collapsed' ? 'expanded' : 'collapsed';
+      renderDiagram();
+    }
+
+    function selectNode(nid, svg) {
+      activeNodeId = nid;
+      const cleanId = nid.replace(/^[A-Z]+_/, '');
+      const comp = getComp(cleanId);
+
+      document.getElementById('placeholder-text').style.display = 'none';
+      document.getElementById('selected-detail').style.display = 'block';
+
+      if (comp) {
+        document.getElementById('detail-title').textContent = comp.label;
+        document.getElementById('detail-type').textContent = comp.type;
+        document.getElementById('detail-container').textContent = comp.containers.join(', ');
+
+        const listEl = document.getElementById('detail-conn-list');
+        listEl.innerHTML = '';
+
+        const outboundUses = data.relationships.filter(r => r.type === 'uses' && r.from === cleanId);
+        const inboundUses = data.relationships.filter(r => r.type === 'uses' && r.to === cleanId);
+
+        outboundUses.forEach(r => {
+          const target = getComp(r.to);
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>Uses:</strong> ${target ? target.label : r.to} <em>(${target ? target.type : ''})</em>`;
+          listEl.appendChild(li);
+        });
+
+        inboundUses.forEach(r => {
+          const src = getComp(r.from);
+          const li = document.createElement('li');
+          li.innerHTML = `<strong>Used by:</strong> ${src ? src.label : r.from}`;
+          listEl.appendChild(li);
+        });
+
+        if (outboundUses.length === 0 && inboundUses.length === 0) {
+          listEl.innerHTML = '<li><em>No capability connections registered for this step.</em></li>';
+        }
+      }
+
+      // Highlight corresponding edges & dots in SVG
+      svg.querySelectorAll('.uses-edge-path').forEach(p => {
+        const from = p.getAttribute('data-from');
+        const to = p.getAttribute('data-to');
+        if (from === nid || to === nid || from === cleanId || to === cleanId) {
+          p.classList.add('highlighted');
+        } else {
+          p.classList.remove('highlighted');
+        }
+      });
+      svg.querySelectorAll('.junction-dot').forEach(d => {
+        const to = d.getAttribute('data-to');
+        if (to === nid || to === cleanId) {
+          d.classList.add('highlighted');
+        } else {
+          d.classList.remove('highlighted');
+        }
+      });
+    }
+
+    // =========================================================================
+    // Presets & Dev Controls Event Handlers
+    // =========================================================================
+    const presets = {
+      'preset-balanced': {
+        layoutMode: 'twophase',
+        switchSides: true,
+        contentAlignment: 'H_CENTER',
+        wrapping: 'MULTI_EDGE',
+        crossingMinimization: 'INTERACTIVE',
+        thoroughness: 10,
+        layerSplit: 1,
+        mergeEdges: true,
+        favorStraight: 'process_only',
+        partitioning: 'macro',
+        direction: 'LR'
+      },
+      'preset-pure-3row': {
+        layoutMode: 'twophase',
+        switchSides: true,
+        contentAlignment: 'H_CENTER',
+        wrapping: 'OFF',
+        crossingMinimization: 'INTERACTIVE',
+        thoroughness: 10,
+        layerSplit: 1,
+        mergeEdges: true,
+        favorStraight: 'process_only',
+        partitioning: 'macro',
+        direction: 'LR'
+      },
+      'preset-staggered': {
+        layoutMode: 'twophase',
+        switchSides: true,
+        contentAlignment: 'H_CENTER',
+        wrapping: 'OFF',
+        crossingMinimization: 'INTERACTIVE',
+        thoroughness: 10,
+        layerSplit: 2,
+        mergeEdges: true,
+        favorStraight: 'process_only',
+        partitioning: 'macro',
+        direction: 'LR'
+      },
+      'preset-unconstrained': {
+        layoutMode: 'twophase',
+        switchSides: false,
+        contentAlignment: 'H_LEFT',
+        wrapping: 'MULTI_EDGE',
+        crossingMinimization: 'NONE',
+        thoroughness: 5,
+        layerSplit: 1,
+        mergeEdges: false,
+        favorStraight: 'false',
+        partitioning: 'false',
+        direction: 'LR'
+      },
+      'preset-singlephase': {
+        layoutMode: 'singlephase',
+        switchSides: false,
+        contentAlignment: 'H_LEFT',
+        wrapping: 'OFF',
+        crossingMinimization: 'LAYER_SWEEP',
+        thoroughness: 7,
+        layerSplit: 1,
+        mergeEdges: false,
+        favorStraight: 'false',
+        partitioning: 'false',
+        direction: 'LR'
+      }
+    };
+
+    function syncControlsFromConfig() {
+      document.getElementById('dev-switch-sides').value = String(config.switchSides);
+      document.getElementById('dev-content-alignment').value = config.contentAlignment;
+      document.getElementById('dev-wrapping').value = config.wrapping;
+      document.getElementById('dev-crossing-minimization').value = config.crossingMinimization;
+      document.getElementById('dev-thoroughness').value = config.thoroughness;
+      document.getElementById('dev-layer-split').value = String(config.layerSplit);
+      document.getElementById('dev-merge-edges').value = String(config.mergeEdges);
+      document.getElementById('dev-favor-straight').value = config.favorStraight;
+      document.getElementById('dev-partitioning').value = config.partitioning;
+      document.getElementById('dev-layout-mode').value = config.layoutMode;
+      document.getElementById('dev-direction').value = config.direction;
+
+      // Mermaid ELK Engine options
+      document.getElementById('dev-layering').value = config.layeringStrategy || '';
+      document.getElementById('dev-layer-bound').value = config.layeringLayerBound || '';
+      document.getElementById('dev-node-placement').value = config.nodePlacementStrategy || '';
+      document.getElementById('dev-node-alignment').value = config.nodePlacementAlignment || '';
+      document.getElementById('dev-cycle-breaking').value = config.cycleBreakingStrategy || '';
+      document.getElementById('dev-consider-model-order').value = config.considerModelOrder || '';
+      document.getElementById('dev-force-node-model-order').value = config.forceNodeModelOrder || '';
+      document.getElementById('dev-straighten-edges').value = config.straightenEdges || '';
+    }
+
+    function syncConfigFromControls() {
+      config.switchSides = document.getElementById('dev-switch-sides').value === 'true';
+      config.contentAlignment = document.getElementById('dev-content-alignment').value;
+      config.wrapping = document.getElementById('dev-wrapping').value;
+      config.crossingMinimization = document.getElementById('dev-crossing-minimization').value;
+      config.thoroughness = parseInt(document.getElementById('dev-thoroughness').value, 10) || 10;
+      config.layerSplit = parseInt(document.getElementById('dev-layer-split').value, 10) || 1;
+      config.mergeEdges = document.getElementById('dev-merge-edges').value === 'true';
+      config.favorStraight = document.getElementById('dev-favor-straight').value;
+      config.partitioning = document.getElementById('dev-partitioning').value;
+      config.layoutMode = document.getElementById('dev-layout-mode').value;
+      config.direction = document.getElementById('dev-direction').value;
+
+      // Mermaid ELK Engine options
+      config.layeringStrategy = document.getElementById('dev-layering').value;
+      config.layeringLayerBound = document.getElementById('dev-layer-bound').value ? parseInt(document.getElementById('dev-layer-bound').value, 10) : '';
+      config.nodePlacementStrategy = document.getElementById('dev-node-placement').value;
+      config.nodePlacementAlignment = document.getElementById('dev-node-alignment').value;
+      config.cycleBreakingStrategy = document.getElementById('dev-cycle-breaking').value;
+      config.considerModelOrder = document.getElementById('dev-consider-model-order').value;
+      config.forceNodeModelOrder = document.getElementById('dev-force-node-model-order').value;
+      config.straightenEdges = document.getElementById('dev-straighten-edges').value;
+    }
+
+    document.getElementById('dev-preset-select').addEventListener('change', (e) => {
+      const p = presets[e.target.value];
+      if (p) {
+        config = Object.assign({}, p);
+        syncControlsFromConfig();
+        renderDiagram();
+      }
+    });
+
+    // Auto-apply on change / input for all individual dev controls
+    const devInputIds = [
+      'dev-switch-sides',
+      'dev-content-alignment',
+      'dev-wrapping',
+      'dev-crossing-minimization',
+      'dev-thoroughness',
+      'dev-layer-split',
+      'dev-merge-edges',
+      'dev-favor-straight',
+      'dev-partitioning',
+      'dev-layout-mode',
+      'dev-direction',
+      'dev-layering',
+      'dev-layer-bound',
+      'dev-node-placement',
+      'dev-node-alignment',
+      'dev-cycle-breaking',
+      'dev-consider-model-order',
+      'dev-force-node-model-order',
+      'dev-straighten-edges'
+    ];
+
+    devInputIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const eventType = el.tagName === 'INPUT' ? 'input' : 'change';
+      el.addEventListener(eventType, () => {
+        document.getElementById('dev-preset-select').value = 'preset-custom';
+        syncConfigFromControls();
+        renderDiagram();
+      });
+    });
+
+    document.getElementById('dev-apply-btn').addEventListener('click', () => {
+      document.getElementById('dev-preset-select').value = 'preset-custom';
+      syncConfigFromControls();
+      renderDiagram();
+    });
+
+    document.getElementById('dev-reset-btn').addEventListener('click', () => {
+      document.getElementById('dev-preset-select').value = 'preset-balanced';
+      config = Object.assign({}, presets['preset-balanced']);
+      syncControlsFromConfig();
+      renderDiagram();
+    });
+
+    // Toolbar buttons
+    document.getElementById('btn-toggle-cms').addEventListener('click', () => toggleContainer('CMS'));
+    document.getElementById('btn-toggle-consult').addEventListener('click', () => toggleContainer('CONSULT'));
+    document.getElementById('btn-toggle-portal').addEventListener('click', () => toggleContainer('PORTAL'));
+    document.getElementById('btn-expand-all').addEventListener('click', () => {
+      syncConfigFromControls();
+      for (let k in containerStates) containerStates[k] = 'expanded';
+      renderDiagram();
+    });
+    document.getElementById('btn-collapse-all').addEventListener('click', () => {
+      syncConfigFromControls();
+      for (let k in containerStates) containerStates[k] = 'collapsed';
+      renderDiagram();
+    });
+    document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+      if (pz) {
+        pz.moveTo(0, 0);
+        pz.zoomAbs(0, 0, 1);
+      }
+    });
+
+    // Init
+    syncControlsFromConfig();
+    renderDiagram();
+  </script>
+</body>
+</html>

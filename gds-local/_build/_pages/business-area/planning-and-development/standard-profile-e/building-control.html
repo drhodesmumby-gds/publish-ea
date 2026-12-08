@@ -2,6 +2,7 @@
 title: Building control
 caption: Planning and development
 status: draft
+created: 2026-10-01
 description: "Architecture profile for Building Control — building regulations compliance, inspection, and the Building Safety Act regime"
 layout: default
 parent: index.html
@@ -365,7 +366,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Core processing engine for building control applications. Handles full plans checking, building notice registration, inspection scheduling and recording, completion/final certificate generation, and statutory record-keeping.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Application registration, plan-checking workflow, inspection scheduling, inspector allocation, site inspection recording, certificate generation, fee management, statutory reporting.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Many authorities use the same back-office system for building control as for development management (for example, Idox Uniform includes building control modules). Some use standalone building control systems. The competitive nature of the service creates pressure for faster, more responsive systems than the typical planning back-office.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Largely service-specific. Building control case management has unique requirements (inspection scheduling, technical compliance checking, fee-funded trading account management) that distinguish it from generic case management and from planning case management. However, workflow and <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> layer patterns (workflow engine, notifications) are reusable.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Largely service-specific. Building control case management has unique requirements (inspection scheduling, technical compliance checking, fee-funded trading account management) that distinguish it from generic case management and from planning case management. However, workflow and <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> layer patterns (workflow engine, notifications) are reusable.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> The extent to which standalone BC systems are used versus integrated DM/BC systems has not been quantified.</p>
     </div>
   </details>
@@ -378,7 +379,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Scheduling site inspections, optimising inspector routes, and enabling inspectors to record findings, capture photographic evidence, and complete inspection reports on site using mobile devices.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Inspection booking (often same-day or next-day), route optimisation, on-site data capture (forms, photos, notes), offline operation with sync, inspection report generation.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Mobile inspection capability varies significantly across authorities. Some use dedicated mobile apps integrated with the back-office; others rely on paper-based site notes subsequently entered into the back-office system. Offline capability is critical for basement and rural inspections.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> The mobile inspection pattern is potentially reusable beyond building control. Environmental health inspections, licensing inspections, and housing standards inspections share similar requirements for on-site data capture with offline capability. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for the broader mobile forms context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> The mobile inspection pattern is potentially reusable beyond building control. Environmental health inspections, licensing inspections, and housing standards inspections share similar requirements for on-site data capture with offline capability. See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for the broader mobile forms context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -391,7 +392,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Generating completion certificates (or final certificates for Approved Inspectors) that confirm building work complies with the Building Regulations. These certificates are legally significant documents required for property transactions and mortgage purposes.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Certificate generation, issuance tracking, statutory register entry, integration with local land charges.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> Typically a function within the building control case management system. The certificate feeds into the local land charges register, which is increasingly migrating to HM Land Registry. The absence of a completion certificate can block property sales and remortgages, creating pressure for accurate and accessible records.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific in content, but the certificate/licence generation pattern is common across regulatory services (licensing, environmental permitting). See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for document generation in the broader LGAM context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific in content, but the certificate/licence generation pattern is common across regulatory services (licensing, environmental permitting). See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for document generation in the broader LGAM context.</p>
     </div>
   </details>
 
@@ -415,7 +416,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Data exchange with the Building Safety Regulator for higher-risk buildings. The Building Safety Act 2022 introduces a three-stage gateway process (planning gateway, before construction gateway, and before occupation gateway) and mandatory occurrence reporting. Local authority building control teams acting as registered building inspectors must exchange data with the BSR.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Gateway application submission and tracking, occurrence report submission, golden thread data exchange, competence registration.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> The BSR's digital systems are being developed. Data standards and API specifications for local authority integration are emerging. This represents a significant new technology requirement for building control teams.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. The BSR gateway is unique to building control for higher-risk buildings. The <a class="govuk-link" href="../../../../index.html#integration">Integration</a> layer API gateway pattern is reusable.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. The BSR gateway is unique to building control for higher-risk buildings. The <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> layer API gateway pattern is reusable.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> BSR system specifications are still emerging and may change.</p>
     </div>
   </details>
@@ -428,7 +429,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Managing the fire safety information that must be provided for higher-risk buildings under the Building Safety Act. This includes the fire safety design principles, fire and emergency file, and ongoing building safety case documentation.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Fire safety design review, fire and emergency file creation and maintenance, building safety case documentation, information handover to the responsible person at occupation.</p>
       <p class="govuk-body"><strong>Current landscape:</strong> This is a new requirement under the BSA. Many authorities are still developing their approach to managing this information. Integration with existing building control systems and the BSR's golden thread requirements is a key challenge.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific, though fire safety information may need to be shared with fire and rescue services. The <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information</a> layer provides context for the golden thread data standard.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific, though fire safety information may need to be shared with fire and rescue services. The <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information</a> layer provides context for the golden thread data standard.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Approach to fire safety information management is still maturing across the sector.</p>
     </div>
   </details>
@@ -539,37 +540,37 @@ flowchart TD
     </thead>
     <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
         <td class="govuk-table__cell">BC application portal, online payment, dangerous structures report</td>
         <td class="govuk-table__cell">Citizen-facing submission of full plans applications and building notices. Online fee payment. Less public visibility than planning &mdash; no public comment period or neighbour notification.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
         <td class="govuk-table__cell">API Gateway (BSR integration)</td>
         <td class="govuk-table__cell">Emerging requirement for data exchange with the Building Safety Regulator's systems for higher-risk buildings. Gateway applications, occurrence reports, golden thread data.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>, <a class="govuk-link" href="../../../../payments.html">Payments</a>, Mobile, Notifications, Document Management</td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Workflow</a>, <a class="govuk-link" href="../../../payments.html">Payments</a>, Mobile, Notifications, Document Management</td>
         <td class="govuk-table__cell">Case workflow for plan-checking and inspection process. Fee processing (building control charges). Mobile/offline-capable inspection apps for field work. Notifications for inspection scheduling and certificate issuance.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
         <td class="govuk-table__cell">BSR gateway API, Local Land Charges</td>
         <td class="govuk-table__cell">API integration with BSR for higher-risk building data exchange. Integration with local land charges (completion certificates feeding to HMLR). Emerging: integration with golden thread digital record requirements.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
         <td class="govuk-table__cell">BC register, dangerous structures log, LLPG/UPRN, golden thread (emerging)</td>
         <td class="govuk-table__cell">Statutory register of building control applications and completions. Dangerous structures log. Property addressing via LLPG/UPRN. Less reliance on spatial constraint data than DM, but site location data is still needed. Emerging: golden thread digital record for higher-risk buildings.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
         <td class="govuk-table__cell">GIS (lighter use), mobile device management</td>
         <td class="govuk-table__cell">GIS for site location and inspector route planning, but less intensive spatial querying than DM. Mobile device management for inspector tablets/phones with offline sync capability.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
         <td class="govuk-table__cell">Access control, commercial confidentiality, device security</td>
         <td class="govuk-table__cell">Technical drawings and structural calculations are commercially sensitive (unlike public planning documents). Mobile device security for inspection evidence. BSR data exchange security requirements. DPIA requirements for cloud-hosted systems.</td>
       </tr>
@@ -700,7 +701,7 @@ flowchart TD
         <ul class="govuk-list govuk-list--bullet">
           <li>Purpose-built for building control workflows and inspection scheduling</li>
           <li>Better mobile/offline inspection capability</li>
-          <li>Requires <a class="govuk-link" href="../../../../index.html#integration">integration</a> with DM system for shared property data</li>
+          <li>Requires <a class="govuk-link" href="{{ prefix }}index.html#integration">integration</a> with DM system for shared property data</li>
           <li>Separate procurement, licensing, and support costs</li>
           <li>Potentially better fit-for-purpose for BSA compliance requirements</li>
         </ul>

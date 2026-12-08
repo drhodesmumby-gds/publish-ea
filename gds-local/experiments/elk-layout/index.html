@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ELK Recursive Compound Layout Test</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 20px; background: #f0f2f5; }
+    #wrapper { border: 2px solid #b1b4b6; background: #fff; min-height: 700px; height: 80vh; overflow: hidden; position: relative; }
+    svg { width: 100%; height: 100%; cursor: grab; }
+    svg:active { cursor: grabbing; }
+    .status { margin-bottom: 10px; font-size: 14px; color: #333; }
+  </style>
+</head>
+<body>
+  <h2>ELK Recursive Compound Graph Layout (Direct elkjs)</h2>
+  <p class="status" id="status">Loading elkjs...</p>
+  <div id="wrapper">
+    <div id="diagram"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/panzoom@9.4.3/dist/panzoom.min.js"></script>
+  <script src="dm-data-2026-10-22.js"></script>
+
+  <script>
+    const data = window.DM_DATA;
+    const elk = new ELK();
+
+    function buildElkGraph(data) {
+      const compLookup = {};
+      data.components.forEach(c => compLookup[c.id] = c);
+
+      const registeredNodes = new Set();
+
+      function getNodeId(compId, containerId) {
+        const c = compLookup[compId];
+        return (c && c.containers && c.containers.length > 1) ? `${containerId}_${compId}` : compId;
+      }
+
+      // Root graph
+      const elkRoot = {
+        id: 'SYSTEM',
+        layoutOptions: {
+          'elk.algorithm': 'layered',
+          'elk.direction': 'RIGHT',
+          'elk.hierarchyHandling': 'SEPARATE_CHILDREN',
+          'elk.spacing.nodeNode': '40',
+          'elk.layered.spacing.nodeNodeBetweenLayers': '60',
+          'elk.padding': '[top=30,left=30,bottom=30,right=30]'
+        },
+        children: [],
+        edges: []
+      };
+
+      // 1. Actors
+      if (data.actors && data.actors.length > 0) {
+        const actorsNode = {
+          id: 'ACTORS',
+          labels: [{ text: 'Actors' }],
+          layoutOptions: {
+            'elk.algorithm': 'layered',
+            'elk.direction': 'DOWN',
+            'elk.spacing.nodeNode': '15',
+            'elk.padding': '[top=25,left=12,bottom=12,right=12]'
+          },
+          children: data.actors.map(a => {
+            registeredNodes.add(a.id);
+            return {
+              id: a.id,
+              labels: [{ text: a.label }],
+              width: 130,
+              height: 44,
+              nodeType: 'actor'
+            };
+          })
+        };
+        elkRoot.children.push(actorsNode);
+      }
+
+      // 2. External Systems
+      if (data.external && data.external.length > 0) {
+        const extNode = {
+          id: 'EXT',
+          labels: [{ text: 'External Systems' }],
+          layoutOptions: {
+            'elk.algorithm': 'layered',
+            'elk.direction': 'DOWN',
+            'elk.spacing.nodeNode': '15',
+            'elk.padding': '[top=25,left=12,bottom=12,right=12]'
+          },
+          children: data.external.map(e => {
+            registeredNodes.add(e.id);
+            return {
+              id: e.id,
+              labels: [{ text: e.label }],
+              width: 150,
+              height: 44,
+              nodeType: 'external'
+            };
+          })
+        };
+        elkRoot.children.push(extNode);
+      }
+
+      // 3. Containers
+      data.containers.forEach(container => {
+        const cid = container.id;
+        const compIds = container.componentIds || [];
+
+        const groups = { domain: [], process: [], reusable: [] };
+        compIds.forEach(id => {
+          const c = compLookup[id];
+          if (c) groups[c.type || 'process'].push(c);
+        });
+
+        const containerNode = {
+          id: cid,
+          labels: [{ text: `${container.label} [Container]` }],
+          layoutOptions: {
+            'elk.algorithm': 'layered',
+            'elk.direction': 'DOWN',
+            'elk.hierarchyHandling': 'SEPARATE_CHILDREN',
+            'elk.spacing.nodeNode': '20',
+            'elk.layered.spacing.nodeNodeBetweenLayers': '25',
+            'elk.padding': '[top=35,left=15,bottom=15,right=15]'
+          },
+          children: []
+        };
+
+        const bands = [
+          { key: 'domain', suffix: 'DOMAIN', label: 'Domain capabilities', fill: '#fef7e5', stroke: '#f47738', type: 'domain' },
+          { key: 'process', suffix: 'PROC', label: 'Process', fill: '#ffffff', stroke: '#0b0c0c', type: 'process' },
+          { key: 'reusable', suffix: 'REUSE', label: 'Reusable capabilities', fill: '#e6f3ec', stroke: '#00703c', type: 'reusable' }
+        ];
+
+        bands.forEach(b => {
+          const items = groups[b.key];
+          if (!items || items.length === 0) return;
+
+          const bandNode = {
+            id: `${cid}_${b.suffix}`,
+            labels: [{ text: b.label }],
+            layoutOptions: {
+              'elk.algorithm': 'layered',
+              'elk.direction': 'RIGHT',
+              'elk.spacing.nodeNode': '15',
+              'elk.layered.spacing.nodeNodeBetweenLayers': '25',
+              'elk.padding': '[top=25,left=12,bottom=12,right=12]'
+            },
+            bandType: b.type,
+            children: []
+          };
+
+          items.forEach(comp => {
+            const nid = getNodeId(comp.id, cid);
+            registeredNodes.add(nid);
+            bandNode.children.push({
+              id: nid,
+              labels: [{ text: comp.label }],
+              width: 140,
+              height: 44,
+              nodeType: b.type
+            });
+          });
+
+          containerNode.children.push(bandNode);
+        });
+
+        elkRoot.children.push(containerNode);
+      });
+
+      // 4. Edges with endpoint validation
+      function resolveTarget(id, defaultComp) {
+        if (registeredNodes.has(id)) return id;
+        const comp = defaultComp || compLookup[id];
+        if (comp && comp.containers) {
+          for (let c of comp.containers) {
+            const cand = `${c}_${id}`;
+            if (registeredNodes.has(cand)) return cand;
+          }
+        }
+        return null;
+      }
+
+      let edgeCount = 0;
+      data.relationships.forEach(rel => {
+        const fromComp = compLookup[rel.from];
+        const toComp = compLookup[rel.to];
+
+        if (rel.type === 'uses') {
+          // Find shared container
+          let sharedC = null;
+          data.containers.forEach(c => {
+            if (c.componentIds.includes(rel.from) && c.componentIds.includes(rel.to)) sharedC = c.id;
+          });
+          if (sharedC) {
+            const uFrom = getNodeId(rel.from, sharedC);
+            const uTo = getNodeId(rel.to, sharedC);
+            if (registeredNodes.has(uFrom) && registeredNodes.has(uTo)) {
+              elkRoot.edges.push({
+                id: `e_${++edgeCount}`,
+                sources: [uFrom],
+                targets: [uTo],
+                relType: 'uses',
+                layoutOptions: {
+                  'elk.layered.priority': '0'
+                }
+              });
+            }
+          }
+        } else {
+          // Primary, data, external edges
+          let fNid = resolveTarget(rel.from, fromComp);
+          let tNid = resolveTarget(rel.to, toComp);
+
+          // Specific known cross-container mappings
+          if (rel.from === 'rules_check' && rel.to === 'cms_reg') {
+            fNid = 'rules_check'; tNid = 'cms_reg';
+          } else if (rel.from === 'cms_determ' && rel.to === 'pubrec_register') {
+            fNid = 'cms_determ'; tNid = 'pubrec_register';
+          } else if (rel.from === 'cms_determ' && rel.to === 'cms_conditions') {
+            fNid = 'cms_determ'; tNid = 'cms_conditions';
+          } else if (rel.from === 'cms_conditions' && rel.to === 'enforce_investigate') {
+            fNid = 'cms_conditions'; tNid = 'enforce_investigate';
+          } else if (rel.from === 'consult_statutory' && rel.to === 'cms_assess') {
+            fNid = 'consult_statutory'; tNid = 'cms_assess';
+          } else if (rel.from === 'cms_alloc' && rel.to === 'consult_statutory') {
+            fNid = 'cms_alloc'; tNid = 'consult_statutory';
+          } else if (rel.from === 'cms_alloc' && rel.to === 'cms_assess') {
+            fNid = 'cms_alloc'; tNid = 'cms_assess';
+          } else if (rel.from === 'gis' && registeredNodes.has('CMS_gis')) {
+            fNid = 'CMS_gis';
+          }
+
+          if (fNid && tNid && registeredNodes.has(fNid) && registeredNodes.has(tNid)) {
+            elkRoot.edges.push({
+              id: `e_${++edgeCount}`,
+              sources: [fNid],
+              targets: [tNid],
+              relType: rel.type,
+              label: rel.label || (rel.processOrder ? `${rel.processOrder}` : ''),
+              layoutOptions: {
+                'elk.layered.priority': (rel.type === 'primary') ? '10' : '1'
+              }
+            });
+          }
+        }
+      });
+
+      return elkRoot;
+    }
+
+    function renderSvg(graph) {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${graph.width + 60} ${graph.height + 60}`);
+
+      const defs = document.createElementNS(NS, "defs");
+      defs.innerHTML = `
+        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#0b0c0c"/>
+        </marker>
+        <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#505a5f"/>
+        </marker>
+      `;
+      svg.appendChild(defs);
+
+      const rootG = document.createElementNS(NS, "g");
+      rootG.setAttribute("transform", "translate(30,30)");
+      svg.appendChild(rootG);
+
+      // Recursive node drawing
+      function drawNodes(node, parentX = 0, parentY = 0) {
+        const absX = parentX + (node.x || 0);
+        const absY = parentY + (node.y || 0);
+        node.absX = absX;
+        node.absY = absY;
+
+        const g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "node-g");
+        g.setAttribute("id", `g_${node.id}`);
+
+        if (node.children && node.children.length > 0) {
+          // Container or Sub-band
+          const isContainer = !node.id.includes('_');
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", absX);
+          rect.setAttribute("y", absY);
+          rect.setAttribute("width", node.width);
+          rect.setAttribute("height", node.height);
+          rect.setAttribute("rx", isContainer ? "6" : "3");
+
+          if (isContainer) {
+            rect.setAttribute("fill", "#fafafa");
+            rect.setAttribute("stroke", "#b1b4b6");
+            rect.setAttribute("stroke-width", "2");
+          } else {
+            rect.setAttribute("fill", "#ffffff");
+            rect.setAttribute("stroke", "#d4d4d4");
+            rect.setAttribute("stroke-width", "1");
+            rect.setAttribute("stroke-dasharray", "4 3");
+          }
+          g.appendChild(rect);
+
+          if (node.labels && node.labels[0]) {
+            const txt = document.createElementNS(NS, "text");
+            txt.setAttribute("x", absX + 12);
+            txt.setAttribute("y", absY + 18);
+            txt.setAttribute("font-size", isContainer ? "13px" : "11px");
+            txt.setAttribute("font-weight", isContainer ? "bold" : "600");
+            txt.setAttribute("fill", "#0b0c0c");
+            txt.textContent = node.labels[0].text;
+            g.appendChild(txt);
+          }
+
+          rootG.appendChild(g);
+          node.children.forEach(child => drawNodes(child, absX, absY));
+        } else {
+          // Leaf Component Node
+          const rect = document.createElementNS(NS, "rect");
+          rect.setAttribute("x", absX);
+          rect.setAttribute("y", absY);
+          rect.setAttribute("width", node.width);
+          rect.setAttribute("height", node.height);
+          let rx = "6";
+          let fill = "#ffffff", stroke = "#0b0c0c";
+          if (node.nodeType === 'actor') {
+            fill = "#fef7e5"; stroke = "#f47738"; rx = "16";
+          } else if (node.nodeType === 'external') {
+            fill = "#f3f2f1"; stroke = "#505a5f"; rx = "3";
+          } else if (node.nodeType === 'reusable') {
+            fill = "#e6f3ec"; stroke = "#00703c"; rx = "6";
+          } else if (node.nodeType === 'domain') {
+            fill = "#fef7e5"; stroke = "#f47738"; rx = "6";
+          } else {
+            rx = "2"; // process
+          }
+
+          rect.setAttribute("rx", rx);
+          rect.setAttribute("fill", fill);
+          rect.setAttribute("stroke", stroke);
+          rect.setAttribute("stroke-width", "2");
+          g.appendChild(rect);
+
+          if (node.labels && node.labels[0]) {
+            const txt = document.createElementNS(NS, "text");
+            txt.setAttribute("x", absX + node.width / 2);
+            txt.setAttribute("y", absY + node.height / 2 + 4);
+            txt.setAttribute("text-anchor", "middle");
+            txt.setAttribute("font-size", "11px");
+            txt.setAttribute("font-weight", "500");
+            txt.setAttribute("fill", "#0b0c0c");
+            txt.textContent = node.labels[0].text;
+            g.appendChild(txt);
+          }
+
+          rootG.appendChild(g);
+        }
+      }
+
+      drawNodes(graph);
+
+      // Draw Edges
+      function drawEdges(node) {
+        if (node.edges) {
+          node.edges.forEach(edge => {
+            (edge.sections || []).forEach(sec => {
+              let d = `M ${sec.startPoint.x + (node.absX || 0)} ${sec.startPoint.y + (node.absY || 0)}`;
+              if (sec.bendPoints) {
+                sec.bendPoints.forEach(bp => {
+                  d += ` L ${bp.x + (node.absX || 0)} ${bp.y + (node.absY || 0)}`;
+                });
+              }
+              d += ` L ${sec.endPoint.x + (node.absX || 0)} ${sec.endPoint.y + (node.absY || 0)}`;
+
+              const path = document.createElementNS(NS, "path");
+              path.setAttribute("d", d);
+              path.setAttribute("fill", "none");
+
+              if (edge.relType === 'uses') {
+                path.setAttribute("stroke", "#505a5f");
+                path.setAttribute("stroke-width", "1.3");
+                path.setAttribute("stroke-dasharray", "4 3");
+                path.setAttribute("marker-end", "url(#arrow-dashed)");
+              } else {
+                path.setAttribute("stroke", "#0b0c0c");
+                path.setAttribute("stroke-width", "1.8");
+                path.setAttribute("marker-end", "url(#arrow)");
+              }
+              rootG.appendChild(path);
+            });
+          });
+        }
+        if (node.children) {
+          node.children.forEach(drawEdges);
+        }
+      }
+
+      drawEdges(graph);
+      return svg;
+    }
+
+    const elkGraph = buildElkGraph(data);
+
+    document.getElementById('status').textContent = 'Computing hierarchical layout with ELK...';
+    elk.layout(elkGraph).then(res => {
+      document.getElementById('status').textContent = `Done! Canvas: ${Math.round(res.width)} x ${Math.round(res.height)} px`;
+      const svg = renderSvg(res);
+      const target = document.getElementById('diagram');
+      target.innerHTML = '';
+      target.appendChild(svg);
+      window.panzoom(svg, { maxZoom: 5, minZoom: 0.1 });
+    }).catch(err => {
+      document.getElementById('status').textContent = 'Error: ' + err;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

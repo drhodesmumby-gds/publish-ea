@@ -10,21 +10,32 @@ Page statuses (for built pages in _pages/):
   - draft:     built to preview/ only. Not linked from index.
   - modified:  built to preview/ only (root keeps last-published version). Linked from index.
 
-Hand-authored pages (index.html, gds-local-alt.html):
+Experiment sources (_pages/experiments/**):
+  - built straight to experiments/<name>/ whatever their status; not built to
+    preview/ and not shown in the Content tab.
+
+Hand-authored pages (index.html only; experiments such as the graph view and
+alignment demo live in experiments/<name>/):
   - Root file = published version (edit directly to publish)
   - If a working copy exists in _build/_hand/, it is used for preview/ instead
   - This allows unapproved changes to be previewed without affecting the live site
 """
 
-import datetime
 import html as html_lib
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 import check_artefacts
+from directory_model import PageRecord, build_content_tree, detect_features, page_created
+from directory_render import render_directory, render_sidecar
+from discrepancies import classify, find_orphans
+from experiments import load_experiments
+from git_info import GitInfo
+from lgam_home import parse_home
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
@@ -35,7 +46,7 @@ PREVIEW_DIR = os.path.join(GDS_LOCAL_DIR, "preview")
 
 # Hand-authored files to include in preview. A file with a working copy in
 # _hand/ but no root version is preview-only (draft).
-HAND_AUTHORED_FILES = ["index.html", "gds-local-alt.html", "alignment-demo.html"]
+HAND_AUTHORED_FILES = ["index.html"]
 
 
 _LOCAL_REF_RE = re.compile(r'''((?:href|src)\s*=\s*["'])([^"'#?]+)''', re.I)
@@ -154,6 +165,11 @@ def enhance_mermaid_diagrams(html_content):
 def read_partial(name):
     with open(os.path.join(PARTIALS_DIR, name), "r", encoding="utf-8") as f:
         return f.read()
+
+
+def is_experiment_source(filename):
+    """Experiment sources build straight to experiments/ at the site root."""
+    return filename.replace(os.sep, "/").startswith("experiments/")
 
 
 def parse_page(filepath):
@@ -354,7 +370,10 @@ def build_page(target_filename, front_matter, blocks, is_preview=False):
 
     parts.append("</body>\n</html>\n")
 
-    return "".join(parts)
+    # {{ prefix }} may also appear in page content (e.g. links to the LGAM home
+    # page or other root-level pages). Resolve it here so a link is right
+    # wherever the page is written: preview/, its live target, any depth.
+    return "".join(parts).replace("{{ prefix }}", prefix)
 
 
 def update_index_links(pages):
@@ -423,227 +442,149 @@ def update_index_links(pages):
         print("  [unchanged] index.html")
 
 
-def _folder_label(folder_name):
-    """Derive a human-readable label from a folder name."""
-    return folder_name.replace("-", " ").title()
+_TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.DOTALL)
 
 
-def _git_lines(*args):
-    """Run a git command in PAGES_DIR and return its output lines, or None if git fails."""
-    try:
-        out = subprocess.run(["git", *args], cwd=PAGES_DIR, capture_output=True,
-                             text=True, check=True).stdout
-    except (OSError, subprocess.CalledProcessError):
+def _html_title(text, fallback):
+    """Return the <title> text of an HTML document, or fallback."""
+    m = _TITLE_RE.search(text)
+    title = re.sub(r"\s+", " ", html_lib.unescape(m.group(1))).strip() if m else ""
+    return title or fallback
+
+
+def _read_if_exists(path):
+    if not os.path.exists(path):
         return None
-    return out.splitlines()
+    with open(path, encoding="utf-8") as f:
+        return f.read()
 
 
-def _page_last_updated():
-    """Return a function giving a page source's "last updated" timestamp.
+def _page_record(filename, fm, blocks, git, warnings):
+    """PageRecord for a built page source (git paths are relative to gds-local)."""
+    status = fm.get("status", "draft")
+    target = fm.get("target", filename)
+    source = "_build/_pages/" + filename
+    live = status in ("published", "modified")
+    discrepancy = None
+    if live:
+        live_html = _read_if_exists(os.path.join(GDS_LOCAL_DIR, target))
+        # Only "modified" compares content, so only it needs the target-path build.
+        target_html = build_page(target, fm, blocks) if status == "modified" else ""
+        discrepancy = classify(status, source, target, target_html, live_html, git)
+    created, warning = page_created(fm, git.created(source), filename)
+    if warning:
+        warnings.append(warning)
+    return PageRecord(
+        source=filename,
+        title=fm.get("title", filename),
+        status=status,
+        description=fm.get("description", ""),
+        caption=fm.get("caption", ""),
+        preview_href=fm["_preview_path"],
+        live_href="../" + target if live else None,
+        features=detect_features(blocks, fm.get("_preview_html", "")),
+        last_modified=git.last_commit(source),
+        created=created,
+        last_published=git.last_published(source, target) if live else None,
+        discrepancy=discrepancy,
+        variant=fm.get("variant", ""),
+    )
 
-    A page with uncommitted changes (or not yet committed) uses its file
-    modification time, so the date moves on every edit during a dev loop. A
-    clean page uses its last commit date, which is stable across checkouts and
-    clones (modification times are reset by git when switching branches).
-    Falls back to modification time everywhere if git is unavailable.
-    """
-    log = _git_lines("log", "--relative", "--format=%x00%ct", "--name-only", "--", ".")
-    dirty = _git_lines("ls-files", "--modified", "--others", "--exclude-standard")
-    staged = _git_lines("diff", "--cached", "--relative", "--name-only", "--", ".")
 
-    committed = {}
-    if log is not None:
-        timestamp = None
-        for line in log:
-            if line.startswith("\0"):
-                timestamp = int(line[1:])
-            elif line and timestamp is not None:
-                committed.setdefault(line, timestamp)  # first seen = most recent
-    uncommitted = set(dirty or []) | set(staged or [])
-
-    def last_updated(filename):
-        if filename in committed and filename not in uncommitted:
-            return committed[filename]
-        return os.path.getmtime(os.path.join(PAGES_DIR, filename))
-
-    return last_updated
+def _orphan_record(path, git):
+    """PageRecord for a live page under a layer folder that no source builds."""
+    text = _read_if_exists(os.path.join(GDS_LOCAL_DIR, path)) or ""
+    return PageRecord(
+        source=path,
+        title=_html_title(text, os.path.basename(path)),
+        status="published",
+        description="",
+        caption="",
+        preview_href="../" + path,
+        live_href="../" + path,
+        features=detect_features({}, text),
+        last_modified=git.last_commit(path),
+        created=git.created(path),
+        last_published=git.last_commit(path),
+        discrepancy="live-no-source",
+    )
 
 
-def generate_preview_index(pages_meta):
-    """Generate a hierarchically grouped preview index page."""
-    from collections import OrderedDict
-
-    tag_colours = {"published": "green", "draft": "grey", "modified": "yellow"}
-    last_updated = _page_last_updated()
-
-    # Build a two-level hierarchy: top_folder → sub_folder → [(filename, fm)]
-    # For single-depth folders (e.g. integration/index.html) sub_folder is ""
-    # For root pages (e.g. payments.html) top_folder is ""
-    hierarchy = OrderedDict()
-    for filename, fm in pages_meta:
-        parts = filename.split("/")
-        if len(parts) == 1:
-            top, sub, concept = "", "", ""
-        elif len(parts) == 2:
-            top, sub, concept = parts[0], "", ""
-        elif len(parts) == 3:
-            top, sub, concept = parts[0], parts[1], ""
-        else:
-            top, sub, concept = parts[0], parts[1], parts[2]
-        hierarchy.setdefault(top, OrderedDict()).setdefault(sub, OrderedDict()).setdefault(concept, []).append((filename, fm))
-
-    def _render_page_table(pages, lines):
-        """Render a GOV.UK table for a list of pages."""
-        lines.append('<table class="govuk-table">')
-        lines.append('<thead class="govuk-table__header"><tr>')
-        lines.append('<th class="govuk-table__header" style="width:30%">Page</th>')
-        lines.append('<th class="govuk-table__header" style="width:15%">Status</th>')
-        lines.append('<th class="govuk-table__header" style="width:15%">Last updated</th>')
-        lines.append('<th class="govuk-table__header" style="width:40%">Description</th>')
-        lines.append("</tr></thead>")
-        lines.append('<tbody class="govuk-table__body">')
-
-        for filename, fm in pages:
-            title = fm.get("title", filename)
-            variant = fm.get("variant", "")
-            status = fm.get("status", "draft")
-            colour = tag_colours.get(status, "grey")
-            description = fm.get("description", "")
-            caption = fm.get("caption", "")
-            display_name = os.path.basename(filename)
-            variant_tag = f' <strong class="govuk-tag govuk-tag--blue" style="font-size:12px;margin-left:4px;">{variant}</strong>' if variant else ""
-
-            last_modified = datetime.datetime.fromtimestamp(last_updated(filename)).strftime("%d %b %Y")
-
-            lines.append('<tr class="govuk-table__row">')
-            href = fm.get("_preview_path", filename)
-            lines.append(f'<td class="govuk-table__cell"><a class="govuk-link" href="{href}">{title}</a>{variant_tag}'
-                         f'<br><span class="directory-page-name">{display_name}</span></td>')
-            lines.append(f'<td class="govuk-table__cell"><strong class="govuk-tag govuk-tag--{colour}">{status}</strong></td>')
-            lines.append(f'<td class="govuk-table__cell"><span class="directory-desc">{last_modified}</span></td>')
-            desc_text = description if description else f'<span class="directory-desc">{caption}</span>' if caption else ""
-            lines.append(f'<td class="govuk-table__cell">{desc_text}</td>')
-            lines.append("</tr>")
-
-        lines.append("</tbody></table>")
-    # Top-level folder colors for LGAM
-    lgam_colors = {
-        "public-channels": "#CC00CC",
-        "council-interfaces": "#800080",
-        "capabilities": "#000080",
-        "business-area": "#0000FF",
-        "corporate-areas": "#696969",
-        "foundational-technology": "#008080",
-        "integration": "#6B6B00",
-        "security": "#CC0000",
-        "data-and-information": "#800000",
-        "topics": "#626a6e"
-    }
-
-    # --- Build the HTML ---
-    lines = []
-    lines.append("<!DOCTYPE html>")
-    lines.append('<html lang="en"><head>')
-    lines.append('<meta charset="utf-8">')
-    lines.append('<title>LGAM Preview Index</title>')
-    lines.append('<meta name="viewport" content="width=device-width, initial-scale=1">')
-    lines.append('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.css">')
-    lines.append('<style>')
-    lines.append('  .directory-desc { color: #505a5f; font-size: 16px; }')
-    lines.append('  .directory-section { margin-bottom: 40px; padding: 20px; background: #f3f2f1; border-left: 10px solid #b1b4b6; }')
-    lines.append('  .directory-subsection { margin-top: 20px; }')
-    lines.append('  .directory-page-name { font-family: monospace; font-size: 14px; color: #505a5f; }')
-    lines.append('  .govuk-details { background: #fff; padding: 15px; border: 1px solid #b1b4b6; }')
-    lines.append('</style>')
-    lines.append('</head><body class="govuk-template__body">')
-    lines.append('<script type="module" src="https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.js"></script>')
-    lines.append('<script type="module">import { initAll } from "https://cdn.jsdelivr.net/npm/govuk-frontend@5.13.0/dist/govuk/govuk-frontend.min.js"; initAll();</script>')
-    lines.append('<div class="govuk-width-container" style="max-width: 90%; padding: 30px 0;">')
-    lines.append('<h1 class="govuk-heading-l">LGAM Preview Pages</h1>')
-    lines.append('<p class="govuk-body">These pages are drafts or have unapproved modifications. They are not linked from the live site.</p>')
-
-    # Hand-authored pages
-    lines.append('<div class="directory-section" style="border-left-color: #0b0c0c;">')
-    lines.append('<h2 class="govuk-heading-m">Hand-authored pages</h2>')
-    lines.append('<ul class="govuk-list govuk-list--bullet">')
+def _site_records(git):
+    """PageRecords for the hand-authored site pages, with the hand-page status rules."""
+    records = []
     for filename in HAND_AUTHORED_FILES:
-        preview_path = os.path.join(PREVIEW_DIR, filename)
-        if os.path.exists(preview_path):
-            hand_path = os.path.join(HAND_DIR, filename)
-            root_path = os.path.join(GDS_LOCAL_DIR, filename)
-            if not os.path.exists(root_path):
-                state = "draft"
-            elif os.path.exists(hand_path):
-                state = "modified"
-            else:
-                state = "published"
-            lines.append(f'<li><a class="govuk-link" href="{filename}">{filename}</a> <strong class="govuk-tag govuk-tag--{tag_colours[state]}">{state}</strong></li>')
-    lines.append("</ul>")
-    lines.append("</div>")
-
-    # Built pages, grouped hierarchically
-    for top_folder, sub_groups in hierarchy.items():
-        top_label = _folder_label(top_folder) if top_folder else "General"
-        has_sub_sections = any(sub for sub in sub_groups.keys() if sub)
-        color = lgam_colors.get(top_folder, "#b1b4b6")
-
-        lines.append(f'<div class="directory-section" style="border-left-color: {color};">')
-        lines.append(f'<details class="govuk-details" data-module="govuk-details" open>')
-        lines.append(f'<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-m govuk-!-margin-bottom-0">{top_label}</span></summary>')
-        lines.append('<div class="govuk-details__text govuk-!-padding-top-4">')
-
-        if has_sub_sections:
-            for sub_folder, concept_groups in sub_groups.items():
-                if sub_folder:
-                    sub_label = _folder_label(sub_folder)
-                    lines.append('<div class="directory-subsection">')
-                    lines.append('<details class="govuk-details" data-module="govuk-details">')
-                    lines.append(f'<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-heading-s govuk-!-margin-bottom-0">{sub_label}</span></summary>')
-                    lines.append('<div class="govuk-details__text govuk-!-padding-top-2">')
-                    
-                    has_concepts = any(c for c in concept_groups.keys() if c)
-                    if has_concepts:
-                        for concept_folder, pages in concept_groups.items():
-                            if concept_folder:
-                                concept_label = _folder_label(concept_folder)
-                                lines.append('<div class="directory-subsection">')
-                                lines.append('<details class="govuk-details" data-module="govuk-details">')
-                                lines.append(f'<summary class="govuk-details__summary"><span class="govuk-details__summary-text govuk-!-margin-bottom-0" style="font-weight:bold;">{concept_label}</span></summary>')
-                                lines.append('<div class="govuk-details__text govuk-!-padding-top-2">')
-                                _render_page_table(pages, lines)
-                                lines.append("</div></details></div>")
-                            else:
-                                _render_page_table(pages, lines)
-                    else:
-                        all_pages = []
-                        for pages in concept_groups.values():
-                            all_pages.extend(pages)
-                        _render_page_table(all_pages, lines)
-                        
-                    lines.append("</div></details></div>")
-                else:
-                    # Pages directly under the top folder (no sub-folder)
-                    all_pages = []
-                    for pages in concept_groups.values():
-                        all_pages.extend(pages)
-                    _render_page_table(all_pages, lines)
+        root_path = os.path.join(GDS_LOCAL_DIR, filename)
+        hand_path = os.path.join(HAND_DIR, filename)
+        has_root, has_hand = os.path.exists(root_path), os.path.exists(hand_path)
+        if not (has_root or has_hand):
+            continue
+        if has_hand:
+            status = "modified" if has_root else "draft"
+            current, current_git = hand_path, "_build/_hand/" + filename
         else:
-            # Flat section — all pages are directly under this folder
-            all_pages = []
-            for concept_groups in sub_groups.values():
-                for pages in concept_groups.values():
-                    all_pages.extend(pages)
-            _render_page_table(all_pages, lines)
+            status = "published"
+            current, current_git = root_path, filename
+        records.append(PageRecord(
+            source=filename,
+            title=_html_title(_read_if_exists(current), filename),
+            status=status,
+            description="",
+            caption="",
+            preview_href=filename,
+            live_href="../" + filename if has_root else None,
+            features=[],
+            last_modified=git.last_commit(current_git),
+            created=git.created(current_git),
+            last_published=git.last_commit(filename) if has_root else None,
+        ))
+    return records
 
-        lines.append("</div></details></div>")
 
-    lines.append("</div></body></html>")
+def write_directory(pages_meta, page_blocks, preview_written):
+    """Write preview/directory.html (committed), its script and the local-only sidecar.
 
-    index_path = os.path.join(PREVIEW_DIR, "directory.html")
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
+    directory.html is built from commit data only (staged files count as
+    committed, dated with the build time), so rebuilding with the same commits
+    and staged set gives an identical file. Working-copy state goes in the
+    git-ignored preview/directory-local.js.
+    """
+    build_time = int(time.time())
+    git = GitInfo.load(GDS_LOCAL_DIR, build_time)
 
-    print(f"\n  Preview index: preview/directory.html")
+    record_warnings = []
+    records = [_page_record(filename, fm, page_blocks[filename], git, record_warnings)
+               for filename, fm in pages_meta]
+
+    # Every root file a source owns: its target, plus any redirect shims.
+    owned = set()
+    for filename, fm in pages_meta:
+        owned.add(fm.get("target", filename))
+        for old_path in fm.get("redirect_from", "").split(","):
+            if old_path.strip():
+                owned.add(old_path.strip())
+    for path in find_orphans(GDS_LOCAL_DIR, owned, HAND_AUTHORED_FILES):
+        records.append(_orphan_record(path, git))
+
+    with open(os.path.join(GDS_LOCAL_DIR, "index.html"), encoding="utf-8") as f:
+        home = parse_home(f.read())
+    content, warnings = build_content_tree(records, _site_records(git), home)
+    experiments, exp_warnings = load_experiments(os.path.join(GDS_LOCAL_DIR, "experiments"))
+
+    outputs = {
+        "directory.html": render_directory(content, experiments),
+        "directory-local.js": render_sidecar(records, experiments, git, build_time),
+    }
+    for name, text in outputs.items():
+        with open(os.path.join(PREVIEW_DIR, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    shutil.copyfile(os.path.join(SCRIPT_DIR, "directory_assets", "directory.js"),
+                    os.path.join(PREVIEW_DIR, "directory.js"))
+    preview_written.update({"directory.html", "directory-local.js", "directory.js"})
+
+    print("\nPreview directory: preview/directory.html")
+    for warning in record_warnings + warnings + exp_warnings:
+        print(f"  [directory]  {warning}")
 
 
 def main():
@@ -710,8 +651,10 @@ def main():
     print(f"Building {len(page_files)} page(s)...\n")
 
     pages_meta = []
+    page_blocks = {}
     # Every path written into preview/, so check_artefacts can flag anything else.
-    preview_written = {"directory.html"}
+    # write_directory adds the directory files.
+    preview_written = set()
 
     published_targets = {}
     published_dirs = {}
@@ -723,6 +666,14 @@ def main():
         fm, blocks = parse_page(filepath)
         status = fm.get("status", "draft")
         target = fm.get("target", filename)
+
+        if is_experiment_source(filename):
+            out_path = os.path.join(GDS_LOCAL_DIR, filename)
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as f:
+                f.write(build_page(filename, fm, blocks))
+            print(f"  [experiment] {filename}")
+            continue
 
         # Preview location: drafts preview at their target path, so links written
         # against target names resolve in preview exactly as they will once
@@ -738,6 +689,7 @@ def main():
             draft_preview_dirs.setdefault(os.path.dirname(filename), set()).add(os.path.dirname(preview_rel))
 
         preview_output = build_page(preview_rel, fm, blocks, is_preview=True)
+        fm["_preview_html"] = preview_output
         preview_path = os.path.join(PREVIEW_DIR, preview_rel)
         os.makedirs(os.path.dirname(preview_path), exist_ok=True)
         with open(preview_path, "w", encoding="utf-8") as f:
@@ -809,6 +761,7 @@ def main():
                         f.write(_redirect_html(os.path.relpath(target, old_dir)))
 
         pages_meta.append((filename, fm))
+        page_blocks[filename] = blocks
 
     # Copy sibling Mermaid diagram files (.mmd and pre-rendered .svg) to preview (and to published target dirs)
     if diagram_files:
@@ -839,7 +792,9 @@ def main():
                     preview_written.add(os.path.join(target_dir, rel_inside))
         # Drafts previewed at a different folder need their diagrams alongside them
         for draft_src_dir, preview_dirs in sorted(draft_preview_dirs.items()):
-            if not (src_dir == draft_src_dir or src_dir.startswith(draft_src_dir + os.sep)):
+            # Only the draft's own folder and a diagrams/ folder directly beneath it; deeper
+            # folders belong to other page families (e.g. hub-testing/) and must not be mirrored.
+            if src_dir not in (draft_src_dir, os.path.join(draft_src_dir, "diagrams")):
                 continue
             rel_inside = os.path.relpath(diag_rel, draft_src_dir)
             for preview_dir in sorted(preview_dirs):
@@ -888,14 +843,14 @@ def main():
     for preview_path in hand_copied:
         _repoint_hand_preview(preview_path)
 
-    # Generate preview link index
-    generate_preview_index(pages_meta)
+    write_directory(pages_meta, page_blocks, preview_written)
 
     # Warn about testing artefacts (never fails the build)
     print("\nArtefact check:")
     unexpected = check_artefacts.check_preview(PREVIEW_DIR, preview_written)
     strays = check_artefacts.check_strays(GDS_LOCAL_DIR)
-    if not unexpected and not strays:
+    tracked_local = check_artefacts.check_tracked_local(GDS_LOCAL_DIR)
+    if not unexpected and not strays and not tracked_local:
         print("  [ok]         no stray artefacts")
 
     print(f"\nPreview: {PREVIEW_DIR}/")

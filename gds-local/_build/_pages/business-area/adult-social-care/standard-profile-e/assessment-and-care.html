@@ -2,6 +2,7 @@
 title: Assessment and care management
 caption: Adult social care
 status: draft
+created: 2026-10-01
 description: "Architecture profile for assessment and care management — the core case-based workflow from referral through care arrangement and review"
 layout: default
 parent: index.html
@@ -158,7 +159,7 @@ parent_title: Adult social care
     <li><strong>Care and support planning</strong> &mdash; producing a personalised care and support plan with the adult. The plan specifies outcomes, services, and a personal budget. May result in direct provision, commissioned care, or a direct payment.</li>
     <li><strong>Financial assessment</strong> &mdash; means-testing under the Care and Support (Charging and Assessment of Resources) Regulations 2014. Calculates the client's financial contribution to the cost of their care. May include a Deferred Payment Agreement secured against property.</li>
     <li><strong>Arranging care</strong> &mdash; brokering or directly arranging care packages from the provider market. Includes spot purchasing, block contract management, and framework agreements with domiciliary, residential, and day care providers.</li>
-    <li><strong>Direct payments</strong> &mdash; where the adult chooses to manage their own personal budget through a direct payment, the council must establish and monitor the payment account and ensure spend aligns with the agreed support plan. Uses the <a class="govuk-link" href="../../../../index.html#capabilities">Payments capability</a>.</li>
+    <li><strong>Direct payments</strong> &mdash; where the adult chooses to manage their own personal budget through a direct payment, the council must establish and monitor the payment account and ensure spend aligns with the agreed support plan. Uses the <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Payments capability</a>.</li>
     <li><strong>Review</strong> &mdash; periodic review of the care and support plan to assess whether needs have changed and whether outcomes are being met. A significant change in circumstances triggers a reassessment.</li>
   </ul>
 
@@ -206,7 +207,7 @@ parent_title: Adult social care
     <div class="govuk-grid-column-one-third">
       <div class="asc-stat-card asc-stat-card--red">
         <span class="asc-stat-label">Sensitive personal data</span>
-        <span class="govuk-body-s">ASC records contain highly sensitive information about health, capacity, financial circumstances, and family relationships. Stringent <a class="govuk-link" href="../../../../index.html#security">Security layer</a> requirements.</span>
+        <span class="govuk-body-s">ASC records contain highly sensitive information about health, capacity, financial circumstances, and family relationships. Stringent <a class="govuk-link" href="{{ prefix }}index.html#security">Security layer</a> requirements.</span>
       </div>
     </div>
   </div>
@@ -218,7 +219,7 @@ parent_title: Adult social care
     <li><strong>Care and Support (Assessment) Regulations 2014</strong> &mdash; procedural requirements for conducting needs assessments, including supported self-assessment and the role of independent advocates.</li>
     <li><strong>Care and Support (Eligibility Criteria) Regulations 2015</strong> &mdash; set the national minimum eligibility threshold (significant impact on wellbeing in two or more specified outcomes). Every council must apply the same threshold; however, councils may choose to meet needs above the threshold.</li>
     <li><strong>Care and Support (Charging and Assessment of Resources) Regulations 2014</strong> &mdash; govern financial assessment, disregards, and the calculation of client contributions. Creates complex means-testing logic that case management systems must implement correctly.</li>
-    <li><strong>ASC-CLD (Adult Social Care Client Level Data)</strong> &mdash; statutory data return submitted to NHS Digital. Defines the minimum data items that case management systems must capture for every client contact, assessment, service, and outcome. Systems must be capable of generating compliant ASC-CLD submissions. Relevant to the <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a>.</li>
+    <li><strong>ASC-CLD (Adult Social Care Client Level Data)</strong> &mdash; statutory data return submitted to NHS Digital. Defines the minimum data items that case management systems must capture for every client contact, assessment, service, and outcome. Systems must be capable of generating compliant ASC-CLD submissions. Relevant to the <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a>.</li>
   </ul>
 
   <h3 class="govuk-heading-m">Operational characteristics</h3>
@@ -232,7 +233,7 @@ parent_title: Adult social care
     <li><strong>Means-tested</strong> &mdash; financial assessment is mandatory for non-residential care (except where the council chooses not to charge). The financial assessment module must implement complex regulatory means-testing logic and maintain an audit trail for appeals.</li>
     <li><strong>Long-lifecycle</strong> &mdash; cases can remain open for years or decades. The system must support versioned assessments and care plans, lifecycle state management, and case transfer between teams or authorities.</li>
     <li><strong>Provider-dependent</strong> &mdash; the effectiveness of case management depends on data integration with care providers. Provider systems must confirm care delivery, report incidents, and submit invoices. Without reliable provider data, councils cannot effectively monitor care quality or manage spend.</li>
-    <li><strong>Sensitive personal data</strong> &mdash; ASC records contain highly sensitive information about health conditions, capacity, financial circumstances, and family relationships. Data classification and access control requirements are more stringent than most council services. See <a class="govuk-link" href="../../../../index.html#security">Security</a> layer.</li>
+    <li><strong>Sensitive personal data</strong> &mdash; ASC records contain highly sensitive information about health conditions, capacity, financial circumstances, and family relationships. Data classification and access control requirements are more stringent than most council services. See <a class="govuk-link" href="{{ prefix }}index.html#security">Security</a> layer.</li>
   </ul>
 
   <hr class="govuk-section-break govuk-section-break--xl govuk-section-break--visible">
@@ -287,7 +288,7 @@ flowchart LR
     </pre>
   </div>
 
-  <p class="govuk-body">The diagram above shows the four architectural zones of assessment and care management. The <strong>citizen access</strong> zone handles the client-facing portal and referral channel. The <strong>assessment and care management</strong> zone contains the core case management system and its integrated financial assessment module. The <strong>commissioning and brokerage</strong> zone handles care arrangement for both provider-managed and direct payment pathways. The <strong>data/records</strong> zone holds shared document management infrastructure. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for document management in the broader LGAM context.</p>
+  <p class="govuk-body">The diagram above shows the four architectural zones of assessment and care management. The <strong>citizen access</strong> zone handles the client-facing portal and referral channel. The <strong>assessment and care management</strong> zone contains the core case management system and its integrated financial assessment module. The <strong>commissioning and brokerage</strong> zone handles care arrangement for both provider-managed and direct payment pathways. The <strong>data/records</strong> zone holds shared document management infrastructure. See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for document management in the broader LGAM context.</p>
 
   <!-- Component overview cards -->
   <h3 class="govuk-heading-m">Component overview</h3>
@@ -371,7 +372,7 @@ flowchart LR
       <p class="govuk-body"><strong>Purpose:</strong> Core system handling the full assessment and care management lifecycle &mdash; from referral intake through assessment recording, care plan production, provider allocation, case review, and closure. The authoritative record of the council's relationship with each adult receiving support.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> First contact and referral, needs assessment (s9&ndash;12 Care Act), eligibility determination, care and support planning, carers assessment, review, case transfer, case closure, statutory reporting (ASC-CLD data returns).</p>
       <p class="govuk-body"><strong>Market:</strong> The ASC case management market is consolidated around a small number of specialist vendors. Known products include Liquidlogic (now part of Access Group), Mosaic (Servelec, now Civica), Eclipse (OLM, now part of Deloitte), and Protocol. Vendor lock-in is a significant concern: migration between systems is complex and expensive, and proprietary data models impede interoperability.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. The ASC case management lifecycle (assessment, eligibility, care planning, review) is sufficiently distinct from other case types that it warrants a specialist system. However, the underlying <a class="govuk-link" href="../../../../index.html#capabilities">workflow capability</a> patterns may share infrastructure with children's social care (both are social care case management systems with similar lifecycle structures). See <a class="govuk-link" href="patterns.html">cross-cutting patterns</a> for the assess&ndash;plan&ndash;review hypothesis.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific. The ASC case management lifecycle (assessment, eligibility, care planning, review) is sufficiently distinct from other case types that it warrants a specialist system. However, the underlying <a class="govuk-link" href="{{ prefix }}index.html#capabilities">workflow capability</a> patterns may share infrastructure with children's social care (both are social care case management systems with similar lifecycle structures). See <a class="govuk-link" href="patterns.html">cross-cutting patterns</a> for the assess&ndash;plan&ndash;review hypothesis.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span> Market data approximate and based on general domain knowledge.</p>
     </div>
   </details>
@@ -383,7 +384,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Means-testing calculations in accordance with the Care and Support (Charging and Assessment of Resources) Regulations 2014. Calculates the adult's assessed income and capital, applies regulatory disregards and allowances, and produces the assessed client contribution. Manages Deferred Payment Agreement (DPA) loan accounts.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Financial assessment, client contribution calculation, Deferred Payment Agreement management, benefit checking (Attendance Allowance, Personal Independence Payment), notional income calculations, charge recovery.</p>
-      <p class="govuk-body"><strong>Integration:</strong> Must integrate with the core case management system (to link financial assessment to the care plan and service record), the council's revenues and benefits system (for benefit and council tax information), and DWP data sources (for Attendance Allowance verification). Relevant to the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> for DWP API access.</p>
+      <p class="govuk-body"><strong>Integration:</strong> Must integrate with the core case management system (to link financial assessment to the care plan and service record), the council's revenues and benefits system (for benefit and council tax information), and DWP data sources (for Attendance Allowance verification). Relevant to the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> for DWP API access.</p>
       <p class="govuk-body"><strong>Reusability:</strong> Service-specific. The financial assessment regulations are specific to adult social care and do not apply to other council services. Often delivered as an integrated module within the case management system rather than as a standalone product.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
@@ -409,7 +410,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Citizen-facing access point for contacting adult social care, requesting an assessment, viewing and updating their care plan, and managing direct payments. Reduces contact centre demand and supports the Care Act principle of supported self-assessment.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Self-referral and assessment request, supported self-assessment, care plan viewing, direct payment management (where applicable), appointment booking, case status tracking.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Potentially reusable pattern. The citizen portal pattern &mdash; a personalised authenticated view of an individual's case or account across council services &mdash; is relevant to multiple business areas. The specific ASC data model and consent requirements are service-specific, but the portal infrastructure and identity/authentication layer could be shared. See <a class="govuk-link" href="../../../../index.html#public-channels">Public Channels</a> and <a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces</a> in the LGAM.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Potentially reusable pattern. The citizen portal pattern &mdash; a personalised authenticated view of an individual's case or account across council services &mdash; is relevant to multiple business areas. The specific ASC data model and consent requirements are service-specific, but the portal infrastructure and identity/authentication layer could be shared. See <a class="govuk-link" href="{{ prefix }}index.html#public-channels">Public Channels</a> and <a class="govuk-link" href="{{ prefix }}index.html#council-interfaces">Council Interfaces</a> in the LGAM.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Hypothesis &mdash; requires validation</span></p>
     </div>
   </details>
@@ -421,7 +422,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Care provider-facing interface for receiving care package notifications from the council, confirming care delivery (electronic call monitoring or visit confirmation), submitting invoices, reporting incidents and safeguarding concerns, and accessing care plan information relevant to the delivery of care.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Care package receipt and confirmation, electronic call monitoring data submission, invoice submission and processing, incident reporting, safeguarding concern notification, care plan access.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Service-specific in its current form. The provider interaction pattern &mdash; a council-facing portal for commissioned service providers to report and invoice &mdash; has potential applicability to other commissioned services. Identified as a cross-cutting pattern hypothesis on the <a class="govuk-link" href="patterns.html">patterns page</a>. The <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> is relevant for automated electronic call monitoring data ingestion.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Service-specific in its current form. The provider interaction pattern &mdash; a council-facing portal for commissioned service providers to report and invoice &mdash; has potential applicability to other commissioned services. Identified as a cross-cutting pattern hypothesis on the <a class="govuk-link" href="patterns.html">patterns page</a>. The <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> is relevant for automated electronic call monitoring data ingestion.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
   </details>
@@ -433,7 +434,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Managing pre-paid card accounts or direct payment bank accounts for adults who choose to receive their personal budget as a direct payment. Monitoring expenditure against the agreed support plan, ensuring funds are used appropriately, and reconciling accounts at review.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Direct payment account setup and management, pre-paid card administration, spend monitoring and reporting, support plan reconciliation, audit and review.</p>
-      <p class="govuk-body"><strong>Landscape:</strong> Pre-paid card solutions (such as Prepaid Financial Services, APS, or Spectrum) are commonly used. Some case management systems include direct payment modules; others integrate with third-party pre-paid card platforms. The <a class="govuk-link" href="../../../../index.html#capabilities">Payments capability</a> in the LGAM is relevant here.</p>
+      <p class="govuk-body"><strong>Landscape:</strong> Pre-paid card solutions (such as Prepaid Financial Services, APS, or Spectrum) are commonly used. Some case management systems include direct payment modules; others integrate with third-party pre-paid card platforms. The <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Payments capability</a> in the LGAM is relevant here.</p>
       <p class="govuk-body"><strong>Reusability:</strong> Service-specific. Direct payments management is governed by the Care Act and specific direct payments regulations. However, the pre-paid card infrastructure could potentially be reused for other individual budget or grant payment scenarios.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--medium">Requires validation</span></p>
     </div>
@@ -446,7 +447,7 @@ flowchart LR
     <div class="govuk-details__text">
       <p class="govuk-body"><strong>Purpose:</strong> Storage, retrieval, and versioning of ASC documents: assessment forms, care and support plans, review records, correspondence, legal documents (Court of Protection orders, DoLS authorisations), and financial assessment documentation.</p>
       <p class="govuk-body"><strong>Functions supported:</strong> Document creation, storage, retrieval, version control, secure sharing (within the council and with authorised partners), retention and disposal in accordance with council records management policy.</p>
-      <p class="govuk-body"><strong>Reusability:</strong> Potentially reusable at a corporate level. Document management is a common capability across many council services. The specific retention periods, access controls, and document taxonomy are ASC-specific, but the underlying platform could be shared. See <a class="govuk-link" href="../../../../index.html#capabilities">Capabilities</a> for document management in the broader LGAM context.</p>
+      <p class="govuk-body"><strong>Reusability:</strong> Potentially reusable at a corporate level. Document management is a common capability across many council services. The specific retention periods, access controls, and document taxonomy are ASC-specific, but the underlying platform could be shared. See <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Capabilities</a> for document management in the broader LGAM context.</p>
       <p class="govuk-body"><span class="lgam-confidence lgam-confidence--high">Higher confidence</span> Document management as shared corporate infrastructure is common practice.</p>
     </div>
   </details>
@@ -559,37 +560,37 @@ flowchart TD
     </thead>
     <tbody class="govuk-table__body">
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#public-channels"><span class="govuk-tag lgam-tag--channel">Public Channels</span></a></td>
         <td class="govuk-table__cell">Citizen portal, telephone (contact centre), self-referral form</td>
         <td class="govuk-table__cell">Adults and carers accessing assessment, viewing care plans, and managing direct payments. Referrals from NHS, police, and voluntary sector via email or API.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#council-interfaces"><span class="govuk-tag lgam-tag--interface">Council Interfaces</span></a></td>
         <td class="govuk-table__cell">API gateway (NHS data feeds, provider systems)</td>
         <td class="govuk-table__cell">Receiving hospital discharge notifications from NHS, feeding care data to shared care record platforms, exposing case data to authorised partner systems.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#capabilities">Workflow</a>, <a class="govuk-link" href="../../../../index.html#capabilities">Forms</a>, <a class="govuk-link" href="../../../../index.html#capabilities">Payments</a>, Identity, Notifications, Booking</td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities"><span class="govuk-tag lgam-tag--capability">Capabilities</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#capabilities">Workflow</a>, <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Forms</a>, <a class="govuk-link" href="{{ prefix }}index.html#capabilities">Payments</a>, Identity, Notifications, Booking</td>
         <td class="govuk-table__cell">Case lifecycle workflow (referral &rarr; assessment &rarr; plan &rarr; review), online assessment and referral forms, direct payment and provider payment processing, client identity verification, review reminder notifications, OT appointment booking.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#integration"><span class="govuk-tag lgam-tag--integration">Integration</span></a></td>
         <td class="govuk-table__cell">Internal event broker, API gateway</td>
         <td class="govuk-table__cell">Case state change events (e.g. assessment completed, care plan approved) published to the internal event broker for downstream consumption. API gateway for NHS SPINE lookups (NHS number, demographics), DWP benefit verification, and provider system integration.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#data-and-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#data-information"><span class="govuk-tag lgam-tag--data">Data and Information</span></a></td>
         <td class="govuk-table__cell">Client record, LLPG/UPRN, provider register</td>
         <td class="govuk-table__cell">The ASC case management system is the authoritative client record for social care. Property addressing via LLPG/UPRN for client home addresses and care home locations. Provider register (drawing on CQC data) for commissioning and brokerage.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#foundational-technology"><span class="govuk-tag lgam-tag--technology">Foundational Technology</span></a></td>
         <td class="govuk-table__cell">Cloud hosting infrastructure</td>
         <td class="govuk-table__cell">ASC case management systems are migrating toward cloud hosting. Access/Liquidlogic has moved to a cloud-first model. On-premise deployments remain common among councils with older contracts or infrastructure constraints.</td>
       </tr>
       <tr class="govuk-table__row">
-        <td class="govuk-table__cell"><a class="govuk-link" href="../../../../index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
+        <td class="govuk-table__cell"><a class="govuk-link" href="{{ prefix }}index.html#security"><span class="govuk-tag lgam-tag--security">Security</span></a></td>
         <td class="govuk-table__cell">Role-based access control, data sharing agreements, audit logging</td>
         <td class="govuk-table__cell">Strict role-based access: social workers, financial assessors, and managers have different access levels. Sensitive case data (financial, health, safeguarding) requires fine-grained access controls. Audit logging of all access and changes is essential for regulatory compliance and appeal management.</td>
       </tr>
@@ -617,7 +618,7 @@ flowchart TD
         <p class="govuk-body-s">Hospital discharge notifications (Discharge to Assess pathways), shared care records, joint commissioning (section 117 aftercare, Continuing Healthcare), NHS number lookup via SPINE.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">Provides hospital discharge notifications and shared care record events. Receives council case events and care plan data. Section 75 pooled budget arrangements require shared data governance via the <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a>.</div>
+          <div class="govuk-details__text">Provides hospital discharge notifications and shared care record events. Receives council case events and care plan data. Section 75 pooled budget arrangements require shared data governance via the <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a>.</div>
         </details>
       </div>
     </div>
@@ -644,7 +645,7 @@ flowchart TD
         <p class="govuk-body-s">Provider register &mdash; the authoritative register of regulated care providers including registration status, inspection ratings, and location data. Available via API. Councils must only place adults with CQC-registered providers.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">CQC provider register consumed via API through the <a class="govuk-link" href="../../../../index.html#council-interfaces">Council Interfaces layer</a>. CQC also inspects council ASC services directly since 2023, creating a new outbound reporting obligation for councils.</div>
+          <div class="govuk-details__text">CQC provider register consumed via API through the <a class="govuk-link" href="{{ prefix }}index.html#council-interfaces">Council Interfaces layer</a>. CQC also inspects council ASC services directly since 2023, creating a new outbound reporting obligation for councils.</div>
         </details>
       </div>
     </div>
@@ -671,7 +672,7 @@ flowchart TD
         <p class="govuk-body-s">Workforce data via the Adult Social Care Workforce Data Set (ASC-WDS) &mdash; relevant to market shaping and workforce strategy.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">Workforce benchmarking and provider capacity data used in commissioning strategy and market shaping activities. Consumed as published open data at the <a class="govuk-link" href="../../../../index.html#data-and-information">Data and Information layer</a>.</div>
+          <div class="govuk-details__text">Workforce benchmarking and provider capacity data used in commissioning strategy and market shaping activities. Consumed as published open data at the <a class="govuk-link" href="{{ prefix }}index.html#data-information">Data and Information layer</a>.</div>
         </details>
       </div>
     </div>
@@ -698,7 +699,7 @@ flowchart TD
         <p class="govuk-body-s">Client benefit and council tax data required for financial assessment. Internal dependency on the council's revenues and benefits case management system for accurate benefit information.</p>
         <details class="govuk-details govuk-!-margin-bottom-0 govuk-!-font-size-14">
           <summary class="govuk-details__summary"><span class="govuk-details__summary-text">Data exchanged</span></summary>
-          <div class="govuk-details__text">Benefit entitlement data (Housing Benefit, Council Tax Reduction) consumed by the financial assessment module. May be delivered via direct system integration or manual lookup depending on council architecture maturity and <a class="govuk-link" href="../../../../index.html#integration">Integration layer</a> investment.</div>
+          <div class="govuk-details__text">Benefit entitlement data (Housing Benefit, Council Tax Reduction) consumed by the financial assessment module. May be delivered via direct system integration or manual lookup depending on council architecture maturity and <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration layer</a> investment.</div>
         </details>
       </div>
     </div>
@@ -735,7 +736,7 @@ flowchart TD
     <div class="govuk-grid-column-one-half">
       <div class="asc-comparison--emerging">
         <h3 class="govuk-heading-m"><span class="govuk-tag govuk-tag--green">Growing</span> Shared care record participant</h3>
-        <p class="govuk-body"><strong>Description:</strong> The council's ASC case management system contributes data to and consumes data from a regional shared care record platform (such as Great North Care Record, One London, or Joined Up Care Derbyshire). Uses event-driven <a class="govuk-link" href="../../../../index.html#integration">integration</a> with pub/sub brokers and identity resolution.</p>
+        <p class="govuk-body"><strong>Description:</strong> The council's ASC case management system contributes data to and consumes data from a regional shared care record platform (such as Great North Care Record, One London, or Joined Up Care Derbyshire). Uses event-driven <a class="govuk-link" href="{{ prefix }}index.html#integration">integration</a> with pub/sub brokers and identity resolution.</p>
         <p class="govuk-body"><strong>Conditions:</strong> Councils participating in NHS-led Local Health and Care Record Exemplar (LHCRE) or successor programmes. Maturity varies significantly across regions.</p>
         <h4 class="govuk-heading-s">Characteristics</h4>
         <ul class="govuk-list govuk-list--bullet">
@@ -763,7 +764,7 @@ flowchart TD
         <li>Greater flexibility in component selection</li>
         <li>Higher integration complexity and ongoing maintenance cost</li>
         <li>Risk of data inconsistency across systems without robust master data management</li>
-        <li>Requires more mature <a class="govuk-link" href="../../../../index.html#integration">Integration</a> infrastructure than the integrated suite approach</li>
+        <li>Requires more mature <a class="govuk-link" href="{{ prefix }}index.html#integration">Integration</a> infrastructure than the integrated suite approach</li>
       </ul>
     </div>
   </details>
@@ -778,7 +779,7 @@ flowchart TD
       <ul class="govuk-list govuk-list--bullet">
         <li>Vendor manages infrastructure, patching, and availability</li>
         <li>Data residency and sovereignty considerations (UK-based hosting requirements for sensitive health and social care data)</li>
-        <li>Implications for Data Protection Impact Assessments and information governance. See <a class="govuk-link" href="../../../../index.html#security">Security layer</a>.</li>
+        <li>Implications for Data Protection Impact Assessments and information governance. See <a class="govuk-link" href="{{ prefix }}index.html#security">Security layer</a>.</li>
         <li>May enable more frequent release cycles and faster access to new features</li>
       </ul>
     </div>
