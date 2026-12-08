@@ -1,4 +1,5 @@
 """Content tree model for the preview directory (layer > domain > family > page)."""
+import datetime
 import posixpath
 import re
 from dataclasses import dataclass, field
@@ -86,6 +87,22 @@ class Node:
                 entry = by_name[sorted(by_name)[0]]
             return first_sentence(entry.description or "")
         return ""
+
+
+def page_created(fm, git_created, label):
+    """Created timestamp for a page: front matter `created` (YYYY-MM-DD) wins over git.
+
+    The front matter date keeps a page's creation date true when history is
+    rewritten (for example squashed). Returns (timestamp or None, warning or None).
+    """
+    raw = str(fm.get("created", "") or "").strip()
+    if not raw:
+        return git_created, None
+    try:
+        day = datetime.date.fromisoformat(raw)
+    except ValueError:
+        return git_created, f"{label}: invalid 'created' date '{raw}'; using the git date"
+    return int(datetime.datetime(day.year, day.month, day.day, tzinfo=datetime.timezone.utc).timestamp()), None
 
 
 def place(source):

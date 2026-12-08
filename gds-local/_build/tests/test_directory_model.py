@@ -6,7 +6,7 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BUILD_DIR)
 
 from directory_model import (PageRecord, build_content_tree, detect_features,  # noqa: E402
-                             first_sentence, nest_versions, place, proper_case)
+                             first_sentence, nest_versions, page_created, place, proper_case)
 from lgam_home import Domain, HomeDefs  # noqa: E402
 
 
@@ -146,6 +146,23 @@ class ProperCaseTests(unittest.TestCase):
         self.assertEqual(pd.label, "Planning and Development")
         self.assertEqual([c.label for c in pd.children],
                          ["Hub Lite", "Pages Directly in Planning and Development"])
+
+
+class CreatedDateTests(unittest.TestCase):
+    OCT_01 = 1790812800  # 2026-10-01T00:00:00Z
+
+    def test_front_matter_date_overrides_git(self):
+        self.assertEqual(page_created({"created": "2026-10-01"}, 1796000000, "x.html"), (self.OCT_01, None))
+
+    def test_git_date_when_no_front_matter(self):
+        self.assertEqual(page_created({}, 1796000000, "x.html"), (1796000000, None))
+        self.assertEqual(page_created({"created": ""}, None, "x.html"), (None, None))
+
+    def test_invalid_front_matter_date_warns_and_falls_back(self):
+        ts, warning = page_created({"created": "1 October"}, 1796000000, "x.html")
+        self.assertEqual(ts, 1796000000)
+        self.assertEqual(warning, "x.html: invalid 'created' date '1 October'; using the git date")
+
 
 if __name__ == "__main__":
     unittest.main()
