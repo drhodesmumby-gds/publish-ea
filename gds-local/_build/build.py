@@ -38,6 +38,7 @@ from git_info import GitInfo
 from lgam_home import home_defs_from_taxonomy
 from taxonomy import TAXONOMY_PATH, TaxonomyError, load_taxonomy
 from taxonomy_render import detail_links, render_section, replace_section
+from taxonomy_version import CHANGELOG_PATH, check_version, committed_taxonomy
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
@@ -559,6 +560,9 @@ def main():
     except TaxonomyError as exc:
         print(f"[taxonomy] error: {exc}")
         sys.exit(1)
+    changelog = _read_if_exists(os.path.join(GDS_LOCAL_DIR, CHANGELOG_PATH)) or ""
+    for warning in check_version(taxonomy, committed_taxonomy(GDS_LOCAL_DIR), changelog):
+        print(f"[taxonomy] {warning}")
 
     print("Running asset pipeline...")
     # 1. Compile SCSS to CSS
