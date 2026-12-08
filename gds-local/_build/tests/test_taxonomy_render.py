@@ -1,0 +1,107 @@
+import os
+import sys
+import unittest
+
+BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BUILD_DIR)
+
+from taxonomy import TaxonomyError  # noqa: E402
+from taxonomy_render import END_MARKER, START_MARKER, render_section, replace_section  # noqa: E402
+from tests.test_taxonomy import minimal  # noqa: E402
+
+
+class RenderSectionTests(unittest.TestCase):
+    def setUp(self):
+        self.html = render_section(minimal())
+
+    def test_layer_shell(self):
+        h = self.html
+        self.assertIn('<section class="lgam-layer" id="l1" style="--lgam-colour: #CC00CC;">', h)
+        self.assertIn('<h3 class="lgam-badge">Layer one</h3>', h)
+        self.assertIn('<p class="govuk-body govuk-!-font-weight-bold">First layer.</p>', h)
+        self.assertIn('Open all <span class="govuk-visually-hidden">sections in Layer one</span>', h)
+        self.assertIn('<ul class="lgam-grid">', h)
+        self.assertIn('<li class="lgam-item">', h)
+
+    def test_intro_is_raw_html(self):
+        d = minimal()
+        intro = '<p>See <a class="govuk-link" href="x">x</a></p>'
+        d["layers"][0]["intro"] = intro
+        h = render_section(d)
+        self.assertIn(intro, h)
+        self.assertLess(h.index("First layer.</p>"), h.index(intro))
+        self.assertLess(h.index(intro), h.index('lgam-show-all-button" data-module'))
+
+    def test_sublayered_layer(self):
+        h = self.html
+        self.assertIn('id="ftOpenAllSubdomains"', h)
+        self.assertIn('sub-domains in Layer two</span>', h)
+        self.assertIn('<details class="lgam-subdomain" id="s1" data-module="govuk-details" '
+                      'style="--lgam-colour: #006400;">', h)
+        self.assertIn('<span class="lgam-subdomain__arrow"></span><strong class="lgam-badge">S label</strong>'
+                      '<span class="lgam-subdomain__title">S label</span>', h)
+        self.assertIn('<p class="govuk-body">A sublayer.</p>', h)
+        self.assertIn('lgam-subdomain__open-all', h)
+        self.assertIn('sections in S label</span>', h)
+        self.assertIn('<ul class="lgam-subdomain__grid">', h)
+        self.assertIn('<li class="lgam-subdomain__card">', h)
+        self.assertEqual(h.count('id="ftOpenAllSubdomains"'), 1)
+
+    def test_domain_body(self):
+        self.assertRegex(self.html, r'<span class="govuk-details__summary-text">Email</span></summary>\s*'
+                                    r'<div class="govuk-details__text">\s*'
+                                    r'<p class="govuk-body govuk-!-margin-bottom-0">Messages\.</p>\s*</div>')
+
+    def test_detail_link(self):
+        h = render_section(minimal(), {"l1/email": [("business-area/x/index.html", "Planning Hub")]})
+        self.assertRegex(h, r'Messages\.</p>\s*<p class="govuk-body govuk-!-margin-top-3 govuk-!-margin-bottom-0">'
+                            r'<a href="business-area/x/index\.html" class="govuk-link">'
+                            r'View Planning Hub detail&nbsp;&rarr;</a></p>')
+        # the link is scoped to l1/email, not the other "email"
+        self.assertEqual(h.count("View Planning Hub detail"), 1)
+        self.assertLess(h.index("View Planning Hub detail"), h.index('id="l2"'))
+
+    def test_escaping(self):
+        d = minimal()
+        d["layers"][0]["domains"][0]["definition"] = "A & <B> ’"
+        d["layers"][0]["domains"][0]["label"] = "Mail & post"
+        h = render_section(d, {"l1/email": [('a"b.html', "T & <x>")]})
+        self.assertIn("A &amp; &lt;B&gt; ’", h)
+        self.assertIn(">Mail &amp; post<", h)
+        self.assertIn('href="a&quot;b.html"', h)
+        self.assertIn("View T &amp; &lt;x&gt; detail", h)
+
+    def test_no_comments(self):
+        self.assertNotIn("<!--", self.html)
+
+    def test_framing(self):
+        self.assertTrue(self.html.startswith("\n"))
+        self.assertTrue(self.html.endswith("\n" + " " * 10))
+
+    def test_deterministic(self):
+        self.assertEqual(self.html, render_section(minimal()))
+
+
+class ReplaceSectionTests(unittest.TestCase):
+    PAGE = f"<p>before</p>\n          {START_MARKER}old stuff{END_MARKER}\n<p>after</p>"
+
+    def test_replaces_between_markers(self):
+        out = replace_section(self.PAGE, "NEW")
+        self.assertEqual(out, f"<p>before</p>\n          {START_MARKER}NEW{END_MARKER}\n<p>after</p>")
+
+    def test_replace_is_idempotent(self):
+        once = replace_section(self.PAGE, "NEW")
+        self.assertEqual(replace_section(once, "NEW"), once)
+
+    def test_bad_markers(self):
+        for page in ("no markers",
+                     f"{START_MARKER} only start",
+                     f"only end {END_MARKER}",
+                     f"{START_MARKER}a{END_MARKER}{START_MARKER}b{END_MARKER}",
+                     f"{END_MARKER} reversed {START_MARKER}"):
+            with self.assertRaises(TaxonomyError):
+                replace_section(page, "NEW")
+
+
+if __name__ == "__main__":
+    unittest.main()
