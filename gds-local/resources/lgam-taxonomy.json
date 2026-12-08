@@ -1,0 +1,549 @@
+{
+  "schema": "lgam-taxonomy/0.1",
+  "version": "1.0.0",
+  "layers": [
+    {
+      "id": "public-channels",
+      "label": "Public Channels",
+      "colour": "#CC00CC",
+      "definition": "Public channels are how service users interact with councils.",
+      "intro": "<p>The Service Manual provides more information in <a class=\"govuk-link\" href=\"https://www.gov.uk/service-manual/service-standard/point-3-join-up-across-channels\">point 3: provide a joined up experience across all channels.</a></p>",
+      "domains": [
+        {
+          "id": "in-person",
+          "label": "In person",
+          "definition": "Face-to-face interactions at a council office, a user's home or business, or another physical location."
+        },
+        {
+          "id": "phone",
+          "label": "Phone",
+          "definition": "Voice calls allowing users to speak directly with council staff for support, enquiries, or complex transactions."
+        },
+        {
+          "id": "email",
+          "label": "Email",
+          "definition": "Asynchronous written messages used for direct communication between users and the council."
+        },
+        {
+          "id": "letter",
+          "label": "Letter",
+          "definition": "Physical postal mail used for formal notifications, legal correspondence, or providing a permanent physical record."
+        },
+        {
+          "id": "online",
+          "label": "Online",
+          "definition": "Websites, web portals, apps, and online forms enabling users to self-serve and access information digitally."
+        },
+        {
+          "id": "messaging",
+          "label": "Messaging",
+          "definition": "Text-based messages including SMS, used to provide quick updates, alerts, or appointment reminders."
+        },
+        {
+          "id": "social-media",
+          "label": "Social media",
+          "definition": "Social networking platforms used to broadcast information, answer queries, and engage with the community."
+        },
+        {
+          "id": "smart-devices",
+          "label": "Smart devices",
+          "definition": "Connected hardware (such as Internet of Things sensors or smart speakers) enabling automated or voice-activated interactions."
+        },
+        {
+          "id": "third-party-channels",
+          "label": "Third-party channels",
+          "definition": "Indirect channels where users interact via a proxy, such as a local MP, an advocate, or local media."
+        },
+        {
+          "id": "video",
+          "label": "Video",
+          "definition": "Remote video calls enabling face-to-face conversations without the need to travel to a council building."
+        }
+      ]
+    },
+    {
+      "id": "council-interfaces",
+      "label": "Council Interfaces",
+      "colour": "#800080",
+      "definition": "Interfaces through which councils deliver services and information.",
+      "domains": [
+        {
+          "id": "apps",
+          "label": "Apps",
+          "definition": "Both native and cross-platform mobile applications providing dedicated services to citizens."
+        },
+        {
+          "id": "api-gateways",
+          "label": "API gateways",
+          "definition": "Machine-to-machine interfaces handling third-party integrations and smart device inputs."
+        },
+        {
+          "id": "automated-phones",
+          "label": "Automated phones",
+          "definition": "Automated telephony systems, such as IVR and conversational voicebots."
+        },
+        {
+          "id": "human",
+          "label": "Human",
+          "definition": "Customer service representatives or specialist officers handling queries."
+        },
+        {
+          "id": "public-devices",
+          "label": "Public devices",
+          "definition": "Publicly-accessible devices owned by the council, such as touch-screens in a library or Internet of Things sensors in a drain or bin."
+        },
+        {
+          "id": "websites",
+          "label": "Websites",
+          "definition": "Primary council web portals, forms, webchat, and other digital content interfaces."
+        }
+      ]
+    },
+    {
+      "id": "capabilities",
+      "label": "Capabilities",
+      "colour": "#000080",
+      "definition": "Capabilities used by council's interfaces to help them meet the needs of their service users.",
+      "domains": [
+        {
+          "id": "agentic-ai",
+          "label": "Agentic AI",
+          "definition": "Autonomous AI agents capable of reasoning, executing multi-step tasks, and making routing decisions."
+        },
+        {
+          "id": "booking",
+          "label": "Booking",
+          "definition": "Capabilities used to arrange and manage appointments or service slots, such as inspections and interviews with users."
+        },
+        {
+          "id": "email",
+          "label": "Email",
+          "definition": "Capabilities used to send and receive messages when dealing with users and both internal and external stakeholders."
+        },
+        {
+          "id": "forms",
+          "label": "Forms",
+          "definition": "Capabilities used to collect and check information provided by users, such as within applications, reports, and requests."
+        },
+        {
+          "id": "identity",
+          "label": "Identity",
+          "definition": "Capabilities used to check and verify a user's identity."
+        },
+        {
+          "id": "payments",
+          "label": "Payments",
+          "definition": "Tools used to take and track payments made by users for services such as paying council taxes, and getting licences and permits."
+        },
+        {
+          "id": "messaging",
+          "label": "Messaging",
+          "definition": "Tools used to send and receive text messages including SMS, for updates, reminders, and quick communications with users."
+        },
+        {
+          "id": "telephony-and-fax",
+          "label": "Telephony and fax",
+          "definition": "Capabilities used to communicate or exchange information with users via voice calls or fax."
+        },
+        {
+          "id": "workflow",
+          "label": "Workflow",
+          "definition": "Capabilities used to manage and track users' requests, applications, or casework as the users move through different processing stages."
+        }
+      ]
+    },
+    {
+      "id": "business-areas",
+      "label": "Business Areas",
+      "colour": "#0000FF",
+      "definition": "Business areas cover the specific functions each council must provide. Each area features individual technology components designed for a specific need.",
+      "domains": [
+        {
+          "id": "adult-social-care",
+          "label": "Adult social care",
+          "definition": "The provision of support services for adults with physical or mental health needs, and their carers."
+        },
+        {
+          "id": "childrens-social-care",
+          "label": "Childrens’ social care",
+          "definition": "The provision of services, including child protection and safeguarding, family support, and care for looked-after children and care leavers."
+        },
+        {
+          "id": "democratic-services",
+          "label": "Democratic services",
+          "definition": "The management of elections, committee meetings, and support for elected councillors."
+        },
+        {
+          "id": "education",
+          "label": "Education",
+          "definition": "The management of school admissions, transport, special educational needs, and support for local educational settings."
+        },
+        {
+          "id": "highways-and-transport",
+          "label": "Highways and transport",
+          "definition": "The management of road maintenance, traffic, public transport planning, and parking."
+        },
+        {
+          "id": "housing",
+          "label": "Housing",
+          "definition": "The management of social housing, repairs, and homelessness prevention."
+        },
+        {
+          "id": "leisure-and-culture",
+          "label": "Leisure and culture",
+          "definition": "The operation of parks, libraries, museums, leisure centres, and community events."
+        },
+        {
+          "id": "licensing-and-regulation",
+          "label": "Licensing and regulation",
+          "definition": "The processing of alcohol, taxi, and trade licences, and environmental health enforcement."
+        },
+        {
+          "id": "planning-and-development",
+          "label": "Planning and development",
+          "definition": "The processing of planning applications, building control, and local spatial planning."
+        },
+        {
+          "id": "public-health",
+          "label": "Public health",
+          "definition": "The provision of community health initiatives, sexual health services, and health protection."
+        },
+        {
+          "id": "revenues-and-benefits",
+          "label": "Revenues and benefits",
+          "definition": "The collection of council tax and business rates, and administration of housing benefit."
+        },
+        {
+          "id": "waste-management",
+          "label": "Waste management",
+          "definition": "The management of kerbside collections, recycling, and the operation of household waste centres."
+        }
+      ]
+    },
+    {
+      "id": "corporate-areas",
+      "label": "Corporate Areas",
+      "colour": "#696969",
+      "definition": "Corporate areas are required functions not specific to councils, each with their own individual technology components.",
+      "domains": [
+        {
+          "id": "business-planning-and-performance",
+          "label": "Business planning and performance",
+          "definition": "The administration of strategic planning, performance monitoring, and business intelligence."
+        },
+        {
+          "id": "communications-and-pr",
+          "label": "Communications and PR",
+          "definition": "The management of press relations, public campaigns, and omnichannel content publishing."
+        },
+        {
+          "id": "corporate-governance-and-risk",
+          "label": "Corporate governance and risk",
+          "definition": "The management of internal audits, risk, and constitutional compliance."
+        },
+        {
+          "id": "customer-relationship-b2c",
+          "label": "Customer relationship (B2C)",
+          "definition": "The management of customer service centres and general resident engagement."
+        },
+        {
+          "id": "facilities",
+          "label": "Facilities",
+          "definition": "The maintenance and management of council-owned buildings and estates."
+        },
+        {
+          "id": "financial",
+          "label": "Financial",
+          "definition": "The administration of accounting, treasury management, payroll, and budget setting."
+        },
+        {
+          "id": "geographical",
+          "label": "Geographical",
+          "definition": "The management of geographic identity system (GIS) data, mapping services, and gazetteers."
+        },
+        {
+          "id": "legal-and-compliance",
+          "label": "Legal and compliance",
+          "definition": "The provision of legal advice, litigation services, and data protection (GDPR) compliance."
+        },
+        {
+          "id": "human-resources-and-workforce",
+          "label": "Human resources and workforce",
+          "definition": "The management of recruitment, staff training, performance, and employee relations."
+        },
+        {
+          "id": "procurement-b2b",
+          "label": "Procurement (B2B)",
+          "definition": "The management of contracts, supply chains, and purchasing of goods and services."
+        }
+      ]
+    },
+    {
+      "id": "foundational-technology",
+      "label": "Foundational Technology",
+      "colour": "#008080",
+      "definition": "Technology platforms and capabilities that underpin council service delivery.",
+      "sublayers": [
+        {
+          "id": "artificial-intelligence",
+          "label": "Artificial Intelligence",
+          "colour": "#006400",
+          "definition": "Artificial intelligence enables advanced automation and insight generation through machine learning, data preparation, language processing, intelligent automation, and generative AI tools.",
+          "domains": [
+            {
+              "id": "ai-enablement",
+              "label": "AI enablement",
+              "definition": "Tools for collecting, cleansing, and enriching data to train AI/ML models. This covers building feature pipelines, managing feature stores, labelling training data, and ensuring high-quality, well-structured datasets."
+            },
+            {
+              "id": "conversational-ai",
+              "label": "Conversational AI",
+              "definition": "Capabilities that enable systems to process and understand human language, powering applications like chatbots, virtual assistants, and language translation."
+            },
+            {
+              "id": "generative-ai",
+              "label": "Generative AI",
+              "definition": "Code-generation assistants, content or image generation services, and AI copilots integrated into productivity suites to help draft documents, analyse data, or provide creative suggestions."
+            },
+            {
+              "id": "intelligent-automation",
+              "label": "Intelligent automation",
+              "definition": "Software bots and AI-driven automation to mimic human tasks in systems, streamline workflows, and handle repetitive processes."
+            },
+            {
+              "id": "machine-learning",
+              "label": "Machine learning",
+              "definition": "Tools and frameworks to build, train, and deploy machine learning models, along with processes for ML Operations (MLOps) to manage model lifecycle and integration."
+            }
+          ]
+        },
+        {
+          "id": "devops",
+          "label": "Developer and Operations Tooling",
+          "colour": "#008000",
+          "definition": "Developer and operations tooling enables reliable and rapid software delivery through automated pipelines, release management and end-to-end monitoring and observability.",
+          "domains": [
+            {
+              "id": "release-management",
+              "label": "Release management",
+              "definition": "DevOps toolchains enabling continuous integration, continuous delivery (CI/CD), and automated infrastructure provisioning as code."
+            },
+            {
+              "id": "monitoring-and-observability",
+              "label": "Monitoring and observability",
+              "definition": "IT monitoring and observability tooling to track system health, performance, and logs across applications and infrastructure. This includes centralised logging platforms, metrics and tracing systems, and Application Performance Monitoring tools."
+            }
+          ]
+        },
+        {
+          "id": "enduser",
+          "label": "End User and Productivity",
+          "colour": "#228B22",
+          "definition": "End user and productivity enables staff to work effectively through managed devices, communication tools, collaboration platforms and knowledge sharing capabilities.",
+          "domains": [
+            {
+              "id": "unified-communications",
+              "label": "Unified communications",
+              "definition": "Collaboration and communication tools that support day-to-day work, including enterprise email and calendaring systems, video conferencing, voice (telephony/VoIP), and unified communication platforms."
+            },
+            {
+              "id": "end-user-devices",
+              "label": "End-user devices",
+              "definition": "Management of end-user computing devices and their supporting infrastructure."
+            },
+            {
+              "id": "knowledge-management",
+              "label": "Knowledge management",
+              "definition": "Capabilities to manage and share organisational knowledge and leverage internal professional networks or communities of practice."
+            },
+            {
+              "id": "productivity",
+              "label": "Productivity",
+              "definition": "Team collaboration workspaces and productivity suites for content creation and sharing. This includes cloud file storage and office productivity applications."
+            }
+          ]
+        },
+        {
+          "id": "servicemanagement",
+          "label": "Service Management",
+          "colour": "#2E8B57",
+          "definition": "Service management ensures reliable and efficient IT operations by managing support services, applications and software assets across their lifecycle.",
+          "domains": [
+            {
+              "id": "application-portfolio",
+              "label": "Application portfolio",
+              "definition": "Processes and tools to catalogue and manage the organisation's application estatetracking each application's purpose, lifecycle stage, and fit to needs."
+            },
+            {
+              "id": "it-operations-and-service-desk",
+              "label": "IT operations and service desk",
+              "definition": "Capabilities to run day-to-day IT operations and support services, including a central IT service desk for incident and request handling. This includes monitoring IT systems, managing incidents and changes, and utilising ITSM tools."
+            },
+            {
+              "id": "software-asset-and-licence",
+              "label": "Software asset and licence",
+              "definition": "Systems to track software assets and licences, ensuring compliance and optimal usage of software across the organisation.This includes monitoring software installations and usage, managing licence entitlements and renewals."
+            }
+          ]
+        },
+        {
+          "id": "infra-hosting",
+          "label": "Infrastructure & Hosting",
+          "colour": "#556B2F",
+          "definition": "Infrastructure and hosting provides the foundational compute, storage and networking capabilities.",
+          "domains": [
+            {
+              "id": "compute-storage-and-network-services",
+              "label": "Compute, storage, and network services",
+              "definition": "Core IT infrastructure providing computing power, data storage, and network connectivity for all systems. This includes on-premises data centre and cloud hosting, and network services (LAN/WAN) that connect environments."
+            },
+            {
+              "id": "connectivity-and-network-hardware",
+              "label": "Connectivity and network hardware",
+              "definition": "Networking infrastructure to provide reliable connectivity across offices, data centres, and cloud environments. This includes network hardware and telecoms services ensuring secure data communication, as well as internet connectivity and remote access solutions."
+            },
+            {
+              "id": "virtualisation-and-platform-enablement",
+              "label": "Virtualisation and platform enablement",
+              "definition": "Tools and platforms for virtualisation and adopting cloud services, enabling flexible and efficient infrastructure provisioning."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "label": "Integration",
+      "colour": "#6B6B00",
+      "definition": "Integrations ensure systems, applications, and data sources can seamlessly connect and share information to provide consistent data and unified digital experiences across the organisation.",
+      "domains": [
+        {
+          "id": "api-management-and-gateways",
+          "label": "API management and gateways",
+          "definition": "Platforms and services for designing, publishing, securing, and monitoring APIs, often combined with API developer portals/catalogues for discovery and governance."
+        },
+        {
+          "id": "data-integration-and-pipelines-etl-elt",
+          "label": "Data integration and pipelines (ETL/ELT)",
+          "definition": "Tools and processes for extracting, transforming, and loading data between systems, supporting both batch ETL and real-time ELT pipelines."
+        },
+        {
+          "id": "event-driven-and-streaming-integration",
+          "label": "Event-driven and streaming integration",
+          "definition": "Platforms for capturing and distributing real-time event streams, enabling responsive, event-driven architectures."
+        },
+        {
+          "id": "file-transfer-management",
+          "label": "File transfer management",
+          "definition": "Managed File Transfer (MFT) solutions to securely exchange files between systems or with external partners, ensuring scheduling, auditing, and integrity of bulk data transfers."
+        },
+        {
+          "id": "integration-governance-and-tooling",
+          "label": "Integration governance and tooling",
+          "definition": "Secure by design integration architecture and governance processes supported by integration platforms and tools. These establish common integration patterns, standards, and reusable components for consistency and incorporate security & privacy by design principles (e.g. authentication, encryption, policy enforcement) into integration solutions."
+        },
+        {
+          "id": "message-oriented-middleware",
+          "label": "Message-oriented middleware",
+          "definition": "Enterprise service buses (ESB) and message brokers that route, transform, and orchestrate interactions between applications."
+        },
+        {
+          "id": "partner-b2b-integration",
+          "label": "Partner (B2B) integration",
+          "definition": "Capabilities for business-to-business (B2B) and partner data exchange, including supporting EDI standards, secure partner API connections, and external data-sharing agreements."
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "label": "Security",
+      "colour": "#CC0000",
+      "definition": "Security encompasses all capabilities, tools, and practices that protect the organisation's people, data, systems, and services from threats and ensure resilience against disruption.",
+      "domains": [
+        {
+          "id": "application-and-data-security",
+          "label": "Application and data security",
+          "definition": "Capabilities to secure applications and data through secure development practices, data protection controls, and continuous security testing. This involves application security testing (SAST/DAST) during development, enforcing data classification & encryption, protecting APIs, and monitoring for application-level threats."
+        },
+        {
+          "id": "identity-and-access-management-iam",
+          "label": "Identity and access management (IAM)",
+          "definition": "Capabilities to verify identities and control access to systems that may use Zero Trust principles. This includes authentication and authorisation services (e.g. single sign-on, multi-factor authentication) to ensure only the right users/devices get appropriate access."
+        },
+        {
+          "id": "incident-forensics",
+          "label": "Incident forensics",
+          "definition": "Digital forensic analysis capabilities including tools to collect and analyse digital evidence when breaches occur."
+        },
+        {
+          "id": "network-and-endpoint-security",
+          "label": "Network and endpoint security",
+          "definition": "Network, endpoint, and device protection measures to guard against malware, intrusions, and unauthorised access. This includes firewalls, endpoint protection, intrusion detection/prevention systems, network segmentation, and device compliance monitoring."
+        },
+        {
+          "id": "physical-security-and-access-control",
+          "label": "Physical security and access control",
+          "definition": "Management of physical access and on-site security, including badge access systems, CCTV surveillance, and facility security controls."
+        },
+        {
+          "id": "security-operations-and-monitoring-soc",
+          "label": "Security operations and monitoring (SOC)",
+          "definition": "Continuous security monitoring and incident management via a Security Operations Centre (SOC). SOC capabilities often include SIEM (Security Information & Event Management) tools and threat detection platforms to maintain real-time visibility of the security posture."
+        },
+        {
+          "id": "vulnerability-and-threat-management",
+          "label": "Vulnerability and threat management",
+          "definition": "Tools and processes to identify, assess, and remediate vulnerabilities in systems, as well as manage cyber threat intelligence. This covers regular vulnerability scanning, prioritising patches based on risk, tracking emerging threats, and verifying configuration security."
+        }
+      ]
+    },
+    {
+      "id": "data-information",
+      "label": "Data and Information",
+      "colour": "#800000",
+      "definition": "Data and information management encompasses the capabilities, tools, and practices that equip the organisation to collect, manage, understand, and utilise its data and information assets in an effective manner.",
+      "domains": [
+        {
+          "id": "business-intelligence-and-analytics",
+          "label": "Business intelligence and analytics",
+          "definition": "BI and analytics platforms for aggregating data and creating reports, dashboards, and visualisations to inform decision-making. This includes interactive data exploration, performance metrics, and trend analysis ."
+        },
+        {
+          "id": "data-catalogue-and-metadata-management",
+          "label": "Data catalogue & metadata management",
+          "definition": "Systems for cataloguing data assets and managing metadata across the organisation, enabling data discovery and understanding. This includes data dictionaries, metadata repositories, and lineage tracking."
+        },
+        {
+          "id": "data-governance-and-quality",
+          "label": "Data governance and quality",
+          "definition": "Tools for managing data assets consistently and ethically throughout their lifecycle."
+        },
+        {
+          "id": "data-science-and-predictive-analytics",
+          "label": "Data science and predictive analytics",
+          "definition": "Advanced analytics capabilities for statistical analysis, predictive modelling, and data mining to identify patterns, forecast outcomes, and support data-driven decisions."
+        },
+        {
+          "id": "data-storage-and-warehousing",
+          "label": "Data storage and warehousing",
+          "definition": "Data storage platforms for structured and unstructured data, providing scalable databases, data warehouses, and data lakes for analytical and operational needs."
+        },
+        {
+          "id": "document-and-records-management",
+          "label": "Document and records management",
+          "definition": "Enterprise document management and records archiving capabilities to organise, store, and retain unstructured information throughout their lifecycle."
+        },
+        {
+          "id": "enterprise-search-and-data-indexing",
+          "label": "Enterprise search and data indexing",
+          "definition": "Capabilities to search and index data and content. This may involve enterprise search engines, indexing services, and taxonomy/metadata tagging."
+        },
+        {
+          "id": "geospatial-data",
+          "label": "Geospatial data",
+          "definition": "Data for mapping, geospatial analysis, and location based services."
+        }
+      ]
+    }
+  ]
+}
