@@ -6,7 +6,8 @@ BUILD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BUILD_DIR)
 
 from taxonomy import TaxonomyError  # noqa: E402
-from taxonomy_render import END_MARKER, START_MARKER, render_section, replace_section  # noqa: E402
+from taxonomy_render import (END_MARKER, START_MARKER, detail_links, render_section,  # noqa: E402
+                             replace_section)
 from tests.test_taxonomy import minimal  # noqa: E402
 
 
@@ -101,6 +102,46 @@ class ReplaceSectionTests(unittest.TestCase):
                      f"{END_MARKER} reversed {START_MARKER}"):
             with self.assertRaises(TaxonomyError):
                 replace_section(page, "NEW")
+
+
+def taxonomy_with_layers():
+    """Two real layer anchors that share a domain label, so layer scoping matters."""
+    d = minimal()
+    d["layers"][0]["id"] = "public-channels"
+    d["layers"][1] = {"id": "capabilities", "label": "Capabilities", "colour": "#000080",
+                      "definition": "Capabilities.",
+                      "domains": [{"id": "email", "label": "Email", "definition": "Sending."}]}
+    return d
+
+
+class DetailLinkTests(unittest.TestCase):
+    def test_detail_link_is_layer_scoped(self):
+        pages = [("capabilities/email.html", {"title": "Email", "status": "published"})]
+        links, warnings = detail_links(pages, taxonomy_with_layers())
+        self.assertEqual(links, {"capabilities/email": [("capabilities/email.html", "Email")]})
+        self.assertEqual(warnings, [])
+
+    def test_detail_link_statuses(self):
+        pages = [("capabilities/a.html", {"title": "Email", "status": "draft"})]
+        self.assertEqual(detail_links(pages, taxonomy_with_layers())[0], {})
+        pages = [("capabilities/a.html", {"title": "Email cap", "index_title": "email",
+                                          "status": "modified", "target": "capabilities/email.html"})]
+        self.assertEqual(detail_links(pages, taxonomy_with_layers())[0],
+                         {"capabilities/email": [("capabilities/email.html", "Email cap")]})
+
+    def test_links_sorted_by_href(self):
+        pages = [("capabilities/z.html", {"title": "Email", "status": "published"}),
+                 ("capabilities/a.html", {"title": "Email", "status": "published"})]
+        links = detail_links(pages, taxonomy_with_layers())[0]
+        self.assertEqual([h for h, _ in links["capabilities/email"]], ["capabilities/a.html", "capabilities/z.html"])
+
+    def test_unmatched_index_title_warns(self):
+        pages = [("capabilities/x.html", {"title": "X", "index_title": "Nothing here", "status": "published"}),
+                 ("capabilities/y.html", {"title": "Y only", "status": "published"}),
+                 ("topics/z.html", {"title": "Email", "status": "published"})]
+        links, warnings = detail_links(pages, taxonomy_with_layers())
+        self.assertEqual(links, {})
+        self.assertEqual(warnings, ["capabilities/x.html: index_title 'Nothing here' matches no domain in capabilities"])
 
 
 if __name__ == "__main__":

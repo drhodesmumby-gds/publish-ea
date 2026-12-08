@@ -6,7 +6,8 @@ from the JSON as a --lgam-colour custom property (see _index.scss).
 """
 from html import escape
 
-from taxonomy import TaxonomyError
+from lgam_home import LAYERS, normalise_label
+from taxonomy import TaxonomyError, iter_domains
 
 START_MARKER = "<!-- lgam-taxonomy:start -->"
 END_MARKER = "<!-- lgam-taxonomy:end -->"
@@ -105,6 +106,35 @@ def render_section(data, detail_links=None):
     links = detail_links or {}
     blocks = ["\n".join(_indent(_layer(layer, links), 10)) for layer in data["layers"]]
     return "\n" + "\n\n".join(blocks) + "\n" + " " * 10
+
+
+def detail_links(pages, data):
+    """"View X detail" links for published and modified pages, as {"layer-id/domain-id": [(href, title)]}.
+
+    A page links from the domain whose label matches its index_title (or title),
+    looked up only in the layer its folder belongs to, because labels such as
+    "Email" repeat across layers. Returns (links, warnings).
+    """
+    anchors = {layer.folder: layer.anchor for layer in LAYERS if layer.anchor}
+    by_label = {}
+    for layer_id, _, dom in iter_domains(data):
+        by_label.setdefault(layer_id, {})[normalise_label(dom["label"])] = dom["id"]
+    links, warnings = {}, []
+    for filename, fm in pages:
+        if fm.get("status", "draft") not in ("published", "modified"):
+            continue
+        title = fm.get("index_title") or fm.get("title", "")
+        layer_id = anchors.get(filename.split("/", 1)[0]) if "/" in filename else None
+        dom_id = by_label.get(layer_id, {}).get(normalise_label(title)) if title else None
+        if dom_id is None:
+            if fm.get("index_title"):
+                warnings.append(f"{filename}: index_title '{fm['index_title']}' matches no domain in "
+                                f"{layer_id or 'any layer'}")
+            continue
+        links.setdefault(f"{layer_id}/{dom_id}", []).append((fm.get("target", filename), fm.get("title", "")))
+    for key in links:
+        links[key].sort()
+    return links, warnings
 
 
 def replace_section(html, section):

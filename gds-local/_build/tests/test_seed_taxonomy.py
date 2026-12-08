@@ -11,7 +11,7 @@ sys.path.insert(0, BUILD_DIR)
 from seed_taxonomy import seed_from_html  # noqa: E402
 from taxonomy import TAXONOMY_PATH, validate  # noqa: E402
 from taxonomy_render import render_section  # noqa: E402
-from tests.html_copy import extract_copy, first_difference, old_section  # noqa: E402
+from tests.html_copy import extract_copy, first_difference, marked_section, old_section  # noqa: E402
 
 # The last commit before the taxonomy JSON: its index.html is the copy baseline
 BASELINE_COMMIT = "af4bccc"
@@ -87,6 +87,16 @@ class SeedTests(BaselineTestCase):
         if live.get("version") != "1.0.0":
             self.skipTest("taxonomy has moved on from the seeded 1.0.0")
         self.assertEqual(live, self.seed)
+
+
+class LiveIndexTests(BaselineTestCase):
+    def test_live_index_matches_baseline(self):
+        with open(os.path.join(GDS_LOCAL, TAXONOMY_PATH), encoding="utf-8") as f:
+            if json.load(f).get("version") != "1.0.0":
+                self.skipTest("taxonomy has moved on from the seeded 1.0.0")
+        with open(os.path.join(GDS_LOCAL, "index.html"), encoding="utf-8") as f:
+            live = f.read()
+        self.assertSameCopy(extract_copy(old_section(self.baseline)), extract_copy(marked_section(live)))
 
 
 if __name__ == "__main__":
