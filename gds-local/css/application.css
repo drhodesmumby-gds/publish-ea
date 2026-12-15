@@ -9821,6 +9821,321 @@ body.govuk-template__body .ht-diagram .ht-diagram-zoom-btn:focus:not(:focus-visi
 }
 
 /* ==========================================================================
+   LGAM - RESPONSIVE TABLE
+   A modifier for .govuk-table that stacks each body row into a card below
+   the tablet breakpoint, modelled on the ONS Design System's responsive
+   table. Each cell is labelled from its data-th attribute; the column header
+   row is hidden. A row header (th scope="row") stays visible as the card's
+   title. Opt-in only: nothing here touches a table without the modifier.
+
+   Markup contract (checked by _build/responsive_tables.py on every build):
+     <table class="govuk-table lgam-table--responsive" role="table">
+       <thead class="govuk-table__head" role="rowgroup">
+         <tr class="govuk-table__row" role="row">
+           <th scope="col" class="govuk-table__header" role="columnheader">Capability</th>
+           <th scope="col" class="govuk-table__header" role="columnheader">Coverage</th>
+         </tr>
+       </thead>
+       <tbody class="govuk-table__body" role="rowgroup">
+         <tr class="govuk-table__row" role="row">
+           <th scope="row" class="govuk-table__header" role="rowheader">Payments</th>
+           <td class="govuk-table__cell" role="cell" data-th="Coverage">High</td>
+         </tr>
+       </tbody>
+     </table>
+
+   The explicit ARIA roles keep the table's structure for screen readers
+   when the stacked layout changes how its elements are displayed.
+   No colspan or rowspan.
+
+   Inside <div class="lgam-table-container"> a responsive table also stacks
+   whenever that container is narrower than $lgam-table-stack-below, whatever
+   the window's width. Use it for a table in a narrow column, such as an
+   indented step or a capped reading width. A heatmap requires it, and stacks
+   below its own wider threshold (see _lgam-heatmap.scss).
+   ========================================================================== */
+.lgam-table-container {
+  container: lgam-table/inline-size;
+}
+
+@media (max-width: 40.0525em) {
+  .govuk-table.lgam-table--responsive {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__caption {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__head {
+    display: none;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body,
+  .govuk-table.lgam-table--responsive .govuk-table__row,
+  .govuk-table.lgam-table--responsive .govuk-table__header,
+  .govuk-table.lgam-table--responsive .govuk-table__cell {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body .govuk-table__row {
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--govuk-border-colour, #cecece);
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body .govuk-table__header {
+    padding: 10px 0;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell {
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell::before {
+    content: attr(data-th);
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell:last-child {
+    border-bottom: 0;
+  }
+}
+
+@container lgam-table (max-width: 479.98px) {
+  .govuk-table.lgam-table--responsive {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__caption {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__head {
+    display: none;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body,
+  .govuk-table.lgam-table--responsive .govuk-table__row,
+  .govuk-table.lgam-table--responsive .govuk-table__header,
+  .govuk-table.lgam-table--responsive .govuk-table__cell {
+    display: block;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body .govuk-table__row {
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--govuk-border-colour, #cecece);
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__body .govuk-table__header {
+    padding: 10px 0;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell {
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell::before {
+    content: attr(data-th);
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .govuk-table.lgam-table--responsive .govuk-table__cell:last-child {
+    border-bottom: 0;
+  }
+}
+/* ==========================================================================
+   LGAM - HEATMAP
+   Rating colours for a table, from GOV.UK Frontend's tag palette (the same
+   tint-80 background and shade-50 text as .govuk-tag--green, --yellow and
+   --red). Every rating keeps its text label; colour is never the only cue.
+   Use with .lgam-table--responsive, inside .lgam-table-container: a heatmap
+   cannot shrink much, so it stacks by the width of its container, not the
+   window (see _lgam-table.scss). The build warns about a heatmap outside one.
+
+   Usage:
+     <div class="lgam-table-container">
+       <table class="govuk-table lgam-table--responsive lgam-heatmap" role="table">
+         …
+         <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high"
+             role="cell" data-th="Coverage"><span class="lgam-heatmap__value">High</span></td>
+         …
+       </table>
+     </div>
+
+   Modifiers:
+     .lgam-heatmap__cell--high    — High, Mature (green)
+     .lgam-heatmap__cell--medium  — Medium, Needs focus (yellow)
+     .lgam-heatmap__cell--low     — Low, At risk (red)
+
+   In a wide container the whole cell is coloured; in a narrow one each row is
+   a card with the label on the left and the coloured value on the right, like
+   a tag.
+   ========================================================================== */
+.govuk-table.lgam-heatmap .lgam-heatmap__value {
+  font-weight: 700;
+}
+@container lgam-table (min-width: 720px) {
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell {
+    padding-left: 10px;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--high {
+    color: #083d29;
+    background-color: #cfe4dc;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--medium {
+    color: #806f00;
+    background-color: #fff8cc;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--low {
+    color: #651b1b;
+    background-color: #f4d7d7;
+  }
+}
+@container lgam-table (max-width: 719.98px) {
+  .govuk-table.lgam-heatmap {
+    display: block;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__caption {
+    display: block;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__head {
+    display: none;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__body,
+  .govuk-table.lgam-heatmap .govuk-table__row,
+  .govuk-table.lgam-heatmap .govuk-table__header,
+  .govuk-table.lgam-heatmap .govuk-table__cell {
+    display: block;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__body .govuk-table__row {
+    margin-bottom: 20px;
+    border-bottom: 2px solid var(--govuk-border-colour, #cecece);
+  }
+  .govuk-table.lgam-heatmap .govuk-table__body .govuk-table__header {
+    padding: 10px 0;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__cell {
+    padding: 10px 0;
+    overflow-wrap: anywhere;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__cell::before {
+    content: attr(data-th);
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+  .govuk-table.lgam-heatmap .govuk-table__cell:last-child {
+    border-bottom: 0;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell {
+    text-align: right;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell::before {
+    display: inline;
+    margin-bottom: 0;
+    padding-right: 15px;
+    float: left;
+    text-align: left;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__value {
+    display: inline-block;
+    padding: 2px 10px;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--high .lgam-heatmap__value {
+    color: #083d29;
+    background-color: #cfe4dc;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--medium .lgam-heatmap__value {
+    color: #806f00;
+    background-color: #fff8cc;
+  }
+  .govuk-table.lgam-heatmap .lgam-heatmap__cell--low .lgam-heatmap__value {
+    color: #651b1b;
+    background-color: #f4d7d7;
+  }
+}
+@media (forced-colors: active) {
+  .govuk-table.lgam-heatmap .lgam-heatmap__value {
+    padding: 0 5px;
+    border: 1px solid CanvasText;
+  }
+}
+
+/* LGAM step spine
+   A GOV.UK Accordion whose sections hang off a vertical line, so a
+   multi-step page reads as one journey. Opt in with
+   `.govuk-accordion.lgam-step-spine`; plain accordions are untouched.
+
+   Each section draws its own marker and the segment of line down to the
+   next marker, so the spine runs from the first marker to the last
+   whatever is open. It is drawn with borders, not backgrounds, so it
+   survives forced colours, and it does not depend on the Accordion's
+   JavaScript classes, so it also draws when JavaScript is off. */
+.govuk-accordion.lgam-step-spine {
+  --lgam-step-spine-colour: #0000FF;
+  --lgam-step-spine-indent: 30px;
+  --lgam-step-spine-line: 4px;
+  --lgam-step-spine-marker-width: 16px;
+  --lgam-step-spine-marker-height: 6px;
+  /* Distance from the top of a section to the middle of its heading's
+     first line, without JavaScript (section and heading padding). */
+  --lgam-step-spine-marker-centre: 52px;
+}
+@media (min-width: 40.0625em) {
+  .govuk-accordion.lgam-step-spine {
+    --lgam-step-spine-indent: 40px;
+    --lgam-step-spine-line: 5px;
+    --lgam-step-spine-marker-width: 22px;
+    --lgam-step-spine-marker-height: 9px;
+    --lgam-step-spine-marker-centre: 56px;
+  }
+}
+.govuk-accordion.lgam-step-spine .govuk-accordion__section {
+  position: relative;
+  padding-left: var(--lgam-step-spine-indent);
+  /* Marker */
+}
+.govuk-accordion.lgam-step-spine .govuk-accordion__section::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--lgam-step-spine-marker-centre) - var(--lgam-step-spine-marker-height) / 2);
+  left: 0;
+  width: var(--lgam-step-spine-marker-width);
+  border-top: var(--lgam-step-spine-marker-height) solid var(--lgam-step-spine-colour);
+}
+.govuk-accordion.lgam-step-spine .govuk-accordion__section {
+  /* Line from this marker to the next one */
+}
+.govuk-accordion.lgam-step-spine .govuk-accordion__section::after {
+  content: "";
+  position: absolute;
+  top: var(--lgam-step-spine-marker-centre);
+  bottom: calc(var(--lgam-step-spine-marker-centre) * -1);
+  left: 0;
+  border-left: var(--lgam-step-spine-line) solid var(--lgam-step-spine-colour);
+}
+.govuk-accordion.lgam-step-spine .govuk-accordion__section:last-child::after {
+  content: none;
+}
+.govuk-accordion.lgam-step-spine .lgam-step-spine__summary {
+  display: block;
+}
+.govuk-accordion.lgam-step-spine .lgam-step-spine__covers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 10px;
+}
+.govuk-accordion.lgam-step-spine .lgam-step-spine__covers .govuk-tag, .govuk-accordion.lgam-step-spine .lgam-step-spine__covers .lgam-dir-tag {
+  margin: 0;
+}
+
+/* With JavaScript the Accordion removes the section and heading padding
+   and puts the heading inside a button with 1px border and 8px padding. */
+.govuk-frontend-supported .govuk-accordion.lgam-step-spine {
+  --lgam-step-spine-marker-centre: 24px;
+}
+@media (min-width: 40.0625em) {
+  .govuk-frontend-supported .govuk-accordion.lgam-step-spine {
+    --lgam-step-spine-marker-centre: 26px;
+  }
+}
+.govuk-frontend-supported .govuk-accordion.lgam-step-spine .govuk-accordion__controls {
+  margin-left: var(--lgam-step-spine-indent);
+}
+
+/* ==========================================================================
        MAIN PRODUCT HEADER
        Full Width Blue Banner
        ========================================================================== */

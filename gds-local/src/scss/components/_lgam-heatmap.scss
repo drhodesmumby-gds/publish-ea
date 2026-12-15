@@ -1,0 +1,97 @@
+/* ==========================================================================
+   LGAM - HEATMAP
+   Rating colours for a table, from GOV.UK Frontend's tag palette (the same
+   tint-80 background and shade-50 text as .govuk-tag--green, --yellow and
+   --red). Every rating keeps its text label; colour is never the only cue.
+   Use with .lgam-table--responsive, inside .lgam-table-container: a heatmap
+   cannot shrink much, so it stacks by the width of its container, not the
+   window (see _lgam-table.scss). The build warns about a heatmap outside one.
+
+   Usage:
+     <div class="lgam-table-container">
+       <table class="govuk-table lgam-table--responsive lgam-heatmap" role="table">
+         …
+         <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high"
+             role="cell" data-th="Coverage"><span class="lgam-heatmap__value">High</span></td>
+         …
+       </table>
+     </div>
+
+   Modifiers:
+     .lgam-heatmap__cell--high    — High, Mature (green)
+     .lgam-heatmap__cell--medium  — Medium, Needs focus (yellow)
+     .lgam-heatmap__cell--low     — Low, At risk (red)
+
+   In a wide container the whole cell is coloured; in a narrow one each row is
+   a card with the label on the left and the coloured value on the right, like
+   a tag.
+   ========================================================================== */
+
+// A heatmap's rating columns cannot shrink much, so it stacks in a container
+// narrower than this, wider than a text table's threshold
+$lgam-heatmap-stack-below: 720px;
+
+@mixin _lgam-heatmap-colours($colour) {
+  color: govuk-colour($colour, $variant: "shade-50");
+  background-color: govuk-colour($colour, $variant: "tint-80");
+}
+
+$_lgam-heatmap-ratings: (
+  "high": "green",
+  "medium": "yellow",
+  "low": "red"
+);
+
+.govuk-table.lgam-heatmap {
+  .lgam-heatmap__value {
+    font-weight: $govuk-font-weight-bold;
+  }
+
+  @container lgam-table (min-width: #{$lgam-heatmap-stack-below}) {
+    .lgam-heatmap__cell {
+      padding-left: govuk-spacing(2);
+    }
+
+    @each $rating, $colour in $_lgam-heatmap-ratings {
+      .lgam-heatmap__cell--#{$rating} {
+        @include _lgam-heatmap-colours($colour);
+      }
+    }
+  }
+
+  @container lgam-table (max-width: #{$lgam-heatmap-stack-below - 0.02px}) {
+    @include lgam-table-stacked;
+
+    // Short ratings: label left, value right (the ONS layout)
+    .lgam-heatmap__cell {
+      text-align: right;
+
+      &::before {
+        display: inline;
+        margin-bottom: 0;
+        padding-right: govuk-spacing(3);
+        float: left;
+        text-align: left;
+      }
+    }
+
+    .lgam-heatmap__value {
+      display: inline-block;
+      padding: 2px govuk-spacing(2);
+    }
+
+    @each $rating, $colour in $_lgam-heatmap-ratings {
+      .lgam-heatmap__cell--#{$rating} .lgam-heatmap__value {
+        @include _lgam-heatmap-colours($colour);
+      }
+    }
+  }
+
+  // Forced colours drop backgrounds: keep each rating visible as bordered text
+  @media (forced-colors: active) {
+    .lgam-heatmap__value {
+      padding: 0 govuk-spacing(1);
+      border: 1px solid CanvasText;
+    }
+  }
+}

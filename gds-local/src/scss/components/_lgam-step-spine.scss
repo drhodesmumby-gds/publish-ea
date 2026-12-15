@@ -1,0 +1,88 @@
+/* LGAM step spine
+   A GOV.UK Accordion whose sections hang off a vertical line, so a
+   multi-step page reads as one journey. Opt in with
+   `.govuk-accordion.lgam-step-spine`; plain accordions are untouched.
+
+   Each section draws its own marker and the segment of line down to the
+   next marker, so the spine runs from the first marker to the last
+   whatever is open. It is drawn with borders, not backgrounds, so it
+   survives forced colours, and it does not depend on the Accordion's
+   JavaScript classes, so it also draws when JavaScript is off. */
+
+.govuk-accordion.lgam-step-spine {
+  --lgam-step-spine-colour: #0000FF;
+  --lgam-step-spine-indent: #{govuk-spacing(6)};
+  --lgam-step-spine-line: 4px;
+  --lgam-step-spine-marker-width: 16px;
+  --lgam-step-spine-marker-height: 6px;
+  /* Distance from the top of a section to the middle of its heading's
+     first line, without JavaScript (section and heading padding). */
+  --lgam-step-spine-marker-centre: 52px;
+
+  @include govuk-media-query($from: tablet) {
+    --lgam-step-spine-indent: #{govuk-spacing(7)};
+    --lgam-step-spine-line: 5px;
+    --lgam-step-spine-marker-width: 22px;
+    --lgam-step-spine-marker-height: 9px;
+    --lgam-step-spine-marker-centre: 56px;
+  }
+
+  .govuk-accordion__section {
+    position: relative;
+    padding-left: var(--lgam-step-spine-indent);
+
+    /* Marker */
+    &::before {
+      content: "";
+      position: absolute;
+      top: calc(var(--lgam-step-spine-marker-centre) - var(--lgam-step-spine-marker-height) / 2);
+      left: 0;
+      width: var(--lgam-step-spine-marker-width);
+      border-top: var(--lgam-step-spine-marker-height) solid var(--lgam-step-spine-colour);
+    }
+
+    /* Line from this marker to the next one */
+    &::after {
+      content: "";
+      position: absolute;
+      top: var(--lgam-step-spine-marker-centre);
+      bottom: calc(var(--lgam-step-spine-marker-centre) * -1);
+      left: 0;
+      border-left: var(--lgam-step-spine-line) solid var(--lgam-step-spine-colour);
+    }
+
+    &:last-child::after {
+      content: none;
+    }
+  }
+
+  .lgam-step-spine__summary {
+    display: block;
+  }
+
+  .lgam-step-spine__covers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: govuk-spacing(1) govuk-spacing(2);
+    margin-top: govuk-spacing(2);
+  }
+
+  .lgam-step-spine__covers .govuk-tag {
+    margin: 0;
+  }
+}
+
+/* With JavaScript the Accordion removes the section and heading padding
+   and puts the heading inside a button with 1px border and 8px padding. */
+.govuk-frontend-supported .govuk-accordion.lgam-step-spine {
+  --lgam-step-spine-marker-centre: 24px;
+
+  @include govuk-media-query($from: tablet) {
+    --lgam-step-spine-marker-centre: 26px;
+  }
+
+  .govuk-accordion__controls {
+    margin-left: var(--lgam-step-spine-indent);
+  }
+}
