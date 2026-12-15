@@ -1,0 +1,60 @@
+// Step spine: open the step that holds a linked target. The GOV.UK
+// Accordion has no fragment support, so a link to a step, or to anything
+// inside a closed step, would otherwise land on a collapsed section.
+(function () {
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (e) { return; }
+    var target = document.getElementById(id);
+    if (!target) return;
+    var section = target.closest('.lgam-step-spine .govuk-accordion__section');
+    if (!section) return;
+    if (!section.classList.contains('govuk-accordion__section--expanded')) {
+      var button = section.querySelector('.govuk-accordion__section-button');
+      if (button && button.tagName === 'BUTTON') button.click();
+    }
+    // Open any closed <details> around the target too; only some browsers
+    // do this themselves during fragment navigation.
+    for (var d = target.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) {
+      d.open = true;
+    }
+    // A form control's label sits above it, so bring the whole form group
+    // into view rather than leaving the label off screen.
+    var anchor = target;
+    if (target.matches('input, select, textarea')) {
+      anchor = target.closest('.govuk-form-group') ||
+        document.querySelector('label[for="' + CSS.escape(target.id) + '"]') || target;
+    }
+    anchor.scrollIntoView();
+  }
+
+  function onLoad() {
+    openFor(location.hash);
+    // The browser's own scroll to the fragment can run after this and
+    // land on the bare target, so scroll again once the page has loaded.
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', function () { openFor(location.hash); }, { once: true });
+    }
+  }
+
+  if (!document.querySelector('.lgam-step-spine')) return;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onLoad);
+  } else {
+    onLoad();
+  }
+
+  window.addEventListener('hashchange', function () { openFor(location.hash); });
+
+  // A click on a link to the current hash fires no hashchange, so handle
+  // in-page links directly as well.
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[href^="#"]');
+    if (!link) return;
+    var hash = link.getAttribute('href');
+    if (hash !== location.hash) return; // hashchange will handle it
+    openFor(hash);
+  });
+})();

@@ -30,6 +30,7 @@ import sys
 import time
 
 import check_artefacts
+import responsive_tables
 from directory_model import PageRecord, build_content_tree, detect_features, page_created
 from directory_render import render_directory, render_sidecar
 from discrepancies import classify, find_orphans
@@ -824,6 +825,14 @@ def main():
     tracked_local = check_artefacts.check_tracked_local(GDS_LOCAL_DIR)
     if not unexpected and not strays and not tracked_local:
         print("  [ok]         no stray artefacts")
+
+    # Warn when a responsive table's labels drift from its headers (never fails the build)
+    print("\nTable check:")
+    table_warnings = responsive_tables.check_pages(PAGES_DIR)
+    for warning in table_warnings:
+        print(f"  [tables]     {warning}")
+    if not table_warnings:
+        print("  [ok]         responsive tables match their headers")
 
     print(f"\nPreview: {PREVIEW_DIR}/")
     print("Done.")

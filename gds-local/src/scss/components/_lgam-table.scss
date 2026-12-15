@@ -1,0 +1,105 @@
+/* ==========================================================================
+   LGAM - RESPONSIVE TABLE
+   A modifier for .govuk-table that stacks each body row into a card below
+   the tablet breakpoint, modelled on the ONS Design System's responsive
+   table. Each cell is labelled from its data-th attribute; the column header
+   row is hidden. A row header (th scope="row") stays visible as the card's
+   title. Opt-in only: nothing here touches a table without the modifier.
+
+   Markup contract (checked by _build/responsive_tables.py on every build):
+     <table class="govuk-table lgam-table--responsive" role="table">
+       <thead class="govuk-table__head" role="rowgroup">
+         <tr class="govuk-table__row" role="row">
+           <th scope="col" class="govuk-table__header" role="columnheader">Capability</th>
+           <th scope="col" class="govuk-table__header" role="columnheader">Coverage</th>
+         </tr>
+       </thead>
+       <tbody class="govuk-table__body" role="rowgroup">
+         <tr class="govuk-table__row" role="row">
+           <th scope="row" class="govuk-table__header" role="rowheader">Payments</th>
+           <td class="govuk-table__cell" role="cell" data-th="Coverage">High</td>
+         </tr>
+       </tbody>
+     </table>
+
+   The explicit ARIA roles keep the table's structure for screen readers
+   when the stacked layout changes how its elements are displayed.
+   No colspan or rowspan.
+
+   Inside <div class="lgam-table-container"> a responsive table also stacks
+   whenever that container is narrower than $lgam-table-stack-below, whatever
+   the window's width. Use it for a table in a narrow column, such as an
+   indented step or a capped reading width. A heatmap requires it, and stacks
+   below its own wider threshold (see _lgam-heatmap.scss).
+   ========================================================================== */
+
+// Container width below which a contained text table stacks: about the
+// narrowest a four-column table of short phrases can go. A table that needs
+// more room than this overflows its container instead
+$lgam-table-stack-below: 480px;
+
+.lgam-table-container {
+  container: lgam-table / inline-size;
+}
+
+// The stacked layout, used below tablet and in a narrow container
+@mixin lgam-table-stacked {
+  display: block;
+
+  // A block table no longer sizes its caption, which would otherwise
+  // shrink to its longest word
+  .govuk-table__caption {
+    display: block;
+  }
+
+  .govuk-table__head {
+    display: none;
+  }
+
+  .govuk-table__body,
+  .govuk-table__row,
+  .govuk-table__header,
+  .govuk-table__cell {
+    display: block;
+  }
+
+  .govuk-table__body .govuk-table__row {
+    margin-bottom: govuk-spacing(4);
+    border-bottom: 2px solid govuk-functional-colour("border");
+  }
+
+  // The row header is the card's title
+  .govuk-table__body .govuk-table__header {
+    padding: govuk-spacing(2) 0;
+  }
+
+  // Each value is labelled from data-th, the label on its own line above
+  // the value so longer text stays left-aligned and readable
+  .govuk-table__cell {
+    padding: govuk-spacing(2) 0;
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: attr(data-th);
+      display: block;
+      margin-bottom: govuk-spacing(1);
+      font-weight: $govuk-font-weight-bold;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+}
+
+.govuk-table.lgam-table--responsive {
+  @include govuk-media-query($until: tablet) {
+    @include lgam-table-stacked;
+  }
+}
+
+@container lgam-table (max-width: #{$lgam-table-stack-below - 0.02px}) {
+  .govuk-table.lgam-table--responsive {
+    @include lgam-table-stacked;
+  }
+}

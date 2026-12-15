@@ -241,47 +241,50 @@ description: Assessment view with capability heatmap and maturity tool
             <li><strong>Quality:</strong> Are the tools effective, user-friendly, and up to date?</li>
             <li><strong>Interoperability:</strong> Is the capability well-integrated with your other systems (e.g., via APIs)?</li>
           </ul>
-          <table class="heatmap-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th>Coverage (Tooling)</th>
-                <th>Quality (Effectiveness)</th>
-                <th>Interoperability (Integration)</th>
-                <th>Overall Maturity</th>
+          <div class="lgam-table-container">
+          <table class="govuk-table lgam-table--responsive lgam-heatmap" role="table">
+            <caption class="govuk-table__caption govuk-visually-hidden">Example heat map of planning capabilities</caption>
+            <thead class="govuk-table__head" role="rowgroup">
+              <tr class="govuk-table__row" role="row">
+                <th scope="col" class="govuk-table__header" role="columnheader">Capability</th>
+                <th scope="col" class="govuk-table__header" role="columnheader">Coverage (Tooling)</th>
+                <th scope="col" class="govuk-table__header" role="columnheader">Quality (Effectiveness)</th>
+                <th scope="col" class="govuk-table__header" role="columnheader">Interoperability (Integration)</th>
+                <th scope="col" class="govuk-table__header" role="columnheader">Overall Maturity</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td><strong>Payments</strong></td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--high">Mature</td>
+            <tbody class="govuk-table__body" role="rowgroup">
+              <tr class="govuk-table__row" role="row">
+                <th scope="row" class="govuk-table__header" role="rowheader">Payments</th>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Coverage (Tooling)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Quality (Effectiveness)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Interoperability (Integration)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Overall Maturity"><span class="lgam-heatmap__value">Mature</span></td>
               </tr>
-              <tr>
-                <td><strong>Forms</strong></td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--low">Low</td>
-                <td class="heatmap-cell--low">Low</td>
-                <td class="heatmap-cell--low">At Risk</td>
+              <tr class="govuk-table__row" role="row">
+                <th scope="row" class="govuk-table__header" role="rowheader">Forms</th>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Coverage (Tooling)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--low" role="cell" data-th="Quality (Effectiveness)"><span class="lgam-heatmap__value">Low</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--low" role="cell" data-th="Interoperability (Integration)"><span class="lgam-heatmap__value">Low</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--low" role="cell" data-th="Overall Maturity"><span class="lgam-heatmap__value">At Risk</span></td>
               </tr>
-              <tr>
-                <td><strong>Workflow</strong></td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--medium">Medium</td>
-                <td class="heatmap-cell--low">Low</td>
-                <td class="heatmap-cell--medium">Needs Focus</td>
+              <tr class="govuk-table__row" role="row">
+                <th scope="row" class="govuk-table__header" role="rowheader">Workflow</th>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Coverage (Tooling)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--medium" role="cell" data-th="Quality (Effectiveness)"><span class="lgam-heatmap__value">Medium</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--low" role="cell" data-th="Interoperability (Integration)"><span class="lgam-heatmap__value">Low</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--medium" role="cell" data-th="Overall Maturity"><span class="lgam-heatmap__value">Needs Focus</span></td>
               </tr>
-              <tr>
-                <td><strong>Geographical</strong></td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--high">High</td>
-                <td class="heatmap-cell--medium">Medium</td>
-                <td class="heatmap-cell--medium">Needs Focus</td>
+              <tr class="govuk-table__row" role="row">
+                <th scope="row" class="govuk-table__header" role="rowheader">Geographical</th>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Coverage (Tooling)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--high" role="cell" data-th="Quality (Effectiveness)"><span class="lgam-heatmap__value">High</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--medium" role="cell" data-th="Interoperability (Integration)"><span class="lgam-heatmap__value">Medium</span></td>
+                <td class="govuk-table__cell lgam-heatmap__cell lgam-heatmap__cell--medium" role="cell" data-th="Overall Maturity"><span class="lgam-heatmap__value">Needs Focus</span></td>
               </tr>
             </tbody>
           </table>
+          </div>
 
                     <h3 class="govuk-heading-m">The cost of fragmentation</h3>
           <p class="govuk-body">Analysis from the <a href="https://localdigital.gov.uk/fund/reducing-invalid-planning-applications/" class="govuk-link">Reducing Invalid Planning Applications (RIPA)</a> and <a href="https://localdigital.gov.uk/fund/back-office-planning-system/" class="govuk-link">Back Office Planning System (BOPS)</a> Local Digital Fund business cases demonstrates the high cost of legacy practices and the significant potential savings of resolving capability gaps.</p>
