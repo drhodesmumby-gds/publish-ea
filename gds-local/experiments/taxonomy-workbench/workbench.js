@@ -241,6 +241,15 @@ window.WorkbenchApp = (() => {
     }).join(" ");
   }
 
+  // A domain on its own line: swatch and name, with "Layer › Sublayer" (or the layer alone) beneath.
+  function domainBlock(ref) {
+    const d = state.index.domains[ref];
+    if (!d) return `<span class="app-wb-domain-block"><span class="app-wb-domain">${escapeHtml(ref)}</span></span>`;
+    const where = d.sublayerLabel ? `${d.layerLabel} › ${d.sublayerLabel}` : d.layerLabel;
+    return `<span class="app-wb-domain-block"><span class="app-wb-domain"><span class="app-wb-swatch" style="--layer-colour:${escapeHtml(d.colour)}" aria-hidden="true"></span>${escapeHtml(d.label)}</span>` +
+      `<span class="app-wb-domain-block__path">${escapeHtml(where)}</span></span>`;
+  }
+
   // The state marker: shape and words, never colour alone. Visually hidden text spells it out.
   function markerHtml(id) {
     const e = eff(id);
@@ -468,7 +477,10 @@ window.WorkbenchApp = (() => {
       const book = new window.ExcelJS.Workbook();
       for (const sheet of M.SHEETS) {
         const ws = book.addWorksheet(sheet.name);
-        ws.columns = sheet.columns.map((c) => ({ header: c.header, key: c.key, width: c.width }));
+        ws.columns = sheet.columns.map((c) => ({
+          header: c.header, key: c.key, width: c.width,
+          ...(/Description$/.test(c.key) || c.key === "definition" ? { style: { alignment: { wrapText: true, vertical: "top" } } } : {}),
+        }));
         const list = rows[sheet.name] || [];
         list.forEach((r) => ws.addRow(r));
         ws.getRow(1).font = { bold: true };
@@ -639,7 +651,8 @@ window.WorkbenchApp = (() => {
     const collapsed = hasKids && isCollapsed(id);
     const selected = state.selected && state.selected.kind === "function" && state.selected.id === id;
     const tags = [];
-    if (fn.status === "Discontinued") tags.push('<strong class="govuk-tag govuk-tag--grey app-wb-tag">Discontinued</strong>');
+    const discontinuedTag = fn.status === "Discontinued"
+      ? '<strong class="govuk-tag govuk-tag--grey app-wb-tag">Discontinued</strong>' : "";
     if (isFlagged(id)) tags.push('<strong class="govuk-tag govuk-tag--orange app-wb-tag"><span aria-hidden="true">⚑ </span>Flagged</strong>');
     let counts = "";
     if (hasKids) {
@@ -658,7 +671,7 @@ window.WorkbenchApp = (() => {
       html += '<span class="app-wb-toggle app-wb-toggle--spacer" aria-hidden="true"></span>';
     }
     html += `<button type="button" class="app-wb-row" data-id="${escapeHtml(id)}" tabindex="-1"${selected ? ' aria-current="true"' : ""}>` +
-      `<span class="app-wb-row__label">${escapeHtml(fn.label)}${idHtml(id)}</span>` +
+      `<span class="app-wb-row__head"><span class="app-wb-row__label">${escapeHtml(fn.label)}${idHtml(id)}</span>${discontinuedTag}</span>` +
       `<span class="app-wb-row__state">${markerHtml(id)}</span>` +
       `${tags.length || counts ? `<span class="app-wb-row__extra">${counts}${tags.join(" ")}</span>` : ""}` +
       "</button></div>";
@@ -699,7 +712,7 @@ window.WorkbenchApp = (() => {
   // What the pane views read: state plus a few display helpers (rules stay in WorkbenchModel).
   let domainGroups = [];
   const ctx = {
-    M, state, esc: escapeHtml, eff, fnLabel, domainLabel, domainChips, entryOf, isFlagged,
+    M, state, esc: escapeHtml, eff, fnLabel, domainLabel, domainChips, domainBlock, entryOf, isFlagged,
     needsDomain: NEEDS_DOMAIN,
     get groups() { return domainGroups; },
     // How many functions (any level) have each domain among their effective domains.
@@ -1054,6 +1067,14 @@ window.WorkbenchApp = (() => {
     const form = $("wb-filters");
     const onFilter = () => { readFilters(); setHint(""); renderTree(); };
     form.addEventListener("submit", (ev) => ev.preventDefault());
+    // The filters are sticky inside the tree pane; keep the pane's scroll-padding as tall as they are,
+    // so scrollIntoView never leaves a row underneath them.
+    const pane = form.closest(".app-wb-pane--tree");
+    const syncFilterHeight = () => {
+      if (form.offsetHeight) pane.style.setProperty("--wb-filters-height", `${form.offsetHeight}px`);
+    };
+    if (window.ResizeObserver) new ResizeObserver(syncFilterHeight).observe(form);
+    syncFilterHeight();
     form.addEventListener("input", onFilter);
     // The text box already redrew on every keystroke; redrawing again when it loses focus would
     // replace the row the user is clicking and swallow that click.

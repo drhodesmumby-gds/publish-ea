@@ -13,12 +13,14 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     return `<strong class="govuk-tag${colour} app-wb-tag">${status}</strong>`;
   }
 
-  function breadcrumb(c, id) {
-    const ancestors = c.state.index.ancestors(id).reverse();
-    if (!ancestors.length) return '<p class="govuk-body-s app-wb-muted">Top-level group</p>';
-    const items = ancestors.map((a) =>
-      `<li><button type="button" class="app-wb-linkbutton" data-action="select-fn" data-id="${c.esc(a)}">${c.esc(c.fnLabel(a))}</button></li>`);
-    return `<nav aria-label="ESD hierarchy"><ol class="app-wb-crumbs">${items.join("")}</ol></nav>`;
+  // One line: the fixed ESD ancestors (buttons), then the function, with the status tag on the right.
+  function headerHtml(c, id, fn) {
+    const ancestors = c.state.index.ancestors(id).slice().reverse();
+    const trail = ancestors.map((a) =>
+      `<button type="button" class="app-wb-linkbutton app-wb-path__link" data-action="select-fn" data-id="${c.esc(a)}">${c.esc(c.fnLabel(a))}</button><span class="app-wb-path__sep" aria-hidden="true">›</span>`).join("");
+    return '<div class="app-wb-pane-head">' +
+      `<h3 class="govuk-heading-s app-wb-subject" id="wb-subject" tabindex="-1">${ancestors.length ? `<span class="govuk-visually-hidden">ESD path: </span>${trail}` : '<span class="app-wb-path__top">Top-level group</span> '}` +
+      `<span class="govuk-visually-hidden">, function: </span><strong>${c.esc(fn.label)}</strong> <span class="app-wb-id">${c.esc(id)}</span></h3>${fn.status === "Discontinued" ? statusTag(fn.status) : ""}</div>`;
   }
 
   function discontinuedBanner(c, id) {
@@ -158,35 +160,33 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     return html;
   }
 
-  function reviewWords(reviewed) { return reviewed ? "reviewed" : "not reviewed"; }
-
   function neighboursHtml(c, id) {
     const { state, M } = c;
     const nb = M.neighbours(state.index, state.mapping, id);
     let html = '<h4 class="govuk-heading-s app-wb-section">Where its neighbours went</h4>';
+    if (!nb.parent && !nb.groups.length && !nb.unmapped.length) return html + '<p class="govuk-body-s app-wb-muted">It has no siblings.</p>';
+    const link = (fid) => `<button type="button" class="app-wb-linkbutton" data-action="select-fn" data-id="${c.esc(fid)}">${c.esc(c.fnLabel(fid))}</button>`;
+    const row = (fid, lgam, reviewed, prefix) =>
+      `<tr class="govuk-table__row"><td class="govuk-table__cell">${prefix || ""}${link(fid)}</td>` +
+      `<td class="govuk-table__cell">${lgam}</td><td class="govuk-table__cell">${reviewed ? "Reviewed" : "Not reviewed"}</td></tr>`;
+    const muted = (t) => `<span class="app-wb-muted">${t}</span>`;
+    let body = "";
     if (nb.parent) {
       const pe = nb.parent.effective;
-      const where = pe.domains.length ? c.domainChips(pe.domains) : (pe.source === "none" ? "No domain" : "Not mapped");
-      html += `<p class="govuk-body-s"><span class="app-wb-muted">Parent:</span> ` +
-        `<button type="button" class="app-wb-linkbutton" data-action="select-fn" data-id="${c.esc(nb.parent.id)}">${c.esc(c.fnLabel(nb.parent.id))}</button> ` +
-        `${where} <span class="app-wb-muted">(${reviewWords(pe.reviewed)})</span></p>`;
+      body += row(nb.parent.id, pe.domains.length ? c.domainChips(pe.domains) : muted(pe.source === "none" ? "No domain" : "Not mapped"),
+        pe.reviewed, '<span class="app-wb-muted">Parent: </span>');
     }
-    if (!nb.groups.length && !nb.unmapped.length) return html + '<p class="govuk-body-s app-wb-muted">It has no siblings.</p>';
-    const sib = (s, extra) =>
-      `<li><button type="button" class="app-wb-linkbutton" data-action="select-fn" data-id="${c.esc(s.id)}">${c.esc(c.fnLabel(s.id))}</button>` +
-      `${extra || ` <span class="app-wb-muted">(${reviewWords(s.reviewed)})</span>`}</li>`;
-    html += '<ul class="app-wb-groups">';
     for (const g of nb.groups) {
-      html += `<li class="app-wb-group"><p class="app-wb-group__title">${c.domainChips([g.ref])}</p><ul class="app-wb-group__list">${g.functions.map((s) => sib(s)).join("")}</ul></li>`;
+      for (const s of g.functions) body += row(s.id, c.domainChips([g.ref]), s.reviewed);
     }
-    if (nb.unmapped.length) {
-      html += '<li class="app-wb-group"><p class="app-wb-group__title"><span class="app-wb-unmapped">Not mapped</span></p><ul class="app-wb-group__list">' +
-        nb.unmapped.map((sid) => {
-          const e = c.eff(sid);
-          return sib({ id: sid }, e.source === "none" ? ' <span class="app-wb-muted">(no domain)</span>' : "");
-        }).join("") + "</ul></li>";
+    for (const sid of nb.unmapped) {
+      const e = c.eff(sid);
+      body += row(sid, muted(e.source === "none" ? "No domain" : "Not mapped"), e.reviewed);
     }
-    return html + "</ul>";
+    return html + '<table class="govuk-table app-wb-table--compact"><caption class="govuk-table__caption govuk-visually-hidden">ESD neighbours and their LGAM domains</caption>' +
+      '<thead class="govuk-table__head"><tr class="govuk-table__row"><th scope="col" class="govuk-table__header">ESD function</th>' +
+      '<th scope="col" class="govuk-table__header">LGAM domain</th><th scope="col" class="govuk-table__header">Review</th></tr></thead>' +
+      `<tbody class="govuk-table__body">${body}</tbody></table>`;
   }
 
   window.WorkbenchViews.understand = (c) => {
@@ -201,11 +201,8 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     if (powers) facts.push(plural(powers, "power"));
     const domains = c.eff(id).domains.length;
     if (domains) facts.push(plural(domains, "domain"));
-    let html = `<h3 class="govuk-heading-s app-wb-subject" id="wb-subject" tabindex="-1">${c.esc(fn.label)} <span class="app-wb-id">${c.esc(id)}</span></h3>`;
-    html += breadcrumb(c, id);
-    html += `<p class="govuk-body-s app-wb-status">${statusTag(fn.status)}`;
-    if (fn.performedBy && fn.performedBy.length) html += ` <span class="app-wb-muted">Performed by:</span> ${c.esc(fn.performedBy.join(", "))}`;
-    html += "</p>";
+    let html = headerHtml(c, id, fn);
+    if (fn.performedBy && fn.performedBy.length) html += `<p class="govuk-body-s app-wb-status"><span class="app-wb-muted">Performed by:</span> ${c.esc(fn.performedBy.join(", "))}</p>`;
     html += discontinuedBanner(c, id);
     html += `<p class="govuk-body-s app-wb-facts">${facts.join(" · ")}</p>`;
     html += coversHtml(c, id) + legalHtml(c, rows) + neighboursHtml(c, id);

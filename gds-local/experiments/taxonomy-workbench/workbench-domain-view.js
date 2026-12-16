@@ -75,9 +75,8 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     const ref = state.domainSelected;
     if (!ref) return '<h2 class="govuk-heading-m" id="wb-dv-heading" tabindex="-1">Domain</h2><p class="govuk-body app-wb-empty">Select a domain to see its functions</p>';
     const d = state.index.domains[ref];
-    const where = d.sublayerLabel ? `${d.layerLabel} › ${d.sublayerLabel}` : d.layerLabel;
-    return `<h2 class="govuk-heading-m" id="wb-dv-heading" tabindex="-1">${c.esc(d.label)}</h2>` +
-      `<p class="govuk-body-s app-wb-muted">${c.esc(where)}</p><p class="govuk-body">${c.esc(d.definition || "No definition.")}</p>` +
+    return `<h2 class="govuk-heading-m" id="wb-dv-heading" tabindex="-1">${c.domainBlock(ref)}</h2>` +
+      `<p class="govuk-body">${c.esc(d.definition || "No definition.")}</p>` +
       window.WorkbenchViews.holdHtml(c) + functionsHtml(c, ref) + placedHtml(c, ref);
   }
 

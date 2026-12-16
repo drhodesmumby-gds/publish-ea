@@ -16,9 +16,9 @@ window.WorkbenchViews = window.WorkbenchViews || {};
   function domainList(c, refs, removable, removeAction) {
     return `<ul class="app-wb-mapped">${refs.map((ref) => {
       const rm = removable
-        ? ` <button type="button" class="app-wb-remove" data-action="${removeAction}" data-ref="${c.esc(ref)}" aria-label="Remove ${c.esc(c.domainLabel(ref))}"><span aria-hidden="true">×</span></button>`
+        ? `<button type="button" class="app-wb-linkbutton app-wb-linkbutton--small" data-action="${removeAction}" data-ref="${c.esc(ref)}">Remove<span class="govuk-visually-hidden"> ${c.esc(c.domainLabel(ref))}</span></button>`
         : "";
-      return `<li>${c.domainChips([ref])}${rm}</li>`;
+      return `<li>${c.domainBlock(ref)}${rm}</li>`;
     }).join("")}</ul>`;
   }
 
@@ -158,11 +158,13 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     if (needsDomain) html += `<p class="govuk-hint" id="wb-confirm-hint">${c.needsDomain}</p>`;
     html += '<div class="govuk-button-group app-wb-actions">' +
       `<button type="button" class="govuk-button app-wb-button" data-action="confirm"${e.reviewed || e.source === "unmapped" ? ' disabled aria-disabled="true"' : ""}${needsDomain ? ' aria-describedby="wb-confirm-hint"' : ""}>Confirm</button>` +
+      '<button type="button" class="govuk-button govuk-button--secondary app-wb-button" data-action="next">Next unreviewed <span aria-hidden="true">→</span></button></div>';
+    html += '<div class="govuk-button-group app-wb-actions app-wb-actions--secondary"><span class="app-wb-muted">Or:</span>' +
       '<button type="button" class="govuk-button govuk-button--secondary app-wb-button" data-action="no-domain">No domain</button>';
     if (own && parentDefault) {
       html += '<button type="button" class="govuk-button govuk-button--secondary app-wb-button" data-action="parent-default">Use parent\'s default</button>';
     }
-    html += '<button type="button" class="govuk-button govuk-button--secondary app-wb-button" data-action="next">Next unreviewed <span aria-hidden="true">→</span></button></div>';
+    html += "</div>";
     // The domain view shows its own copy; keep the id unique.
     if (state.view === "tree") html += holdHtml(c);
 
@@ -172,7 +174,7 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     else {
       html += `<ul class="app-wb-suggest">${suggestions.map((s) => {
         const d = state.index.domains[s.ref];
-        return `<li class="app-wb-suggest__item"><p class="app-wb-suggest__title">${c.domainChips([s.ref])} <span class="app-wb-muted">${c.esc(d.sublayerLabel ? `${d.layerLabel}, ${d.sublayerLabel}` : d.layerLabel)}</span></p>` +
+        return `<li class="app-wb-suggest__item"><p class="app-wb-suggest__title">${c.domainBlock(s.ref)}</p>` +
           `<ul class="govuk-list govuk-list--bullet govuk-body-s">${s.reasons.map((r) => `<li>${c.esc(r)}</li>`).join("")}</ul>` +
           `<button type="button" class="govuk-button govuk-button--secondary app-wb-button app-wb-button--small" data-action="assign" data-ref="${c.esc(s.ref)}">` +
           `Assign<span class="govuk-visually-hidden"> ${c.esc(d.label)}</span></button></li>`;

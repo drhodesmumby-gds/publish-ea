@@ -2,7 +2,7 @@
 title: Taxonomy mapping workbench
 status: active
 started: 2026-08-20
-updated: 2026-12-15
+updated: 2026-12-16
 summary: Review the mapping of ESD functions and services to LGAM domains, one function at a time.
 open: index.html
 listed: true
@@ -31,7 +31,7 @@ Open `index.html` in this folder, or serve the `gds-local/` folder and open the 
 - **Export** offers Download JSON and Download XLSX. The JSON file is named `lgam-to-esd-mapping.json`; commit it over the file in `resources/taxonomy/`.
 - **Load JSON** accepts the current format and the old one (old entries come in marked not reviewed). A file with errors is rejected and nothing changes.
 - **Reset to baseline** returns to the committed mapping.
-- The XLSX export needs a network connection the first time: it loads ExcelJS 4.4.0 from `https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js` (with an integrity hash) only when you ask for the spreadsheet.
+- The XLSX export needs a network connection in each session, unless the browser has cached the library: it loads ExcelJS 4.4.0 from `https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js` (with an integrity hash) only when you ask for the spreadsheet.
 
 The page is built: its source is `_build/_pages/experiments/taxonomy-workbench/index.html`, and `python3 _build/build.py` assembles it into this folder. The model's unit tests run with `npm test`.
 

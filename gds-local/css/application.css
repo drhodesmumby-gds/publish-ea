@@ -10850,10 +10850,10 @@ h3.lgam-badge {
 .app-wb-topbar {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px 20px;
+  gap: 5px 20px;
   align-items: start;
-  padding-bottom: 15px;
-  margin-bottom: 15px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
   border-bottom: 1px solid #cecece;
 }
 @media (min-width: 64em) {
@@ -10864,7 +10864,7 @@ h3.lgam-badge {
 }
 
 .app-wb-topbar__heading {
-  margin: 0 0 10px;
+  margin: 0 0 5px;
 }
 
 .app-wb-topbar__status p {
@@ -10883,13 +10883,13 @@ h3.lgam-badge {
 }
 .app-wb-progress {
   font-weight: 400;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
+  font-size: 1rem;
+  line-height: 1.25;
 }
 @media print {
   .app-wb-progress {
     font-size: 14pt;
-    line-height: 1.15;
+    line-height: 1.2;
   }
 }
 
@@ -10915,6 +10915,7 @@ h3.lgam-badge {
   }
 }
 .app-wb-progress__detail {
+  font-size: 0.875rem;
   color: var(--govuk-secondary-text-colour, #484949);
 }
 
@@ -10929,7 +10930,29 @@ h3.lgam-badge {
 }
 
 .app-wb-button.govuk-button {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-button.govuk-button {
+    font-family: sans-serif;
+  }
+}
+.app-wb-button.govuk-button {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-button.govuk-button {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-button.govuk-button {
   margin-bottom: 0;
+  padding: 6px 8px;
 }
 
 .app-wb-export {
@@ -11015,19 +11038,19 @@ h3.lgam-badge {
 }
 .app-wb-tab {
   font-weight: 700;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
+  font-size: 1rem;
+  line-height: 1.25;
 }
 @media print {
   .app-wb-tab {
     font-size: 14pt;
-    line-height: 1.15;
+    line-height: 1.2;
   }
 }
 .app-wb-tab {
-  padding: 5px 15px;
+  padding: 2px 15px;
   border: 1px solid #cecece;
-  border-bottom-width: 4px;
+  border-bottom-width: 3px;
   background: #f3f3f3;
   color: var(--govuk-link-colour, #1a65a6);
   cursor: pointer;
@@ -11112,12 +11135,18 @@ h3.lgam-badge {
 }
 
 .app-wb-pane--tree {
+  --wb-filters-height: 9rem;
   max-height: 70vh;
   overflow-y: auto;
+  padding-top: 0;
+}
+.app-wb-pane--tree .app-wb-pane__heading {
+  padding-top: 15px;
 }
 @media (min-width: 64em) {
   .app-wb-pane--tree {
     max-height: var(--wb-pane-height);
+    scroll-padding-top: var(--wb-filters-height);
   }
 }
 
@@ -11136,31 +11165,185 @@ h3.lgam-badge {
 }
 
 .app-wb-subject {
-  margin-bottom: 10px;
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.app-wb-decide-line {
-  margin-bottom: 15px;
+.app-wb-pane-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.app-wb-pane-head .app-wb-tag {
+  flex: none;
+  margin-left: auto;
+}
+
+.app-wb-linkbutton.app-wb-path__link {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-linkbutton.app-wb-path__link {
+    font-family: sans-serif;
+  }
+}
+.app-wb-linkbutton.app-wb-path__link {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-linkbutton.app-wb-path__link {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-linkbutton.app-wb-path__link {
+  color: var(--govuk-secondary-text-colour, #484949);
+  min-height: 24px;
+}
+.app-wb-linkbutton.app-wb-path__link:focus {
+  color: #0b0c0c;
+}
+
+.app-wb-path__top {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-path__sep {
+  margin: 0 5px;
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
 .app-wb-filters {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 0 15px;
+  margin: 0 -15px 10px;
+  padding: 2px 15px 3px;
+  border-bottom: 1px solid #cecece;
+  background: #ffffff;
+}
+@media (min-width: 64em) {
+  .app-wb-filters {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
 }
 .app-wb-filters .govuk-form-group {
-  margin-bottom: 15px;
+  margin-bottom: 5px;
+}
+.app-wb-filters .govuk-label,
+.app-wb-filters .govuk-fieldset__legend {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-filters .govuk-label,
+  .app-wb-filters .govuk-fieldset__legend {
+    font-family: sans-serif;
+  }
+}
+.app-wb-filters .govuk-label,
+.app-wb-filters .govuk-fieldset__legend {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-filters .govuk-label,
+  .app-wb-filters .govuk-fieldset__legend {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-filters .govuk-label,
+.app-wb-filters .govuk-fieldset__legend {
+  margin-bottom: 1px;
+}
+.app-wb-filters .govuk-input,
+.app-wb-filters .govuk-select {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-filters .govuk-input,
+  .app-wb-filters .govuk-select {
+    font-family: sans-serif;
+  }
+}
+.app-wb-filters .govuk-input,
+.app-wb-filters .govuk-select {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-filters .govuk-input,
+  .app-wb-filters .govuk-select {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
 }
 .app-wb-filters .govuk-input,
 .app-wb-filters .govuk-select {
   width: 100%;
   max-width: 100%;
+  height: 30px;
+  padding: 0 5px;
+}
+.app-wb-filters .govuk-form-group:last-child {
+  grid-column: 1/-1;
+  margin-bottom: 0;
 }
 
 .app-wb-filters__checks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 10px;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 20px;
+}
+.app-wb-filters__checks .govuk-checkboxes__input {
+  height: 27px;
+}
+.app-wb-filters__checks .govuk-checkboxes__label {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-filters__checks .govuk-checkboxes__label {
+    font-family: sans-serif;
+  }
+}
+.app-wb-filters__checks .govuk-checkboxes__label {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-filters__checks .govuk-checkboxes__label {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-filters__checks .govuk-checkboxes__label {
+  padding-top: 3px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+}
+.app-wb-filters__checks .govuk-checkboxes__label::before {
+  top: 1px;
+}
+.app-wb-filters__checks .govuk-checkboxes__label::after {
+  top: 8px;
 }
 
 .app-wb-count {
@@ -11174,7 +11357,7 @@ h3.lgam-badge {
   padding: 0;
 }
 .app-wb-list .app-wb-list {
-  margin-left: 20px;
+  margin-left: 10px;
   border-left: 1px solid #cecece;
 }
 
@@ -11269,6 +11452,25 @@ h3.lgam-badge {
   background: var(--govuk-focus-colour, #ffdd00);
 }
 
+.app-wb-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-wb-row__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-wb-row__head .app-wb-tag {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
 .app-wb-row__state,
 .app-wb-row__extra {
   font-family: "GDS Transport", arial, sans-serif;
@@ -11309,7 +11511,28 @@ h3.lgam-badge {
 }
 
 .app-wb-tag {
-  font-size: 0.75rem;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-tag {
+    font-family: sans-serif;
+  }
+}
+.app-wb-tag {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-tag {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-tag {
+  font-size: 0.875rem;
   padding: 0 5px;
 }
 
@@ -11423,16 +11646,116 @@ h3.lgam-badge {
 }
 
 .app-wb-button--small.govuk-button {
-  padding: 5px 10px;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-button--small.govuk-button {
+    font-family: sans-serif;
+  }
+}
+.app-wb-button--small.govuk-button {
+  font-weight: 400;
   font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-button--small.govuk-button {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-button--small.govuk-button {
+  font-size: 0.875rem;
+  padding: 3px 10px;
 }
 
 .app-wb-actions {
   margin-bottom: 15px;
   gap: 10px;
+  margin-right: 0;
 }
 .app-wb-actions .govuk-button {
+  margin-right: 0;
   margin-bottom: 0;
+}
+.app-wb-actions--secondary {
+  margin-top: -5px;
+  align-items: center;
+}
+
+.app-wb-domain-block {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.app-wb-domain-block__path {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-domain-block__path {
+    font-family: sans-serif;
+  }
+}
+.app-wb-domain-block__path {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-domain-block__path {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-domain-block__path {
+  font-size: 0.875rem;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-linkbutton--small {
+  font-size: 0.875rem;
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 5px;
+}
+
+.app-wb-table--compact {
+  margin-bottom: 15px;
+}
+.app-wb-table--compact .govuk-table__header,
+.app-wb-table--compact .govuk-table__cell {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-table--compact .govuk-table__header,
+  .app-wb-table--compact .govuk-table__cell {
+    font-family: sans-serif;
+  }
+}
+.app-wb-table--compact .govuk-table__header,
+.app-wb-table--compact .govuk-table__cell {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-table--compact .govuk-table__header,
+  .app-wb-table--compact .govuk-table__cell {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-table--compact .govuk-table__header,
+.app-wb-table--compact .govuk-table__cell {
+  padding: 5px 10px 5px 0;
+  vertical-align: top;
 }
 
 .app-wb-section {
@@ -11445,19 +11768,6 @@ h3.lgam-badge {
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
-}
-
-.app-wb-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  list-style: none;
-  margin: 0 0 10px;
-  padding: 0;
-}
-.app-wb-crumbs li + li::before {
-  content: "›";
-  margin: 0 5px;
-  color: var(--govuk-secondary-text-colour, #484949);
 }
 
 .app-wb-status,
@@ -11476,8 +11786,6 @@ h3.lgam-badge {
 
 .app-wb-services,
 .app-wb-legal,
-.app-wb-groups,
-.app-wb-group__list,
 .app-wb-mapped,
 .app-wb-suggest {
   list-style: none;
@@ -11499,8 +11807,7 @@ h3.lgam-badge {
 
 .app-wb-service__title,
 .app-wb-legal__title,
-.app-wb-suggest__title,
-.app-wb-group__title {
+.app-wb-suggest__title {
   margin: 0 0 2px;
 }
 
@@ -11555,53 +11862,12 @@ h3.lgam-badge {
   margin: 5px 0 0;
 }
 
-.app-wb-group {
-  margin-bottom: 10px;
-}
-
-.app-wb-group__list {
-  margin-left: 20px;
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .app-wb-group__list {
-    font-family: sans-serif;
-  }
-}
-.app-wb-group__list {
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-@media print {
-  .app-wb-group__list {
-    font-size: 14pt;
-    line-height: 1.2;
-  }
-}
-
 .app-wb-mapped li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 10px;
   margin-bottom: 5px;
-}
-
-.app-wb-remove {
-  min-width: 1.75rem;
-  min-height: 1.75rem;
-  border: 1px solid #cecece;
-  background: #ffffff;
-  cursor: pointer;
-  font-size: 1.125rem;
-  line-height: 1;
-}
-.app-wb-remove:focus {
-  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
-  outline-offset: 0;
-  background: var(--govuk-focus-colour, #ffdd00);
 }
 
 .app-wb-hold:focus {

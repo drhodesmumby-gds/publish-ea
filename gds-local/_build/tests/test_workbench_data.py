@@ -253,10 +253,15 @@ class BundleTests(unittest.TestCase):
     def test_only_services_under_functions_are_included_and_others_are_orphans(self):
         bundle = build_bundle(**fixture())
         self.assertEqual(list(bundle["services"]), ["10", "11"])
-        self.assertEqual(bundle["orphanServices"], [["12", "S12", "Live"]])
+        self.assertEqual(bundle["orphanServices"], [["12", "S12", "Live", "desc 12"]])
         self.assertEqual(bundle["services"]["11"]["functions"], ["2", "3"])
         self.assertEqual(bundle["services"]["11"]["historyNotes"], "Added.")
         self.assertNotIn("historyNotes", bundle["services"]["10"])
+
+    def test_orphan_without_a_description_carries_an_empty_string(self):
+        args = fixture()
+        del args["services_list"]["list"]["items"][2]["description"]
+        self.assertEqual(build_bundle(**args)["orphanServices"], [["12", "S12", "Live", ""]])
 
     def test_service_legislation_is_compacted(self):
         self.assertEqual(build_bundle(**fixture())["services"]["10"]["legislation"], [["1", "r"], ["2", "a"]])

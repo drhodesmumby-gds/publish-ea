@@ -397,7 +397,8 @@ const WorkbenchModel = (() => {
         col("domainLabel", "Domain label", 40), col("group", "ESD top-level group", 30),
         col("functionId", "Function ID", 10), col("functionLabel", "Function label", 40),
         col("functionStatus", "Function status", 14), col("serviceId", "Service ID", 10),
-        col("serviceLabel", "Service label", 40), col("serviceStatus", "Service status", 14),
+        col("serviceLabel", "Service label", 40), col("serviceDescription", "Service description", 60),
+        col("serviceStatus", "Service status", 14),
         col("howMapped", "How mapped", 30), col("reviewed", "Reviewed", 10), col("note", "Note", 50),
       ],
     },
@@ -407,7 +408,8 @@ const WorkbenchModel = (() => {
     {
       name: "Discontinued still mapped",
       columns: [
-        col("kind", "Kind", 10), col("id", "ID", 10), col("label", "Label", 40), col("historyNote", "History note", 50),
+        col("kind", "Kind", 10), col("id", "ID", 10), col("label", "Label", 40),
+        col("serviceDescription", "Service description", 60), col("historyNote", "History note", 50),
         col("effectiveDomains", "Effective domains (joined)", 45), col("underFunctions", "Under functions", 50),
         col("howMapped", "How mapped", 30),
       ],
@@ -422,7 +424,17 @@ const WorkbenchModel = (() => {
     },
     {
       name: "Services with no ESD function",
-      columns: [col("id", "Service ID", 10), col("label", "Label", 40), col("status", "Status", 14)],
+      columns: [
+        col("id", "Service ID", 10), col("label", "Label", 40), col("serviceDescription", "Service description", 60),
+        col("status", "Status", 14),
+      ],
+    },
+    {
+      name: "LGAM domains",
+      columns: [
+        col("layer", "Layer", 24), col("sublayer", "Sublayer", 28), col("domainRef", "Domain reference", 45),
+        col("domainLabel", "Domain label", 40), col("definition", "Definition", 80),
+      ],
     },
   ];
 
@@ -465,7 +477,7 @@ const WorkbenchModel = (() => {
         return {
           layer: d ? d.layerLabel : "", sublayer: d && d.sublayerLabel ? d.sublayerLabel : "", domainRef: ref,
           domainLabel: d ? d.label : "", group: groupOf(id), functionId: id, functionLabel: fn.label,
-          functionStatus: fn.status || "", serviceId: "", serviceLabel: "", serviceStatus: "",
+          functionStatus: fn.status || "", serviceId: "", serviceLabel: "", serviceDescription: "", serviceStatus: "",
         };
       };
       if (fn.services.length === 0) {
@@ -480,7 +492,7 @@ const WorkbenchModel = (() => {
         const ex = seff.source === "exception" ? get(mapping.serviceExceptions, sid) : null;
         for (const ref of seff.domains) {
           mappingRows.push({
-            ...base(ref), serviceId: sid, serviceLabel: svc.label, serviceStatus: svc.status || "",
+            ...base(ref), serviceId: sid, serviceLabel: svc.label, serviceDescription: svc.description || "", serviceStatus: svc.status || "",
             howMapped: howMapped(seff), reviewed: yesNo(seff.reviewed), note: (ex ? ex.note : entry.note) || "",
           });
         }
@@ -496,6 +508,7 @@ const WorkbenchModel = (() => {
       const item = kind === "function" ? index.functions[id] : index.services[id];
       return {
         kind: kind === "function" ? "Function" : "Service", id, label: item.label,
+        serviceDescription: kind === "service" ? item.description || "" : "",
         historyNote: item.historyNotes || "",
         effectiveDomains: eff.domains.map(domainLabel).join("; "),
         underFunctions: kind === "service" ? item.functions.map(labelOf).join("; ") : "",
@@ -525,14 +538,19 @@ const WorkbenchModel = (() => {
       };
     });
 
-    const orphans = (data.orphanServices || []).map(([id, label, status]) => ({
-      id: String(id), label: label || "", status: status || "",
+    const orphans = (data.orphanServices || []).map(([id, label, status, description]) => ({
+      id: String(id), label: label || "", serviceDescription: description || "", status: status || "",
     }));
+
+    const domains = index.domainOrder.map((ref) => {
+      const d = index.domains[ref];
+      return { layer: d.layerLabel, sublayer: d.sublayerLabel || "", domainRef: ref, domainLabel: d.label, definition: d.definition || "" };
+    });
 
     return {
       "Mapping": mappingRows, "Functions": functionRows, "Not reviewed": notReviewed,
       "Unmapped functions": unmapped, "Discontinued still mapped": discontinued,
-      "Domain summary": summary, "Services with no ESD function": orphans,
+      "Domain summary": summary, "Services with no ESD function": orphans, "LGAM domains": domains,
     };
   }
 
