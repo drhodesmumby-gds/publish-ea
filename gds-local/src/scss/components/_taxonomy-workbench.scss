@@ -40,10 +40,10 @@ $wb-link: govuk-functional-colour("link");
 .app-wb-topbar {
   display: grid;
   grid-template-columns: 1fr;
-  gap: govuk-spacing(2) govuk-spacing(4);
+  gap: govuk-spacing(1) govuk-spacing(4);
   align-items: start;
-  padding-bottom: govuk-spacing(3);
-  margin-bottom: govuk-spacing(3);
+  padding-bottom: govuk-spacing(2);
+  margin-bottom: govuk-spacing(2);
   border-bottom: 1px solid $wb-border;
 
   @media (min-width: 64em) {
@@ -53,7 +53,7 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-topbar__heading {
-  margin: 0 0 govuk-spacing(2);
+  margin: 0 0 govuk-spacing(1);
 }
 
 .app-wb-topbar__status p {
@@ -61,11 +61,12 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-progress {
-  @include govuk-font($size: 19);
+  @include govuk-font($size: 16);
 }
 
 .app-wb-progress__detail {
   @include govuk-font($size: 16);
+  font-size: 0.875rem;
   color: $wb-muted;
 }
 
@@ -80,7 +81,9 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-button.govuk-button {
+  @include govuk-font($size: 16);
   margin-bottom: 0;
+  padding: 6px 10px;
 }
 
 // Export disclosure: a button with a small list under it.
@@ -139,10 +142,10 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-tab {
-  @include govuk-font($size: 19, $weight: bold);
-  padding: govuk-spacing(1) govuk-spacing(3);
+  @include govuk-font($size: 16, $weight: bold);
+  padding: 2px govuk-spacing(3);
   border: 1px solid $wb-border;
-  border-bottom-width: 4px;
+  border-bottom-width: 3px;
   background: $wb-light;
   color: $wb-link;
   cursor: pointer;
@@ -214,8 +217,18 @@ $wb-link: govuk-functional-colour("link");
 
 // Stacked: keep the tree to a screen's height so the other panes stay in reach.
 .app-wb-pane--tree {
+  // The pane is the scroll container, so the sticky filters sit inside it. scroll-padding-top keeps
+  // scrollIntoView() from leaving the focused row under them; JS sets --wb-filters-height.
+  --wb-filters-height: 9rem;
   max-height: 70vh;
   overflow-y: auto;
+  scroll-padding-top: var(--wb-filters-height);
+  // No top padding: sticky offsets count from the padding edge, so the heading carries the space.
+  padding-top: 0;
+
+  .app-wb-pane__heading {
+    padding-top: govuk-spacing(3);
+  }
 
   @media (min-width: 64em) {
     max-height: var(--wb-pane-height);
@@ -249,25 +262,50 @@ $wb-link: govuk-functional-colour("link");
 // ---- filters --------------------------------------------------------------
 
 .app-wb-filters {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 0 govuk-spacing(3);
+  margin: 0 (-(govuk-spacing(3))) govuk-spacing(2);
+  padding: govuk-spacing(1) govuk-spacing(3) 0;
+  border-bottom: 1px solid $wb-border;
+  background: govuk-colour("white");
 
   .govuk-form-group {
-    margin-bottom: govuk-spacing(3);
+    margin-bottom: govuk-spacing(2);
+  }
+
+  .govuk-label,
+  .govuk-fieldset__legend {
+    @include govuk-font($size: 16, $weight: bold);
+    margin-bottom: 2px;
   }
 
   .govuk-input,
   .govuk-select {
+    @include govuk-font($size: 16);
     width: 100%;
     max-width: 100%;
+    height: 30px;
+    padding: 0 govuk-spacing(1);
+  }
+
+  .govuk-form-group:last-child {
+    grid-column: 1 / -1;
   }
 }
 
 .app-wb-filters__checks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 govuk-spacing(2);
+  grid-template-columns: repeat(2, max-content);
+  gap: 0 govuk-spacing(4);
+
+  .govuk-checkboxes__label {
+    @include govuk-font($size: 16);
+    white-space: nowrap;
+  }
 }
 
 .app-wb-count {
@@ -283,7 +321,7 @@ $wb-link: govuk-functional-colour("link");
   padding: 0;
 
   .app-wb-list {
-    margin-left: govuk-spacing(4);
+    margin-left: govuk-spacing(2);
     border-left: 1px solid $wb-border;
   }
 }
@@ -366,6 +404,25 @@ $wb-link: govuk-functional-colour("link");
   }
 }
 
+.app-wb-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: govuk-spacing(2);
+  min-width: 0;
+}
+
+.app-wb-row__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-wb-row__head .app-wb-tag {
+  flex: none;
+  margin: 0;
+  white-space: nowrap;
+}
+
 .app-wb-row__state,
 .app-wb-row__extra {
   @include govuk-font($size: 16);
@@ -382,7 +439,8 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-tag {
-  font-size: 0.75rem;
+  @include govuk-font($size: 16, $weight: bold);
+  font-size: 0.875rem;
   padding: 0 govuk-spacing(1);
 }
 
@@ -484,13 +542,14 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-button--small.govuk-button {
-  padding: govuk-spacing(1) govuk-spacing(2);
-  font-size: 1rem;
+  @include govuk-font($size: 16);
+  font-size: 0.875rem; // 14px is not a point on the GOV.UK type scale
+  padding: 3px govuk-spacing(2);
 }
 
 .app-wb-actions {
   margin-bottom: govuk-spacing(3);
-  gap: govuk-spacing(2);
+  gap: 10px;
 
   .govuk-button {
     margin-bottom: 0;
