@@ -11182,29 +11182,33 @@ h3.lgam-badge {
   margin-left: auto;
 }
 
-.app-wb-path__link {
+.app-wb-linkbutton.app-wb-path__link {
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 @media print {
-  .app-wb-path__link {
+  .app-wb-linkbutton.app-wb-path__link {
     font-family: sans-serif;
   }
 }
-.app-wb-path__link {
+.app-wb-linkbutton.app-wb-path__link {
   font-weight: 400;
   font-size: 1rem;
   line-height: 1.25;
 }
 @media print {
-  .app-wb-path__link {
+  .app-wb-linkbutton.app-wb-path__link {
     font-size: 14pt;
     line-height: 1.2;
   }
 }
-.app-wb-path__link {
+.app-wb-linkbutton.app-wb-path__link {
   color: var(--govuk-secondary-text-colour, #484949);
+  min-height: 24px;
+}
+.app-wb-linkbutton.app-wb-path__link:focus {
+  color: #0b0c0c;
 }
 
 .app-wb-path__sep {
@@ -11814,8 +11818,6 @@ h3.lgam-badge {
 
 .app-wb-services,
 .app-wb-legal,
-.app-wb-groups,
-.app-wb-group__list,
 .app-wb-mapped,
 .app-wb-suggest {
   list-style: none;
@@ -11837,8 +11839,7 @@ h3.lgam-badge {
 
 .app-wb-service__title,
 .app-wb-legal__title,
-.app-wb-suggest__title,
-.app-wb-group__title {
+.app-wb-suggest__title {
   margin: 0 0 2px;
 }
 
@@ -11891,33 +11892,6 @@ h3.lgam-badge {
 
 .app-wb-details.govuk-details {
   margin: 5px 0 0;
-}
-
-.app-wb-group {
-  margin-bottom: 10px;
-}
-
-.app-wb-group__list {
-  margin-left: 20px;
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .app-wb-group__list {
-    font-family: sans-serif;
-  }
-}
-.app-wb-group__list {
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-@media print {
-  .app-wb-group__list {
-    font-size: 14pt;
-    line-height: 1.2;
-  }
 }
 
 .app-wb-mapped li {

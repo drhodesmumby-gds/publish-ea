@@ -270,9 +270,14 @@ $wb-link: govuk-functional-colour("link");
   }
 }
 
-.app-wb-path__link {
+.app-wb-linkbutton.app-wb-path__link {
   @include govuk-font($size: 16, $weight: regular);
   color: $wb-muted;
+  min-height: 24px;
+
+  &:focus {
+    color: govuk-colour("black");
+  }
 }
 
 .app-wb-path__sep {
@@ -683,8 +688,6 @@ $wb-link: govuk-functional-colour("link");
 
 .app-wb-services,
 .app-wb-legal,
-.app-wb-groups,
-.app-wb-group__list,
 .app-wb-mapped,
 .app-wb-suggest {
   list-style: none;
@@ -706,8 +709,7 @@ $wb-link: govuk-functional-colour("link");
 
 .app-wb-service__title,
 .app-wb-legal__title,
-.app-wb-suggest__title,
-.app-wb-group__title {
+.app-wb-suggest__title {
   margin: 0 0 2px;
 }
 
@@ -742,15 +744,6 @@ $wb-link: govuk-functional-colour("link");
 
 .app-wb-details.govuk-details {
   margin: govuk-spacing(1) 0 0;
-}
-
-.app-wb-group {
-  margin-bottom: govuk-spacing(2);
-}
-
-.app-wb-group__list {
-  margin-left: govuk-spacing(4);
-  @include govuk-font($size: 16);
 }
 
 // ---- decide pane ----------------------------------------------------------

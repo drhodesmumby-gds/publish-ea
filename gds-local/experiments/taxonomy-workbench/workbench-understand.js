@@ -17,10 +17,10 @@ window.WorkbenchViews = window.WorkbenchViews || {};
   function headerHtml(c, id, fn) {
     const ancestors = c.state.index.ancestors(id).slice().reverse();
     const trail = ancestors.map((a) =>
-      `<a href="#" class="govuk-link app-wb-path__link" data-action="select-fn" data-id="${c.esc(a)}">${c.esc(c.fnLabel(a))}</a><span class="app-wb-path__sep" aria-hidden="true">›</span>`).join("");
+      `<button type="button" class="app-wb-linkbutton app-wb-path__link" data-action="select-fn" data-id="${c.esc(a)}">${c.esc(c.fnLabel(a))}</button><span class="app-wb-path__sep" aria-hidden="true">›</span>`).join("");
     return '<div class="app-wb-pane-head">' +
       `<h3 class="govuk-heading-s app-wb-subject" id="wb-subject" tabindex="-1">${ancestors.length ? `<span class="govuk-visually-hidden">ESD path: </span>${trail}` : ""}` +
-      `<strong>${c.esc(fn.label)}</strong> <span class="app-wb-id">${c.esc(id)}</span></h3>${statusTag(fn.status)}</div>`;
+      `<strong>${c.esc(fn.label)}</strong> <span class="app-wb-id">${c.esc(id)}</span></h3>${fn.status === "Discontinued" ? statusTag(fn.status) : ""}</div>`;
   }
 
   function discontinuedBanner(c, id) {

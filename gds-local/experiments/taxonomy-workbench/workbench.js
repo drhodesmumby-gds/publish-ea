@@ -1037,10 +1037,7 @@ window.WorkbenchApp = (() => {
   function bindPanes() {
     const onClick = (ev) => {
       const el = ev.target.closest("[data-action]");
-      if (el && !el.disabled && el.type !== "checkbox") {
-        if (el.tagName === "A") ev.preventDefault();
-        handleAction(el);
-      }
+      if (el && !el.disabled && el.type !== "checkbox") handleAction(el);
     };
     for (const id of ["wb-understand-body", "wb-decide-body", "wb-panel-domain"]) $(id).addEventListener("click", onClick);
 
