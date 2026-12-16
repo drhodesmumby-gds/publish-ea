@@ -245,7 +245,7 @@ def build_bundle(taxonomy, functions_list, hierarchy, services_list, powers_list
                                 for link in service_legislation["services"].get(sid, [])],
             }, item)
         else:
-            orphans.append([sid, item["label"], item["status"]])
+            orphans.append([sid, item["label"], item["status"], item.get("description", "")])
     missing = set(functions_of) - set(services)
     if missing:
         raise WorkbenchDataError(f"Services in the hierarchy but not the service list: {sorted(missing, key=int)}")
