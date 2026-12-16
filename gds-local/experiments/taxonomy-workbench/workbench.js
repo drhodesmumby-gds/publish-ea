@@ -241,6 +241,15 @@ window.WorkbenchApp = (() => {
     }).join(" ");
   }
 
+  // A domain on its own line: swatch and name, with "Layer › Sublayer" (or the layer alone) beneath.
+  function domainBlock(ref) {
+    const d = state.index.domains[ref];
+    if (!d) return `<span class="app-wb-domain-block"><span class="app-wb-domain">${escapeHtml(ref)}</span></span>`;
+    const where = d.sublayerLabel ? `${d.layerLabel} › ${d.sublayerLabel}` : d.layerLabel;
+    return `<span class="app-wb-domain-block"><span class="app-wb-domain"><span class="app-wb-swatch" style="--layer-colour:${escapeHtml(d.colour)}" aria-hidden="true"></span>${escapeHtml(d.label)}</span>` +
+      `<span class="app-wb-domain-block__path">${escapeHtml(where)}</span></span>`;
+  }
+
   // The state marker: shape and words, never colour alone. Visually hidden text spells it out.
   function markerHtml(id) {
     const e = eff(id);
@@ -703,7 +712,7 @@ window.WorkbenchApp = (() => {
   // What the pane views read: state plus a few display helpers (rules stay in WorkbenchModel).
   let domainGroups = [];
   const ctx = {
-    M, state, esc: escapeHtml, eff, fnLabel, domainLabel, domainChips, entryOf, isFlagged,
+    M, state, esc: escapeHtml, eff, fnLabel, domainLabel, domainChips, domainBlock, entryOf, isFlagged,
     needsDomain: NEEDS_DOMAIN,
     get groups() { return domainGroups; },
     // How many functions (any level) have each domain among their effective domains.
@@ -1028,7 +1037,10 @@ window.WorkbenchApp = (() => {
   function bindPanes() {
     const onClick = (ev) => {
       const el = ev.target.closest("[data-action]");
-      if (el && !el.disabled && el.type !== "checkbox") handleAction(el);
+      if (el && !el.disabled && el.type !== "checkbox") {
+        if (el.tagName === "A") ev.preventDefault();
+        handleAction(el);
+      }
     };
     for (const id of ["wb-understand-body", "wb-decide-body", "wb-panel-domain"]) $(id).addEventListener("click", onClick);
 

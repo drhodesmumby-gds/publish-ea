@@ -252,7 +252,32 @@ $wb-link: govuk-functional-colour("link");
 }
 
 .app-wb-subject {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0; // lets a long path wrap under itself instead of pushing the tag out
+  overflow-wrap: anywhere;
+}
+
+.app-wb-pane-head {
+  display: flex;
+  align-items: flex-start;
+  gap: govuk-spacing(2);
   margin-bottom: govuk-spacing(2);
+
+  .app-wb-tag {
+    flex: none;
+    margin-left: auto;
+  }
+}
+
+.app-wb-path__link {
+  @include govuk-font($size: 16, $weight: regular);
+  color: $wb-muted;
+}
+
+.app-wb-path__sep {
+  margin: 0 govuk-spacing(1);
+  color: $wb-muted;
 }
 
 .app-wb-decide-line {
@@ -574,6 +599,58 @@ $wb-link: govuk-functional-colour("link");
   .govuk-button {
     margin-bottom: 0;
   }
+
+  &--secondary {
+    margin-top: govuk-spacing(-1);
+    align-items: center;
+  }
+}
+
+// The domain on one line with its layer path beneath; one style wherever a domain is a heading-ish item.
+.app-wb-domain-block {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.app-wb-domain-block__path {
+  @include govuk-font($size: 16);
+  color: $wb-muted;
+}
+
+.app-wb-link-button {
+  @include govuk-font($size: 19);
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 govuk-spacing(1);
+  border: 0;
+  background: none;
+  color: $wb-link;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: govuk-colour("blue", $variant: "shade-25");
+  }
+
+  &:focus {
+    outline: 3px solid transparent;
+    color: govuk-colour("black");
+    background-color: $wb-focus;
+    box-shadow: 0 -2px $wb-focus, 0 4px govuk-colour("black");
+    text-decoration: none;
+  }
+}
+
+.app-wb-table--compact {
+  margin-bottom: govuk-spacing(3);
+
+  .govuk-table__header,
+  .govuk-table__cell {
+    @include govuk-font($size: 16);
+    padding: govuk-spacing(1) govuk-spacing(2) govuk-spacing(1) 0;
+    vertical-align: top;
+  }
 }
 
 .app-wb-section {
@@ -586,20 +663,6 @@ $wb-link: govuk-functional-colour("link");
   margin-top: 0;
   padding-top: 0;
   border-top: 0;
-}
-
-.app-wb-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  list-style: none;
-  margin: 0 0 govuk-spacing(2);
-  padding: 0;
-
-  li + li::before {
-    content: "›";
-    margin: 0 govuk-spacing(1);
-    color: $wb-muted;
-  }
 }
 
 .app-wb-status,
@@ -694,25 +757,10 @@ $wb-link: govuk-functional-colour("link");
 
 .app-wb-mapped li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: govuk-spacing(2);
   margin-bottom: govuk-spacing(1);
-}
-
-.app-wb-remove {
-  min-width: 1.75rem;
-  min-height: 1.75rem;
-  border: 1px solid $wb-border;
-  background: govuk-colour("white");
-  cursor: pointer;
-  font-size: 1.125rem;
-  line-height: 1;
-
-  &:focus {
-    outline: 3px solid $wb-focus;
-    outline-offset: 0;
-    background: $wb-focus;
-  }
 }
 
 .app-wb-hold:focus {
