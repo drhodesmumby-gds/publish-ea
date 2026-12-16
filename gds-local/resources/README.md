@@ -37,9 +37,18 @@ ESD (Electronic Service Delivery) taxonomy data used by the taxonomy mapping wor
 **Status.** The JSON API returns discontinued functions and services alongside live ones and does not say which are which. Only the CSV and XML downloads carry it. The refresh adds `status` (`Live` or `Discontinued`) to every function and service, and to each linked service in the hierarchy, and `historyNotes` where ESD records them (often naming a replacement). As at 2026-12-15: 176 functions (9 discontinued), 1,611 services (30 discontinued), and 1,167 function-to-service links; 450 live services are linked to no function.
 
 ### lgam-to-esd-mapping.json
-**Format:** Domain → ESD function mappings with full service hierarchy
-**Created:** August 2026
-**Status:** Active — used at build time by `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` and at runtime by `experiments/taxonomy-workbench/index.html`. Contains 22 LGAM domains mapped to 156 of the 176 ESD functions, covering 1,012 services. `metadata.total_esd_functions` and `total_esd_services` are the totals in the ESD lists, not the counts mapped. Not produced by `esd_refresh.py` and has no `status` fields: it maps 9 discontinued functions and 22 discontinued services.
+**Format:** `lgam-esd-mapping/2.0`: which LGAM domains each ESD function maps to, plus review state. Holds curator decisions only; labels, services and domain names come from the ESD files and `lgam-taxonomy.json`.
+**Origin:** Converted once from the original mapping, which was unreviewed LLM output (22 `FG_*` domains over 156 ESD functions). Every converted entry is `reviewed: false`. `_build/workbench_data.py --migrate-mapping` did the conversion and says "already migrated" if run again. The old format can still be opened through "Load JSON" in the workbench.
+**Status:** Active. The workbench build reads it as the baseline in `experiments/taxonomy-workbench/workbench-data.js`.
+
+- `schema`, `taxonomyVersion`: the format, and the version of `lgam-taxonomy.json` the references were written against.
+- `functions`: keyed by ESD function ID, at any level of the ESD tree. Each entry has:
+  - `domains`: a list of taxonomy references, `"<layer-id>/<domain-id>"` (sublayers are never part of one). Present and non-empty means the function's own mapping. Absent means it inherits from its nearest ancestor with its own non-empty `domains`. `[]` means deliberately no domain: it does not inherit, though its children still inherit from further up.
+  - `reviewed`: `true` once a curator has confirmed or changed the entry; `false` or absent means unreviewed. `{"reviewed": true}` with no `domains` means "use the inherited default". Reviewing a parent never marks its children reviewed.
+  - `note`, `flagged`: optional curator comment and flag.
+  - `keep`: optional `true` for a discontinued function that has been reviewed and deliberately kept.
+- `serviceExceptions`: keyed by ESD service ID. `{function, domains, reviewed, note}`: the service's `domains` replace what it would inherit, wherever it appears. `function` records where it was placed from, for information only.
+- `keptDiscontinuedServices`: optional list of discontinued service IDs, mapped through their function, that have been reviewed and kept. Omitted when empty.
 
 ### esd-functions.json
 The ESD functions list (176 entries), as the API returns it, with `status` and `historyNotes` added to each item. Source data, not directly loaded by any page.
