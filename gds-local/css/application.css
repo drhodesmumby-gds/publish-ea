@@ -11173,19 +11173,23 @@ h3.lgam-badge {
 }
 
 .app-wb-filters {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 15px;
   margin: 0 -15px 10px;
-  padding: 5px 15px 0;
+  padding: 2px 15px 3px;
   border-bottom: 1px solid #cecece;
   background: #ffffff;
 }
+@media (min-width: 64em) {
+  .app-wb-filters {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+}
 .app-wb-filters .govuk-form-group {
-  margin-bottom: 10px;
+  margin-bottom: 5px;
 }
 .app-wb-filters .govuk-label,
 .app-wb-filters .govuk-fieldset__legend {
@@ -11214,7 +11218,7 @@ h3.lgam-badge {
 }
 .app-wb-filters .govuk-label,
 .app-wb-filters .govuk-fieldset__legend {
-  margin-bottom: 2px;
+  margin-bottom: 1px;
 }
 .app-wb-filters .govuk-input,
 .app-wb-filters .govuk-select {
@@ -11250,12 +11254,16 @@ h3.lgam-badge {
 }
 .app-wb-filters .govuk-form-group:last-child {
   grid-column: 1/-1;
+  margin-bottom: 0;
 }
 
 .app-wb-filters__checks {
   display: grid;
   grid-template-columns: repeat(2, max-content);
   gap: 0 20px;
+}
+.app-wb-filters__checks .govuk-checkboxes__input {
+  height: 27px;
 }
 .app-wb-filters__checks .govuk-checkboxes__label {
   font-family: "GDS Transport", arial, sans-serif;
@@ -11279,7 +11287,15 @@ h3.lgam-badge {
   }
 }
 .app-wb-filters__checks .govuk-checkboxes__label {
+  padding-top: 3px;
+  padding-bottom: 4px;
   white-space: nowrap;
+}
+.app-wb-filters__checks .govuk-checkboxes__label::before {
+  top: 1px;
+}
+.app-wb-filters__checks .govuk-checkboxes__label::after {
+  top: 8px;
 }
 
 .app-wb-count {

@@ -262,25 +262,29 @@ $wb-link: govuk-functional-colour("link");
 // ---- filters --------------------------------------------------------------
 
 .app-wb-filters {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 govuk-spacing(3);
   margin: 0 (-(govuk-spacing(3))) govuk-spacing(2);
-  padding: govuk-spacing(1) govuk-spacing(3) 0;
+  padding: 2px govuk-spacing(3) 3px;
   border-bottom: 1px solid $wb-border;
   background: govuk-colour("white");
 
+  // Sticky only where the panes sit side by side; stacked, the filters scroll away with the page.
+  @media (min-width: 64em) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
   .govuk-form-group {
-    margin-bottom: govuk-spacing(2);
+    margin-bottom: govuk-spacing(1);
   }
 
   .govuk-label,
   .govuk-fieldset__legend {
     @include govuk-font($size: 16, $weight: bold);
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .govuk-input,
@@ -294,6 +298,7 @@ $wb-link: govuk-functional-colour("link");
 
   .govuk-form-group:last-child {
     grid-column: 1 / -1;
+    margin-bottom: 0;
   }
 }
 
@@ -302,9 +307,24 @@ $wb-link: govuk-functional-colour("link");
   grid-template-columns: repeat(2, max-content);
   gap: 0 govuk-spacing(4);
 
+  // A 27px row pitch around the 24px box. The input keeps a 44px-wide hit area, 27px high.
+  .govuk-checkboxes__input {
+    height: 27px;
+  }
+
   .govuk-checkboxes__label {
     @include govuk-font($size: 16);
+    padding-top: 3px;
+    padding-bottom: 4px;
     white-space: nowrap;
+
+    &::before {
+      top: 1px;
+    }
+
+    &::after {
+      top: 8px;
+    }
   }
 }
 
