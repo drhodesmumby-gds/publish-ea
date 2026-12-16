@@ -563,10 +563,12 @@ def main():
 
     # The workbench data file comes from resources/: stop before writing anything else if it is invalid
     try:
-        _, size = write_workbench_data(GDS_LOCAL_DIR)
+        _, size, workbench_warnings = write_workbench_data(GDS_LOCAL_DIR)
     except WorkbenchDataError as exc:
         print(f"[workbench] error: {exc}")
         sys.exit(1)
+    for warning in workbench_warnings:
+        print(f"[workbench] warning: {warning}")
     print(f"[workbench] workbench-data.js: {size / 1024:.0f} KB")
 
     if render_diagrams:

@@ -8,8 +8,8 @@ GDS_LOCAL = os.path.dirname(BUILD_DIR)
 sys.path.insert(0, BUILD_DIR)
 
 from workbench_data import (LEGACY_DOMAINS, WorkbenchDataError, build_bundle, dump_mapping,  # noqa: E402
-                            hierarchy_indexes, migrate_legacy_mapping, render_bundle, taxonomy_refs,
-                            validate_mapping)
+                            hierarchy_indexes, mapping_warnings, migrate_legacy_mapping, render_bundle,
+                            taxonomy_refs, validate_mapping)
 
 
 def load(*parts):
@@ -83,10 +83,9 @@ class ValidateTests(unittest.TestCase):
             exceptions={"888": {"function": "148", "domains": [], "reviewed": True},
                         "5": {"function": "148", "domains": [], "reviewed": True}})
         problems = self.check(mapping)
-        self.assertEqual(len(problems), 4, problems)
+        self.assertEqual(len(problems), 3, problems)
         for needle in ("999", "business-areas/nope", "888"):
             self.assertTrue(any(needle in p for p in problems), needle)
-        self.assertIn("Service 5 is not under function 148", problems)
 
     def test_valid_mapping_is_clean(self):
         mapping = self.mapping(
@@ -105,15 +104,66 @@ class ValidateTests(unittest.TestCase):
         problems = self.check(mapping)
         self.assertEqual(len(problems), 3, problems)
 
-    def test_exception_function_must_exist(self):
-        problems = self.check(self.mapping(
-            exceptions={"1284": {"function": "777", "domains": [], "reviewed": True}}))
-        self.assertEqual(problems, ["Service 1284 names function 777, which is not in the ESD hierarchy"])
+    def test_exception_function_that_no_longer_matches_is_not_an_error(self):
+        # "function" is for information only: a stale one is repaired, not rejected
+        self.assertEqual(self.check(self.mapping(exceptions={
+            "1284": {"function": "777", "domains": [], "reviewed": True},
+            "5": {"function": "148", "domains": [], "reviewed": True}})), [])
+
+    def test_exception_needs_a_domains_list(self):
+        problems = self.check(self.mapping(exceptions={
+            "1284": {"function": "148", "reviewed": True},
+            "5": {"function": "54", "domains": "business-areas/housing", "reviewed": True}}))
+        self.assertEqual(problems, ["Service 1284 has no domains list",
+                                    "Service 5 has domains that are not a list"])
 
     def test_kept_discontinued_services_checked(self):
         problems = self.check(self.mapping(keptDiscontinuedServices=["77"]))
         self.assertEqual(len(problems), 1)
         self.assertIn("77", problems[0])
+
+
+class WarningTests(unittest.TestCase):
+    BY_FUNCTION = {"54": {"5"}, "17": set(), "148": {"1284"}}
+
+    def mapping(self, exceptions=None, **extra):
+        data = {"schema": "lgam-esd-mapping/2.0", "taxonomyVersion": "1.0.0",
+                "functions": {}, "serviceExceptions": exceptions or {}}
+        data.update(extra)
+        return data
+
+    def test_stale_exception_function_is_normalised_with_one_warning_per_service(self):
+        mapping = self.mapping(exceptions={
+            "1284": {"function": "777", "domains": [], "reviewed": True},
+            "5": {"function": "148", "domains": [], "reviewed": True},
+            "7": {"function": "54", "domains": [], "reviewed": True}})
+        by_function = {"54": {"5", "7"}, "17": set(), "148": {"1284", "5"}}
+        fixed, warnings = mapping_warnings(mapping, by_function, "1.0.0")
+        self.assertEqual(fixed["serviceExceptions"]["1284"]["function"], "148")
+        self.assertEqual(fixed["serviceExceptions"]["5"]["function"], "148")  # still under 148
+        self.assertEqual(fixed["serviceExceptions"]["7"]["function"], "54")
+        self.assertEqual(len(warnings), 1, warnings)
+        self.assertIn("1284", warnings[0])
+        self.assertEqual(mapping["serviceExceptions"]["1284"]["function"], "777")  # input untouched
+
+    def test_service_under_two_functions_takes_the_first(self):
+        mapping = self.mapping(exceptions={"9": {"function": "17", "domains": [], "reviewed": True}})
+        fixed, warnings = mapping_warnings(mapping, {"148": {"9"}, "54": {"9"}, "17": set()}, "1.0.0")
+        self.assertEqual(fixed["serviceExceptions"]["9"]["function"], "54")
+        self.assertEqual(len(warnings), 1)
+
+    def test_taxonomy_version_mismatch_warns(self):
+        _, warnings = mapping_warnings(self.mapping(taxonomyVersion="0.9.0"), self.BY_FUNCTION, "1.0.0")
+        self.assertEqual(len(warnings), 1)
+        self.assertIn("0.9.0", warnings[0])
+        self.assertIn("1.0.0", warnings[0])
+        self.assertEqual(mapping_warnings(self.mapping(), self.BY_FUNCTION, "1.0.0")[1], [])
+
+    def test_bundle_baseline_is_normalised(self):
+        args = fixture()
+        args["mapping"]["serviceExceptions"] = {"10": {"function": "3", "domains": ["l1/a"], "reviewed": True}}
+        bundle = build_bundle(**args)
+        self.assertEqual(bundle["baseline"]["serviceExceptions"]["10"]["function"], "2")
 
 
 class DumpTests(unittest.TestCase):
@@ -132,6 +182,14 @@ class CommittedMappingTests(unittest.TestCase):
             mapping, set(hierarchy), services,
             set(taxonomy_refs(load("resources", "lgam-taxonomy.json"))))
         self.assertEqual(problems, [])
+
+    def test_committed_mapping_has_no_build_warnings(self):
+        hierarchy = load("resources", "taxonomy", "esd-functions-hierarchy.json")
+        _, by_function = hierarchy_indexes(hierarchy)
+        taxonomy = load("resources", "lgam-taxonomy.json")
+        _, warnings = mapping_warnings(load("resources", "taxonomy", "lgam-to-esd-mapping.json"),
+                                       by_function, taxonomy["version"])
+        self.assertEqual(warnings, [])
 
 
 def fixture(**over):

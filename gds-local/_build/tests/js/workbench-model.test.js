@@ -101,7 +101,7 @@ test("edits: setNoDomain stores an explicit empty list", () => {
 });
 
 test("edits: useParentDefault removes own domains but keeps note and flag", () => {
-  const before = mk({ "54": { domains: [HOUSING], reviewed: false, note: "n", flagged: true } });
+  const before = mk({ "1": own(WASTE), "54": { domains: [HOUSING], reviewed: false, note: "n", flagged: true } });
   const after = M.useParentDefault(index, before, "54");
   assert.deepEqual(after.functions["54"], { reviewed: true, note: "n", flagged: true });
   assert.deepEqual(before.functions["54"].domains, [HOUSING]);
@@ -275,14 +275,14 @@ test("parseMappingFile rejects unknown references without partial load", () => {
 
 test("parseMappingFile rejects bad exceptions and kept services", () => {
   const bad = mk({}, {
-    serviceExceptions: { "319": { function: "46", domains: [HOUSING], reviewed: "yes" }, "777": { function: "1" } },
+    serviceExceptions: { "319": { function: "54", domains: [HOUSING], reviewed: "yes" }, "777": { function: "1" } },
     keptDiscontinuedServices: ["888"],
   });
   const r = M.parseMappingFile(JSON.stringify(bad), index, data);
   assert.equal(r.mapping, null);
-  assert.ok(r.errors.includes("Service 319 is not under function 46"));
   assert.ok(r.errors.includes("Service 319 has a reviewed value that is not true or false"));
   assert.ok(r.errors.includes("Service 777 is not in the ESD hierarchy"));
+  assert.ok(r.errors.includes("Service 777 has no domains list"));
   assert.ok(r.errors.includes("Kept service 888 is not in the ESD hierarchy"));
 });
 
@@ -310,7 +310,7 @@ test("parseDraft handles missing parts, notes-only drafts and unknown note IDs",
 test("parseMappingFile rejects prototype-named IDs", () => {
   const cases = {
     function: '{"schema":"lgam-esd-mapping/2.0","taxonomyVersion":"1.0.0","functions":{"constructor":{"reviewed":true},"__proto__":{"reviewed":true}},"serviceExceptions":{}}',
-    service: '{"schema":"lgam-esd-mapping/2.0","taxonomyVersion":"1.0.0","functions":{},"serviceExceptions":{"toString":{"function":"46","reviewed":true}},"keptDiscontinuedServices":["constructor"]}',
+    service: '{"schema":"lgam-esd-mapping/2.0","taxonomyVersion":"1.0.0","functions":{},"serviceExceptions":{"toString":{"function":"46","domains":[],"reviewed":true}},"keptDiscontinuedServices":["constructor"]}',
     domain: '{"schema":"lgam-esd-mapping/2.0","taxonomyVersion":"1.0.0","functions":{"54":{"domains":["constructor","__proto__"],"reviewed":true}},"serviceExceptions":{}}',
   };
   const r1 = M.parseMappingFile(cases.function, index, data);
@@ -370,9 +370,16 @@ test("neighbours groups siblings by effective domain and lists unmapped", () => 
   assert.deepEqual(r.groups, [{ ref: HOUSING, functions: [{ id: "46", reviewed: true }, { id: "2", reviewed: false }] }]);
   assert.deepEqual(r.unmapped, ["60"]);
   const inherited = M.neighbours(index, mk({ "1": own(WASTE) }), "54");
-  assert.deepEqual(inherited.groups, [{ ref: WASTE, functions: [
-    { id: "46", reviewed: false }, { id: "2", reviewed: false }, { id: "60", reviewed: false }] }]);
+  assert.deepEqual(inherited.groups, []);
   assert.deepEqual(inherited.unmapped, []);
+});
+
+test("neighbours: a sibling that only inherits is not evidence", () => {
+  const m = mk({ "1": own(WASTE), "46": own(HOUSING) });
+  const r = M.neighbours(index, m, "54");
+  assert.deepEqual(r.groups, [{ ref: HOUSING, functions: [{ id: "46", reviewed: false }] }]);
+  // WASTE is inherited from the parent, so it is not suggested; only HOUSING's one neighbour counts
+  assert.deepEqual(M.suggest(index, m, "54").map((s) => [s.ref, s.reasons]), [[HOUSING, ["1 neighbour here, unreviewed"]]]);
 });
 
 test("neighbours orders groups by size then taxonomy order and excludes the function itself", () => {
@@ -408,19 +415,20 @@ test("suggest reason copy", () => {
     [[HOUSING, ["2 neighbours here"]]]);
   assert.deepEqual(reasons(mk({ "46": own(HOUSING), "2": own(HOUSING), "60": own(HOUSING) })),
     [[HOUSING, ["3 neighbours here, all unreviewed"]]]);
-  assert.deepEqual(reasons(mk({ "1": reviewedOwn(WASTE) })),
+  assert.deepEqual(reasons(mk({ "1": reviewedOwn(WASTE), "46": own(WASTE), "2": own(WASTE), "60": own(WASTE), "54": own() })),
     [[WASTE, ["3 neighbours here, all unreviewed", "Its parent is mapped here"]]]);
-  assert.deepEqual(reasons(mk({ "2": reviewedOwn(WASTE) }), "130"), [[WASTE, ["Its parent is mapped here"]]]);
-  assert.deepEqual(reasons(mk({ "2": own(WASTE) }), "130"), [[WASTE, ["Its parent is mapped here (unreviewed)"]]]);
+  assert.deepEqual(reasons(mk({ "2": reviewedOwn(WASTE), "130": own() }), "130"), [[WASTE, ["Its parent is mapped here"]]]);
+  assert.deepEqual(reasons(mk({ "2": own(WASTE), "130": own() }), "130"), [[WASTE, ["Its parent is mapped here (unreviewed)"]]]);
   assert.deepEqual(reasons(mk({ "1": own(WASTE) }), "200"), [[WASTE, ["1 neighbour here, unreviewed"]]]);
+  assert.deepEqual(reasons(mk({ "1": own(WASTE), "46": own(WASTE), "54": own() })), [[WASTE, ["1 neighbour here, unreviewed", "Its parent is mapped here (unreviewed)"]]]);
   const rich = M.indexData(richData("Registration of births."));
   assert.deepEqual(reasons(mk({}), "54", rich), [[CIVIC, ["Shares words with the definition: registration, births"]]]);
 });
 
 test("suggest scores reviewed parents above unreviewed neighbours", () => {
-  const top = M.suggest(index, mk({ "2": reviewedOwn(WASTE) }), "130");
+  const top = M.suggest(index, mk({ "2": reviewedOwn(WASTE), "130": own() }), "130");
   assert.equal(top[0].ref, WASTE);
-  const mixed = mk({ "1": own(HOUSING), "46": own(WASTE), "2": own(PHONE) });
+  const mixed = mk({ "1": own(HOUSING), "46": own(WASTE), "2": own(PHONE), "54": own() });
   assert.deepEqual(M.suggest(index, mixed, "54").map((s) => s.ref), [HOUSING, WASTE, PHONE]);
 });
 
@@ -450,9 +458,12 @@ test("suggest lists words in definition order, at most three, from labels and de
 test("suggest excludes domains already mapped", () => {
   const m = mk({ "54": own(HOUSING), "46": reviewedOwn(HOUSING), "2": own(WASTE) });
   assert.deepEqual(M.suggest(index, m, "54").map((s) => s.ref), [WASTE]);
-  // an inherited domain may still be suggested
-  const inh = mk({ "1": own(HOUSING), "46": reviewedOwn(HOUSING) });
-  assert.ok(M.suggest(index, inh, "54").some((s) => s.ref === HOUSING));
+});
+
+test("suggest never offers a domain the function inherits", () => {
+  const inh = mk({ "1": own(HOUSING), "46": reviewedOwn(HOUSING), "2": own(WASTE) });
+  assert.deepEqual(M.suggest(index, inh, "54").map((s) => s.ref), [WASTE]);
+  assert.deepEqual(M.suggest(index, mk({ "1": own(HOUSING), "46": reviewedOwn(HOUSING) }), "54"), []);
 });
 
 test("suggest breaks ties by taxonomy order, honours the limit and drops weak scores", () => {
@@ -672,4 +683,103 @@ test("real data: export sheets have the SHEETS keys and the expected counts", ()
   assert.equal(rows["Functions"].length, Object.keys(idx.functions).length);
   assert.equal(rows["Discontinued still mapped"].length, M.progress(idx, real.baseline).discontinuedMapped);
   if (process.env.SHOW_REAL) console.log(JSON.stringify(counts));
+});
+
+// ---- final review fixes -------------------------------------------------------------------
+
+test("F2: an edit that leaves a function unmapped stores reviewed false", () => {
+  const m1 = M.assignDomain(index, mk({}), "54", HOUSING);
+  assert.equal(M.effective(index, m1, "54").reviewed, true);
+  const m2 = M.removeDomain(index, m1, "54", HOUSING);
+  const e = M.effective(index, m2, "54");
+  assert.equal(e.source, "unmapped");
+  assert.equal(e.reviewed, false);
+  const m3 = M.useParentDefault(index, M.assignDomain(index, mk({}), "54", HOUSING), "54");
+  assert.equal(M.effective(index, m3, "54").reviewed, false);
+  // with a mapped ancestor the function inherits, and the edit still counts as review
+  const m4 = M.removeDomain(index, M.assignDomain(index, mk({ "1": own(WASTE) }), "54", HOUSING), "54", HOUSING);
+  assert.deepEqual([M.effective(index, m4, "54").source, M.effective(index, m4, "54").reviewed], ["inherited", true]);
+  // confirming a function that has nothing does not review it
+  assert.equal(M.effective(index, M.confirm(index, mk({}), "54"), "54").reviewed, false);
+});
+
+test("F4: removeDomain with review false does not review the function", () => {
+  const base = mk({ "54": own(HOUSING, WASTE) });
+  const r = M.removeDomain(index, base, "54", HOUSING, { review: false });
+  assert.deepEqual(r.functions["54"], { domains: [WASTE], reviewed: false });
+  const kept = M.removeDomain(index, mk({ "54": reviewedOwn(HOUSING, WASTE) }), "54", HOUSING, { review: false });
+  assert.equal(kept.functions["54"].reviewed, false);
+  assert.equal(M.removeDomain(index, base, "54", HOUSING).functions["54"].reviewed, true);
+});
+
+const stale = (extra) => mk({}, { serviceExceptions: { "330": { function: "999", domains: [PHONE], reviewed: true }, ...extra } });
+
+test("F1c: an exception naming the wrong function is repaired with a warning list, not rejected", () => {
+  const r = M.parseMappingFile(JSON.stringify(stale({ "319": { function: "46", domains: [], reviewed: true } })), index, data);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.mapping.serviceExceptions["330"].function, "46"); // 330 sits under 46 and 130: the first
+  assert.equal(r.mapping.serviceExceptions["319"].function, "54");
+  assert.deepEqual(r.updatedServices, [
+    { id: "319", label: "Births", from: "46", to: "54" },
+    { id: "330", label: "Press", from: "999", to: "46" },
+  ]);
+  const ok = M.parseMappingFile(JSON.stringify(mk({}, { serviceExceptions: { "330": { function: "130", domains: [], reviewed: true } } })), index, data);
+  assert.deepEqual(ok.updatedServices, []);
+  assert.equal(ok.mapping.serviceExceptions["330"].function, "130");
+});
+
+test("F1c: validateMapping no longer rejects a stale exception function", () => {
+  assert.deepEqual(M.validateMapping(stale(), index), []);
+});
+
+test("F1c: parseDraft repairs the same way", () => {
+  const draft = JSON.stringify({ timestamp: "t", mappings: { FG_Housing: { functions: [{ function_id: "54" }] } } });
+  assert.deepEqual(M.parseDraft(draft, null, index, data).updatedServices, []);
+});
+
+test("F8: a version mismatch warns, reports the saved version and stamps the current one", () => {
+  const r = M.parseMappingFile(JSON.stringify({ ...mk({}), taxonomyVersion: "0.9.0" }), index, data);
+  assert.equal(r.mapping.taxonomyVersion, "1.0.0");
+  assert.equal(r.savedVersion, "0.9.0");
+  assert.equal(JSON.parse(M.serialise(r.mapping)).taxonomyVersion, "1.0.0");
+  const same = M.parseMappingFile(JSON.stringify(mk({})), index, data);
+  assert.equal(same.savedVersion, null);
+  assert.deepEqual(same.warnings, []);
+});
+
+test("M1: an exception needs a domains list", () => {
+  const bad = mk({}, { serviceExceptions: { "319": { function: "54", reviewed: true }, "321": { function: "54", domains: "x", reviewed: true } } });
+  assert.deepEqual(M.validateMapping(bad, index), ["Service 319 has no domains list", "Service 321 has domains that are not a list"]);
+  assert.equal(M.parseMappingFile(JSON.stringify(bad), index, data).mapping, null);
+});
+
+test("M2: null and non-object entries are errors, not exceptions", () => {
+  const legacy = (mappings) => JSON.stringify({ mappings });
+  for (const text of [
+    legacy({ FG_Housing: { functions: [null] } }),
+    legacy({ FG_Housing: { functions: [5] } }),
+    legacy({ FG_Housing: { functions: {} } }),
+    legacy({ FG_Housing: null }),
+    legacy({ FG_Housing: { functions: "x" } }),
+  ]) {
+    let r;
+    assert.doesNotThrow(() => { r = M.parseMappingFile(text, index, data); }, text);
+    if (text !== legacy({ FG_Housing: null })) assert.equal(r.mapping, null, text);
+    assert.doesNotThrow(() => M.parseDraft(text, null, index, data), text);
+  }
+  for (const text of ["null", "5", '"x"', "[null]"]) {
+    assert.doesNotThrow(() => M.parseMappingFile(text, index, data), text);
+    assert.doesNotThrow(() => M.parseDraft(text, null, index, data), text);
+    assert.ok(M.parseDraft(text, null, index, data).errors.length, text);
+  }
+  const nulls = '{"schema":"lgam-esd-mapping/2.0","taxonomyVersion":"1.0.0","functions":{"54":null},"serviceExceptions":{"319":null}}';
+  assert.doesNotThrow(() => M.parseMappingFile(nulls, index, data));
+  assert.equal(M.parseMappingFile(nulls, index, data).mapping, null);
+});
+
+test("F7: setException with no domains removes a discontinued service from the still-mapped list", () => {
+  const m = M.setException(index, mk({ "54": own(HOUSING) }), "340", "54", []);
+  assert.deepEqual(m.serviceExceptions["340"], { function: "54", domains: [], reviewed: true });
+  assert.equal(M.progress(index, mk({ "54": own(HOUSING) })).discontinuedMapped, 1);
+  assert.equal(M.progress(index, m).discontinuedMapped, 0);
 });

@@ -123,7 +123,11 @@ const WorkbenchModel = (() => {
     const next = copyMapping(mapping);
     const entry = next.functions[fnId] || { reviewed: false };
     change(entry);
-    const tidy = canonicalEntry(entry);
+    let tidy = canonicalEntry(entry);
+    // A function that ends up with no domains at all (nothing of its own, nothing inherited) is
+    // not reviewed, whatever the edit was.
+    next.functions[fnId] = tidy;
+    if (effective(index, next, fnId).source === "unmapped") tidy = canonicalEntry({ ...tidy, reviewed: false });
     if (isEmptyEntry(tidy)) delete next.functions[fnId];
     else next.functions[fnId] = tidy;
     for (const d of index.descendants(fnId)) {
@@ -145,11 +149,12 @@ const WorkbenchModel = (() => {
     e.reviewed = true;
   });
 
-  const removeDomain = (index, mapping, fnId, ref) => editFunction(index, mapping, fnId, (e) => {
+  // `review: false` is for an edit made without seeing the rest of the function's mapping.
+  const removeDomain = (index, mapping, fnId, ref, { review = true } = {}) => editFunction(index, mapping, fnId, (e) => {
     const list = (Array.isArray(e.domains) ? e.domains : []).filter((r) => r !== ref);
     if (list.length) e.domains = list;
     else delete e.domains;
-    e.reviewed = true;
+    e.reviewed = review;
   });
 
   const setNoDomain = (index, mapping, fnId) => editFunction(index, mapping, fnId, (e) => {
@@ -287,6 +292,8 @@ const WorkbenchModel = (() => {
     for (const id of siblingIds(index, fnId)) {
       const eff = effective(index, mapping, id);
       if (eff.source === "unmapped" || eff.source === "none") unmapped.push(id);
+      // Only a sibling's own domains are evidence; what it inherits is not.
+      if (eff.source !== "own") continue;
       for (const ref of eff.domains) {
         if (!byRef.has(ref)) byRef.set(ref, []);
         byRef.get(ref).push({ id, reviewed: eff.reviewed });
@@ -312,8 +319,7 @@ const WorkbenchModel = (() => {
   function suggest(index, mapping, fnId, limit = 3) {
     const fn = get(index.functions, fnId);
     if (!fn) return [];
-    const entry = get(mapping.functions, fnId);
-    const mine = new Set(entry && Array.isArray(entry.domains) ? entry.domains : []);
+    const mine = new Set(effective(index, mapping, fnId).domains);
     const found = new Map();
     const slot = (ref) => {
       if (!found.has(ref)) found.set(ref, { ref, score: 0, neighbours: null, parent: null, words: null });
@@ -553,18 +559,19 @@ const WorkbenchModel = (() => {
     return JSON.stringify(out, null, 2) + "\n";
   }
 
-  function checkEntry(label, entry, refs, problems) {
+  function checkEntry(label, entry, refs, problems, { needsDomains = false } = {}) {
     if (!isObject(entry)) { problems.push(`${label} is not an object`); return; }
     if ("domains" in entry) {
       if (!Array.isArray(entry.domains)) problems.push(`${label} has domains that are not a list`);
       else for (const ref of entry.domains) if (!refs.has(ref)) problems.push(`${label} uses unknown domain ${ref}`);
-    }
+    } else if (needsDomains) problems.push(`${label} has no domains list`);
     if ("reviewed" in entry && typeof entry.reviewed !== "boolean") {
       problems.push(`${label} has a reviewed value that is not true or false`);
     }
   }
 
-  // Mirrors validate_mapping in _build/workbench_data.py.
+  // Mirrors validate_mapping in _build/workbench_data.py. An exception's `function` is for
+  // information only, so a stale one is repaired by repairExceptions, not rejected here.
   function validateMapping(mapping, index) {
     const refs = new Set(index.domainOrder);
     const problems = [];
@@ -583,18 +590,27 @@ const WorkbenchModel = (() => {
     }
     for (const [sid, entry] of Object.entries(mapping.serviceExceptions || {})) {
       if (!has(index.services, sid)) problems.push(`Service ${sid} is not in the ESD hierarchy`);
-      checkEntry(`Service ${sid}`, entry, refs, problems);
-      const fid = isObject(entry) ? entry.function : undefined;
-      if (fid === undefined || fid === null) continue;
-      if (!has(index.functions, fid)) problems.push(`Service ${sid} names function ${fid}, which is not in the ESD hierarchy`);
-      else if (has(index.services, sid) && !index.functions[fid].services.includes(sid)) {
-        problems.push(`Service ${sid} is not under function ${fid}`);
-      }
+      checkEntry(`Service ${sid}`, entry, refs, problems, { needsDomains: true });
     }
     for (const sid of mapping.keptDiscontinuedServices || []) {
       if (!has(index.services, sid)) problems.push(`Kept service ${sid} is not in the ESD hierarchy`);
     }
     return problems;
+  }
+
+  // Points each exception at a function that still lists its service (the first, if the service
+  // sits under two). Returns a copy and the services changed. Assumes the shape is valid.
+  function repairExceptions(mapping, index) {
+    const updated = [];
+    const exceptions = {};
+    for (const [sid, entry] of Object.entries(mapping.serviceExceptions || {})) {
+      exceptions[sid] = entry;
+      const svc = isObject(entry) ? get(index.services, sid) : undefined;
+      if (!svc || entry.function === undefined || entry.function === null || svc.functions.includes(entry.function)) continue;
+      exceptions[sid] = { ...entry, function: svc.functions[0] };
+      updated.push({ id: sid, label: svc.label, from: String(entry.function), to: svc.functions[0] });
+    }
+    return { mapping: { ...mapping, serviceExceptions: exceptions }, updated };
   }
 
   // Old format: {mappings: {FG_*: {functions: [{function_id}]}}}. Labels and counts are ignored.
@@ -606,7 +622,9 @@ const WorkbenchModel = (() => {
       const ref = get(data.legacyDomains, key);
       if (!ref) { errors.push(`Unknown legacy domain key ${key}`); continue; }
       if (!known.has(ref)) { errors.push(`Legacy domain ${key} maps to ${ref}, which is not in the taxonomy`); continue; }
-      for (const f of (group && group.functions) || []) {
+      if (!isObject(group) || !Array.isArray(group.functions)) { errors.push(`Legacy domain ${key} has no list of functions`); continue; }
+      for (const f of group.functions) {
+        if (!isObject(f)) { errors.push(`Legacy domain ${key} has an entry that is not an object`); continue; }
         const id = String(f.function_id);
         if (!has(index.functions, id)) { errors.push(`Function ${id} is not in the ESD hierarchy`); continue; }
         const entry = get(mapping.functions, id) || (mapping.functions[id] = { domains: [], reviewed: false });
@@ -627,15 +645,21 @@ const WorkbenchModel = (() => {
     return out;
   }
 
+  // `updatedServices`: exceptions whose function was repaired. `savedVersion`: the taxonomy version
+  // the mapping was saved against when it differs (the returned mapping carries the current one).
   function finish(mapping, index, data, errors, warnings) {
     if (mapping && !errors.length) errors.push(...validateMapping(mapping, index));
-    if (errors.length || !mapping) return { mapping: null, errors, warnings };
-    const result = normalise(mapping, data);
+    if (errors.length || !mapping) return { mapping: null, errors, warnings, updatedServices: [], savedVersion: null };
+    const repaired = repairExceptions(mapping, index);
+    const result = normalise(repaired.mapping, data);
+    let savedVersion = null;
     if (result.taxonomyVersion !== data.meta.taxonomyVersion) {
+      savedVersion = String(result.taxonomyVersion);
       warnings.push(`This mapping was saved against LGAM taxonomy version ${result.taxonomyVersion}. ` +
         `The workbench uses version ${data.meta.taxonomyVersion}.`);
+      result.taxonomyVersion = data.meta.taxonomyVersion;
     }
-    return { mapping: result, errors, warnings };
+    return { mapping: result, errors, warnings, updatedServices: repaired.updated, savedVersion };
   }
 
   function parseMappingFile(text, index, data) {
@@ -658,9 +682,9 @@ const WorkbenchModel = (() => {
     const warnings = [];
     let mapping = emptyMapping(data.meta.taxonomyVersion);
     if (draftJson != null) {
-      let draft = null;
+      let draft;
       try { draft = JSON.parse(draftJson); } catch (e) { errors.push("The saved draft isn't valid JSON."); }
-      if (draft !== null) mapping = isObject(draft) ? convertLegacy(draft, index, data, errors) : (errors.push(NOT_A_MAPPING), null);
+      if (!errors.length) mapping = isObject(draft) ? convertLegacy(draft, index, data, errors) : (errors.push(NOT_A_MAPPING), null);
     }
     if (notesJson != null && mapping) {
       let notes = null;
@@ -682,7 +706,7 @@ const WorkbenchModel = (() => {
     indexData, effective, serviceEffective,
     assignDomain, removeDomain, setNoDomain, useParentDefault, confirm,
     setException, clearException, setNote, setFlag, keepDiscontinued,
-    impactOf, progress, SHEETS, exportRows, neighbours, suggest, legalBasis, emptyMapping, serialise, parseMappingFile, parseDraft,
+    impactOf, progress, SHEETS, exportRows, neighbours, suggest, legalBasis, emptyMapping, validateMapping, serialise, parseMappingFile, parseDraft,
   };
 })();
 

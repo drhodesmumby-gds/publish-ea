@@ -100,7 +100,8 @@ def validate_mapping(mapping, function_ids, services_by_function, refs):
     """Problems with a format 2.0 mapping, in plain English. Empty means valid.
 
     services_by_function maps each ESD function ID to the set of service IDs under it; the known
-    services are the union of its values, and an exception's service must sit under its function.
+    services are the union of its values. An exception's `function` is for information only, so a
+    stale one is not a problem here; mapping_warnings repairs it.
     """
     service_ids = set().union(*services_by_function.values()) if services_by_function else set()
     problems = []
@@ -114,17 +115,36 @@ def validate_mapping(mapping, function_ids, services_by_function, refs):
         if sid not in service_ids:
             problems.append(f"Service {sid} is not in the ESD hierarchy")
         _check_entry(f"Service {sid}", entry, refs, problems)
-        fid = entry.get("function") if isinstance(entry, dict) else None
-        if fid is None:
-            continue
-        if fid not in function_ids:
-            problems.append(f"Service {sid} names function {fid}, which is not in the ESD hierarchy")
-        elif sid in service_ids and sid not in services_by_function.get(fid, ()):
-            problems.append(f"Service {sid} is not under function {fid}")
+        if isinstance(entry, dict) and "domains" not in entry:
+            problems.append(f"Service {sid} has no domains list")
     for sid in mapping.get("keptDiscontinuedServices", []):
         if sid not in service_ids:
             problems.append(f"Kept service {sid} is not in the ESD hierarchy")
     return problems
+
+
+def mapping_warnings(mapping, services_by_function, taxonomy_version):
+    """(mapping, warnings): the mapping with each exception's `function` set to a function that
+    still lists the service (the first, in numeric order, if it sits under two), plus one warning
+    per service changed, and one if the mapping was saved against another taxonomy version.
+    The input is not modified."""
+    fixed = {**mapping, "serviceExceptions": {}}
+    warnings = []
+    for sid, entry in mapping.get("serviceExceptions", {}).items():
+        fixed["serviceExceptions"][sid] = entry
+        if not isinstance(entry, dict) or entry.get("function") is None:
+            continue
+        current = sorted((f for f, svcs in services_by_function.items() if sid in svcs), key=int)
+        if not current or entry["function"] in current:
+            continue
+        fixed["serviceExceptions"][sid] = {**entry, "function": current[0]}
+        warnings.append(f"Service {sid}: its exception named function {entry['function']}, which no longer "
+                        f"lists it, so it now names function {current[0]}")
+    saved = mapping.get("taxonomyVersion")
+    if saved != taxonomy_version:
+        warnings.append(f"The committed mapping was saved against LGAM taxonomy version {saved}; "
+                        f"the taxonomy is at version {taxonomy_version}")
+    return fixed, warnings
 
 
 def dump_mapping(mapping):
@@ -183,6 +203,7 @@ def build_bundle(taxonomy, functions_list, hierarchy, services_list, powers_list
     problems = validate_mapping(mapping, function_ids, by_function, set(refs))
     if problems:
         raise WorkbenchDataError("The mapping is invalid:\n  " + "\n  ".join(problems))
+    mapping, _ = mapping_warnings(mapping, by_function, taxonomy["version"])
 
     for fid, fn in hierarchy.items():
         if len(fn.get("parents", [])) > 1:
@@ -267,25 +288,28 @@ def render_bundle(bundle):
 
 
 def write_workbench_data(gds_local_dir):
-    """Build and write experiments/taxonomy-workbench/workbench-data.js. Returns (path, bytes)."""
+    """Build and write experiments/taxonomy-workbench/workbench-data.js.
+    Returns (path, bytes, warnings), the warnings being about the committed mapping."""
     res = os.path.join(gds_local_dir, "resources")
     tax = os.path.join(res, "taxonomy")
     try:
         taxonomy = load_taxonomy(os.path.join(res, "lgam-taxonomy.json"))
     except TaxonomyError as exc:
         raise WorkbenchDataError(str(exc)) from exc
+    mapping = _read_json(os.path.join(tax, "lgam-to-esd-mapping.json"))
+    hierarchy = _read_json(os.path.join(tax, "esd-functions-hierarchy.json"))
+    _, warnings = mapping_warnings(mapping, hierarchy_indexes(hierarchy)[1], taxonomy["version"])
     bundle = build_bundle(
-        taxonomy, _read_json(os.path.join(tax, "esd-functions.json")),
-        _read_json(os.path.join(tax, "esd-functions-hierarchy.json")),
+        taxonomy, _read_json(os.path.join(tax, "esd-functions.json")), hierarchy,
         _read_json(os.path.join(tax, "esd-services.json")),
         _read_json(os.path.join(tax, "esd-powers-and-duties.json")),
         _read_json(os.path.join(tax, "esd-service-legislation.json")),
-        _read_json(os.path.join(tax, "lgam-to-esd-mapping.json")))
+        mapping)
     data = render_bundle(bundle).encode("utf-8")
     path = os.path.join(gds_local_dir, "experiments", "taxonomy-workbench", "workbench-data.js")
     with open(path, "wb") as f:
         f.write(data)
-    return path, len(data)
+    return path, len(data), warnings
 
 
 def migrate_file(path=MAPPING_PATH):

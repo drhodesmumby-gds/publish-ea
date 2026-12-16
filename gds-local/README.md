@@ -83,7 +83,7 @@ gds-local/
 ├── index.html                  # Main LGAM page (hand-authored)
 ├── experiments/                # One folder per experiment, each with a README.md
 │   ├── graph-view/             # Interactive graph view (was gds-local-alt.html)
-│   └── taxonomy-workbench/     # Includes generate_taxonomy_workbench.py
+│   └── taxonomy-workbench/     # Taxonomy mapping workbench (page, scripts, generated data)
 ├── _build/
 │   ├── build.py                # Build script
 │   ├── _partials/              # Shared HTML fragments
