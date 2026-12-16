@@ -35,7 +35,7 @@ This project uses the official `govuk-frontend` NPM package for styling and Java
 
 The directory's "Last modified" and "Created" columns come from git, and a staged file counts as committed (dated with the build date). That lets a build run before its own commit still show correct dates. `preview/directory.html` is deterministic: rebuilding with the same commits and the same staged set gives an identical file. Unstaged or uncommitted state goes only into the git-ignored local sidecar, `preview/directory-local.js`, which the directory loads from the local machine and which 404s harmlessly on the live site. `_build/check_artefacts.py` warns if the sidecar is ever force-added.
 
-Unit tests for the build modules: `python3 -m unittest discover -s _build/tests -t _build`.
+Unit tests for the build modules: `python3 -m unittest discover -s _build/tests -t _build`. Unit tests for the workbench model (JavaScript): `npm test`.
 
 ### Customisation Approach
 
@@ -217,7 +217,11 @@ The layers are a classification, not a strict stack: relationships between eleme
 | `_build/_pages/` | Page source files (edit these to change subpage content) |
 | `_build/check_artefacts.py` | Warns about testing artefacts in `preview/` or committable locations (run by `build.py`) |
 | `.scratch/` | **Git-ignored** — local home for all testing artefacts (see "Testing artefacts") |
-| `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` | Generates the ESD→LGAM taxonomy mapping workbench page source (refuses to overwrite it without `--force`) |
+| `_build/esd_refresh.py` | Refreshes the ESD functions, services and hierarchy JSON in `resources/taxonomy/`, adding the `Live`/`Discontinued` status the JSON API leaves out, and writes the discontinued ProClass mappings to their own file, `esd-proclass-mappings.json` (network; not run by `build.py`; see `resources/README.md`) |
+| `_build/workbench_data.py` | Builds `experiments/taxonomy-workbench/workbench-data.js` (run by `build.py`) from `resources/taxonomy/` and `resources/lgam-taxonomy.json`; `--migrate-mapping` did the one-off conversion of the mapping file |
+| `experiments/taxonomy-workbench/workbench-model.js` | The workbench's mapping rules, import and export formats (unit-tested with `npm test`) |
+| `experiments/taxonomy-workbench/workbench.js`, `workbench-understand.js`, `workbench-decide.js`, `workbench-domain-view.js` | The workbench page: state, events and the three panes plus the by-domain view |
+| `experiments/taxonomy-workbench/workbench-data.js` | **Generated** by `build.py`, committed, never hand-edited |
 | `_build/lgam_home.py`, `git_info.py`, `directory_model.py`, `discrepancies.py`, `experiments.py`, `directory_render.py`, `directory_assets/` | Preview directory build modules (tests in `_build/tests/`); `lgam_home.py` holds the folder ↔ layer mapping and builds definitions from the taxonomy JSON |
 | `preview/directory.html` | **Generated** — deterministic preview directory (Content and Experiments tabs) |
 | `preview/directory.js` | **Generated** — copied by `build.py` from `_build/directory_assets/directory.js`; the directory's client-side script |

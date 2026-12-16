@@ -10798,1384 +10798,1075 @@ h3.lgam-badge {
   text-decoration: none;
 }
 
-/* Base & Layout Overrides */
-.app-main-content {
-  max-width: 1440px !important;
-  padding: 24px 32px !important;
+/* ==========================================================================
+   LGAM - TAXONOMY MAPPING WORKBENCH (experiments/taxonomy-workbench)
+   Three panes: function tree, understand, decide. GOV.UK Frontend supplies
+   the form controls, buttons, tags and banners; this file only lays them out.
+   Layer colours arrive through the --layer-colour custom property.
+   ========================================================================== */
+.app-main-content--full-width:has(.app-wb) {
+  max-width: 120rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 20px 20px;
 }
 
-/* Top Stat & Notification Bar */
-.workbench-header-bar {
+.app-wb {
+  --wb-pane-height: calc(100vh - 11rem);
+}
+
+.app-wb-id {
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 @media print {
-  .workbench-header-bar {
+  .app-wb-id {
     font-family: sans-serif;
   }
 }
-.workbench-header-bar {
-  font-weight: 400;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
-}
-@media print {
-  .workbench-header-bar {
-    font-size: 14pt;
-    line-height: 1.15;
-  }
-}
-.workbench-header-bar {
-  background: #f3f2f1;
-  border-left: 6px solid #1d70b8;
-  padding: 16px 20px;
-  margin-bottom: 24px;
-  border-radius: 2px;
-}
-
-.workbench-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-
-.workbench-stat-card {
-  background: #ffffff;
-  padding: 12px 16px;
-  border: 1px solid #b1b4b6;
-  border-radius: 4px;
-}
-
-.workbench-stat-number {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .workbench-stat-number {
-    font-family: sans-serif;
-  }
-}
-.workbench-stat-number {
-  font-weight: 700;
-  font-size: 1.3125rem;
-  line-height: 1.1904761905;
-}
-@media (min-width: 40.0625em) {
-  .workbench-stat-number {
-    font-size: 1.6875rem;
-    line-height: 1.1111111111;
-  }
-}
-@media print {
-  .workbench-stat-number {
-    font-size: 18pt;
-    line-height: 1.15;
-  }
-}
-.workbench-stat-number {
-  font-size: 24px;
-  font-weight: 700;
-  color: #0b0c0c;
-  line-height: 1.1;
-  display: block;
-}
-
-.workbench-stat-label {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .workbench-stat-label {
-    font-family: sans-serif;
-  }
-}
-.workbench-stat-label {
+.app-wb-id {
   font-weight: 400;
   font-size: 1rem;
   line-height: 1.25;
 }
 @media print {
-  .workbench-stat-label {
+  .app-wb-id {
     font-size: 14pt;
     line-height: 1.2;
   }
 }
-.workbench-stat-label {
-  font-size: 13px;
-  color: #505a5f;
-  margin-top: 4px;
-  display: block;
+.app-wb-id {
+  font-size: 0.875rem;
+  color: var(--govuk-secondary-text-colour, #484949);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 400;
 }
 
-/* Draft Recovery Alert */
-.workbench-draft-banner {
-  display: none;
-  background: #fff7d7;
-  border-left: 6px solid #ffdd00;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-radius: 2px;
+.app-wb-muted {
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
-.workbench-draft-banner.is-active {
-  display: flex;
-}
-
-/* 3-Pane Grid Architecture */
-.workbench-layout-grid {
+.app-wb-topbar {
   display: grid;
-  align-items: stretch;
-  grid-template-columns: 310px minmax(420px, 1.2fr) minmax(380px, 1fr);
-  gap: 20px;
-  align-items: stretch;
-  min-height: 780px;
+  grid-template-columns: 1fr;
+  gap: 10px 20px;
+  align-items: start;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #cecece;
 }
-
-@media (max-width: 1280px) {
-  .workbench-layout-grid {
-    grid-template-columns: 280px 1fr;
-  }
-  .workbench-pane--inspector {
-    grid-column: 1/-1;
+@media (min-width: 64em) {
+  .app-wb-topbar {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
   }
 }
-@media (max-width: 860px) {
-  .workbench-layout-grid {
-    grid-template-columns: 1fr;
+
+.app-wb-topbar__heading {
+  margin: 0 0 10px;
+}
+
+.app-wb-topbar__status p {
+  margin: 0;
+}
+
+.app-wb-progress {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-progress {
+    font-family: sans-serif;
   }
 }
-/* Shared Pane Card Style */
-.workbench-pane {
-  background: #ffffff;
-  border: 1px solid #b1b4b6;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  overflow: hidden;
+.app-wb-progress {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .app-wb-progress {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
 }
 
-.workbench-pane-header {
-  padding: 16px;
-  background: #f8f8f8;
-  border-bottom: 1px solid #d8d8d8;
+.app-wb-progress__detail {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-progress__detail {
+    font-family: sans-serif;
+  }
+}
+.app-wb-progress__detail {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-progress__detail {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-progress__detail {
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
-.workbench-pane-body {
-  padding: 16px;
-  flex: 1;
-  overflow-y: auto;
-  min-height: 520px;
+.app-wb-unsaved {
+  margin-top: 5px;
 }
 
-.workbench-pane-footer {
-  padding: 12px 16px;
-  background: #f8f8f8;
-  border-top: 1px solid #d8d8d8;
-}
-
-/* Left Pane: Domain Selector */
-.domain-search-box {
-  margin-bottom: 12px;
-}
-
-.domain-filter-pills {
+.app-wb-topbar__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 10px;
 }
 
-.domain-filter-pill {
-  background: #e5e5e5;
-  border: 1px solid #b1b4b6;
-  padding: 3px 8px;
-  font-size: 12px;
-  font-weight: 600;
+.app-wb-button.govuk-button {
+  margin-bottom: 0;
+}
+
+.app-wb-export {
+  position: relative;
+}
+
+.app-wb-menu {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  right: 0;
+  min-width: 12rem;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #cecece;
+  background: #ffffff;
+  box-shadow: 0 2px 0 #cecece;
+}
+.app-wb-menu[hidden] {
+  display: none;
+}
+
+.app-wb-menu__item {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-menu__item {
+    font-family: sans-serif;
+  }
+}
+.app-wb-menu__item {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .app-wb-menu__item {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.app-wb-menu__item {
+  display: block;
+  width: 100%;
+  padding: 10px 15px;
+  border: 0;
+  background: transparent;
+  color: var(--govuk-link-colour, #1a65a6);
+  text-align: left;
   cursor: pointer;
-  border-radius: 12px;
+}
+.app-wb-menu__item:hover {
+  background: #f3f3f3;
+}
+.app-wb-menu__item:focus {
+  outline: 3px solid transparent;
+  background: var(--govuk-focus-colour, #ffdd00);
   color: #0b0c0c;
-  transition: all 0.15s ease;
+  box-shadow: inset 0 -4px #0b0c0c;
 }
 
-.domain-filter-pill:hover {
-  background: #d8d8d8;
+#wb-load-error:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
 }
 
-.domain-filter-pill.is-selected {
-  background: #1d70b8;
-  color: #ffffff;
-  border-color: #1d70b8;
+.app-wb-tabs {
+  display: flex;
+  gap: 0;
 }
 
-.domain-list {
+.app-wb-tab {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-tab {
+    font-family: sans-serif;
+  }
+}
+.app-wb-tab {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .app-wb-tab {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.app-wb-tab {
+  padding: 5px 15px;
+  border: 1px solid #cecece;
+  border-bottom-width: 4px;
+  background: #f3f3f3;
+  color: var(--govuk-link-colour, #1a65a6);
+  cursor: pointer;
+}
+.app-wb-tab[aria-selected=true] {
+  background: #ffffff;
+  color: #0b0c0c;
+  border-bottom-color: var(--govuk-link-colour, #1a65a6);
+}
+.app-wb-tab:disabled {
+  color: var(--govuk-secondary-text-colour, #484949);
+  cursor: not-allowed;
+}
+.app-wb-tab:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: 0;
+  background: var(--govuk-focus-colour, #ffdd00);
+  color: #0b0c0c;
+}
+
+.app-wb-panes[hidden],
+.app-wb-domainview[hidden] {
+  display: none;
+}
+
+.app-wb-panes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 64em) {
+  .app-wb-panes {
+    grid-template-columns: minmax(22rem, 2fr) minmax(0, 3fr);
+  }
+  .app-wb-panes .app-wb-pane--tree {
+    grid-row: 1/span 2;
+  }
+}
+@media (min-width: 80em) {
+  .app-wb-panes {
+    grid-template-columns: minmax(24rem, 4fr) minmax(0, 5fr) minmax(0, 4fr);
+  }
+  .app-wb-panes .app-wb-pane--tree {
+    grid-row: auto;
+  }
+}
+
+.app-wb-pane {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-pane {
+    font-family: sans-serif;
+  }
+}
+.app-wb-pane {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-pane {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-pane {
+  position: relative;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #cecece;
+  background: #ffffff;
+}
+@media (min-width: 64em) {
+  .app-wb-pane {
+    max-height: var(--wb-pane-height);
+    overflow-y: auto;
+  }
+}
+
+.app-wb-pane--tree {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+@media (min-width: 64em) {
+  .app-wb-pane--tree {
+    max-height: var(--wb-pane-height);
+  }
+}
+
+@media (min-width: 80em) {
+  .app-wb-pane--decide {
+    position: sticky;
+    top: 10px;
+  }
+}
+.app-wb-pane__heading {
+  margin-bottom: 15px;
+}
+
+.app-wb-empty {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-subject {
+  margin-bottom: 10px;
+}
+
+.app-wb-decide-line {
+  margin-bottom: 15px;
+}
+
+.app-wb-filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 15px;
+}
+.app-wb-filters .govuk-form-group {
+  margin-bottom: 15px;
+}
+.app-wb-filters .govuk-input,
+.app-wb-filters .govuk-select {
+  width: 100%;
+  max-width: 100%;
+}
+
+.app-wb-filters__checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+}
+
+.app-wb-count {
+  margin-bottom: 10px;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.app-wb-list .app-wb-list {
+  margin-left: 20px;
+  border-left: 1px solid #cecece;
+}
+
+.app-wb-item {
+  margin: 0;
+}
+
+.app-wb-node {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #f3f3f3;
+}
+.app-wb-node--selected {
+  background: #f4f8fb;
+  box-shadow: inset 4px 0 0 var(--govuk-link-colour, #1a65a6);
+}
+.app-wb-node--context .app-wb-row__label {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-item--group > .app-wb-node {
+  background-color: #f3f3f3;
+}
+.app-wb-item--group > .app-wb-node .app-wb-row__label {
+  font-weight: bold;
+}
+
+.app-wb-item--group > .app-wb-node--selected {
+  background: #f4f8fb;
+}
+
+.app-wb-toggle {
+  flex: none;
+  width: 2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--govuk-secondary-text-colour, #484949);
+  cursor: pointer;
+  font-size: 1rem;
+}
+.app-wb-toggle--spacer {
+  cursor: default;
+}
+.app-wb-toggle:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: -3px;
+  background: var(--govuk-focus-colour, #ffdd00);
+  color: #0b0c0c;
+}
+
+.app-wb-row {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-row {
+    font-family: sans-serif;
+  }
+}
+.app-wb-row {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-row {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: #0b0c0c;
+  text-align: left;
+  cursor: pointer;
+}
+.app-wb-row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.app-wb-row:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: -3px;
+  background: var(--govuk-focus-colour, #ffdd00);
+}
+
+.app-wb-row__state,
+.app-wb-row__extra {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-row__state,
+  .app-wb-row__extra {
+    font-family: sans-serif;
+  }
+}
+.app-wb-row__state,
+.app-wb-row__extra {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-row__state,
+  .app-wb-row__extra {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-row__state,
+.app-wb-row__extra {
+  font-size: 0.875rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  color: #484949;
+}
+
+.app-wb-counts {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-tag {
+  font-size: 0.75rem;
+  padding: 0 5px;
+}
+
+.app-wb-marker {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 5px;
+  border: 2px solid #0b0c0c;
+  border-radius: 50%;
+}
+.app-wb-marker--solid {
+  background: #0b0c0c;
+}
+.app-wb-marker--hollow {
+  background: transparent;
+}
+
+.app-wb-domain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.app-wb-swatch {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--layer-colour, var(--govuk-secondary-text-colour, #484949));
+}
+
+.app-wb-inherit {
+  font-weight: bold;
+}
+
+.app-wb-nodomain,
+.app-wb-unmapped {
+  font-style: italic;
+}
+
+.app-wb-unmapped {
+  color: #ca3535;
+}
+
+.app-wb-tick {
+  font-weight: bold;
+}
+
+.app-wb-keys {
+  margin-top: 15px;
+  margin-bottom: 0;
+}
+
+.app-wb-keys__list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 5px 15px;
+  margin: 0 0 10px;
+}
+.app-wb-keys__list dt,
+.app-wb-keys__list dd {
+  margin: 0;
+}
+.app-wb-keys__list kbd {
+  padding: 0 5px;
+  border: 1px solid #cecece;
+  border-radius: 3px;
+  background: #f3f3f3;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.app-wb-linkbutton {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-linkbutton {
+    font-family: sans-serif;
+  }
+}
+.app-wb-linkbutton {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-linkbutton {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-linkbutton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--govuk-link-colour, #1a65a6);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.app-wb-linkbutton:hover {
+  color: #16548a;
+}
+.app-wb-linkbutton:focus {
+  outline: 3px solid transparent;
+  color: #0b0c0c;
+  background-color: var(--govuk-focus-colour, #ffdd00);
+  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px #0b0c0c;
+  text-decoration: none;
+}
+
+.app-wb-button--small.govuk-button {
+  padding: 5px 10px;
+  font-size: 1rem;
+}
+
+.app-wb-actions {
+  margin-bottom: 15px;
+  gap: 10px;
+}
+.app-wb-actions .govuk-button {
+  margin-bottom: 0;
+}
+
+.app-wb-section {
+  margin: 20px 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid #cecece;
+}
+
+#wb-mapped-heading {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.app-wb-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+}
+.app-wb-crumbs li + li::before {
+  content: "›";
+  margin: 0 5px;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-status,
+.app-wb-facts {
+  margin-bottom: 10px;
+}
+
+.app-wb-facts {
+  font-weight: bold;
+}
+
+.app-wb-discontinued {
+  margin: 10px 0;
+  border-left-color: #484949;
+}
+
+.app-wb-services,
+.app-wb-legal,
+.app-wb-groups,
+.app-wb-group__list,
+.app-wb-mapped,
+.app-wb-suggest {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.domain-item {
-  border-bottom: 1px solid #e5e5e5;
-  padding: 10px 12px;
-  cursor: pointer;
-  transition: background 0.15s ease, border-left 0.15s ease;
-  border-left: 4px solid transparent;
-}
-
-.domain-item:hover {
-  background: #f3f8fc;
-}
-
-.domain-item.is-active {
-  background: #edf4fa;
-  border-left-color: #1d70b8;
-}
-
-.domain-item-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: #0b0c0c;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.domain-item-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #505a5f;
-}
-
-.domain-type-badge {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 3px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.domain-type-badge--ba {
-  background: #e8f0f8;
-  color: #0000ff;
-  border: 1px solid #bfd3ee;
-}
-
-.domain-type-badge--ca {
-  background: #f0f0f0;
-  color: #505a5f;
-  border: 1px solid #cccccc;
-}
-
-.domain-status-tag {
-  font-size: 11px;
-  padding: 2px 6px;
-  font-weight: 600;
-  border-radius: 3px;
-  display: inline-block;
-}
-
-.domain-status-tag--mapped {
-  background: #cce2d8;
-  color: #005a30;
-}
-
-.domain-status-tag--modified {
-  background: #fff7bf;
-  color: #594d00;
-}
-
-.domain-status-tag--unmapped {
-  background: #e5e5e5;
-  color: #505a5f;
-}
-
-/* Centre Pane: Workbench */
-.workbench-domain-header {
-  border-bottom: 2px solid #1d70b8;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-}
-
-.workbench-domain-title {
-  margin: 0 0 6px 0;
-  font-size: 22px;
-  font-weight: 700;
-  color: #0b0c0c;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.curator-notes-card {
-  background: #fbfbfb;
-  border: 1px solid #d8d8d8;
-  border-radius: 4px;
-  padding: 12px;
-  margin-bottom: 20px;
-}
-
-.curator-notes-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: #0b0c0c;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.curator-notes-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  font-family: inherit;
-  font-size: 13px;
-  padding: 8px;
-  border: 1px solid #b1b4b6;
-  border-radius: 2px;
-  resize: vertical;
-  min-height: 56px;
-}
-
-/* Autocomplete Mapping Action Bar */
-.function-search-container {
-  position: relative;
-  margin-bottom: 20px;
-}
-
-.function-autocomplete-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  background: #ffffff;
-  border: 2px solid #1d70b8;
-  border-top: none;
-  overflow-y: auto;
-  z-index: 100;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-  display: none;
-}
-
-.function-autocomplete-menu.is-open {
-  display: block;
-}
-
-.autocomplete-item {
-  padding: 10px 14px;
-  border-bottom: 1px solid #eee;
-  cursor: pointer;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.autocomplete-item:hover, .autocomplete-item.is-focused {
-  background: #1d70b8;
-  color: #ffffff;
-}
-
-.autocomplete-item:hover .autocomplete-sub,
-.autocomplete-item.is-focused .autocomplete-sub {
-  color: #e0f0ff;
-}
-
-.autocomplete-sub {
-  font-size: 12px;
-  color: #505a5f;
-  margin-top: 2px;
-}
-
-/* Mapped Functions Cards */
-.mapped-functions-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.mapped-function-card {
-  background: #ffffff;
-  border: 1px solid #b1b4b6;
-  border-left: 4px solid #1d70b8;
-  border-radius: 4px;
-  margin-bottom: 12px;
-  transition: box-shadow 0.15s ease;
-  display: flex;
-  flex-direction: row;
-  align-items: stretch;
-}
-
-.mapped-function-card:hover {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
-
-.function-card-content {
-  flex: 1;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-}
-
-.function-card-actions-column {
-  width: 160px;
-  background: #f3f2f1;
-  padding: 12px;
-  border-left: 1px solid #b1b4b6;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.function-card-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-
-.function-card-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #0b0c0c;
-  margin: 0 0 4px 0;
-}
-
-.function-card-meta {
-  font-size: 12px;
-  color: #505a5f;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.function-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-/* Collapsible Services Accordion */
-.function-services-tray {
-  border-top: 1px solid #eee;
-  background: #fafafa;
-  padding: 10px 14px;
-}
-
-.services-toggle-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #1d70b8;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.services-toggle-btn:hover {
-  text-decoration: underline;
-}
-
-.services-list-collapsible {
-  margin-top: 8px;
-  display: none;
-}
-
-.services-list-collapsible.is-expanded {
-  display: block;
-}
-
-.service-chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.service-chip {
-  background: #ffffff;
-  border: 1px solid #d8d8d8;
-  padding: 3px 8px;
-  font-size: 12px;
-  border-radius: 3px;
-  color: #0b0c0c;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.service-chip-id {
-  font-family: monospace;
-  font-size: 11px;
-  color: #505a5f;
-  font-weight: 600;
-}
-
-/* Right Pane: Inspector & Export Tabs */
-.inspector-tabs-nav {
-  display: flex;
-  border-bottom: 2px solid #b1b4b6;
-  margin-bottom: 16px;
-  background: #f8f8f8;
-}
-
-.inspector-tab-btn {
-  flex: 1;
-  background: none;
-  border: none;
-  padding: 12px 14px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  color: #505a5f;
-  border-bottom: 4px solid transparent;
-  margin-bottom: -2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-}
-
-.inspector-tab-btn:hover {
-  background: #ececec;
-  color: #0b0c0c;
-}
-
-.inspector-tab-btn.is-active {
-  background: #ffffff;
-  color: #1d70b8;
-  border-bottom-color: #1d70b8;
-}
-
-.tab-badge {
-  background: #1d70b8;
-  color: #ffffff;
-  font-size: 11px;
-  padding: 1px 6px;
-  border-radius: 10px;
-  font-weight: 600;
-}
-
-.tab-badge--warning {
-  background: #ffdd00;
-  color: #0b0c0c;
-}
-
-.tab-pane-content {
-  display: none;
-}
-
-.tab-pane-content.is-active {
-  display: block;
-}
-
-/* Reference Inspector Details */
-.inspector-detail-box {
-  background: #f8f8f8;
-  border: 1px solid #e0e0e0;
-  padding: 12px 14px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-}
-
-.inspector-detail-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: #505a5f;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 4px;
-  display: block;
-}
-
-.inspector-detail-value {
-  font-size: 13px;
-  color: #0b0c0c;
-  line-height: 1.4;
-}
-
-.hierarchy-trail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  margin-top: 4px;
-}
-
-.hierarchy-step {
-  background: #e8f0f8;
-  border: 1px solid #bfd3ee;
-  padding: 2px 6px;
-  border-radius: 3px;
-  color: #1d70b8;
-  font-weight: 600;
-}
-
-.hierarchy-sep {
-  color: #505a5f;
-  font-size: 10px;
-}
-
-/* Statutory Powers & Duties List in Inspector */
-.pd-search-box {
-  margin-bottom: 12px;
-}
-
-.pd-type-filters {
-  display: flex;
-  gap: 6px;
-  margin-bottom: 12px;
-}
-
-.pd-type-pill {
-  display: inline-block;
-  margin: 2px 4px 2px 0;
-  background: #e5e5e5;
-  border: 1px solid #b1b4b6;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 10px;
-  color: #0b0c0c;
-}
-
-.pd-type-pill.is-selected {
-  background: #1d70b8;
-  color: #ffffff;
-  border-color: #1d70b8;
-}
-
-.pd-list-container {
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.pd-card {
-  background: #ffffff;
-  border: 1px solid #d8d8d8;
-  border-left: 3px solid #1d70b8;
-  padding: 10px 12px;
-  border-radius: 3px;
-  font-size: 12px;
-}
-
-.pd-card--power {
-  border-left-color: #00703c;
-}
-
-.pd-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.pd-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 2px;
-  text-transform: uppercase;
-}
-
-.pd-tag--duty {
-  background: #1d70b8;
-  color: #ffffff;
-}
-
-.pd-tag--power {
-  background: #00703c;
-  color: #ffffff;
-}
-
-.pd-card-title {
-  font-weight: 700;
-  color: #0b0c0c;
-  font-size: 13px;
-}
-
-.pd-card-desc {
-  color: #505a5f;
-  line-height: 1.35;
-  margin-top: 4px;
-}
-
-/* Tab 2: Export & Review Hub */
-.diff-summary-panel {
-  background: #f8f8f8;
-  border: 1px solid #b1b4b6;
-  padding: 14px;
-  border-radius: 4px;
-  margin-bottom: 16px;
-}
-
-.diff-stat-line {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin-bottom: 6px;
-}
-
-.diff-stat-line:last-child {
-  margin-bottom: 0;
-}
-
-.diff-list-container {
-  overflow-y: auto;
-  margin-bottom: 16px;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  padding: 8px;
-  background: #ffffff;
-}
-
-.diff-domain-item {
-  border-bottom: 1px solid #eee;
-  padding: 8px;
-  font-size: 12px;
-}
-
-.diff-domain-item:last-child {
-  border-bottom: none;
-}
-
-.diff-item-add {
-  color: #00703c;
-  font-weight: 600;
-}
-
-.diff-item-remove {
-  color: #d4351c;
-  font-weight: 600;
-}
-
-.diff-item-note {
-  color: #1d70b8;
-  font-style: italic;
-}
-
-.export-actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* Modal System */
-.lgam-modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  padding: 20px;
-}
-
-.lgam-modal-overlay.is-active {
-  display: flex;
-}
-
-.lgam-modal-content {
-  background: #ffffff;
-  max-width: 680px;
-  width: 100%;
-  border-radius: 4px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-  display: flex;
-  flex-direction: column;
+.app-wb-service,
+.app-wb-legal__item,
+.app-wb-suggest__item {
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f3f3;
+}
+
+.app-wb-service--placing {
+  background: #f4f8fb;
+  padding-left: 10px;
+}
+
+.app-wb-service__title,
+.app-wb-legal__title,
+.app-wb-suggest__title,
+.app-wb-group__title {
+  margin: 0 0 2px;
+}
+
+.app-wb-service__desc {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-service__desc {
+    font-family: sans-serif;
+  }
+}
+.app-wb-service__desc {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-service__desc {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-service__desc {
+  margin: 0 0 2px;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-wb-service__desc--open {
+  white-space: normal;
 }
 
-.lgam-modal-header {
-  padding: 16px 20px;
-  background: #f8f8f8;
-  border-bottom: 1px solid #d8d8d8;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.lgam-modal-body {
-  padding: 20px;
-  overflow-y: auto;
-  flex: 1;
-}
-
-.lgam-modal-footer {
-  padding: 14px 20px;
-  background: #f8f8f8;
-  border-top: 1px solid #d8d8d8;
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-/* Toast Notification */
-.workbench-toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  background: #0b0c0c;
-  color: #ffffff;
-  padding: 12px 20px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  z-index: 10000;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: all 0.25s ease;
-  pointer-events: none;
-}
-
-.workbench-toast.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.workbench-toast--success {
-  background: #00703c;
-}
-
-.workbench-toast--info {
-  background: #1d70b8;
-}
-
-.workbench-toast--warning {
-  background: #f47738;
-}
-
-/* --- Fixes added from script --- */
-.workbench-pane * {
-  box-sizing: border-box;
-}
-
-.child-service-tag {
-  display: inline-block;
-  margin: 0 8px 8px 0 !important;
-}
-
-.linked-service-chip {
-  display: inline-block;
-  background: #f3f2f1;
-  border: 1px solid #b1b4b6;
-  padding: 4px 8px;
-  font-size: 12px;
-  border-radius: 3px;
-  color: #0b0c0c;
-  line-height: 1.3;
-}
-
-.hierarchy-trail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.workbench-sidebar-group {
-  background: #f3f3f3;
-  padding: 8px 12px;
-  font-weight: bold;
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .workbench-sidebar-group {
-    font-family: sans-serif;
-  }
-}
-.workbench-sidebar-group {
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-@media print {
-  .workbench-sidebar-group {
-    font-size: 14pt;
-    line-height: 1.2;
-  }
-}
-.workbench-sidebar-group {
-  display: flex;
-  justify-content: space-between;
-  border-bottom: 1px solid #cecece;
-  margin-top: 10px;
-}
-
-.domain-list-item {
-  border-bottom: 1px solid #cecece;
-  padding: 12px;
-  cursor: pointer;
-}
-
-.domain-list-item:hover {
-  background: #f3f3f3;
-}
-
-.domain-list-item.is-active {
-  border-left: 4px solid #1d70b8;
-  background: #ffffff;
-}
-
-/* Hide floating BA tags if requested, or restyle them */
-.domain-list-item .govuk-tag, .domain-list-item .lgam-dir-tag {
-  float: right;
-  margin-left: 8px;
-}
-
-/* --- Final Polishing Styles --- */
-.domain-item {
-  border-bottom: 1px solid #cecece;
-  padding: 12px 16px;
-  cursor: pointer;
-  background: #ffffff;
-  border-left: 4px solid transparent;
-}
-
-.domain-item:hover {
-  background: #f3f3f3;
-}
-
-.domain-item.is-active {
-  background: #ffffff;
-  border-left: 4px solid #1d70b8;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.domain-item-title {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .domain-item-title {
-    font-family: sans-serif;
-  }
-}
-.domain-item-title {
-  font-weight: 700;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
-}
-@media print {
-  .domain-item-title {
-    font-size: 14pt;
-    line-height: 1.15;
-  }
-}
-.domain-item-title {
-  color: #0b0c0c;
-  margin-bottom: 4px;
-}
-
-.domain-item-meta {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .domain-item-meta {
-    font-family: sans-serif;
-  }
-}
-.domain-item-meta {
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-@media print {
-  .domain-item-meta {
-    font-size: 14pt;
-    line-height: 1.2;
-  }
-}
-.domain-item-meta {
-  color: #484949;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.domain-type-badge {
-  display: none; /* Hide floating BA/CA tags per user feedback */
-}
-
-.domain-status-tag {
-  font-weight: bold;
-}
-
-.domain-status-tag--mapped {
-  color: #0f7a52;
-}
-
-.domain-status-tag--unmapped {
-  color: #484949;
-}
-
-.domain-status-tag--modified {
-  color: #f47738;
-}
-
-/* Tab Styling */
-.inspector-tab {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .inspector-tab {
-    font-family: sans-serif;
-  }
-}
-.inspector-tab {
-  font-weight: 700;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
-}
-@media print {
-  .inspector-tab {
-    font-size: 14pt;
-    line-height: 1.15;
-  }
-}
-.inspector-tab {
-  padding: 12px;
-  border-bottom: 4px solid transparent;
-  color: #1d70b8;
-  text-decoration: none;
-}
-
-.inspector-tab.is-active {
-  border-bottom: 4px solid #1d70b8;
-  color: #0b0c0c;
-}
-
-/* Round 3 Fixes */
-.workbench-layout-grid, .workbench-pane {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .workbench-layout-grid, .workbench-pane {
-    font-family: sans-serif;
-  }
-}
-.workbench-layout-grid, .workbench-pane {
-  font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-@media print {
-  .workbench-layout-grid, .workbench-pane {
-    font-size: 14pt;
-    line-height: 1.2;
-  }
-}
-.workbench-layout-grid, .workbench-pane {
-  color: #0b0c0c;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: "GDS Transport", arial, sans-serif !important;
-}
-
-/* Breadcrumbs (Right Pane) styling fix */
-.hierarchy-trail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 0;
+.app-wb-service__meta,
+.app-wb-legal__meta {
   margin: 0;
 }
 
-.hierarchy-node {
-  background: transparent !important;
-  color: #1d70b8 !important;
-  padding: 0 !important;
-  border: none !important;
-  font-size: 16px !important;
-  font-weight: 400 !important;
-}
-
-.hierarchy-node:not(:last-child)::after {
-  content: ">";
-  margin-left: 8px;
-  color: #cecece;
-  display: inline-block;
-}
-
-.hierarchy-node:last-child {
-  color: #0b0c0c !important;
-  font-weight: bold !important;
-}
-
-/* Filter Pills (Left Pane) styling fix */
-.filter-tabs {
+.app-wb-service__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+}
+.app-wb-service__actions .govuk-button {
+  margin-bottom: 0;
 }
 
-.filter-tab {
-  background: #f3f3f3;
-  border: 1px solid #cecece;
-  color: #0b0c0c;
-  padding: 6px 10px;
-  font-size: 14px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: normal;
+.app-wb-details.govuk-details {
+  margin: 5px 0 0;
 }
 
-.filter-tab.is-active {
-  background: #1d70b8;
-  color: #ffffff;
-  border-color: #1d70b8;
-  font-weight: bold;
+.app-wb-group {
+  margin-bottom: 10px;
 }
 
-.filter-tab:hover:not(.is-active) {
-  background: #cecece;
-}
-
-/* Sticky panes */
-.workbench-pane {
-  position: sticky;
-  top: 20px;
-  height: calc(100vh - 40px); /* Fill screen height minus margin */
-  display: flex;
-  flex-direction: column;
-}
-
-/* Fix missing icons on mapped items in center pane if SVG was used */
-.mapped-item {
-  border-left: 4px solid #1d70b8;
-}
-
-.mapped-item--selected {
-  border-left: 4px solid #0f7a52;
-}
-
-/* Make textarea look GOVUK standard */
-.curator-notes-textarea {
-  border: 2px solid #0b0c0c;
-  padding: 8px;
+.app-wb-group__list {
+  margin-left: 20px;
   font-family: "GDS Transport", arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 @media print {
-  .curator-notes-textarea {
+  .app-wb-group__list {
     font-family: sans-serif;
   }
 }
-.curator-notes-textarea {
+.app-wb-group__list {
   font-weight: 400;
   font-size: 1rem;
   line-height: 1.25;
 }
 @media print {
-  .curator-notes-textarea {
+  .app-wb-group__list {
     font-size: 14pt;
     line-height: 1.2;
   }
 }
-.curator-notes-textarea {
-  resize: vertical;
-  width: 100%;
-  box-sizing: border-box;
-}
 
-/* Ensure generic font defaults */
-.workbench-pane * {
-  font-family: "GDS Transport", arial, sans-serif !important;
-}
-
-/* Ensure sticky top section in centre pane */
-.workbench-centre-header-sticky {
-  position: sticky;
-  top: -16px;
-  background: #ffffff;
-  z-index: 10;
-  padding-top: 16px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #cecece;
-  margin-top: -16px;
-  margin-left: -16px;
-  margin-right: -16px;
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-/* Function Note Textarea */
-.function-note-textarea {
-  border: 2px solid #0b0c0c;
-  padding: 6px;
-  font-size: 14px;
-  resize: vertical;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 8px;
-  display: none;
-}
-
-.function-note-textarea.is-visible {
-  display: block;
-}
-
-/* Multi-mapping Tag */
-.multi-mapping-tag {
-  background: #f3f3f3;
-  color: #484949;
-  padding: 2px 6px;
-  font-size: 12px;
-  border-radius: 3px;
-  margin-left: 8px;
-  display: inline-block;
-}
-
-/* Unmapped pool item */
-.unmapped-item-actions {
+.app-wb-mapped li {
   display: flex;
-  gap: 8px;
-  margin-top: 8px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
 }
 
-/* Ensure generic font defaults */
-.workbench-pane * {
-  font-family: "GDS Transport", arial, sans-serif !important;
-}
-
-/* Ensure sticky top section in centre pane */
-.workbench-centre-header-sticky {
-  position: sticky;
-  top: -16px;
+.app-wb-remove {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  border: 1px solid #cecece;
   background: #ffffff;
-  z-index: 10;
-  padding-top: 16px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #cecece;
-  margin-top: -16px;
-  margin-left: -16px;
-  margin-right: -16px;
-  padding-left: 16px;
-  padding-right: 16px;
-}
-
-/* Function Note Textarea */
-.function-note-textarea {
-  border: 2px solid #0b0c0c;
-  padding: 6px;
-  font-size: 14px;
-  resize: vertical;
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 8px;
-  display: none;
-}
-
-.function-note-textarea.is-visible {
-  display: block;
-}
-
-/* Multi-mapping Tag */
-.multi-mapping-tag {
-  background: #f3f3f3;
-  color: #484949;
-  padding: 2px 6px;
-  font-size: 12px;
-  border-radius: 3px;
-  margin-left: 8px;
-  display: inline-block;
-}
-
-/* Unmapped pool item */
-.unmapped-item-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.function-card-actions-column button,
-.function-card-actions-column select {
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: 0 !important;
-}
-
-.rationale-toggle-btn {
-  background: none;
-  border: none;
-  color: #1d70b8;
-  text-decoration: underline;
   cursor: pointer;
-  padding: 0;
-  font-size: 14px;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.app-wb-remove:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: 0;
+  background: var(--govuk-focus-colour, #ffdd00);
 }
 
-.rationale-toggle-btn:hover {
-  color: #003078;
+.app-wb-hold:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
 }
 
-.function-note-textarea {
+.app-wb-layer {
+  border-bottom: 1px solid #f3f3f3;
+}
+
+.app-wb-layer__heading {
+  margin: 0;
+}
+
+.app-wb-layer__toggle {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-layer__toggle {
+    font-family: sans-serif;
+  }
+}
+.app-wb-layer__toggle {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .app-wb-layer__toggle {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.app-wb-layer__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  box-sizing: border-box;
-  margin-top: 8px;
-  padding: 8px;
-  border: 2px solid #0b0c0c;
-  font-family: inherit;
-  font-size: 14px;
-  min-height: 80px;
-  display: none;
-  resize: vertical;
+  padding: 10px 5px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.app-wb-layer__toggle::after {
+  content: "▸";
+  margin-left: auto;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+.app-wb-layer__toggle[aria-expanded=true]::after {
+  content: "▾";
+}
+.app-wb-layer__toggle:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: -3px;
+  background: var(--govuk-focus-colour, #ffdd00);
+}
+.app-wb-layer__toggle:disabled {
+  color: inherit;
+  cursor: default;
 }
 
-.function-note-textarea.is-visible {
-  display: block;
+.app-wb-layer__body {
+  padding: 0 0 10px 10px;
 }
 
-.multi-mapping-tag {
-  font-size: 12px;
-  background: #fff3d1;
-  color: #594d00;
-  padding: 2px 6px;
-  border-radius: 2px;
-  display: inline-block;
-  margin-top: 4px;
-  margin-bottom: 4px;
+.app-wb-sublayer {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-sublayer {
+    font-family: sans-serif;
+  }
+}
+.app-wb-sublayer {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-sublayer {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-sublayer {
+  margin: 10px 0 5px;
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-dom__meta {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-dom__meta {
+    font-family: sans-serif;
+  }
+}
+.app-wb-dom__meta {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-dom__meta {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-dom__meta {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-dom__detail {
+  max-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  margin: 0 0 0 40px;
+  padding-left: 10px;
+  border-left: 3px solid var(--layer-colour, #cecece);
+  transition: max-height 0s 0.6s, visibility 0s 0.6s, margin-bottom 0s 0.6s;
+}
+.app-wb-dom__detail p {
+  margin-bottom: 5px;
+}
+
+.app-wb-dom:focus-within .app-wb-dom__detail {
+  max-height: 20rem;
+  visibility: visible;
+  margin-bottom: 10px;
+  transition-delay: 0s;
+}
+
+.app-wb-suggest .govuk-list {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-suggest .govuk-list {
+    font-family: sans-serif;
+  }
+}
+.app-wb-suggest .govuk-list {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-suggest .govuk-list {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+
+.app-wb-dfilter .govuk-input {
+  max-width: 100%;
+}
+
+.app-wb-note {
+  margin-top: 20px;
+}
+
+.app-wb-domainview {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (min-width: 64em) {
+  .app-wb-domainview {
+    grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+  }
+}
+
+.app-wb-dv__layer {
+  margin-bottom: 15px;
+}
+
+.app-wb-dv__layer-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.app-wb-dv__domains,
+.app-wb-dv__fns {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-wb-dv__domain {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-wb-dv__domain {
+    font-family: sans-serif;
+  }
+}
+.app-wb-dv__domain {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .app-wb-dv__domain {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.app-wb-dv__domain {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-bottom: 1px solid #f3f3f3;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.app-wb-dv__domain[aria-current=true] {
+  background: #f4f8fb;
+  box-shadow: inset 4px 0 0 var(--govuk-link-colour, #1a65a6);
+  font-weight: bold;
+}
+.app-wb-dv__domain:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.app-wb-dv__domain:focus {
+  outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+  outline-offset: -3px;
+  background: var(--govuk-focus-colour, #ffdd00);
+}
+
+.app-wb-dv__count {
+  color: var(--govuk-secondary-text-colour, #484949);
+}
+
+.app-wb-dv__fn {
+  padding: 10px 0;
+  border-bottom: 1px solid #f3f3f3;
+}
+.app-wb-dv__fn .govuk-button {
+  margin: 5px 0 0;
+}
+
+.app-wb-dv__meta {
+  margin: 0;
+}
+
+.app-wb-attribution {
+  margin-top: 20px;
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
 /* Feedback modal dialog — follows MoJ Design System pattern */

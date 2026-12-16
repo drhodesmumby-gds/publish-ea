@@ -40,6 +40,7 @@ from lgam_home import home_defs_from_taxonomy
 from taxonomy import TaxonomyError
 from taxonomy_render import detail_links, load_and_check, render_section, replace_section
 from taxonomy_version import CHANGELOG_PATH, check_version, committed_taxonomy
+from workbench_data import WorkbenchDataError, write_workbench_data
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GDS_LOCAL_DIR = os.path.dirname(SCRIPT_DIR)
@@ -559,6 +560,16 @@ def main():
     changelog = _read_if_exists(os.path.join(GDS_LOCAL_DIR, CHANGELOG_PATH)) or ""
     for warning in check_version(taxonomy, committed_taxonomy(GDS_LOCAL_DIR), changelog):
         print(f"[taxonomy] {warning}")
+
+    # The workbench data file comes from resources/: stop before writing anything else if it is invalid
+    try:
+        _, size, workbench_warnings = write_workbench_data(GDS_LOCAL_DIR)
+    except WorkbenchDataError as exc:
+        print(f"[workbench] error: {exc}")
+        sys.exit(1)
+    for warning in workbench_warnings:
+        print(f"[workbench] warning: {warning}")
+    print(f"[workbench] workbench-data.js: {size / 1024:.0f} KB")
 
     if render_diagrams:
         print("Rendering Mermaid diagrams to SVG...")
