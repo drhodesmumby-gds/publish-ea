@@ -13,14 +13,14 @@ window.WorkbenchViews = window.WorkbenchViews || {};
     return `<strong class="govuk-tag${colour} app-wb-tag">${status}</strong>`;
   }
 
-  // One line: the fixed ESD ancestors (links), then the function, with the status tag on the right.
+  // One line: the fixed ESD ancestors (buttons), then the function, with the status tag on the right.
   function headerHtml(c, id, fn) {
     const ancestors = c.state.index.ancestors(id).slice().reverse();
     const trail = ancestors.map((a) =>
       `<button type="button" class="app-wb-linkbutton app-wb-path__link" data-action="select-fn" data-id="${c.esc(a)}">${c.esc(c.fnLabel(a))}</button><span class="app-wb-path__sep" aria-hidden="true">›</span>`).join("");
     return '<div class="app-wb-pane-head">' +
-      `<h3 class="govuk-heading-s app-wb-subject" id="wb-subject" tabindex="-1">${ancestors.length ? `<span class="govuk-visually-hidden">ESD path: </span>${trail}` : ""}` +
-      `<strong>${c.esc(fn.label)}</strong> <span class="app-wb-id">${c.esc(id)}</span></h3>${fn.status === "Discontinued" ? statusTag(fn.status) : ""}</div>`;
+      `<h3 class="govuk-heading-s app-wb-subject" id="wb-subject" tabindex="-1">${ancestors.length ? `<span class="govuk-visually-hidden">ESD path: </span>${trail}` : '<span class="app-wb-path__top">Top-level group</span> '}` +
+      `<span class="govuk-visually-hidden">, function: </span><strong>${c.esc(fn.label)}</strong> <span class="app-wb-id">${c.esc(id)}</span></h3>${fn.status === "Discontinued" ? statusTag(fn.status) : ""}</div>`;
   }
 
   function discontinuedBanner(c, id) {

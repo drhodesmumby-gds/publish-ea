@@ -2,7 +2,7 @@
 title: Taxonomy mapping workbench
 status: active
 started: 2026-08-20
-updated: 2026-12-15
+updated: 2026-12-16
 summary: Review the mapping of ESD functions and services to LGAM domains, one function at a time.
 open: index.html
 listed: true

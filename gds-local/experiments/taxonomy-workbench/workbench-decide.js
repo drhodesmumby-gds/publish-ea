@@ -16,7 +16,7 @@ window.WorkbenchViews = window.WorkbenchViews || {};
   function domainList(c, refs, removable, removeAction) {
     return `<ul class="app-wb-mapped">${refs.map((ref) => {
       const rm = removable
-        ? `<button type="button" class="app-wb-link-button" data-action="${removeAction}" data-ref="${c.esc(ref)}">Remove<span class="govuk-visually-hidden"> ${c.esc(c.domainLabel(ref))}</span></button>`
+        ? `<button type="button" class="app-wb-linkbutton app-wb-linkbutton--small" data-action="${removeAction}" data-ref="${c.esc(ref)}">Remove<span class="govuk-visually-hidden"> ${c.esc(c.domainLabel(ref))}</span></button>`
         : "";
       return `<li>${c.domainBlock(ref)}${rm}</li>`;
     }).join("")}</ul>`;

@@ -10952,7 +10952,7 @@ h3.lgam-badge {
 }
 .app-wb-button.govuk-button {
   margin-bottom: 0;
-  padding: 6px 10px;
+  padding: 6px 8px;
 }
 
 .app-wb-export {
@@ -11138,7 +11138,6 @@ h3.lgam-badge {
   --wb-filters-height: 9rem;
   max-height: 70vh;
   overflow-y: auto;
-  scroll-padding-top: var(--wb-filters-height);
   padding-top: 0;
 }
 .app-wb-pane--tree .app-wb-pane__heading {
@@ -11147,6 +11146,7 @@ h3.lgam-badge {
 @media (min-width: 64em) {
   .app-wb-pane--tree {
     max-height: var(--wb-pane-height);
+    scroll-padding-top: var(--wb-filters-height);
   }
 }
 
@@ -11211,13 +11211,13 @@ h3.lgam-badge {
   color: #0b0c0c;
 }
 
-.app-wb-path__sep {
-  margin: 0 5px;
+.app-wb-path__top {
   color: var(--govuk-secondary-text-colour, #484949);
 }
 
-.app-wb-decide-line {
-  margin-bottom: 15px;
+.app-wb-path__sep {
+  margin: 0 5px;
+  color: var(--govuk-secondary-text-colour, #484949);
 }
 
 .app-wb-filters {
@@ -11674,8 +11674,10 @@ h3.lgam-badge {
 .app-wb-actions {
   margin-bottom: 15px;
   gap: 10px;
+  margin-right: 0;
 }
 .app-wb-actions .govuk-button {
+  margin-right: 0;
   margin-bottom: 0;
 }
 .app-wb-actions--secondary {
@@ -11711,49 +11713,15 @@ h3.lgam-badge {
   }
 }
 .app-wb-domain-block__path {
+  font-size: 0.875rem;
   color: var(--govuk-secondary-text-colour, #484949);
 }
 
-.app-wb-link-button {
-  font-family: "GDS Transport", arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-@media print {
-  .app-wb-link-button {
-    font-family: sans-serif;
-  }
-}
-.app-wb-link-button {
-  font-weight: 400;
-  font-size: 1.1875rem;
-  line-height: 1.3157894737;
-}
-@media print {
-  .app-wb-link-button {
-    font-size: 14pt;
-    line-height: 1.15;
-  }
-}
-.app-wb-link-button {
+.app-wb-linkbutton--small {
+  font-size: 0.875rem;
   min-height: 24px;
   min-width: 24px;
   padding: 0 5px;
-  border: 0;
-  background: none;
-  color: var(--govuk-link-colour, #1a65a6);
-  text-decoration: underline;
-  cursor: pointer;
-}
-.app-wb-link-button:hover {
-  color: #16548a;
-}
-.app-wb-link-button:focus {
-  outline: 3px solid transparent;
-  color: #0b0c0c;
-  background-color: var(--govuk-focus-colour, #ffdd00);
-  box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px #0b0c0c;
-  text-decoration: none;
 }
 
 .app-wb-table--compact {
