@@ -494,7 +494,7 @@ test("legalBasis counts services citing each item", () => {
 // ---- export rows ---------------------------------------------------------------------------
 
 const SHEET_NAMES = ["Mapping", "Functions", "Not reviewed", "Unmapped functions",
-  "Discontinued still mapped", "Domain summary", "Services with no ESD function"];
+  "Discontinued still mapped", "Domain summary", "Services with no ESD function", "LGAM domains"];
 
 test("exportRows has a sheet per SHEETS entry with matching keys", () => {
   assert.deepEqual(M.SHEETS.map((s) => s.name), SHEET_NAMES);
@@ -511,6 +511,42 @@ test("exportRows has a sheet per SHEETS entry with matching keys", () => {
       for (const v of Object.values(row)) assert.ok(typeof v === "string" || typeof v === "number", sheet.name);
     }
   }
+});
+
+test("exportRows Mapping carries the service description, blank for function-only rows", () => {
+  const m = mk({ "1": own(HOUSING), "54": own(PHONE) });
+  const rows = M.exportRows(index, m, data).Mapping;
+  const births = rows.find((r) => r.serviceId === "319");
+  assert.equal(births.serviceDescription, "Register a birth.");
+  assert.equal(rows.find((r) => r.serviceId === "321").serviceDescription, "");
+  const fnOnly = rows.find((r) => r.functionId === "1" && r.serviceId === "");
+  assert.equal(fnOnly.serviceDescription, "");
+});
+
+test("exportRows Discontinued still mapped gives service rows a description and function rows none", () => {
+  const m = mk({ "1": own(HOUSING), "54": own(PHONE) });
+  const rows = M.exportRows(index, m, data)["Discontinued still mapped"];
+  const svc = rows.find((r) => r.kind === "Service");
+  const fn = rows.find((r) => r.kind === "Function");
+  assert.equal(svc.serviceDescription, "Retired service.");
+  assert.equal(fn.serviceDescription, "");
+});
+
+test("exportRows Services with no ESD function carries the description", () => {
+  const rows = M.exportRows(index, mk({}), data)["Services with no ESD function"];
+  assert.equal(rows.find((r) => r.id === "900").serviceDescription, "Orphan description.");
+  assert.equal(rows.find((r) => r.id === "901").serviceDescription, "");
+});
+
+test("exportRows LGAM domains lists every domain once, in taxonomy order, with its definition", () => {
+  const rows = M.exportRows(index, mk({}), data)["LGAM domains"];
+  assert.deepEqual(rows.map((r) => r.domainRef), index.domainOrder);
+  for (const r of rows) {
+    assert.deepEqual(Object.keys(r).sort(), ["definition", "domainLabel", "domainRef", "layer", "sublayer"]);
+  }
+  const phone = rows.find((r) => r.domainRef === PHONE);
+  assert.deepEqual(phone, { layer: "Public Channels", sublayer: "Remote", domainRef: PHONE, domainLabel: "Phone", definition: "Calls." });
+  assert.equal(rows.find((r) => r.domainRef === HOUSING).sublayer, "");
 });
 
 test("exportRows Mapping has one row per domain x function x service", () => {
@@ -616,8 +652,8 @@ test("exportRows Domain summary lists all domains including zero counts", () => 
 test("exportRows Services with no ESD function comes from data.orphanServices", () => {
   const rows = M.exportRows(index, mk({}), data)["Services with no ESD function"];
   assert.deepEqual(rows, [
-    { id: "900", label: "Lost service", status: "Live" },
-    { id: "901", label: "Gone service", status: "Discontinued" },
+    { id: "900", label: "Lost service", serviceDescription: "Orphan description.", status: "Live" },
+    { id: "901", label: "Gone service", serviceDescription: "", status: "Discontinued" },
   ]);
 });
 
@@ -679,6 +715,8 @@ test("real data: export sheets have the SHEETS keys and the expected counts", ()
     }
   }
   assert.equal(rows["Domain summary"].length, 86);
+  assert.equal(rows["LGAM domains"].length, 86);
+  assert.equal(rows["Mapping"].length, 1286);
   assert.equal(rows["Services with no ESD function"].length, 450);
   assert.equal(rows["Functions"].length, Object.keys(idx.functions).length);
   assert.equal(rows["Discontinued still mapped"].length, M.progress(idx, real.baseline).discontinuedMapped);

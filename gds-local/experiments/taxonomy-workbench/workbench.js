@@ -468,7 +468,10 @@ window.WorkbenchApp = (() => {
       const book = new window.ExcelJS.Workbook();
       for (const sheet of M.SHEETS) {
         const ws = book.addWorksheet(sheet.name);
-        ws.columns = sheet.columns.map((c) => ({ header: c.header, key: c.key, width: c.width }));
+        ws.columns = sheet.columns.map((c) => ({
+          header: c.header, key: c.key, width: c.width,
+          ...(/Description$/.test(c.key) || c.key === "definition" ? { style: { alignment: { wrapText: true, vertical: "top" } } } : {}),
+        }));
         const list = rows[sheet.name] || [];
         list.forEach((r) => ws.addRow(r));
         ws.getRow(1).font = { bold: true };

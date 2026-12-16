@@ -45,13 +45,13 @@ function makeData() {
       "200": fn("Other", null, [], [], 0),
     },
     services: {
-      "319": { label: "Births", description: "", status: "Live", functions: ["54"], legislation: [["799", "r"]] },
+      "319": { label: "Births", description: "Register a birth.", status: "Live", functions: ["54"], legislation: [["799", "r"]] },
       "321": { label: "Deaths", description: "", status: "Live", functions: ["54"], legislation: [] },
-      "340": { label: "Old service", description: "", status: "Discontinued", functions: ["54"], legislation: [] },
+      "340": { label: "Old service", description: "Retired service.", status: "Discontinued", functions: ["54"], legislation: [] },
       "330": { label: "Press", description: "", status: "Live", functions: ["46", "130"], legislation: [] },
     },
     legislation: { "799": { label: "Registration Act", kind: "duty", status: "Live" } },
-    orphanServices: [["900", "Lost service", "Live"], ["901", "Gone service", "Discontinued"]],
+    orphanServices: [["900", "Lost service", "Live", "Orphan description."], ["901", "Gone service", "Discontinued"]],
     legacyDomains: { FG_Housing: HOUSING, FG_Waste: WASTE },
     baseline: { schema: "lgam-esd-mapping/2.0", taxonomyVersion: "1.0.0", functions: {}, serviceExceptions: {} },
   };
