@@ -217,6 +217,7 @@ The layers are a classification, not a strict stack: relationships between eleme
 | `_build/_pages/` | Page source files (edit these to change subpage content) |
 | `_build/check_artefacts.py` | Warns about testing artefacts in `preview/` or committable locations (run by `build.py`) |
 | `.scratch/` | **Git-ignored** — local home for all testing artefacts (see "Testing artefacts") |
+| `_build/esd_refresh.py` | Refreshes the ESD functions, services and hierarchy JSON in `resources/taxonomy/`, adding the `Live`/`Discontinued` status the JSON API leaves out, and writes the discontinued ProClass mappings to their own file, `esd-proclass-mappings.json` (network; not run by `build.py`; see `resources/README.md`) |
 | `experiments/taxonomy-workbench/generate_taxonomy_workbench.py` | Generates the ESD→LGAM taxonomy mapping workbench page source (refuses to overwrite it without `--force`) |
 | `_build/lgam_home.py`, `git_info.py`, `directory_model.py`, `discrepancies.py`, `experiments.py`, `directory_render.py`, `directory_assets/` | Preview directory build modules (tests in `_build/tests/`); `lgam_home.py` holds the folder ↔ layer mapping and builds definitions from the taxonomy JSON |
 | `preview/directory.html` | **Generated** — deterministic preview directory (Content and Experiments tabs) |

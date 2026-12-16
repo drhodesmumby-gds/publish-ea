@@ -27,13 +27,15 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "42",
         "label": "Administration and Government",
         "uri": "http://id.esd.org.uk/function/42",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "24",
@@ -45,7 +47,8 @@
             "label": "Schools and education",
             "uri": "http://id.esd.org.uk/function/23"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "59",
@@ -57,7 +60,8 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "148",
@@ -69,13 +73,16 @@
             "label": "Adult services",
             "uri": "http://id.esd.org.uk/function/59"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "1",
         "label": "Advice and benefits",
         "uri": "http://id.esd.org.uk/function/1",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "2",
@@ -87,7 +94,8 @@
             "label": "Advice and benefits",
             "uri": "http://id.esd.org.uk/function/1"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "83",
@@ -99,7 +107,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "134",
@@ -111,7 +120,9 @@
             "label": "Educational support",
             "uri": "http://id.esd.org.uk/function/26"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "31",
@@ -123,7 +134,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "84",
@@ -135,7 +147,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "73",
@@ -147,7 +160,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "44",
@@ -159,7 +173,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "3",
@@ -171,7 +186,8 @@
             "label": "Advice and benefits",
             "uri": "http://id.esd.org.uk/function/1"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "85",
@@ -183,7 +199,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "100",
@@ -195,7 +212,8 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "7",
@@ -207,13 +225,15 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "6",
         "label": "Business and employment",
         "uri": "http://id.esd.org.uk/function/6",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "8",
@@ -225,7 +245,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "9",
@@ -237,7 +258,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "163",
@@ -249,7 +271,9 @@
             "label": "Businesses and markets",
             "uri": "http://id.esd.org.uk/function/86"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "86",
@@ -261,7 +285,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "60",
@@ -273,7 +298,8 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "10",
@@ -285,7 +311,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "122",
@@ -297,7 +324,9 @@
             "label": "Benefits",
             "uri": "http://id.esd.org.uk/function/3"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "61",
@@ -309,7 +338,8 @@
             "label": "Adult services",
             "uri": "http://id.esd.org.uk/function/59"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "63",
@@ -321,7 +351,8 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "152",
@@ -333,7 +364,9 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "96",
@@ -345,13 +378,15 @@
             "label": "Coastline management",
             "uri": "http://id.esd.org.uk/function/95"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "95",
         "label": "Coastline management",
         "uri": "http://id.esd.org.uk/function/95",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "45",
@@ -363,7 +398,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "11",
@@ -375,7 +411,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "140",
@@ -387,7 +424,9 @@
             "label": "Waste management",
             "uri": "http://id.esd.org.uk/function/38"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "46",
@@ -399,7 +438,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "62",
@@ -411,7 +451,8 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "126",
@@ -423,13 +464,16 @@
             "label": "Grants and aid",
             "uri": "http://id.esd.org.uk/function/5"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "16",
         "label": "Community safety",
         "uri": "http://id.esd.org.uk/function/16",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "4",
@@ -441,7 +485,8 @@
             "label": "Advice and benefits",
             "uri": "http://id.esd.org.uk/function/1"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "106",
@@ -453,7 +498,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "47",
@@ -465,7 +511,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "32",
@@ -477,7 +524,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "48",
@@ -489,7 +537,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "114",
@@ -501,7 +550,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "67",
@@ -513,7 +563,8 @@
             "label": "Housing",
             "uri": "http://id.esd.org.uk/function/66"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "33",
@@ -525,7 +576,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "17",
@@ -537,7 +589,8 @@
             "label": "Community safety",
             "uri": "http://id.esd.org.uk/function/16"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "138",
@@ -549,7 +602,9 @@
             "label": "Schools",
             "uri": "http://id.esd.org.uk/function/28"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "107",
@@ -561,7 +616,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "49",
@@ -573,7 +629,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "121",
@@ -585,7 +642,9 @@
             "label": "Benefits",
             "uri": "http://id.esd.org.uk/function/3"
           }
-        ]
+        ],
+        "status": "Discontinued",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "50",
@@ -597,7 +656,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "115",
@@ -609,7 +669,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "146",
@@ -621,7 +682,9 @@
             "label": "Democracy",
             "uri": "http://id.esd.org.uk/function/50"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "101",
@@ -633,7 +696,8 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "127",
@@ -645,7 +709,9 @@
             "label": "Grants and aid",
             "uri": "http://id.esd.org.uk/function/5"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "25",
@@ -657,7 +723,8 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "26",
@@ -669,7 +736,8 @@
             "label": "Schools and education",
             "uri": "http://id.esd.org.uk/function/23"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "147",
@@ -681,7 +749,9 @@
             "label": "Democracy",
             "uri": "http://id.esd.org.uk/function/50"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "18",
@@ -693,7 +763,8 @@
             "label": "Community safety",
             "uri": "http://id.esd.org.uk/function/16"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "34",
@@ -705,13 +776,15 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "30",
         "label": "Environmental protection",
         "uri": "http://id.esd.org.uk/function/30",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "51",
@@ -723,7 +796,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "149",
@@ -735,7 +809,9 @@
             "label": "Adult services",
             "uri": "http://id.esd.org.uk/function/59"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "74",
@@ -747,7 +823,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "139",
@@ -759,7 +836,9 @@
             "label": "Schools",
             "uri": "http://id.esd.org.uk/function/28"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "118",
@@ -771,7 +850,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "123",
@@ -783,7 +863,9 @@
             "label": "Benefits",
             "uri": "http://id.esd.org.uk/function/3"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "116",
@@ -795,7 +877,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "130",
@@ -807,7 +890,9 @@
             "label": "Fire safety",
             "uri": "http://id.esd.org.uk/function/19"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "131",
@@ -819,7 +904,9 @@
             "label": "Fire safety",
             "uri": "http://id.esd.org.uk/function/19"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "19",
@@ -831,7 +918,8 @@
             "label": "Community safety",
             "uri": "http://id.esd.org.uk/function/16"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "89",
@@ -843,7 +931,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "108",
@@ -855,7 +944,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "153",
@@ -867,7 +957,9 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "35",
@@ -879,7 +971,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "90",
@@ -891,7 +984,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "144",
@@ -903,7 +997,9 @@
             "label": "Commercial activities",
             "uri": "http://id.esd.org.uk/function/45"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "5",
@@ -915,7 +1011,8 @@
             "label": "Advice and benefits",
             "uri": "http://id.esd.org.uk/function/1"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "128",
@@ -927,7 +1024,9 @@
             "label": "Grants and aid",
             "uri": "http://id.esd.org.uk/function/5"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "88",
@@ -939,7 +1038,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "141",
@@ -951,7 +1051,9 @@
             "label": "Waste management",
             "uri": "http://id.esd.org.uk/function/38"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "12",
@@ -963,13 +1065,15 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "58",
         "label": "Health and social care",
         "uri": "http://id.esd.org.uk/function/58",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "135",
@@ -981,7 +1085,9 @@
             "label": "Educational support",
             "uri": "http://id.esd.org.uk/function/26"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "64",
@@ -993,7 +1099,8 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "124",
@@ -1005,7 +1112,9 @@
             "label": "Benefits",
             "uri": "http://id.esd.org.uk/function/3"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "150",
@@ -1017,7 +1126,9 @@
             "label": "Adult services",
             "uri": "http://id.esd.org.uk/function/59"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "102",
@@ -1029,7 +1140,8 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "27",
@@ -1041,7 +1153,8 @@
             "label": "Schools and education",
             "uri": "http://id.esd.org.uk/function/23"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "109",
@@ -1053,7 +1166,8 @@
             "label": "Highways",
             "uri": "http://id.esd.org.uk/function/171"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "171",
@@ -1065,7 +1179,9 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "172",
@@ -1077,7 +1193,9 @@
             "label": "Highways",
             "uri": "http://id.esd.org.uk/function/171"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "68",
@@ -1089,7 +1207,8 @@
             "label": "Housing",
             "uri": "http://id.esd.org.uk/function/66"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "142",
@@ -1101,13 +1220,16 @@
             "label": "Waste management",
             "uri": "http://id.esd.org.uk/function/38"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "66",
         "label": "Housing",
         "uri": "http://id.esd.org.uk/function/66",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "69",
@@ -1119,7 +1241,8 @@
             "label": "Housing",
             "uri": "http://id.esd.org.uk/function/66"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "156",
@@ -1131,7 +1254,9 @@
             "label": "Council and community housing",
             "uri": "http://id.esd.org.uk/function/67"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "157",
@@ -1143,7 +1268,9 @@
             "label": "Council and community housing",
             "uri": "http://id.esd.org.uk/function/67"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "129",
@@ -1155,7 +1282,9 @@
             "label": "Grants and aid",
             "uri": "http://id.esd.org.uk/function/5"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "158",
@@ -1167,7 +1296,9 @@
             "label": "Council and community housing",
             "uri": "http://id.esd.org.uk/function/67"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "159",
@@ -1179,7 +1310,9 @@
             "label": "Council and community housing",
             "uri": "http://id.esd.org.uk/function/67"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "119",
@@ -1191,7 +1324,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "70",
@@ -1203,7 +1337,8 @@
             "label": "Housing",
             "uri": "http://id.esd.org.uk/function/66"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "132",
@@ -1215,7 +1350,9 @@
             "label": "Police services",
             "uri": "http://id.esd.org.uk/function/20"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "120",
@@ -1227,7 +1364,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "97",
@@ -1239,7 +1377,8 @@
             "label": "Coastline management",
             "uri": "http://id.esd.org.uk/function/95"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "52",
@@ -1251,7 +1390,9 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Renamed from 'Municipal operation' in March 2016 review"
       },
       {
         "identifier": "117",
@@ -1263,7 +1404,8 @@
             "label": "Internal operation",
             "uri": "http://id.esd.org.uk/function/52"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "75",
@@ -1275,13 +1417,15 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "72",
         "label": "Leisure and culture",
         "uri": "http://id.esd.org.uk/function/72",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "76",
@@ -1293,7 +1437,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "160",
@@ -1305,13 +1450,16 @@
             "label": "Libraries",
             "uri": "http://id.esd.org.uk/function/76"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "82",
         "label": "Licences, permits and permissions",
         "uri": "http://id.esd.org.uk/function/82",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "77",
@@ -1323,7 +1471,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "154",
@@ -1335,7 +1484,9 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "125",
@@ -1347,7 +1498,9 @@
             "label": "Benefits",
             "uri": "http://id.esd.org.uk/function/3"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "164",
@@ -1359,7 +1512,9 @@
             "label": "Businesses and markets",
             "uri": "http://id.esd.org.uk/function/86"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "71",
@@ -1371,7 +1526,8 @@
             "label": "Housing",
             "uri": "http://id.esd.org.uk/function/66"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "78",
@@ -1383,7 +1539,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "21",
@@ -1395,7 +1552,8 @@
             "label": "Community safety",
             "uri": "http://id.esd.org.uk/function/16"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "175",
@@ -1407,7 +1565,9 @@
             "label": "Health services",
             "uri": "http://id.esd.org.uk/function/64"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in May 2019 review"
       },
       {
         "identifier": "110",
@@ -1419,7 +1579,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "36",
@@ -1431,7 +1592,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "165",
@@ -1443,13 +1605,16 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "99",
         "label": "Planning and building control",
         "uri": "http://id.esd.org.uk/function/99",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "103",
@@ -1461,7 +1626,8 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "170",
@@ -1473,7 +1639,9 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "20",
@@ -1485,7 +1653,8 @@
             "label": "Community safety",
             "uri": "http://id.esd.org.uk/function/16"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "53",
@@ -1497,7 +1666,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "37",
@@ -1509,7 +1679,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "168",
@@ -1521,7 +1692,9 @@
             "label": "Ports and harbours",
             "uri": "http://id.esd.org.uk/function/98"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "169",
@@ -1533,7 +1706,9 @@
             "label": "Ports and harbours",
             "uri": "http://id.esd.org.uk/function/98"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "98",
@@ -1545,7 +1720,8 @@
             "label": "Coastline management",
             "uri": "http://id.esd.org.uk/function/95"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "174",
@@ -1557,7 +1733,9 @@
             "label": "Health services",
             "uri": "http://id.esd.org.uk/function/64"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in May 2019 review"
       },
       {
         "identifier": "145",
@@ -1569,7 +1747,9 @@
             "label": "Commercial activities",
             "uri": "http://id.esd.org.uk/function/45"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "65",
@@ -1581,7 +1761,9 @@
             "label": "Health and social care",
             "uri": "http://id.esd.org.uk/function/58"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Renamed from  'Health and medical advice' in March 2016 review"
       },
       {
         "identifier": "133",
@@ -1593,7 +1775,9 @@
             "label": "Police services",
             "uri": "http://id.esd.org.uk/function/20"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "111",
@@ -1605,7 +1789,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "136",
@@ -1617,7 +1802,9 @@
             "label": "Educational support",
             "uri": "http://id.esd.org.uk/function/26"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "39",
@@ -1629,7 +1816,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "161",
@@ -1641,7 +1829,9 @@
             "label": "Libraries",
             "uri": "http://id.esd.org.uk/function/76"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "13",
@@ -1653,7 +1843,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "54",
@@ -1665,7 +1856,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "79",
@@ -1677,7 +1869,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "151",
@@ -1689,7 +1882,9 @@
             "label": "Adult services",
             "uri": "http://id.esd.org.uk/function/59"
           }
-        ]
+        ],
+        "status": "Discontinued",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "112",
@@ -1701,7 +1896,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "173",
@@ -1713,7 +1909,9 @@
             "label": "Highways",
             "uri": "http://id.esd.org.uk/function/171"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "166",
@@ -1725,7 +1923,9 @@
             "label": "Transport",
             "uri": "http://id.esd.org.uk/function/91"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "137",
@@ -1737,7 +1937,9 @@
             "label": "Schools",
             "uri": "http://id.esd.org.uk/function/28"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "162",
@@ -1749,7 +1951,9 @@
             "label": "Libraries",
             "uri": "http://id.esd.org.uk/function/76"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "28",
@@ -1761,13 +1965,15 @@
             "label": "Schools and education",
             "uri": "http://id.esd.org.uk/function/23"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "23",
         "label": "Schools and education",
         "uri": "http://id.esd.org.uk/function/23",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "87",
@@ -1779,7 +1985,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "176",
@@ -1791,7 +1998,8 @@
             "label": "Council and community housing",
             "uri": "http://id.esd.org.uk/function/67"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "29",
@@ -1803,7 +2011,8 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "80",
@@ -1815,7 +2024,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "55",
@@ -1827,7 +2037,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "40",
@@ -1839,7 +2050,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "155",
@@ -1851,7 +2063,9 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "56",
@@ -1863,7 +2077,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "167",
@@ -1875,7 +2090,9 @@
             "label": "Transport",
             "uri": "http://id.esd.org.uk/function/91"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "14",
@@ -1887,7 +2104,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "81",
@@ -1899,7 +2117,8 @@
             "label": "Leisure and culture",
             "uri": "http://id.esd.org.uk/function/72"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "104",
@@ -1911,7 +2130,8 @@
             "label": "Planning and building control",
             "uri": "http://id.esd.org.uk/function/99"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "15",
@@ -1923,7 +2143,8 @@
             "label": "Business and employment",
             "uri": "http://id.esd.org.uk/function/6"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "91",
@@ -1935,13 +2156,15 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "105",
         "label": "Transport and highways",
         "uri": "http://id.esd.org.uk/function/105",
-        "parents": []
+        "parents": [],
+        "status": "Live"
       },
       {
         "identifier": "113",
@@ -1953,7 +2176,8 @@
             "label": "Transport and highways",
             "uri": "http://id.esd.org.uk/function/105"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "41",
@@ -1965,7 +2189,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Discontinued"
       },
       {
         "identifier": "92",
@@ -1977,7 +2202,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "57",
@@ -1989,7 +2215,8 @@
             "label": "Administration and Government",
             "uri": "http://id.esd.org.uk/function/42"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "93",
@@ -2001,7 +2228,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "38",
@@ -2013,7 +2241,8 @@
             "label": "Environmental protection",
             "uri": "http://id.esd.org.uk/function/30"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "143",
@@ -2025,7 +2254,9 @@
             "label": "Waste management",
             "uri": "http://id.esd.org.uk/function/38"
           }
-        ]
+        ],
+        "status": "Live",
+        "historyNotes": "Added in March 2016 review"
       },
       {
         "identifier": "94",
@@ -2037,7 +2268,8 @@
             "label": "Licences, permits and permissions",
             "uri": "http://id.esd.org.uk/function/82"
           }
-        ]
+        ],
+        "status": "Live"
       },
       {
         "identifier": "22",
@@ -2049,7 +2281,8 @@
             "label": "Children and families",
             "uri": "http://id.esd.org.uk/function/63"
           }
-        ]
+        ],
+        "status": "Live"
       }
     ]
   }

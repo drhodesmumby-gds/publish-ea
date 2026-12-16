@@ -5,7 +5,7 @@
     "description": "Programmatic mapping between LGAM 9-Layer Architecture domains and the official ESD Function & Service Taxonomy.",
     "lgam_domains_count": 22,
     "total_esd_functions": 176,
-    "total_esd_services": 210
+    "total_esd_services": 1611
   },
   "mappings": {
     "FG_AdultSocial": {

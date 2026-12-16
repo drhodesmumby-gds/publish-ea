@@ -1,0 +1,4247 @@
+{
+  "metadata": {
+    "list": "ProClass procurement classification",
+    "status": "Discontinued",
+    "statusNote": "Shown on standards.esd.org.uk as 'Discontinued/deprecated. Will not be deleted but will no longer be updated.' The JSON API does not report this.",
+    "statusSource": "https://standards.esd.org.uk/?uri=proClassClassification/260000",
+    "statusChecked": "2026-12-15",
+    "mapping": "ESD's 'maps to' (mappingRelation) mapping on each function page",
+    "functionKeys": "Keys of `functions` are the function identifiers used as keys in esd-functions-hierarchy.json",
+    "descriptionNote": "A classification's `description` is ESD's, and is mostly a scope qualifier such as 'Service', 'Products' or 'Products or supply & fit', not prose",
+    "rights": "Open Government Licence; must be attributed to the LG Inform Plus programme (standards.esd.org.uk)"
+  },
+  "classifications": {
+    "100000": {
+      "identifier": "100000",
+      "label": "Building construction materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/100000"
+    },
+    "101000": {
+      "identifier": "101000",
+      "label": "Bathrooms",
+      "uri": "http://id.esd.org.uk/proClassClassification/101000",
+      "description": "Products or supply & fit"
+    },
+    "101100": {
+      "identifier": "101100",
+      "label": "Electrical",
+      "uri": "http://id.esd.org.uk/proClassClassification/101100",
+      "description": "Products or supply & fit"
+    },
+    "101200": {
+      "identifier": "101200",
+      "label": "Fencing",
+      "uri": "http://id.esd.org.uk/proClassClassification/101200",
+      "description": "Products or supply & fit"
+    },
+    "101300": {
+      "identifier": "101300",
+      "label": "Floor coverings",
+      "uri": "http://id.esd.org.uk/proClassClassification/101300",
+      "description": "Products or supply & fit"
+    },
+    "101400": {
+      "identifier": "101400",
+      "label": "General building construction materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/101400",
+      "description": "Products or supply & fit"
+    },
+    "101500": {
+      "identifier": "101500",
+      "label": "Glazing",
+      "uri": "http://id.esd.org.uk/proClassClassification/101500",
+      "description": "Products or supply & fit, includes doors"
+    },
+    "101600": {
+      "identifier": "101600",
+      "label": "Hand tools",
+      "uri": "http://id.esd.org.uk/proClassClassification/101600",
+      "description": "Products, includes power tools"
+    },
+    "101610": {
+      "identifier": "101610",
+      "label": "Direct hand tools purchase",
+      "uri": "http://id.esd.org.uk/proClassClassification/101610",
+      "description": "Products, includes power tools"
+    },
+    "101611": {
+      "identifier": "101611",
+      "label": "Hand tools hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/101611",
+      "description": "Products, includes power tools"
+    },
+    "101700": {
+      "identifier": "101700",
+      "label": "Heating and air conditioning",
+      "uri": "http://id.esd.org.uk/proClassClassification/101700",
+      "description": "Products or supply & fit"
+    },
+    "101800": {
+      "identifier": "101800",
+      "label": "Kitchens",
+      "uri": "http://id.esd.org.uk/proClassClassification/101800",
+      "description": "Products or supply & fit"
+    },
+    "101900": {
+      "identifier": "101900",
+      "label": "Lighting",
+      "uri": "http://id.esd.org.uk/proClassClassification/101900",
+      "description": "Products or supply & fit"
+    },
+    "102000": {
+      "identifier": "102000",
+      "label": "Machine tools",
+      "uri": "http://id.esd.org.uk/proClassClassification/102000",
+      "description": "Products"
+    },
+    "102100": {
+      "identifier": "102100",
+      "label": "Paint and finishing",
+      "uri": "http://id.esd.org.uk/proClassClassification/102100",
+      "description": "Products or supply & fit"
+    },
+    "102200": {
+      "identifier": "102200",
+      "label": "Plumbing",
+      "uri": "http://id.esd.org.uk/proClassClassification/102200",
+      "description": "Products or supply & fit"
+    },
+    "102300": {
+      "identifier": "102300",
+      "label": "Roofing",
+      "uri": "http://id.esd.org.uk/proClassClassification/102300",
+      "description": "Products or supply & fit"
+    },
+    "102400": {
+      "identifier": "102400",
+      "label": "Signage",
+      "uri": "http://id.esd.org.uk/proClassClassification/102400",
+      "description": "Products or supply & fit"
+    },
+    "102500": {
+      "identifier": "102500",
+      "label": "Timber",
+      "uri": "http://id.esd.org.uk/proClassClassification/102500",
+      "description": "Products or supply & fit"
+    },
+    "109999": {
+      "identifier": "109999",
+      "label": "Building construction materials not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/109999"
+    },
+    "110000": {
+      "identifier": "110000",
+      "label": "Catering",
+      "uri": "http://id.esd.org.uk/proClassClassification/110000"
+    },
+    "111000": {
+      "identifier": "111000",
+      "label": "Banquet and catering",
+      "uri": "http://id.esd.org.uk/proClassClassification/111000",
+      "description": "Products"
+    },
+    "111100": {
+      "identifier": "111100",
+      "label": "Catering equipment and utensils",
+      "uri": "http://id.esd.org.uk/proClassClassification/111100",
+      "description": "Products or supply & fit"
+    },
+    "111110": {
+      "identifier": "111110",
+      "label": "Repair to catering equipment and utensils",
+      "uri": "http://id.esd.org.uk/proClassClassification/111110",
+      "description": "Service"
+    },
+    "111120": {
+      "identifier": "111120",
+      "label": "Disposable catering equipment and utensils",
+      "uri": "http://id.esd.org.uk/proClassClassification/111120",
+      "description": "Products"
+    },
+    "111200": {
+      "identifier": "111200",
+      "label": "Food and beverages",
+      "uri": "http://id.esd.org.uk/proClassClassification/111200",
+      "description": "Products"
+    },
+    "111210": {
+      "identifier": "111210",
+      "label": "School milk",
+      "uri": "http://id.esd.org.uk/proClassClassification/111210",
+      "description": "Products"
+    },
+    "111220": {
+      "identifier": "111220",
+      "label": "School meals service",
+      "uri": "http://id.esd.org.uk/proClassClassification/111220",
+      "description": "Service"
+    },
+    "111230": {
+      "identifier": "111230",
+      "label": "Catering for social care",
+      "uri": "http://id.esd.org.uk/proClassClassification/111230",
+      "description": "Products & service"
+    },
+    "111240": {
+      "identifier": "111240",
+      "label": "Home shopping service",
+      "uri": "http://id.esd.org.uk/proClassClassification/111240",
+      "description": "Products & service"
+    },
+    "111250": {
+      "identifier": "111250",
+      "label": "Meals on wheels",
+      "uri": "http://id.esd.org.uk/proClassClassification/111250",
+      "description": "Service"
+    },
+    "111310": {
+      "identifier": "111310",
+      "label": "Corporate catering services",
+      "uri": "http://id.esd.org.uk/proClassClassification/111310",
+      "description": "Service, includes council run cafes, etc."
+    },
+    "111311": {
+      "identifier": "111311",
+      "label": "Takeaway catering service",
+      "uri": "http://id.esd.org.uk/proClassClassification/111311",
+      "description": "Service"
+    },
+    "111400": {
+      "identifier": "111400",
+      "label": "Vending machines and dispensers",
+      "uri": "http://id.esd.org.uk/proClassClassification/111400",
+      "description": "Products or supply & fit"
+    },
+    "119999": {
+      "identifier": "119999",
+      "label": "Catering not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/119999"
+    },
+    "120000": {
+      "identifier": "120000",
+      "label": "Cemetery and crematorium",
+      "uri": "http://id.esd.org.uk/proClassClassification/120000"
+    },
+    "121000": {
+      "identifier": "121000",
+      "label": "Burial and cremation",
+      "uri": "http://id.esd.org.uk/proClassClassification/121000",
+      "description": "Service"
+    },
+    "121100": {
+      "identifier": "121100",
+      "label": "Cemetery and crematorium equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/121100",
+      "description": "Products or supply & fit"
+    },
+    "121200": {
+      "identifier": "121200",
+      "label": "Cemetery and crematorium maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/121200",
+      "description": "Service"
+    },
+    "121300": {
+      "identifier": "121300",
+      "label": "Body transport service",
+      "uri": "http://id.esd.org.uk/proClassClassification/121300",
+      "description": "Service"
+    },
+    "129999": {
+      "identifier": "129999",
+      "label": "Cemetery and crematorium not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/129999"
+    },
+    "130000": {
+      "identifier": "130000",
+      "label": "Cleaning and janitorial",
+      "uri": "http://id.esd.org.uk/proClassClassification/130000"
+    },
+    "131000": {
+      "identifier": "131000",
+      "label": "Cleaning materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/131000"
+    },
+    "131010": {
+      "identifier": "131010",
+      "label": "Chemical cleaning materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/131010",
+      "description": "Products, includes soap, sprays, polish, disinfectant, etc."
+    },
+    "131011": {
+      "identifier": "131011",
+      "label": "Janitorial cleaning materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/131011",
+      "description": "Products, include mops, buckets, brushes, etc."
+    },
+    "131100": {
+      "identifier": "131100",
+      "label": "Laundry equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/131100",
+      "description": "Products or supply & fit"
+    },
+    "131200": {
+      "identifier": "131200",
+      "label": "Laundry equipment maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/131200",
+      "description": "Service"
+    },
+    "131310": {
+      "identifier": "131310",
+      "label": "Cleaning service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131310",
+      "description": "Service"
+    },
+    "131311": {
+      "identifier": "131311",
+      "label": "Laundry service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131311",
+      "description": "Service"
+    },
+    "131312": {
+      "identifier": "131312",
+      "label": "Washroom sanitation service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131312",
+      "description": "Service"
+    },
+    "131320": {
+      "identifier": "131320",
+      "label": "External cleaning service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131320",
+      "description": "Service, including window cleaning"
+    },
+    "131330": {
+      "identifier": "131330",
+      "label": "Internal cleaning service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131330",
+      "description": "Service"
+    },
+    "131340": {
+      "identifier": "131340",
+      "label": "Specialist cleaning service",
+      "uri": "http://id.esd.org.uk/proClassClassification/131340",
+      "description": "Service, includes deep clean, etc."
+    },
+    "139999": {
+      "identifier": "139999",
+      "label": "Cleaning and janitorial not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/139999"
+    },
+    "140000": {
+      "identifier": "140000",
+      "label": "Clothing",
+      "uri": "http://id.esd.org.uk/proClassClassification/140000"
+    },
+    "141000": {
+      "identifier": "141000",
+      "label": "Childrens and adults clothing",
+      "uri": "http://id.esd.org.uk/proClassClassification/141000",
+      "description": "Products"
+    },
+    "141100": {
+      "identifier": "141100",
+      "label": "Protective clothing",
+      "uri": "http://id.esd.org.uk/proClassClassification/141100",
+      "description": "Products, includes personal protective equipment & work wear"
+    },
+    "141200": {
+      "identifier": "141200",
+      "label": "Footwear",
+      "uri": "http://id.esd.org.uk/proClassClassification/141200",
+      "description": "Products, includes safety footwear"
+    },
+    "141300": {
+      "identifier": "141300",
+      "label": "Uniforms",
+      "uri": "http://id.esd.org.uk/proClassClassification/141300",
+      "description": "Products"
+    },
+    "141400": {
+      "identifier": "141400",
+      "label": "Body armour",
+      "uri": "http://id.esd.org.uk/proClassClassification/141400",
+      "description": "Products, includes personal protective equipment"
+    },
+    "149999": {
+      "identifier": "149999",
+      "label": "Clothing not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/149999"
+    },
+    "150000": {
+      "identifier": "150000",
+      "label": "Consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/150000"
+    },
+    "151000": {
+      "identifier": "151000",
+      "label": "Business consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/151000",
+      "description": "Service"
+    },
+    "151200": {
+      "identifier": "151200",
+      "label": "Efficiency consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/151200",
+      "description": "Service, not Management"
+    },
+    "151510": {
+      "identifier": "151510",
+      "label": "Public health",
+      "uri": "http://id.esd.org.uk/proClassClassification/151510",
+      "description": "Service"
+    },
+    "151511": {
+      "identifier": "151511",
+      "label": "Social policy",
+      "uri": "http://id.esd.org.uk/proClassClassification/151511",
+      "description": "Service"
+    },
+    "151513": {
+      "identifier": "151513",
+      "label": "GP surgery services",
+      "uri": "http://id.esd.org.uk/proClassClassification/151513",
+      "description": "Service"
+    },
+    "151514": {
+      "identifier": "151514",
+      "label": "Specialist public health services",
+      "uri": "http://id.esd.org.uk/proClassClassification/151514",
+      "description": "Service"
+    },
+    "151515": {
+      "identifier": "151515",
+      "label": "Public health not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/151515",
+      "description": "Service"
+    },
+    "151612": {
+      "identifier": "151612",
+      "label": "Street and traffic management planning",
+      "uri": "http://id.esd.org.uk/proClassClassification/151612",
+      "description": "Service"
+    },
+    "151710": {
+      "identifier": "151710",
+      "label": "Arms length housing management organisations",
+      "uri": "http://id.esd.org.uk/proClassClassification/151710",
+      "description": "Service"
+    },
+    "151711": {
+      "identifier": "151711",
+      "label": "Housing stock management",
+      "uri": "http://id.esd.org.uk/proClassClassification/151711",
+      "description": "Service"
+    },
+    "151812": {
+      "identifier": "151812",
+      "label": "ICT project management",
+      "uri": "http://id.esd.org.uk/proClassClassification/151812",
+      "description": "Service"
+    },
+    "151900": {
+      "identifier": "151900",
+      "label": "Management consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/151900",
+      "description": "Service"
+    },
+    "151910": {
+      "identifier": "151910",
+      "label": "Efficiency management",
+      "uri": "http://id.esd.org.uk/proClassClassification/151910",
+      "description": "Service"
+    },
+    "151911": {
+      "identifier": "151911",
+      "label": "Organisation and planning management",
+      "uri": "http://id.esd.org.uk/proClassClassification/151911",
+      "description": "Service"
+    },
+    "151912": {
+      "identifier": "151912",
+      "label": "Personnel management",
+      "uri": "http://id.esd.org.uk/proClassClassification/151912",
+      "description": "Service"
+    },
+    "152000": {
+      "identifier": "152000",
+      "label": "Procurement consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/152000",
+      "description": "Service"
+    },
+    "152050": {
+      "identifier": "152050",
+      "label": "Property consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/152050",
+      "description": "Service"
+    },
+    "152100": {
+      "identifier": "152100",
+      "label": "Strategic planning",
+      "uri": "http://id.esd.org.uk/proClassClassification/152100",
+      "description": "Service"
+    },
+    "152200": {
+      "identifier": "152200",
+      "label": "Technical and feasibility consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/152200",
+      "description": "Service"
+    },
+    "159999": {
+      "identifier": "159999",
+      "label": "Consultancy not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/159999"
+    },
+    "160000": {
+      "identifier": "160000",
+      "label": "Domestic goods",
+      "uri": "http://id.esd.org.uk/proClassClassification/160000"
+    },
+    "161000": {
+      "identifier": "161000",
+      "label": "Commercial domestic goods",
+      "uri": "http://id.esd.org.uk/proClassClassification/161000",
+      "description": "Products, includes white goods"
+    },
+    "161100": {
+      "identifier": "161100",
+      "label": "Industrial domestic goods",
+      "uri": "http://id.esd.org.uk/proClassClassification/161100",
+      "description": "Products"
+    },
+    "169999": {
+      "identifier": "169999",
+      "label": "Domestic goods not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/169999"
+    },
+    "170000": {
+      "identifier": "170000",
+      "label": "Education",
+      "uri": "http://id.esd.org.uk/proClassClassification/170000"
+    },
+    "171010": {
+      "identifier": "171010",
+      "label": "Adult and further education services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171010",
+      "description": "Service"
+    },
+    "171011": {
+      "identifier": "171011",
+      "label": "School services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171011",
+      "description": "Service"
+    },
+    "171012": {
+      "identifier": "171012",
+      "label": "Examination fees",
+      "uri": "http://id.esd.org.uk/proClassClassification/171012"
+    },
+    "171020": {
+      "identifier": "171020",
+      "label": "Statutory education services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171020",
+      "description": "Service"
+    },
+    "171030": {
+      "identifier": "171030",
+      "label": "Curriculum educational services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171030",
+      "description": "Service"
+    },
+    "171040": {
+      "identifier": "171040",
+      "label": "Educational placements",
+      "uri": "http://id.esd.org.uk/proClassClassification/171040",
+      "description": "Service"
+    },
+    "171050": {
+      "identifier": "171050",
+      "label": "Non-curriculum educational services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171050",
+      "description": "Service"
+    },
+    "171060": {
+      "identifier": "171060",
+      "label": "Library services",
+      "uri": "http://id.esd.org.uk/proClassClassification/171060",
+      "description": "Service"
+    },
+    "171100": {
+      "identifier": "171100",
+      "label": "Educational supplies",
+      "uri": "http://id.esd.org.uk/proClassClassification/171100",
+      "description": "Products"
+    },
+    "171110": {
+      "identifier": "171110",
+      "label": "Arts and crafts",
+      "uri": "http://id.esd.org.uk/proClassClassification/171110",
+      "description": "Products"
+    },
+    "171111": {
+      "identifier": "171111",
+      "label": "Audio visual",
+      "uri": "http://id.esd.org.uk/proClassClassification/171111",
+      "description": "Products & service, all media except literature"
+    },
+    "171112": {
+      "identifier": "171112",
+      "label": "Educational furniture",
+      "uri": "http://id.esd.org.uk/proClassClassification/171112",
+      "description": "Products"
+    },
+    "171113": {
+      "identifier": "171113",
+      "label": "Library books",
+      "uri": "http://id.esd.org.uk/proClassClassification/171113",
+      "description": "Products"
+    },
+    "171114": {
+      "identifier": "171114",
+      "label": "Educational literature",
+      "uri": "http://id.esd.org.uk/proClassClassification/171114",
+      "description": "Products, includes all other written media"
+    },
+    "171115": {
+      "identifier": "171115",
+      "label": "School musical instruments",
+      "uri": "http://id.esd.org.uk/proClassClassification/171115",
+      "description": "Products & maintenance"
+    },
+    "171116": {
+      "identifier": "171116",
+      "label": "School books",
+      "uri": "http://id.esd.org.uk/proClassClassification/171116",
+      "description": "Products"
+    },
+    "171117": {
+      "identifier": "171117",
+      "label": "Educational toys",
+      "uri": "http://id.esd.org.uk/proClassClassification/171117",
+      "description": "Products"
+    },
+    "179999": {
+      "identifier": "179999",
+      "label": "Education not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/179999"
+    },
+    "180000": {
+      "identifier": "180000",
+      "label": "Environmental services",
+      "uri": "http://id.esd.org.uk/proClassClassification/180000"
+    },
+    "180010": {
+      "identifier": "180010",
+      "label": "Animal services",
+      "uri": "http://id.esd.org.uk/proClassClassification/180010",
+      "description": "Service"
+    },
+    "180020": {
+      "identifier": "180020",
+      "label": "Kennel services",
+      "uri": "http://id.esd.org.uk/proClassClassification/180020",
+      "description": "Service"
+    },
+    "180030": {
+      "identifier": "180030",
+      "label": "Licensing services",
+      "uri": "http://id.esd.org.uk/proClassClassification/180030",
+      "description": "Service"
+    },
+    "180040": {
+      "identifier": "180040",
+      "label": "Veterinary services",
+      "uri": "http://id.esd.org.uk/proClassClassification/180040",
+      "description": "Service, not working animals"
+    },
+    "181000": {
+      "identifier": "181000",
+      "label": "Demolition and asbestos removal",
+      "uri": "http://id.esd.org.uk/proClassClassification/181000",
+      "description": "Service"
+    },
+    "181100": {
+      "identifier": "181100",
+      "label": "Forensic and laboratory",
+      "uri": "http://id.esd.org.uk/proClassClassification/181100",
+      "description": "Service"
+    },
+    "181200": {
+      "identifier": "181200",
+      "label": "Graffiti removal",
+      "uri": "http://id.esd.org.uk/proClassClassification/181200",
+      "description": "Service"
+    },
+    "181300": {
+      "identifier": "181300",
+      "label": "Land protection",
+      "uri": "http://id.esd.org.uk/proClassClassification/181300",
+      "description": "Service"
+    },
+    "181400": {
+      "identifier": "181400",
+      "label": "Environmental monitoring",
+      "uri": "http://id.esd.org.uk/proClassClassification/181400",
+      "description": "Service"
+    },
+    "181500": {
+      "identifier": "181500",
+      "label": "Pest and animal control",
+      "uri": "http://id.esd.org.uk/proClassClassification/181500",
+      "description": "Service"
+    },
+    "181600": {
+      "identifier": "181600",
+      "label": "Street cleansing",
+      "uri": "http://id.esd.org.uk/proClassClassification/181600",
+      "description": "Service"
+    },
+    "181610": {
+      "identifier": "181610",
+      "label": "Street sweeping",
+      "uri": "http://id.esd.org.uk/proClassClassification/181610",
+      "description": "Service"
+    },
+    "181620": {
+      "identifier": "181620",
+      "label": "Gully cleansing",
+      "uri": "http://id.esd.org.uk/proClassClassification/181620",
+      "description": "Service"
+    },
+    "181700": {
+      "identifier": "181700",
+      "label": "Street lighting",
+      "uri": "http://id.esd.org.uk/proClassClassification/181700",
+      "description": "Service"
+    },
+    "181710": {
+      "identifier": "181710",
+      "label": "Street lighting testing and Inspection",
+      "uri": "http://id.esd.org.uk/proClassClassification/181710",
+      "description": "Service"
+    },
+    "181800": {
+      "identifier": "181800",
+      "label": "Technical equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/181800"
+    },
+    "181810": {
+      "identifier": "181810",
+      "label": "Laboratory equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/181810",
+      "description": "Service"
+    },
+    "181811": {
+      "identifier": "181811",
+      "label": "Measuring equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/181811",
+      "description": "Service"
+    },
+    "181812": {
+      "identifier": "181812",
+      "label": "Testing equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/181812",
+      "description": "Service"
+    },
+    "181900": {
+      "identifier": "181900",
+      "label": "Testing and inspection",
+      "uri": "http://id.esd.org.uk/proClassClassification/181900",
+      "description": "Service"
+    },
+    "182000": {
+      "identifier": "182000",
+      "label": "Waste management",
+      "uri": "http://id.esd.org.uk/proClassClassification/182000"
+    },
+    "182010": {
+      "identifier": "182010",
+      "label": "Abandoned vehicles",
+      "uri": "http://id.esd.org.uk/proClassClassification/182010",
+      "description": "Removal service"
+    },
+    "182011": {
+      "identifier": "182011",
+      "label": "Waste management consumables",
+      "uri": "http://id.esd.org.uk/proClassClassification/182011",
+      "description": "Products, includes bags, etc."
+    },
+    "182012": {
+      "identifier": "182012",
+      "label": "Recycling",
+      "uri": "http://id.esd.org.uk/proClassClassification/182012",
+      "description": "Service"
+    },
+    "182013": {
+      "identifier": "182013",
+      "label": "Waste collection",
+      "uri": "http://id.esd.org.uk/proClassClassification/182013",
+      "description": "Service"
+    },
+    "182014": {
+      "identifier": "182014",
+      "label": "Waste collection for recycling",
+      "uri": "http://id.esd.org.uk/proClassClassification/182014",
+      "description": "Service, includes Waste Electrical & Electronic Equipment (WEEE) Directive, plus confidential waste"
+    },
+    "182015": {
+      "identifier": "182015",
+      "label": "Waste disposal",
+      "uri": "http://id.esd.org.uk/proClassClassification/182015",
+      "description": "Service"
+    },
+    "182020": {
+      "identifier": "182020",
+      "label": "Toxic and hazardous waste",
+      "uri": "http://id.esd.org.uk/proClassClassification/182020",
+      "description": "Service"
+    },
+    "182030": {
+      "identifier": "182030",
+      "label": "Water assessment and treatment",
+      "uri": "http://id.esd.org.uk/proClassClassification/182030",
+      "description": "Products & service"
+    },
+    "182100": {
+      "identifier": "182100",
+      "label": "Weather forecasts",
+      "uri": "http://id.esd.org.uk/proClassClassification/182100",
+      "description": "Service"
+    },
+    "189999": {
+      "identifier": "189999",
+      "label": "Environmental services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/189999"
+    },
+    "190000": {
+      "identifier": "190000",
+      "label": "Facilities and management services",
+      "uri": "http://id.esd.org.uk/proClassClassification/190000"
+    },
+    "191000": {
+      "identifier": "191000",
+      "label": "Advertising",
+      "uri": "http://id.esd.org.uk/proClassClassification/191000",
+      "description": "Products & service"
+    },
+    "191010": {
+      "identifier": "191010",
+      "label": "Promotional and recruitment advertising",
+      "uri": "http://id.esd.org.uk/proClassClassification/191010",
+      "description": "Service"
+    },
+    "191011": {
+      "identifier": "191011",
+      "label": "Statutory advertising",
+      "uri": "http://id.esd.org.uk/proClassClassification/191011",
+      "description": "Service"
+    },
+    "191100": {
+      "identifier": "191100",
+      "label": "Design and photography",
+      "uri": "http://id.esd.org.uk/proClassClassification/191100",
+      "description": "Service"
+    },
+    "191200": {
+      "identifier": "191200",
+      "label": "Document archiving and storage",
+      "uri": "http://id.esd.org.uk/proClassClassification/191200",
+      "description": "Service"
+    },
+    "191300": {
+      "identifier": "191300",
+      "label": "Energy efficiency",
+      "uri": "http://id.esd.org.uk/proClassClassification/191300",
+      "description": "Service"
+    },
+    "191400": {
+      "identifier": "191400",
+      "label": "Lifts",
+      "uri": "http://id.esd.org.uk/proClassClassification/191400",
+      "description": "Products or service"
+    },
+    "191410": {
+      "identifier": "191410",
+      "label": "New installation of lifts",
+      "uri": "http://id.esd.org.uk/proClassClassification/191410",
+      "description": "Products or supply & fit"
+    },
+    "191411": {
+      "identifier": "191411",
+      "label": "Repair and maintenance of lifts",
+      "uri": "http://id.esd.org.uk/proClassClassification/191411",
+      "description": "Service"
+    },
+    "191500": {
+      "identifier": "191500",
+      "label": "Market research",
+      "uri": "http://id.esd.org.uk/proClassClassification/191500",
+      "description": "Service"
+    },
+    "191510": {
+      "identifier": "191510",
+      "label": "Portable building hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/191510",
+      "description": "Service, includes toilets"
+    },
+    "191600": {
+      "identifier": "191600",
+      "label": "Printing",
+      "uri": "http://id.esd.org.uk/proClassClassification/191600",
+      "description": "Service"
+    },
+    "191700": {
+      "identifier": "191700",
+      "label": "Property management",
+      "uri": "http://id.esd.org.uk/proClassClassification/191700",
+      "description": "Service"
+    },
+    "191800": {
+      "identifier": "191800",
+      "label": "Public relations and image",
+      "uri": "http://id.esd.org.uk/proClassClassification/191800",
+      "description": "Service"
+    },
+    "191900": {
+      "identifier": "191900",
+      "label": "Removals",
+      "uri": "http://id.esd.org.uk/proClassClassification/191900",
+      "description": "Service, includes home & office"
+    },
+    "192000": {
+      "identifier": "192000",
+      "label": "Reprographics",
+      "uri": "http://id.esd.org.uk/proClassClassification/192000",
+      "description": "Service"
+    },
+    "192100": {
+      "identifier": "192100",
+      "label": "Retail",
+      "uri": "http://id.esd.org.uk/proClassClassification/192100",
+      "description": "Service"
+    },
+    "192110": {
+      "identifier": "192110",
+      "label": "Room hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/192110",
+      "description": "Service"
+    },
+    "192200": {
+      "identifier": "192200",
+      "label": "Security",
+      "uri": "http://id.esd.org.uk/proClassClassification/192200",
+      "description": "Products or service"
+    },
+    "192210": {
+      "identifier": "192210",
+      "label": "Access security control",
+      "uri": "http://id.esd.org.uk/proClassClassification/192210",
+      "description": "Service"
+    },
+    "192211": {
+      "identifier": "192211",
+      "label": "Closed-circuit television",
+      "uri": "http://id.esd.org.uk/proClassClassification/192211",
+      "description": "Building security products, supply & fit or service"
+    },
+    "192212": {
+      "identifier": "192212",
+      "label": "Security equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/192212",
+      "description": "Products, includes alarms"
+    },
+    "192213": {
+      "identifier": "192213",
+      "label": "Manned guarding",
+      "uri": "http://id.esd.org.uk/proClassClassification/192213",
+      "description": "Service"
+    },
+    "192214": {
+      "identifier": "192214",
+      "label": "Street wardens",
+      "uri": "http://id.esd.org.uk/proClassClassification/192214",
+      "description": "Service"
+    },
+    "192300": {
+      "identifier": "192300",
+      "label": "Storage",
+      "uri": "http://id.esd.org.uk/proClassClassification/192300",
+      "description": "Service"
+    },
+    "199999": {
+      "identifier": "199999",
+      "label": "Facilities and management services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/199999"
+    },
+    "200000": {
+      "identifier": "200000",
+      "label": "Financial services",
+      "uri": "http://id.esd.org.uk/proClassClassification/200000"
+    },
+    "201000": {
+      "identifier": "201000",
+      "label": "Accountancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/201000",
+      "description": "Service"
+    },
+    "201100": {
+      "identifier": "201100",
+      "label": "Audit",
+      "uri": "http://id.esd.org.uk/proClassClassification/201100",
+      "description": "Service"
+    },
+    "201200": {
+      "identifier": "201200",
+      "label": "Banking",
+      "uri": "http://id.esd.org.uk/proClassClassification/201200",
+      "description": "Service"
+    },
+    "201300": {
+      "identifier": "201300",
+      "label": "Cash collection",
+      "uri": "http://id.esd.org.uk/proClassClassification/201300",
+      "description": "Service"
+    },
+    "201400": {
+      "identifier": "201400",
+      "label": "Council tax and business rates",
+      "uri": "http://id.esd.org.uk/proClassClassification/201400",
+      "description": "Service"
+    },
+    "201450": {
+      "identifier": "201450",
+      "label": "Credit services",
+      "uri": "http://id.esd.org.uk/proClassClassification/201450",
+      "description": "Service"
+    },
+    "201500": {
+      "identifier": "201500",
+      "label": "Credit cards",
+      "uri": "http://id.esd.org.uk/proClassClassification/201500",
+      "description": "Service"
+    },
+    "201510": {
+      "identifier": "201510",
+      "label": "Credit agencies",
+      "uri": "http://id.esd.org.uk/proClassClassification/201510",
+      "description": "Service"
+    },
+    "201600": {
+      "identifier": "201600",
+      "label": "Debt collection and recovery",
+      "uri": "http://id.esd.org.uk/proClassClassification/201600",
+      "description": "Service"
+    },
+    "201700": {
+      "identifier": "201700",
+      "label": "Grants",
+      "uri": "http://id.esd.org.uk/proClassClassification/201700",
+      "description": "Service"
+    },
+    "201710": {
+      "identifier": "201710",
+      "label": "Charitable grants",
+      "uri": "http://id.esd.org.uk/proClassClassification/201710",
+      "description": "Service"
+    },
+    "201711": {
+      "identifier": "201711",
+      "label": "Non-charitable grants",
+      "uri": "http://id.esd.org.uk/proClassClassification/201711",
+      "description": "Service"
+    },
+    "201800": {
+      "identifier": "201800",
+      "label": "Insurance",
+      "uri": "http://id.esd.org.uk/proClassClassification/201800",
+      "description": "Service"
+    },
+    "201801": {
+      "identifier": "201801",
+      "label": "Investments",
+      "uri": "http://id.esd.org.uk/proClassClassification/201801",
+      "description": "Service"
+    },
+    "201810": {
+      "identifier": "201810",
+      "label": "Pension funds",
+      "uri": "http://id.esd.org.uk/proClassClassification/201810",
+      "description": "Service"
+    },
+    "201820": {
+      "identifier": "201820",
+      "label": "Property insurance",
+      "uri": "http://id.esd.org.uk/proClassClassification/201820"
+    },
+    "201821": {
+      "identifier": "201821",
+      "label": "Transport insurance",
+      "uri": "http://id.esd.org.uk/proClassClassification/201821"
+    },
+    "201830": {
+      "identifier": "201830",
+      "label": "Financial periodicals",
+      "uri": "http://id.esd.org.uk/proClassClassification/201830",
+      "description": "Magazines & journals etc."
+    },
+    "201900": {
+      "identifier": "201900",
+      "label": "Refund",
+      "uri": "http://id.esd.org.uk/proClassClassification/201900",
+      "description": "Service"
+    },
+    "202000": {
+      "identifier": "202000",
+      "label": "Rents",
+      "uri": "http://id.esd.org.uk/proClassClassification/202000"
+    },
+    "202100": {
+      "identifier": "202100",
+      "label": "Subscriptions",
+      "uri": "http://id.esd.org.uk/proClassClassification/202100",
+      "description": "Professional bodies & associations"
+    },
+    "209999": {
+      "identifier": "209999",
+      "label": "Financial services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/209999"
+    },
+    "210000": {
+      "identifier": "210000",
+      "label": "Furniture and soft furnishings",
+      "uri": "http://id.esd.org.uk/proClassClassification/210000"
+    },
+    "211000": {
+      "identifier": "211000",
+      "label": "Commercial furniture",
+      "uri": "http://id.esd.org.uk/proClassClassification/211000",
+      "description": "Products or supply & fit"
+    },
+    "211100": {
+      "identifier": "211100",
+      "label": "Domestic furniture",
+      "uri": "http://id.esd.org.uk/proClassClassification/211100",
+      "description": "Products or supply & fit"
+    },
+    "211200": {
+      "identifier": "211200",
+      "label": "Office furniture",
+      "uri": "http://id.esd.org.uk/proClassClassification/211200",
+      "description": "Products"
+    },
+    "211210": {
+      "identifier": "211210",
+      "label": "Soft furnishings",
+      "uri": "http://id.esd.org.uk/proClassClassification/211210",
+      "description": "Products or supply & fit"
+    },
+    "219999": {
+      "identifier": "219999",
+      "label": "Furniture and soft furnishings not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/219999"
+    },
+    "220000": {
+      "identifier": "220000",
+      "label": "Health and safety",
+      "uri": "http://id.esd.org.uk/proClassClassification/220000"
+    },
+    "221000": {
+      "identifier": "221000",
+      "label": "Health and safety products",
+      "uri": "http://id.esd.org.uk/proClassClassification/221000",
+      "description": "Products or supply & fit, includes smoke alarms & fire extinguishers"
+    },
+    "221100": {
+      "identifier": "221100",
+      "label": "Health and safety maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/221100",
+      "description": "Service, includes smoke alarms & fire extinguishers"
+    },
+    "229999": {
+      "identifier": "229999",
+      "label": "Health and safety not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/229999"
+    },
+    "230000": {
+      "identifier": "230000",
+      "label": "Highway equipment and materials",
+      "uri": "http://id.esd.org.uk/proClassClassification/230000"
+    },
+    "231000": {
+      "identifier": "231000",
+      "label": "Aggregates",
+      "uri": "http://id.esd.org.uk/proClassClassification/231000",
+      "description": "Products"
+    },
+    "231100": {
+      "identifier": "231100",
+      "label": "Bituminous materials and surface dressings",
+      "uri": "http://id.esd.org.uk/proClassClassification/231100",
+      "description": "Products"
+    },
+    "231200": {
+      "identifier": "231200",
+      "label": "Concrete",
+      "uri": "http://id.esd.org.uk/proClassClassification/231200",
+      "description": "Products"
+    },
+    "231210": {
+      "identifier": "231210",
+      "label": "Drainage",
+      "uri": "http://id.esd.org.uk/proClassClassification/231210",
+      "description": "Products"
+    },
+    "231220": {
+      "identifier": "231220",
+      "label": "Guard rails and safety fencing",
+      "uri": "http://id.esd.org.uk/proClassClassification/231220",
+      "description": "Products"
+    },
+    "231300": {
+      "identifier": "231300",
+      "label": "Highway health and safety",
+      "uri": "http://id.esd.org.uk/proClassClassification/231300",
+      "description": "Products"
+    },
+    "231400": {
+      "identifier": "231400",
+      "label": "Street lighting",
+      "uri": "http://id.esd.org.uk/proClassClassification/231400",
+      "description": "Products"
+    },
+    "231500": {
+      "identifier": "231500",
+      "label": "Paving and kerbstones",
+      "uri": "http://id.esd.org.uk/proClassClassification/231500",
+      "description": "Products"
+    },
+    "231600": {
+      "identifier": "231600",
+      "label": "Highway signage",
+      "uri": "http://id.esd.org.uk/proClassClassification/231600",
+      "description": "Products"
+    },
+    "231700": {
+      "identifier": "231700",
+      "label": "Street furniture and ironworks",
+      "uri": "http://id.esd.org.uk/proClassClassification/231700",
+      "description": "Products, includes benches, bins, etc."
+    },
+    "231810": {
+      "identifier": "231810",
+      "label": "Road surveys",
+      "uri": "http://id.esd.org.uk/proClassClassification/231810",
+      "description": "Service"
+    },
+    "239999": {
+      "identifier": "239999",
+      "label": "Highway equipment and materials not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/239999"
+    },
+    "240000": {
+      "identifier": "240000",
+      "label": "Horticultural",
+      "uri": "http://id.esd.org.uk/proClassClassification/240000",
+      "description": "Includes agriculture"
+    },
+    "241000": {
+      "identifier": "241000",
+      "label": "Horticultural chemicals",
+      "uri": "http://id.esd.org.uk/proClassClassification/241000",
+      "description": "Products"
+    },
+    "241100": {
+      "identifier": "241100",
+      "label": "Seeds and plants",
+      "uri": "http://id.esd.org.uk/proClassClassification/241100",
+      "description": "Products"
+    },
+    "241210": {
+      "identifier": "241210",
+      "label": "Tree trimming",
+      "uri": "http://id.esd.org.uk/proClassClassification/241210",
+      "description": "Service"
+    },
+    "241211": {
+      "identifier": "241211",
+      "label": "Verges",
+      "uri": "http://id.esd.org.uk/proClassClassification/241211",
+      "description": "Service"
+    },
+    "241212": {
+      "identifier": "241212",
+      "label": "Weed control",
+      "uri": "http://id.esd.org.uk/proClassClassification/241212",
+      "description": "Service"
+    },
+    "241300": {
+      "identifier": "241300",
+      "label": "Soils and dressing",
+      "uri": "http://id.esd.org.uk/proClassClassification/241300",
+      "description": "Products"
+    },
+    "241400": {
+      "identifier": "241400",
+      "label": "Stones and rocks",
+      "uri": "http://id.esd.org.uk/proClassClassification/241400",
+      "description": "Products"
+    },
+    "241500": {
+      "identifier": "241500",
+      "label": "Horticultural tools and equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/241500",
+      "description": "Products & service"
+    },
+    "241510": {
+      "identifier": "241510",
+      "label": "Horticultural tools and equipment purchase",
+      "uri": "http://id.esd.org.uk/proClassClassification/241510",
+      "description": "Products"
+    },
+    "241511": {
+      "identifier": "241511",
+      "label": "Horticultural tools and equipment hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/241511",
+      "description": "Service"
+    },
+    "241600": {
+      "identifier": "241600",
+      "label": "Trees and shrubs",
+      "uri": "http://id.esd.org.uk/proClassClassification/241600",
+      "description": "Products"
+    },
+    "249999": {
+      "identifier": "249999",
+      "label": "Horticultural not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/249999"
+    },
+    "250000": {
+      "identifier": "250000",
+      "label": "Housing management",
+      "uri": "http://id.esd.org.uk/proClassClassification/250000"
+    },
+    "250005": {
+      "identifier": "250005",
+      "label": "Housing association services",
+      "uri": "http://id.esd.org.uk/proClassClassification/250005",
+      "description": "Service"
+    },
+    "250010": {
+      "identifier": "250010",
+      "label": "Letting agents",
+      "uri": "http://id.esd.org.uk/proClassClassification/250010",
+      "description": "Service"
+    },
+    "251100": {
+      "identifier": "251100",
+      "label": "Tenants associations",
+      "uri": "http://id.esd.org.uk/proClassClassification/251100",
+      "description": "Service"
+    },
+    "259999": {
+      "identifier": "259999",
+      "label": "Housing management not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/259999"
+    },
+    "260000": {
+      "identifier": "260000",
+      "label": "Human resources",
+      "uri": "http://id.esd.org.uk/proClassClassification/260000"
+    },
+    "261000": {
+      "identifier": "261000",
+      "label": "Accommodation",
+      "uri": "http://id.esd.org.uk/proClassClassification/261000",
+      "description": "Service"
+    },
+    "261100": {
+      "identifier": "261100",
+      "label": "Interpretation and translation",
+      "uri": "http://id.esd.org.uk/proClassClassification/261100",
+      "description": "Service"
+    },
+    "261200": {
+      "identifier": "261200",
+      "label": "Human resources professional and advisory services",
+      "uri": "http://id.esd.org.uk/proClassClassification/261200",
+      "description": "Service"
+    },
+    "261300": {
+      "identifier": "261300",
+      "label": "Recruitment and assessment",
+      "uri": "http://id.esd.org.uk/proClassClassification/261300",
+      "description": "Service"
+    },
+    "261400": {
+      "identifier": "261400",
+      "label": "Temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261400",
+      "description": "Service"
+    },
+    "261410": {
+      "identifier": "261410",
+      "label": "Accountancy temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261410",
+      "description": "Service"
+    },
+    "261411": {
+      "identifier": "261411",
+      "label": "Administration and clerical temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261411",
+      "description": "Service"
+    },
+    "261412": {
+      "identifier": "261412",
+      "label": "Industrial operatives temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261412",
+      "description": "Service"
+    },
+    "261413": {
+      "identifier": "261413",
+      "label": "Professional temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261413",
+      "description": "Service, includes surveyors, planners, etc."
+    },
+    "261414": {
+      "identifier": "261414",
+      "label": "Social and community care  temporary and agency staff",
+      "uri": "http://id.esd.org.uk/proClassClassification/261414",
+      "description": "Service"
+    },
+    "261415": {
+      "identifier": "261415",
+      "label": "Supply teachers",
+      "uri": "http://id.esd.org.uk/proClassClassification/261415",
+      "description": "Service"
+    },
+    "261416": {
+      "identifier": "261416",
+      "label": "Temporary and agency staff salaries",
+      "uri": "http://id.esd.org.uk/proClassClassification/261416",
+      "description": "Service"
+    },
+    "261500": {
+      "identifier": "261500",
+      "label": "Training and conferences",
+      "uri": "http://id.esd.org.uk/proClassClassification/261500",
+      "description": "Service"
+    },
+    "261510": {
+      "identifier": "261510",
+      "label": "Conferences",
+      "uri": "http://id.esd.org.uk/proClassClassification/261510",
+      "description": "Service"
+    },
+    "261517": {
+      "identifier": "261517",
+      "label": "ICT consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/261517",
+      "description": "Service"
+    },
+    "261520": {
+      "identifier": "261520",
+      "label": "Training",
+      "uri": "http://id.esd.org.uk/proClassClassification/261520",
+      "description": "Service"
+    },
+    "261600": {
+      "identifier": "261600",
+      "label": "Travel and subsistence",
+      "uri": "http://id.esd.org.uk/proClassClassification/261600",
+      "description": "Service"
+    },
+    "269999": {
+      "identifier": "269999",
+      "label": "Human resources not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/269999"
+    },
+    "270000": {
+      "identifier": "270000",
+      "label": "Information communication technology",
+      "uri": "http://id.esd.org.uk/proClassClassification/270000"
+    },
+    "271000": {
+      "identifier": "271000",
+      "label": "Call systems",
+      "uri": "http://id.esd.org.uk/proClassClassification/271000",
+      "description": "Products"
+    },
+    "271100": {
+      "identifier": "271100",
+      "label": "ICT consumables",
+      "uri": "http://id.esd.org.uk/proClassClassification/271100",
+      "description": "Products"
+    },
+    "271200": {
+      "identifier": "271200",
+      "label": "Hardware",
+      "uri": "http://id.esd.org.uk/proClassClassification/271200",
+      "description": "Products"
+    },
+    "271210": {
+      "identifier": "271210",
+      "label": "ICT leasing",
+      "uri": "http://id.esd.org.uk/proClassClassification/271210",
+      "description": "Service"
+    },
+    "271300": {
+      "identifier": "271300",
+      "label": "ICT maintenance and support",
+      "uri": "http://id.esd.org.uk/proClassClassification/271300",
+      "description": "Service"
+    },
+    "271400": {
+      "identifier": "271400",
+      "label": "Office and reprographics equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/271400",
+      "description": "Products"
+    },
+    "271420": {
+      "identifier": "271420",
+      "label": "Online services",
+      "uri": "http://id.esd.org.uk/proClassClassification/271420",
+      "description": "Service"
+    },
+    "271430": {
+      "identifier": "271430",
+      "label": "Commercial off-the-shelf software",
+      "uri": "http://id.esd.org.uk/proClassClassification/271430",
+      "description": "Products"
+    },
+    "271440": {
+      "identifier": "271440",
+      "label": "Software",
+      "uri": "http://id.esd.org.uk/proClassClassification/271440",
+      "description": "Products"
+    },
+    "271501": {
+      "identifier": "271501",
+      "label": "ICT services",
+      "uri": "http://id.esd.org.uk/proClassClassification/271501"
+    },
+    "271510": {
+      "identifier": "271510",
+      "label": "Application service provision",
+      "uri": "http://id.esd.org.uk/proClassClassification/271510",
+      "description": "Service"
+    },
+    "271513": {
+      "identifier": "271513",
+      "label": "Disaster recovery",
+      "uri": "http://id.esd.org.uk/proClassClassification/271513",
+      "description": "Service"
+    },
+    "271514": {
+      "identifier": "271514",
+      "label": "Disposal of storage media",
+      "uri": "http://id.esd.org.uk/proClassClassification/271514",
+      "description": "Service"
+    },
+    "271515": {
+      "identifier": "271515",
+      "label": "Website development",
+      "uri": "http://id.esd.org.uk/proClassClassification/271515",
+      "description": "Service"
+    },
+    "271516": {
+      "identifier": "271516",
+      "label": "Cloud services",
+      "uri": "http://id.esd.org.uk/proClassClassification/271516",
+      "description": "Service"
+    },
+    "271600": {
+      "identifier": "271600",
+      "label": "Customised and bespoke software",
+      "uri": "http://id.esd.org.uk/proClassClassification/271600",
+      "description": "Products"
+    },
+    "271699": {
+      "identifier": "271699",
+      "label": "Telecommunications",
+      "uri": "http://id.esd.org.uk/proClassClassification/271699"
+    },
+    "271700": {
+      "identifier": "271700",
+      "label": "Fixed telecommunications",
+      "uri": "http://id.esd.org.uk/proClassClassification/271700",
+      "description": "Products"
+    },
+    "271800": {
+      "identifier": "271800",
+      "label": "Mobile telecommunications",
+      "uri": "http://id.esd.org.uk/proClassClassification/271800",
+      "description": "Products"
+    },
+    "271900": {
+      "identifier": "271900",
+      "label": "Airwave",
+      "uri": "http://id.esd.org.uk/proClassClassification/271900",
+      "description": "Products"
+    },
+    "279999": {
+      "identifier": "279999",
+      "label": "ICT not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/279999"
+    },
+    "280000": {
+      "identifier": "280000",
+      "label": "Legal services",
+      "uri": "http://id.esd.org.uk/proClassClassification/280000"
+    },
+    "281000": {
+      "identifier": "281000",
+      "label": "Advocacy",
+      "uri": "http://id.esd.org.uk/proClassClassification/281000",
+      "description": "Service"
+    },
+    "281100": {
+      "identifier": "281100",
+      "label": "Election services",
+      "uri": "http://id.esd.org.uk/proClassClassification/281100",
+      "description": "Service"
+    },
+    "281200": {
+      "identifier": "281200",
+      "label": "General legal support",
+      "uri": "http://id.esd.org.uk/proClassClassification/281200",
+      "description": "Service, includes conveyancing, etc."
+    },
+    "281300": {
+      "identifier": "281300",
+      "label": "Legal opinion",
+      "uri": "http://id.esd.org.uk/proClassClassification/281300",
+      "description": "Service"
+    },
+    "281400": {
+      "identifier": "281400",
+      "label": "Specialist legal support",
+      "uri": "http://id.esd.org.uk/proClassClassification/281400",
+      "description": "Service, includes Private Finance Initiative & Public Private Partnerships"
+    },
+    "289999": {
+      "identifier": "289999",
+      "label": "Legal services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/289999"
+    },
+    "290000": {
+      "identifier": "290000",
+      "label": "Arts and leisure services",
+      "uri": "http://id.esd.org.uk/proClassClassification/290000"
+    },
+    "291000": {
+      "identifier": "291000",
+      "label": "Arts and leisure events",
+      "uri": "http://id.esd.org.uk/proClassClassification/291000",
+      "description": "Products & service"
+    },
+    "291100": {
+      "identifier": "291100",
+      "label": "Museums and art",
+      "uri": "http://id.esd.org.uk/proClassClassification/291100",
+      "description": "Service"
+    },
+    "291110": {
+      "identifier": "291110",
+      "label": "Professional musical instruments",
+      "uri": "http://id.esd.org.uk/proClassClassification/291110",
+      "description": "Products & maintenance"
+    },
+    "291120": {
+      "identifier": "291120",
+      "label": "Organised arts and leisure activities",
+      "uri": "http://id.esd.org.uk/proClassClassification/291120",
+      "description": "Adult & children services"
+    },
+    "291200": {
+      "identifier": "291200",
+      "label": "Outsourced arts and leisure service",
+      "uri": "http://id.esd.org.uk/proClassClassification/291200",
+      "description": "Service"
+    },
+    "291300": {
+      "identifier": "291300",
+      "label": "Performing arts",
+      "uri": "http://id.esd.org.uk/proClassClassification/291300",
+      "description": "Service"
+    },
+    "291400": {
+      "identifier": "291400",
+      "label": "Sport and fitness",
+      "uri": "http://id.esd.org.uk/proClassClassification/291400",
+      "description": "Service"
+    },
+    "299999": {
+      "identifier": "299999",
+      "label": "Arts and leisure not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/299999"
+    },
+    "300000": {
+      "identifier": "300000",
+      "label": "Mail services",
+      "uri": "http://id.esd.org.uk/proClassClassification/300000"
+    },
+    "301000": {
+      "identifier": "301000",
+      "label": "Couriers",
+      "uri": "http://id.esd.org.uk/proClassClassification/301000",
+      "description": "Service"
+    },
+    "301100": {
+      "identifier": "301100",
+      "label": "Freight",
+      "uri": "http://id.esd.org.uk/proClassClassification/301100",
+      "description": "Service"
+    },
+    "301200": {
+      "identifier": "301200",
+      "label": "Postage",
+      "uri": "http://id.esd.org.uk/proClassClassification/301200",
+      "description": "Products"
+    },
+    "309999": {
+      "identifier": "309999",
+      "label": "Mail services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/309999"
+    },
+    "310000": {
+      "identifier": "310000",
+      "label": "Healthcare",
+      "uri": "http://id.esd.org.uk/proClassClassification/310000"
+    },
+    "310100": {
+      "identifier": "310100",
+      "label": "Agency healthcare",
+      "uri": "http://id.esd.org.uk/proClassClassification/310100",
+      "description": "Service"
+    },
+    "311000": {
+      "identifier": "311000",
+      "label": "Healthcare consumables",
+      "uri": "http://id.esd.org.uk/proClassClassification/311000",
+      "description": "Products"
+    },
+    "311100": {
+      "identifier": "311100",
+      "label": "Counselling",
+      "uri": "http://id.esd.org.uk/proClassClassification/311100",
+      "description": "Service"
+    },
+    "311200": {
+      "identifier": "311200",
+      "label": "Drugs and pharmacy services",
+      "uri": "http://id.esd.org.uk/proClassClassification/311200",
+      "description": "Products & services"
+    },
+    "311300": {
+      "identifier": "311300",
+      "label": "Healthcare equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/311300",
+      "description": "Products or supply & fit"
+    },
+    "311400": {
+      "identifier": "311400",
+      "label": "Healthcare fees",
+      "uri": "http://id.esd.org.uk/proClassClassification/311400",
+      "description": "Service"
+    },
+    "311410": {
+      "identifier": "311410",
+      "label": "Occupational therapy services",
+      "uri": "http://id.esd.org.uk/proClassClassification/311410",
+      "description": "Service"
+    },
+    "311500": {
+      "identifier": "311500",
+      "label": "Operations",
+      "uri": "http://id.esd.org.uk/proClassClassification/311500",
+      "description": "Service"
+    },
+    "311600": {
+      "identifier": "311600",
+      "label": "Healthcare services",
+      "uri": "http://id.esd.org.uk/proClassClassification/311600",
+      "description": "Service"
+    },
+    "319999": {
+      "identifier": "319999",
+      "label": "Healthcare not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/319999"
+    },
+    "321000": {
+      "identifier": "321000",
+      "label": "Social community care supplies and services for adults",
+      "uri": "http://id.esd.org.uk/proClassClassification/321000"
+    },
+    "321010": {
+      "identifier": "321010",
+      "label": "Advice, advocacy and counselling services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321010"
+    },
+    "321011": {
+      "identifier": "321011",
+      "label": "Asylum seekers services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321011"
+    },
+    "321012": {
+      "identifier": "321012",
+      "label": "Black and minority ethnic adult social community care services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321012"
+    },
+    "321013": {
+      "identifier": "321013",
+      "label": "Adult day care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321013"
+    },
+    "321014": {
+      "identifier": "321014",
+      "label": "Domiciliary care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321014"
+    },
+    "321015": {
+      "identifier": "321015",
+      "label": "Adult sheltered accommodation",
+      "uri": "http://id.esd.org.uk/proClassClassification/321015"
+    },
+    "321017": {
+      "identifier": "321017",
+      "label": "Nursing and residential care homes",
+      "uri": "http://id.esd.org.uk/proClassClassification/321017"
+    },
+    "321020": {
+      "identifier": "321020",
+      "label": "Alcohol and drug rehabilitation",
+      "uri": "http://id.esd.org.uk/proClassClassification/321020"
+    },
+    "321021": {
+      "identifier": "321021",
+      "label": "Homeless support",
+      "uri": "http://id.esd.org.uk/proClassClassification/321021"
+    },
+    "321060": {
+      "identifier": "321060",
+      "label": "Unsupported temporary adult accommodation",
+      "uri": "http://id.esd.org.uk/proClassClassification/321060"
+    },
+    "321100": {
+      "identifier": "321100",
+      "label": "Social community care supplies and services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321100"
+    },
+    "321110": {
+      "identifier": "321110",
+      "label": "Adolescent mental health services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321110",
+      "description": "Service"
+    },
+    "321111": {
+      "identifier": "321111",
+      "label": "Adoption services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321111",
+      "description": "Service"
+    },
+    "321112": {
+      "identifier": "321112",
+      "label": "After school care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321112",
+      "description": "Service"
+    },
+    "321113": {
+      "identifier": "321113",
+      "label": "Baby sitting services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321113",
+      "description": "Service"
+    },
+    "321114": {
+      "identifier": "321114",
+      "label": "Black and minority ethnic services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321114",
+      "description": "Service"
+    },
+    "321115": {
+      "identifier": "321115",
+      "label": "Childcare services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321115",
+      "description": "Service"
+    },
+    "321116": {
+      "identifier": "321116",
+      "label": "Creches",
+      "uri": "http://id.esd.org.uk/proClassClassification/321116",
+      "description": "Service"
+    },
+    "321117": {
+      "identifier": "321117",
+      "label": "Child residential care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321117",
+      "description": "Service"
+    },
+    "321118": {
+      "identifier": "321118",
+      "label": "Specialist domestic violence",
+      "uri": "http://id.esd.org.uk/proClassClassification/321118",
+      "description": "Service"
+    },
+    "321119": {
+      "identifier": "321119",
+      "label": "Youth offending services",
+      "uri": "http://id.esd.org.uk/proClassClassification/321119",
+      "description": "Service"
+    },
+    "321200": {
+      "identifier": "321200",
+      "label": "Disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321200"
+    },
+    "321210": {
+      "identifier": "321210",
+      "label": "Care services for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321210",
+      "description": "Service"
+    },
+    "321211": {
+      "identifier": "321211",
+      "label": "Day services for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321211",
+      "description": "Service"
+    },
+    "321212": {
+      "identifier": "321212",
+      "label": "Leisure early years for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321212",
+      "description": "Service"
+    },
+    "321213": {
+      "identifier": "321213",
+      "label": "Play services for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321213",
+      "description": "Service"
+    },
+    "321214": {
+      "identifier": "321214",
+      "label": "Residential care for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321214",
+      "description": "Service"
+    },
+    "321215": {
+      "identifier": "321215",
+      "label": "Volunteering youth support services for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/321215",
+      "description": "Service"
+    },
+    "321300": {
+      "identifier": "321300",
+      "label": "Social community care supplies",
+      "uri": "http://id.esd.org.uk/proClassClassification/321300",
+      "description": "Products & services"
+    },
+    "321310": {
+      "identifier": "321310",
+      "label": "Social community care supplies consumables",
+      "uri": "http://id.esd.org.uk/proClassClassification/321310",
+      "description": "Products, includes incontinence products etc."
+    },
+    "321312": {
+      "identifier": "321312",
+      "label": "Social community care fitted equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/321312",
+      "description": "Products, supply & fit.  Stair lifts, hoists etc."
+    },
+    "321313": {
+      "identifier": "321313",
+      "label": "Social community care supplies non fitted equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/321313",
+      "description": "Mobility aids, dressing aids etc."
+    },
+    "321500": {
+      "identifier": "321500",
+      "label": "Direct payment",
+      "uri": "http://id.esd.org.uk/proClassClassification/321500"
+    },
+    "321600": {
+      "identifier": "321600",
+      "label": "Domiciliary care for reablement",
+      "uri": "http://id.esd.org.uk/proClassClassification/321600"
+    },
+    "321700": {
+      "identifier": "321700",
+      "label": "Floating social community care support",
+      "uri": "http://id.esd.org.uk/proClassClassification/321700",
+      "description": "Support tied to individual rather than location"
+    },
+    "321800": {
+      "identifier": "321800",
+      "label": "Independent supported living",
+      "uri": "http://id.esd.org.uk/proClassClassification/321800"
+    },
+    "321810": {
+      "identifier": "321810",
+      "label": "Extra care for independent supported living",
+      "uri": "http://id.esd.org.uk/proClassClassification/321810"
+    },
+    "321900": {
+      "identifier": "321900",
+      "label": "Adult respite care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321900"
+    },
+    "321910": {
+      "identifier": "321910",
+      "label": "Adult residential respite care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321910"
+    },
+    "321920": {
+      "identifier": "321920",
+      "label": "Adult short break respite care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321920"
+    },
+    "321930": {
+      "identifier": "321930",
+      "label": "Adult community respite care",
+      "uri": "http://id.esd.org.uk/proClassClassification/321930"
+    },
+    "322001": {
+      "identifier": "322001",
+      "label": "Mental health services",
+      "uri": "http://id.esd.org.uk/proClassClassification/322001"
+    },
+    "322002": {
+      "identifier": "322002",
+      "label": "Advice and counselling for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/322002",
+      "description": "Service"
+    },
+    "322100": {
+      "identifier": "322100",
+      "label": "Services for carers",
+      "uri": "http://id.esd.org.uk/proClassClassification/322100"
+    },
+    "322110": {
+      "identifier": "322110",
+      "label": "Carer sitting services",
+      "uri": "http://id.esd.org.uk/proClassClassification/322110"
+    },
+    "322120": {
+      "identifier": "322120",
+      "label": "Carers breaks",
+      "uri": "http://id.esd.org.uk/proClassClassification/322120"
+    },
+    "322200": {
+      "identifier": "322200",
+      "label": "Shared lives",
+      "uri": "http://id.esd.org.uk/proClassClassification/322200",
+      "description": "'Adult fostering' service"
+    },
+    "329899": {
+      "identifier": "329899",
+      "label": "Social community care supplies and services for adults not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/329899"
+    },
+    "330000": {
+      "identifier": "330000",
+      "label": "Sports and playground equipment and maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/330000"
+    },
+    "331000": {
+      "identifier": "331000",
+      "label": "Playground equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/331000",
+      "description": "Products"
+    },
+    "331100": {
+      "identifier": "331100",
+      "label": "Playground equipment maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/331100",
+      "description": "Service"
+    },
+    "331200": {
+      "identifier": "331200",
+      "label": "Sports equipment maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/331200",
+      "description": "Service"
+    },
+    "331300": {
+      "identifier": "331300",
+      "label": "Sports equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/331300",
+      "description": "Products"
+    },
+    "331400": {
+      "identifier": "331400",
+      "label": "Sports, playground and pool maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/331400",
+      "description": "Service.  Maintenance of sports grounds, playgrounds and pools, not equipment."
+    },
+    "339999": {
+      "identifier": "339999",
+      "label": "Sports and playground equipment and maintenance not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/339999"
+    },
+    "340000": {
+      "identifier": "340000",
+      "label": "Stationery",
+      "uri": "http://id.esd.org.uk/proClassClassification/340000"
+    },
+    "341000": {
+      "identifier": "341000",
+      "label": "Paper",
+      "uri": "http://id.esd.org.uk/proClassClassification/341000",
+      "description": "Products"
+    },
+    "341100": {
+      "identifier": "341100",
+      "label": "Stationery sundries",
+      "uri": "http://id.esd.org.uk/proClassClassification/341100",
+      "description": "Products"
+    },
+    "349999": {
+      "identifier": "349999",
+      "label": "Stationery not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/349999"
+    },
+    "350000": {
+      "identifier": "350000",
+      "label": "Street and traffic management",
+      "uri": "http://id.esd.org.uk/proClassClassification/350000"
+    },
+    "350100": {
+      "identifier": "350100",
+      "label": "Closed-circuit television",
+      "uri": "http://id.esd.org.uk/proClassClassification/350100",
+      "description": "Products & services"
+    },
+    "350200": {
+      "identifier": "350200",
+      "label": "Parking",
+      "uri": "http://id.esd.org.uk/proClassClassification/350200",
+      "description": "Products & service"
+    },
+    "351000": {
+      "identifier": "351000",
+      "label": "Car parks",
+      "uri": "http://id.esd.org.uk/proClassClassification/351000",
+      "description": "Service"
+    },
+    "351100": {
+      "identifier": "351100",
+      "label": "Parking equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/351100",
+      "description": "Products or supply & fit, includes meters, machines & lights, etc"
+    },
+    "351200": {
+      "identifier": "351200",
+      "label": "Parking fines collection",
+      "uri": "http://id.esd.org.uk/proClassClassification/351200",
+      "description": "Service"
+    },
+    "351300": {
+      "identifier": "351300",
+      "label": "Rock salt",
+      "uri": "http://id.esd.org.uk/proClassClassification/351300",
+      "description": "Products"
+    },
+    "351400": {
+      "identifier": "351400",
+      "label": "Traffic control",
+      "uri": "http://id.esd.org.uk/proClassClassification/351400",
+      "description": "Products or supply & fit"
+    },
+    "351500": {
+      "identifier": "351500",
+      "label": "Traffic wardens",
+      "uri": "http://id.esd.org.uk/proClassClassification/351500",
+      "description": "Service"
+    },
+    "359999": {
+      "identifier": "359999",
+      "label": "Street and traffic management not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/359999"
+    },
+    "360000": {
+      "identifier": "360000",
+      "label": "Public transport",
+      "uri": "http://id.esd.org.uk/proClassClassification/360000"
+    },
+    "361000": {
+      "identifier": "361000",
+      "label": "Fleet management",
+      "uri": "http://id.esd.org.uk/proClassClassification/361000",
+      "description": "Passenger vehicles service"
+    },
+    "361100": {
+      "identifier": "361100",
+      "label": "Haulage",
+      "uri": "http://id.esd.org.uk/proClassClassification/361100",
+      "description": "Passenger vehicles service"
+    },
+    "361200": {
+      "identifier": "361200",
+      "label": "Public transport maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/361200",
+      "description": "Passenger vehicles service"
+    },
+    "361300": {
+      "identifier": "361300",
+      "label": "Passenger transport",
+      "uri": "http://id.esd.org.uk/proClassClassification/361300",
+      "description": "Passenger vehicles service"
+    },
+    "361400": {
+      "identifier": "361400",
+      "label": "Public transport repair",
+      "uri": "http://id.esd.org.uk/proClassClassification/361400",
+      "description": "Passenger vehicles service"
+    },
+    "361450": {
+      "identifier": "361450",
+      "label": "Taxi services",
+      "uri": "http://id.esd.org.uk/proClassClassification/361450",
+      "description": "Passenger vehicles service"
+    },
+    "361510": {
+      "identifier": "361510",
+      "label": "Non staff taxi services",
+      "uri": "http://id.esd.org.uk/proClassClassification/361510",
+      "description": "Passenger vehicles service"
+    },
+    "361511": {
+      "identifier": "361511",
+      "label": "Taxi fares",
+      "uri": "http://id.esd.org.uk/proClassClassification/361511",
+      "description": "Service, staff only"
+    },
+    "361600": {
+      "identifier": "361600",
+      "label": "Home to school taxi services",
+      "uri": "http://id.esd.org.uk/proClassClassification/361600",
+      "description": "Passenger vehicles service"
+    },
+    "361700": {
+      "identifier": "361700",
+      "label": "Concessionary fares and subsidised travel",
+      "uri": "http://id.esd.org.uk/proClassClassification/361700",
+      "description": "Passenger vehicles service"
+    },
+    "369999": {
+      "identifier": "369999",
+      "label": "Public transport not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/369999"
+    },
+    "370000": {
+      "identifier": "370000",
+      "label": "Utilities",
+      "uri": "http://id.esd.org.uk/proClassClassification/370000"
+    },
+    "371000": {
+      "identifier": "371000",
+      "label": "Electricity",
+      "uri": "http://id.esd.org.uk/proClassClassification/371000",
+      "description": "Service"
+    },
+    "371010": {
+      "identifier": "371010",
+      "label": "Street lighting",
+      "uri": "http://id.esd.org.uk/proClassClassification/371010",
+      "description": "Service"
+    },
+    "371100": {
+      "identifier": "371100",
+      "label": "Gas",
+      "uri": "http://id.esd.org.uk/proClassClassification/371100",
+      "description": "Service"
+    },
+    "371200": {
+      "identifier": "371200",
+      "label": "Heating oil",
+      "uri": "http://id.esd.org.uk/proClassClassification/371200",
+      "description": "Service"
+    },
+    "371300": {
+      "identifier": "371300",
+      "label": "Water",
+      "uri": "http://id.esd.org.uk/proClassClassification/371300",
+      "description": "Service"
+    },
+    "379999": {
+      "identifier": "379999",
+      "label": "Utilities not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/379999",
+      "description": "Service"
+    },
+    "380000": {
+      "identifier": "380000",
+      "label": "Vehicle management",
+      "uri": "http://id.esd.org.uk/proClassClassification/380000"
+    },
+    "381000": {
+      "identifier": "381000",
+      "label": "Commercial vehicles",
+      "uri": "http://id.esd.org.uk/proClassClassification/381000",
+      "description": "Products, includes cars & vans, not buses"
+    },
+    "381100": {
+      "identifier": "381100",
+      "label": "Fuel",
+      "uri": "http://id.esd.org.uk/proClassClassification/381100",
+      "description": "Products"
+    },
+    "381200": {
+      "identifier": "381200",
+      "label": "Heavy construction equipment leasing",
+      "uri": "http://id.esd.org.uk/proClassClassification/381200",
+      "description": "Products, includes vehicles"
+    },
+    "381204": {
+      "identifier": "381204",
+      "label": "Heavy construction equipment hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/381204",
+      "description": "Products, includes vehicles"
+    },
+    "381205": {
+      "identifier": "381205",
+      "label": "Heavy construction equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/381205",
+      "description": "Products, includes vehicles"
+    },
+    "381206": {
+      "identifier": "381206",
+      "label": "Heavy construction equipment purchase",
+      "uri": "http://id.esd.org.uk/proClassClassification/381206",
+      "description": "Products, includes vehicles"
+    },
+    "381210": {
+      "identifier": "381210",
+      "label": "Vehicle hire",
+      "uri": "http://id.esd.org.uk/proClassClassification/381210",
+      "description": "Service, not buses"
+    },
+    "381300": {
+      "identifier": "381300",
+      "label": "Industrial vehicles",
+      "uri": "http://id.esd.org.uk/proClassClassification/381300",
+      "description": "Products, includes refuse vehicles, fork trucks, etc."
+    },
+    "381400": {
+      "identifier": "381400",
+      "label": "Vehicle maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/381400",
+      "description": "Service, not buses"
+    },
+    "381500": {
+      "identifier": "381500",
+      "label": "Vehicle parts",
+      "uri": "http://id.esd.org.uk/proClassClassification/381500",
+      "description": "Products, includes tyres, exhausts products, etc. not buses"
+    },
+    "381600": {
+      "identifier": "381600",
+      "label": "Vehicle leasing",
+      "uri": "http://id.esd.org.uk/proClassClassification/381600",
+      "description": "Service, not buses"
+    },
+    "381700": {
+      "identifier": "381700",
+      "label": "Cycles",
+      "uri": "http://id.esd.org.uk/proClassClassification/381700",
+      "description": "Products"
+    },
+    "381711": {
+      "identifier": "381711",
+      "label": "Cycle equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/381711",
+      "description": "Products"
+    },
+    "381712": {
+      "identifier": "381712",
+      "label": "Cycle purchase",
+      "uri": "http://id.esd.org.uk/proClassClassification/381712",
+      "description": "Products"
+    },
+    "381713": {
+      "identifier": "381713",
+      "label": "Vehicle signage and livery",
+      "uri": "http://id.esd.org.uk/proClassClassification/381713",
+      "description": "Service, not buses"
+    },
+    "381800": {
+      "identifier": "381800",
+      "label": "Vehicle tools and equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/381800",
+      "description": "Products"
+    },
+    "381900": {
+      "identifier": "381900",
+      "label": "Vehicle recovery",
+      "uri": "http://id.esd.org.uk/proClassClassification/381900",
+      "description": "Service, not buses"
+    },
+    "389999": {
+      "identifier": "389999",
+      "label": "Vehicle management not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/389999"
+    },
+    "390000": {
+      "identifier": "390000",
+      "label": "Works - construction, repair and maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/390000"
+    },
+    "391000": {
+      "identifier": "391000",
+      "label": "Architect",
+      "uri": "http://id.esd.org.uk/proClassClassification/391000",
+      "description": "Service"
+    },
+    "391100": {
+      "identifier": "391100",
+      "label": "Building works",
+      "uri": "http://id.esd.org.uk/proClassClassification/391100",
+      "description": "Service"
+    },
+    "391110": {
+      "identifier": "391110",
+      "label": "Building construction",
+      "uri": "http://id.esd.org.uk/proClassClassification/391110",
+      "description": "Service"
+    },
+    "391111": {
+      "identifier": "391111",
+      "label": "Building repair and maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/391111",
+      "description": "Service"
+    },
+    "391114": {
+      "identifier": "391114",
+      "label": "Building surveys",
+      "uri": "http://id.esd.org.uk/proClassClassification/391114",
+      "description": "Service"
+    },
+    "391200": {
+      "identifier": "391200",
+      "label": "Works engineering",
+      "uri": "http://id.esd.org.uk/proClassClassification/391200",
+      "description": "Service"
+    },
+    "391300": {
+      "identifier": "391300",
+      "label": "Open space works",
+      "uri": "http://id.esd.org.uk/proClassClassification/391300",
+      "description": "Service, includes grounds, etc."
+    },
+    "391310": {
+      "identifier": "391310",
+      "label": "Open space construction",
+      "uri": "http://id.esd.org.uk/proClassClassification/391310",
+      "description": "Service, includes grounds, etc."
+    },
+    "391311": {
+      "identifier": "391311",
+      "label": "Open space repair and maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/391311",
+      "description": "Service, includes grounds, etc."
+    },
+    "391314": {
+      "identifier": "391314",
+      "label": "Open space surveys",
+      "uri": "http://id.esd.org.uk/proClassClassification/391314",
+      "description": "Service, includes grounds, etc."
+    },
+    "391400": {
+      "identifier": "391400",
+      "label": "Road works",
+      "uri": "http://id.esd.org.uk/proClassClassification/391400"
+    },
+    "391410": {
+      "identifier": "391410",
+      "label": "Road construction",
+      "uri": "http://id.esd.org.uk/proClassClassification/391410",
+      "description": "Service"
+    },
+    "391411": {
+      "identifier": "391411",
+      "label": "Road repair and maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/391411",
+      "description": "Service"
+    },
+    "391420": {
+      "identifier": "391420",
+      "label": "Road design",
+      "uri": "http://id.esd.org.uk/proClassClassification/391420",
+      "description": "Service"
+    },
+    "391430": {
+      "identifier": "391430",
+      "label": "Road drainage",
+      "uri": "http://id.esd.org.uk/proClassClassification/391430",
+      "description": "Service"
+    },
+    "391440": {
+      "identifier": "391440",
+      "label": "Roads emergency",
+      "uri": "http://id.esd.org.uk/proClassClassification/391440",
+      "description": "Service"
+    },
+    "391450": {
+      "identifier": "391450",
+      "label": "Guard rails and signs",
+      "uri": "http://id.esd.org.uk/proClassClassification/391450",
+      "description": "Service"
+    },
+    "391460": {
+      "identifier": "391460",
+      "label": "Proprietary road surfacing",
+      "uri": "http://id.esd.org.uk/proClassClassification/391460",
+      "description": "Service, includes surface dressing, anti-skid, etc."
+    },
+    "391465": {
+      "identifier": "391465",
+      "label": "Road reconstruction and resurfacing",
+      "uri": "http://id.esd.org.uk/proClassClassification/391465",
+      "description": "Service"
+    },
+    "391470": {
+      "identifier": "391470",
+      "label": "Road markings",
+      "uri": "http://id.esd.org.uk/proClassClassification/391470",
+      "description": "Service"
+    },
+    "391500": {
+      "identifier": "391500",
+      "label": "Works consultancy",
+      "uri": "http://id.esd.org.uk/proClassClassification/391500",
+      "description": "Service"
+    },
+    "399999": {
+      "identifier": "399999",
+      "label": "Works - construction, repair and maintenance not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/399999"
+    },
+    "401001": {
+      "identifier": "401001",
+      "label": "Community based children's social care services",
+      "uri": "http://id.esd.org.uk/proClassClassification/401001"
+    },
+    "401002": {
+      "identifier": "401002",
+      "label": "Alternative education",
+      "uri": "http://id.esd.org.uk/proClassClassification/401002",
+      "description": "Service"
+    },
+    "401003": {
+      "identifier": "401003",
+      "label": "Childrens centres",
+      "uri": "http://id.esd.org.uk/proClassClassification/401003",
+      "description": "Service"
+    },
+    "401004": {
+      "identifier": "401004",
+      "label": "Creche buildings",
+      "uri": "http://id.esd.org.uk/proClassClassification/401004",
+      "description": "Lease / Hire of Premises"
+    },
+    "401005": {
+      "identifier": "401005",
+      "label": "Creche staffing",
+      "uri": "http://id.esd.org.uk/proClassClassification/401005",
+      "description": "Service"
+    },
+    "401006": {
+      "identifier": "401006",
+      "label": "Community based schools and academies",
+      "uri": "http://id.esd.org.uk/proClassClassification/401006",
+      "description": "Service"
+    },
+    "401007": {
+      "identifier": "401007",
+      "label": "Children's voluntary sector support services e.g. activities",
+      "uri": "http://id.esd.org.uk/proClassClassification/401007",
+      "description": "Service"
+    },
+    "401099": {
+      "identifier": "401099",
+      "label": "Community based children's social care services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401099"
+    },
+    "401101": {
+      "identifier": "401101",
+      "label": "Short day breaks for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401101",
+      "description": "Service"
+    },
+    "401102": {
+      "identifier": "401102",
+      "label": "Short overnight breaks for disabled children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401102",
+      "description": "Service"
+    },
+    "401199": {
+      "identifier": "401199",
+      "label": "Disabled children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401199"
+    },
+    "401201": {
+      "identifier": "401201",
+      "label": "Early intervention health services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401201",
+      "description": "Service"
+    },
+    "401202": {
+      "identifier": "401202",
+      "label": "Family based services",
+      "uri": "http://id.esd.org.uk/proClassClassification/401202",
+      "description": "Service"
+    },
+    "401203": {
+      "identifier": "401203",
+      "label": "Family support",
+      "uri": "http://id.esd.org.uk/proClassClassification/401203",
+      "description": "Service"
+    },
+    "401204": {
+      "identifier": "401204",
+      "label": "Health visiting for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401204",
+      "description": "Service"
+    },
+    "401205": {
+      "identifier": "401205",
+      "label": "Midwifery",
+      "uri": "http://id.esd.org.uk/proClassClassification/401205",
+      "description": "Service"
+    },
+    "401206": {
+      "identifier": "401206",
+      "label": "Child nutrition",
+      "uri": "http://id.esd.org.uk/proClassClassification/401206",
+      "description": "Service"
+    },
+    "401207": {
+      "identifier": "401207",
+      "label": "Parenting",
+      "uri": "http://id.esd.org.uk/proClassClassification/401207",
+      "description": "Service"
+    },
+    "401208": {
+      "identifier": "401208",
+      "label": "Prevention services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401208",
+      "description": "Service"
+    },
+    "401209": {
+      "identifier": "401209",
+      "label": "School nursing",
+      "uri": "http://id.esd.org.uk/proClassClassification/401209",
+      "description": "Service"
+    },
+    "401210": {
+      "identifier": "401210",
+      "label": "Supporting people",
+      "uri": "http://id.esd.org.uk/proClassClassification/401210",
+      "description": "Service"
+    },
+    "401211": {
+      "identifier": "401211",
+      "label": "Teenage parents",
+      "uri": "http://id.esd.org.uk/proClassClassification/401211",
+      "description": "Service"
+    },
+    "401299": {
+      "identifier": "401299",
+      "label": "Early intervention health services for children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401299"
+    },
+    "401301": {
+      "identifier": "401301",
+      "label": "Residential services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401301",
+      "description": "Service"
+    },
+    "401302": {
+      "identifier": "401302",
+      "label": "Child day care",
+      "uri": "http://id.esd.org.uk/proClassClassification/401302",
+      "description": "Service"
+    },
+    "401303": {
+      "identifier": "401303",
+      "label": "Foster care",
+      "uri": "http://id.esd.org.uk/proClassClassification/401303",
+      "description": "Service"
+    },
+    "401304": {
+      "identifier": "401304",
+      "label": "Residential schools and academies",
+      "uri": "http://id.esd.org.uk/proClassClassification/401304",
+      "description": "Service"
+    },
+    "401305": {
+      "identifier": "401305",
+      "label": "Semi-Independent living and leaving care",
+      "uri": "http://id.esd.org.uk/proClassClassification/401305",
+      "description": "Service"
+    },
+    "401306": {
+      "identifier": "401306",
+      "label": "Special educational needs placements",
+      "uri": "http://id.esd.org.uk/proClassClassification/401306",
+      "description": "Service"
+    },
+    "401399": {
+      "identifier": "401399",
+      "label": "Residential services for children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401399"
+    },
+    "401401": {
+      "identifier": "401401",
+      "label": "Social community care specialist needs for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401401",
+      "description": "Service"
+    },
+    "401402": {
+      "identifier": "401402",
+      "label": "Child carer assessments",
+      "uri": "http://id.esd.org.uk/proClassClassification/401402",
+      "description": "Service"
+    },
+    "401403": {
+      "identifier": "401403",
+      "label": "Children's community and mental health service",
+      "uri": "http://id.esd.org.uk/proClassClassification/401403",
+      "description": "Service"
+    },
+    "401404": {
+      "identifier": "401404",
+      "label": "Fostering service",
+      "uri": "http://id.esd.org.uk/proClassClassification/401404",
+      "description": "Service"
+    },
+    "401405": {
+      "identifier": "401405",
+      "label": "Independent reviewing officer service for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401405",
+      "description": "Service"
+    },
+    "401406": {
+      "identifier": "401406",
+      "label": "Leaving care services",
+      "uri": "http://id.esd.org.uk/proClassClassification/401406",
+      "description": "Service"
+    },
+    "401407": {
+      "identifier": "401407",
+      "label": "Parent and child assessments",
+      "uri": "http://id.esd.org.uk/proClassClassification/401407",
+      "description": "Service"
+    },
+    "401408": {
+      "identifier": "401408",
+      "label": "Children's social work practice and training",
+      "uri": "http://id.esd.org.uk/proClassClassification/401408",
+      "description": "Service"
+    },
+    "401409": {
+      "identifier": "401409",
+      "label": "Children's speech and language",
+      "uri": "http://id.esd.org.uk/proClassClassification/401409",
+      "description": "Service"
+    },
+    "401410": {
+      "identifier": "401410",
+      "label": "Children's substance misuse",
+      "uri": "http://id.esd.org.uk/proClassClassification/401410",
+      "description": "Service"
+    },
+    "401411": {
+      "identifier": "401411",
+      "label": "Supervised child contacts",
+      "uri": "http://id.esd.org.uk/proClassClassification/401411",
+      "description": "Service"
+    },
+    "401412": {
+      "identifier": "401412",
+      "label": "Troubled families",
+      "uri": "http://id.esd.org.uk/proClassClassification/401412",
+      "description": "Service"
+    },
+    "401413": {
+      "identifier": "401413",
+      "label": "Young carers",
+      "uri": "http://id.esd.org.uk/proClassClassification/401413",
+      "description": "Service"
+    },
+    "401414": {
+      "identifier": "401414",
+      "label": "Young runaways",
+      "uri": "http://id.esd.org.uk/proClassClassification/401414",
+      "description": "Service"
+    },
+    "401499": {
+      "identifier": "401499",
+      "label": "Specialist needs for children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401499"
+    },
+    "401501": {
+      "identifier": "401501",
+      "label": "Support services and advocacy services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401501"
+    },
+    "401502": {
+      "identifier": "401502",
+      "label": "Child advocacy",
+      "uri": "http://id.esd.org.uk/proClassClassification/401502",
+      "description": "Service"
+    },
+    "401503": {
+      "identifier": "401503",
+      "label": "Translation for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401503",
+      "description": "Service"
+    },
+    "401504": {
+      "identifier": "401504",
+      "label": "Transport services for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401504",
+      "description": "Service"
+    },
+    "401599": {
+      "identifier": "401599",
+      "label": "Support services and advocacy services for children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401599"
+    },
+    "401601": {
+      "identifier": "401601",
+      "label": "Youth services",
+      "uri": "http://id.esd.org.uk/proClassClassification/401601"
+    },
+    "401602": {
+      "identifier": "401602",
+      "label": "Career advice services",
+      "uri": "http://id.esd.org.uk/proClassClassification/401602",
+      "description": "Service"
+    },
+    "401603": {
+      "identifier": "401603",
+      "label": "Transition between children and adults",
+      "uri": "http://id.esd.org.uk/proClassClassification/401603",
+      "description": "Service"
+    },
+    "401605": {
+      "identifier": "401605",
+      "label": "Youth services not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/401605"
+    },
+    "401700": {
+      "identifier": "401700",
+      "label": "Respite care for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401700"
+    },
+    "401710": {
+      "identifier": "401710",
+      "label": "Residential respite care for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401710"
+    },
+    "401720": {
+      "identifier": "401720",
+      "label": "Short break respite care for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401720"
+    },
+    "401730": {
+      "identifier": "401730",
+      "label": "Community respite care for children",
+      "uri": "http://id.esd.org.uk/proClassClassification/401730"
+    },
+    "409999": {
+      "identifier": "409999",
+      "label": "Social community care supplies and services for children not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/409999"
+    },
+    "410000": {
+      "identifier": "410000",
+      "label": "Social community care supplies and services",
+      "uri": "http://id.esd.org.uk/proClassClassification/410000"
+    },
+    "419999": {
+      "identifier": "419999",
+      "label": "Social community care not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/419999"
+    },
+    "900001": {
+      "identifier": "900001",
+      "label": "Animals",
+      "uri": "http://id.esd.org.uk/proClassClassification/900001"
+    },
+    "900002": {
+      "identifier": "900002",
+      "label": "Armed response",
+      "uri": "http://id.esd.org.uk/proClassClassification/900002"
+    },
+    "900003": {
+      "identifier": "900003",
+      "label": "Aviation",
+      "uri": "http://id.esd.org.uk/proClassClassification/900003"
+    },
+    "900004": {
+      "identifier": "900004",
+      "label": "Chemical, biological, radiological, nuclear",
+      "uri": "http://id.esd.org.uk/proClassClassification/900004"
+    },
+    "900005": {
+      "identifier": "900005",
+      "label": "Custody",
+      "uri": "http://id.esd.org.uk/proClassClassification/900005"
+    },
+    "900006": {
+      "identifier": "900006",
+      "label": "Evidential",
+      "uri": "http://id.esd.org.uk/proClassClassification/900006"
+    },
+    "900007": {
+      "identifier": "900007",
+      "label": "Marine",
+      "uri": "http://id.esd.org.uk/proClassClassification/900007"
+    },
+    "900008": {
+      "identifier": "900008",
+      "label": "Public Bodies",
+      "uri": "http://id.esd.org.uk/proClassClassification/900008"
+    },
+    "900009": {
+      "identifier": "900009",
+      "label": "Public Order",
+      "uri": "http://id.esd.org.uk/proClassClassification/900009"
+    },
+    "900010": {
+      "identifier": "900010",
+      "label": "Roadcraft",
+      "uri": "http://id.esd.org.uk/proClassClassification/900010"
+    },
+    "900011": {
+      "identifier": "900011",
+      "label": "Specialist search",
+      "uri": "http://id.esd.org.uk/proClassClassification/900011"
+    },
+    "900013": {
+      "identifier": "900013",
+      "label": "Technical support",
+      "uri": "http://id.esd.org.uk/proClassClassification/900013"
+    },
+    "900071": {
+      "identifier": "900071",
+      "label": "Fire and Rescue",
+      "uri": "http://id.esd.org.uk/proClassClassification/900071"
+    },
+    "901000": {
+      "identifier": "901000",
+      "label": "Animal feed",
+      "uri": "http://id.esd.org.uk/proClassClassification/901000"
+    },
+    "901001": {
+      "identifier": "901001",
+      "label": "Dog feed",
+      "uri": "http://id.esd.org.uk/proClassClassification/901001",
+      "description": "Products"
+    },
+    "901002": {
+      "identifier": "901002",
+      "label": "Horse feed",
+      "uri": "http://id.esd.org.uk/proClassClassification/901002",
+      "description": "Products"
+    },
+    "901003": {
+      "identifier": "901003",
+      "label": "Other animal feed",
+      "uri": "http://id.esd.org.uk/proClassClassification/901003",
+      "description": "Products"
+    },
+    "901004": {
+      "identifier": "901004",
+      "label": "Dogs",
+      "uri": "http://id.esd.org.uk/proClassClassification/901004"
+    },
+    "901005": {
+      "identifier": "901005",
+      "label": "Dog acquisition",
+      "uri": "http://id.esd.org.uk/proClassClassification/901005",
+      "description": "Products"
+    },
+    "901006": {
+      "identifier": "901006",
+      "label": "Dog training",
+      "uri": "http://id.esd.org.uk/proClassClassification/901006",
+      "description": "Services"
+    },
+    "901007": {
+      "identifier": "901007",
+      "label": "Dog equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/901007",
+      "description": "Products"
+    },
+    "901008": {
+      "identifier": "901008",
+      "label": "Kennels",
+      "uri": "http://id.esd.org.uk/proClassClassification/901008",
+      "description": "Services"
+    },
+    "901009": {
+      "identifier": "901009",
+      "label": "Horses",
+      "uri": "http://id.esd.org.uk/proClassClassification/901009"
+    },
+    "901010": {
+      "identifier": "901010",
+      "label": "Horse acquisition",
+      "uri": "http://id.esd.org.uk/proClassClassification/901010",
+      "description": "Products"
+    },
+    "901011": {
+      "identifier": "901011",
+      "label": "Horse equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/901011",
+      "description": "Products"
+    },
+    "901012": {
+      "identifier": "901012",
+      "label": "Farrier",
+      "uri": "http://id.esd.org.uk/proClassClassification/901012",
+      "description": "Service"
+    },
+    "901013": {
+      "identifier": "901013",
+      "label": "Horse schooling",
+      "uri": "http://id.esd.org.uk/proClassClassification/901013",
+      "description": "Service"
+    },
+    "901014": {
+      "identifier": "901014",
+      "label": "Stables",
+      "uri": "http://id.esd.org.uk/proClassClassification/901014",
+      "description": "Service"
+    },
+    "901015": {
+      "identifier": "901015",
+      "label": "Veterinary",
+      "uri": "http://id.esd.org.uk/proClassClassification/901015",
+      "description": "Service for  working animals"
+    },
+    "901999": {
+      "identifier": "901999",
+      "label": "Animals not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/901999",
+      "description": "Service"
+    },
+    "902000": {
+      "identifier": "902000",
+      "label": "Ammunition",
+      "uri": "http://id.esd.org.uk/proClassClassification/902000",
+      "description": "Products"
+    },
+    "902001": {
+      "identifier": "902001",
+      "label": "Electronic control device",
+      "uri": "http://id.esd.org.uk/proClassClassification/902001",
+      "description": "Taser etc. products"
+    },
+    "902002": {
+      "identifier": "902002",
+      "label": "Armed response equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/902002",
+      "description": "Products"
+    },
+    "902003": {
+      "identifier": "902003",
+      "label": "Firearms",
+      "uri": "http://id.esd.org.uk/proClassClassification/902003",
+      "description": "Products"
+    },
+    "902004": {
+      "identifier": "902004",
+      "label": "Firearms ranges",
+      "uri": "http://id.esd.org.uk/proClassClassification/902004",
+      "description": "Service"
+    },
+    "902005": {
+      "identifier": "902005",
+      "label": "Incapacitant spray",
+      "uri": "http://id.esd.org.uk/proClassClassification/902005",
+      "description": "Products"
+    },
+    "902999": {
+      "identifier": "902999",
+      "label": "Armed response not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/902999"
+    },
+    "903000": {
+      "identifier": "903000",
+      "label": "Fixed wing",
+      "uri": "http://id.esd.org.uk/proClassClassification/903000"
+    },
+    "903001": {
+      "identifier": "903001",
+      "label": "Fixed wing equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/903001",
+      "description": "Products"
+    },
+    "903002": {
+      "identifier": "903002",
+      "label": "Fixed wing leasing and finance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903002",
+      "description": "Service"
+    },
+    "903003": {
+      "identifier": "903003",
+      "label": "Fixed wing maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903003",
+      "description": "Service"
+    },
+    "903004": {
+      "identifier": "903004",
+      "label": "Fixed wing pilotage",
+      "uri": "http://id.esd.org.uk/proClassClassification/903004",
+      "description": "Service"
+    },
+    "903005": {
+      "identifier": "903005",
+      "label": "Aviation fuel",
+      "uri": "http://id.esd.org.uk/proClassClassification/903005",
+      "description": "Products"
+    },
+    "903006": {
+      "identifier": "903006",
+      "label": "Helicopter",
+      "uri": "http://id.esd.org.uk/proClassClassification/903006"
+    },
+    "903007": {
+      "identifier": "903007",
+      "label": "Helicopter equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/903007",
+      "description": "Products"
+    },
+    "903008": {
+      "identifier": "903008",
+      "label": "Helicopter leasing and finance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903008",
+      "description": "Service"
+    },
+    "903009": {
+      "identifier": "903009",
+      "label": "Helicopter maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903009",
+      "description": "Service"
+    },
+    "903010": {
+      "identifier": "903010",
+      "label": "Helicopter pilotage",
+      "uri": "http://id.esd.org.uk/proClassClassification/903010",
+      "description": "Service"
+    },
+    "903011": {
+      "identifier": "903011",
+      "label": "Pilotless flying vehicle",
+      "uri": "http://id.esd.org.uk/proClassClassification/903011"
+    },
+    "903012": {
+      "identifier": "903012",
+      "label": "Pilotless flying vehicle equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/903012",
+      "description": "Products"
+    },
+    "903013": {
+      "identifier": "903013",
+      "label": "Pilotless flying vehicle leasing and finance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903013",
+      "description": "Service"
+    },
+    "903014": {
+      "identifier": "903014",
+      "label": "Pilotless flying vehicle maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/903014",
+      "description": "Service"
+    },
+    "903999": {
+      "identifier": "903999",
+      "label": "Aviation not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/903999"
+    },
+    "904000": {
+      "identifier": "904000",
+      "label": "Chemical, biological, radiological, nuclear equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/904000",
+      "description": "Products"
+    },
+    "904001": {
+      "identifier": "904001",
+      "label": "Chemical, biological, radiological, nuclear training",
+      "uri": "http://id.esd.org.uk/proClassClassification/904001",
+      "description": "Services"
+    },
+    "904999": {
+      "identifier": "904999",
+      "label": "Chemical, biological, radiological, nuclear not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/904999"
+    },
+    "905000": {
+      "identifier": "905000",
+      "label": "Custody accommodation",
+      "uri": "http://id.esd.org.uk/proClassClassification/905000"
+    },
+    "905001": {
+      "identifier": "905001",
+      "label": "Custody consumables",
+      "uri": "http://id.esd.org.uk/proClassClassification/905001",
+      "description": "Products"
+    },
+    "905002": {
+      "identifier": "905002",
+      "label": "Custody equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/905002",
+      "description": "Products"
+    },
+    "905003": {
+      "identifier": "905003",
+      "label": "Prisoner meals",
+      "uri": "http://id.esd.org.uk/proClassClassification/905003"
+    },
+    "905999": {
+      "identifier": "905999",
+      "label": "Custody not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/905999"
+    },
+    "906000": {
+      "identifier": "906000",
+      "label": "Evidential equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/906000",
+      "description": "Products"
+    },
+    "906001": {
+      "identifier": "906001",
+      "label": "Evidential services",
+      "uri": "http://id.esd.org.uk/proClassClassification/906001",
+      "description": "Service"
+    },
+    "906999": {
+      "identifier": "906999",
+      "label": "Evidential not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/906999"
+    },
+    "907000": {
+      "identifier": "907000",
+      "label": "Boats",
+      "uri": "http://id.esd.org.uk/proClassClassification/907000"
+    },
+    "907001": {
+      "identifier": "907001",
+      "label": "Berthing and slipway  fees",
+      "uri": "http://id.esd.org.uk/proClassClassification/907001",
+      "description": "Services"
+    },
+    "907002": {
+      "identifier": "907002",
+      "label": "Boats equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/907002",
+      "description": "Products"
+    },
+    "907003": {
+      "identifier": "907003",
+      "label": "Hard boats",
+      "uri": "http://id.esd.org.uk/proClassClassification/907003",
+      "description": "Products"
+    },
+    "907004": {
+      "identifier": "907004",
+      "label": "Boat hire services",
+      "uri": "http://id.esd.org.uk/proClassClassification/907004",
+      "description": "Service"
+    },
+    "907005": {
+      "identifier": "907005",
+      "label": "Boat licences",
+      "uri": "http://id.esd.org.uk/proClassClassification/907005"
+    },
+    "907006": {
+      "identifier": "907006",
+      "label": "Boat maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/907006",
+      "description": "Services"
+    },
+    "907007": {
+      "identifier": "907007",
+      "label": "Rigid inflatable boats",
+      "uri": "http://id.esd.org.uk/proClassClassification/907007",
+      "description": "Products"
+    },
+    "907008": {
+      "identifier": "907008",
+      "label": "Boat training",
+      "uri": "http://id.esd.org.uk/proClassClassification/907008",
+      "description": "Service"
+    },
+    "907009": {
+      "identifier": "907009",
+      "label": "Diving",
+      "uri": "http://id.esd.org.uk/proClassClassification/907009"
+    },
+    "907010": {
+      "identifier": "907010",
+      "label": "Diving equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/907010",
+      "description": "Products"
+    },
+    "907011": {
+      "identifier": "907011",
+      "label": "Diving hire services",
+      "uri": "http://id.esd.org.uk/proClassClassification/907011",
+      "description": "Service"
+    },
+    "907012": {
+      "identifier": "907012",
+      "label": "Diving maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/907012",
+      "description": "Service"
+    },
+    "907013": {
+      "identifier": "907013",
+      "label": "Diving training",
+      "uri": "http://id.esd.org.uk/proClassClassification/907013",
+      "description": "Service"
+    },
+    "907014": {
+      "identifier": "907014",
+      "label": "Marine fuel",
+      "uri": "http://id.esd.org.uk/proClassClassification/907014",
+      "description": "Products"
+    },
+    "907100": {
+      "identifier": "907100",
+      "label": "Breathing equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/907100",
+      "description": "Products & Services"
+    },
+    "907101": {
+      "identifier": "907101",
+      "label": "Foams",
+      "uri": "http://id.esd.org.uk/proClassClassification/907101",
+      "description": "Products, includes all fire fighting materials."
+    },
+    "907102": {
+      "identifier": "907102",
+      "label": "Specialist fire and rescue equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/907102",
+      "description": "Products & Services"
+    },
+    "907103": {
+      "identifier": "907103",
+      "label": "Specialist fire and rescue services",
+      "uri": "http://id.esd.org.uk/proClassClassification/907103",
+      "description": "Service"
+    },
+    "907104": {
+      "identifier": "907104",
+      "label": "Specialist fire and rescue vehicles",
+      "uri": "http://id.esd.org.uk/proClassClassification/907104",
+      "description": "Product"
+    },
+    "907199": {
+      "identifier": "907199",
+      "label": "Fire and rescue not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/907199"
+    },
+    "907999": {
+      "identifier": "907999",
+      "label": "Marine not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/907999"
+    },
+    "908000": {
+      "identifier": "908000",
+      "label": "Council support services",
+      "uri": "http://id.esd.org.uk/proClassClassification/908000",
+      "description": "Service"
+    },
+    "908001": {
+      "identifier": "908001",
+      "label": "Other public bodies",
+      "uri": "http://id.esd.org.uk/proClassClassification/908001",
+      "description": "Service"
+    },
+    "908002": {
+      "identifier": "908002",
+      "label": "Police authorities",
+      "uri": "http://id.esd.org.uk/proClassClassification/908002",
+      "description": "Service"
+    },
+    "908999": {
+      "identifier": "908999",
+      "label": "Public bodies not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/908999"
+    },
+    "909000": {
+      "identifier": "909000",
+      "label": "Public order equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/909000"
+    },
+    "909001": {
+      "identifier": "909001",
+      "label": "Barriers",
+      "uri": "http://id.esd.org.uk/proClassClassification/909001",
+      "description": "Products"
+    },
+    "909002": {
+      "identifier": "909002",
+      "label": "Batons",
+      "uri": "http://id.esd.org.uk/proClassClassification/909002",
+      "description": "Products"
+    },
+    "909003": {
+      "identifier": "909003",
+      "label": "Shields",
+      "uri": "http://id.esd.org.uk/proClassClassification/909003",
+      "description": "Products"
+    },
+    "909004": {
+      "identifier": "909004",
+      "label": "Public order training",
+      "uri": "http://id.esd.org.uk/proClassClassification/909004",
+      "description": "Service"
+    },
+    "909999": {
+      "identifier": "909999",
+      "label": "Public order not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/909999"
+    },
+    "910000": {
+      "identifier": "910000",
+      "label": "Breath analysis equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/910000"
+    },
+    "910001": {
+      "identifier": "910001",
+      "label": "Calibration gas",
+      "uri": "http://id.esd.org.uk/proClassClassification/910001",
+      "description": "Products"
+    },
+    "910002": {
+      "identifier": "910002",
+      "label": "Evidential breath analysis equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/910002",
+      "description": "Products"
+    },
+    "910003": {
+      "identifier": "910003",
+      "label": "Handheld - mobile breath analysis equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/910003",
+      "description": "Products"
+    },
+    "910004": {
+      "identifier": "910004",
+      "label": "Breath analysis equipment maintenance",
+      "uri": "http://id.esd.org.uk/proClassClassification/910004",
+      "description": "Service"
+    },
+    "910005": {
+      "identifier": "910005",
+      "label": "Breath analysis equipment supplies",
+      "uri": "http://id.esd.org.uk/proClassClassification/910005",
+      "description": "Products"
+    },
+    "910006": {
+      "identifier": "910006",
+      "label": "Roadcraft equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/910006"
+    },
+    "910007": {
+      "identifier": "910007",
+      "label": "Mobile road signage",
+      "uri": "http://id.esd.org.uk/proClassClassification/910007",
+      "description": "Products"
+    },
+    "910008": {
+      "identifier": "910008",
+      "label": "Roadcraft tools and equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/910008",
+      "description": "Products"
+    },
+    "910009": {
+      "identifier": "910009",
+      "label": "Vehicle immobiliser",
+      "uri": "http://id.esd.org.uk/proClassClassification/910009",
+      "description": "Products"
+    },
+    "910999": {
+      "identifier": "910999",
+      "label": "Roadcraft not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/910999"
+    },
+    "911000": {
+      "identifier": "911000",
+      "label": "Specialist search equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/911000",
+      "description": "Products"
+    },
+    "911001": {
+      "identifier": "911001",
+      "label": "Search and rescue services",
+      "uri": "http://id.esd.org.uk/proClassClassification/911001",
+      "description": "Service"
+    },
+    "911999": {
+      "identifier": "911999",
+      "label": "Specialist search not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/911999"
+    },
+    "912000": {
+      "identifier": "912000",
+      "label": "Statutory bodies and licensing",
+      "uri": "http://id.esd.org.uk/proClassClassification/912000"
+    },
+    "913000": {
+      "identifier": "913000",
+      "label": "Technical support equipment",
+      "uri": "http://id.esd.org.uk/proClassClassification/913000",
+      "description": "Products"
+    },
+    "913999": {
+      "identifier": "913999",
+      "label": "Technical support not elsewhere classified",
+      "uri": "http://id.esd.org.uk/proClassClassification/913999"
+    }
+  },
+  "functions": {
+    "24": [
+      "171010"
+    ],
+    "59": [
+      "111230",
+      "111240",
+      "111250",
+      "281000",
+      "311410",
+      "321000",
+      "321010",
+      "321012",
+      "321013",
+      "321014",
+      "321020",
+      "321500",
+      "321600",
+      "321700",
+      "322001",
+      "329899"
+    ],
+    "31": [
+      "180010",
+      "180020",
+      "180040"
+    ],
+    "44": [
+      "321011"
+    ],
+    "8": [
+      "201700",
+      "201711"
+    ],
+    "9": [
+      "201400"
+    ],
+    "60": [
+      "321015",
+      "321017",
+      "321800",
+      "321810"
+    ],
+    "10": [
+      "401602"
+    ],
+    "61": [
+      "321900",
+      "321910",
+      "321920",
+      "321930",
+      "322100",
+      "322110",
+      "322120",
+      "322200",
+      "401402",
+      "401413"
+    ],
+    "63": [
+      "321100",
+      "321110",
+      "321111",
+      "321114",
+      "321115",
+      "321117",
+      "321118",
+      "321200",
+      "321210",
+      "321211",
+      "321212",
+      "321213",
+      "321214",
+      "321215",
+      "322002",
+      "401001",
+      "401003",
+      "401007",
+      "401099",
+      "401101",
+      "401102",
+      "401199",
+      "401201",
+      "401202",
+      "401203",
+      "401204",
+      "401205",
+      "401206",
+      "401207",
+      "401208",
+      "401210",
+      "401211",
+      "401299",
+      "401301",
+      "401302",
+      "401303",
+      "401304",
+      "401305",
+      "401399",
+      "401401",
+      "401403",
+      "401404",
+      "401405",
+      "401406",
+      "401407",
+      "401408",
+      "401409",
+      "401410",
+      "401411",
+      "401412",
+      "401414",
+      "401499",
+      "401501",
+      "401502",
+      "401503",
+      "401504",
+      "401599",
+      "401601",
+      "401603",
+      "401605",
+      "401700",
+      "401710",
+      "401720",
+      "401730",
+      "409999"
+    ],
+    "11": [
+      "202000"
+    ],
+    "114": [
+      "151000",
+      "151200",
+      "151900",
+      "151910",
+      "151911",
+      "151912",
+      "152000",
+      "152050",
+      "152100",
+      "152200",
+      "159999"
+    ],
+    "67": [
+      "151710",
+      "202000",
+      "250005",
+      "250010",
+      "251100"
+    ],
+    "17": [
+      "900005",
+      "900006",
+      "905000",
+      "905001",
+      "905002",
+      "905003",
+      "905999",
+      "906000",
+      "906001",
+      "906999"
+    ],
+    "107": [
+      "381700",
+      "381711",
+      "381712"
+    ],
+    "50": [
+      "281100"
+    ],
+    "25": [
+      "321113",
+      "321116",
+      "401004",
+      "401005"
+    ],
+    "26": [
+      "171012",
+      "171040",
+      "171050",
+      "171060",
+      "171100",
+      "171110",
+      "171111",
+      "171113",
+      "171114",
+      "171115",
+      "171117",
+      "361600",
+      "401002"
+    ],
+    "18": [
+      "900003",
+      "900004",
+      "900007",
+      "900008",
+      "900011",
+      "900013",
+      "903000",
+      "903001",
+      "903002",
+      "903003",
+      "903004",
+      "903005",
+      "903006",
+      "903007",
+      "903008",
+      "903009",
+      "903010",
+      "903011",
+      "903012",
+      "903013",
+      "903014",
+      "903999",
+      "904000",
+      "904001",
+      "904999",
+      "907000",
+      "907001",
+      "907002",
+      "907003",
+      "907004",
+      "907005",
+      "907006",
+      "907007",
+      "907008",
+      "907009",
+      "907010",
+      "907011",
+      "907012",
+      "907013",
+      "907014",
+      "907999",
+      "908000",
+      "908001",
+      "908999",
+      "911000",
+      "911001",
+      "911999",
+      "912000",
+      "913000",
+      "913999"
+    ],
+    "34": [
+      "181500"
+    ],
+    "30": [
+      "180000",
+      "181100",
+      "181400",
+      "182100",
+      "189999"
+    ],
+    "74": [
+      "291000"
+    ],
+    "118": [
+      "110000",
+      "111000",
+      "111100",
+      "111110",
+      "111120",
+      "111200",
+      "111310",
+      "111311",
+      "111400",
+      "119999",
+      "130000",
+      "131000",
+      "131010",
+      "131011",
+      "131100",
+      "131200",
+      "131310",
+      "131311",
+      "131312",
+      "131320",
+      "131330",
+      "131340",
+      "139999",
+      "160000",
+      "161000",
+      "161100",
+      "169999",
+      "171112",
+      "190000",
+      "191000",
+      "191010",
+      "191011",
+      "191100",
+      "191200",
+      "191300",
+      "191400",
+      "191410",
+      "191411",
+      "191500",
+      "191510",
+      "191600",
+      "191700",
+      "191800",
+      "191900",
+      "192000",
+      "192100",
+      "192110",
+      "192200",
+      "192210",
+      "192211",
+      "192212",
+      "192213",
+      "192214",
+      "192300",
+      "199999",
+      "210000",
+      "211000",
+      "211100",
+      "211200",
+      "211210",
+      "219999",
+      "300000",
+      "301000",
+      "301100",
+      "301200",
+      "309999",
+      "340000",
+      "341000",
+      "341100",
+      "349999"
+    ],
+    "116": [
+      "200000",
+      "201000",
+      "201100",
+      "201200",
+      "201300",
+      "201450",
+      "201500",
+      "201510",
+      "201600",
+      "201800",
+      "201801",
+      "201810",
+      "201820",
+      "201821",
+      "201830",
+      "201900",
+      "202100",
+      "209999"
+    ],
+    "19": [
+      "900071",
+      "907100",
+      "907101",
+      "907102",
+      "907103",
+      "907104",
+      "907199"
+    ],
+    "35": [
+      "120000",
+      "121000",
+      "121100",
+      "121200",
+      "121300",
+      "129999"
+    ],
+    "5": [
+      "201700",
+      "201710",
+      "201711"
+    ],
+    "12": [
+      "220000"
+    ],
+    "58": [
+      "151511",
+      "319999",
+      "321300",
+      "321310",
+      "321312",
+      "321313",
+      "410000",
+      "419999"
+    ],
+    "64": [
+      "151513",
+      "311500"
+    ],
+    "27": [
+      "171010"
+    ],
+    "109": [
+      "181700",
+      "181710",
+      "230000",
+      "231000",
+      "231100",
+      "231200",
+      "231210",
+      "231220",
+      "231300",
+      "231400",
+      "231500",
+      "231600",
+      "231700",
+      "231810",
+      "239999",
+      "351300",
+      "391400",
+      "391410",
+      "391411",
+      "391420",
+      "391430",
+      "391440",
+      "391450",
+      "391460",
+      "391465",
+      "391470"
+    ],
+    "68": [
+      "321021",
+      "321060"
+    ],
+    "66": [
+      "151711",
+      "250000",
+      "259999"
+    ],
+    "119": [
+      "260000",
+      "261000",
+      "261100",
+      "261200",
+      "261300",
+      "261400",
+      "261410",
+      "261411",
+      "261412",
+      "261413",
+      "261414",
+      "261415",
+      "261416",
+      "261500",
+      "261510",
+      "261520",
+      "261600",
+      "269999",
+      "361511"
+    ],
+    "70": [
+      "391100",
+      "391110",
+      "391111",
+      "391114"
+    ],
+    "120": [
+      "151812",
+      "261517",
+      "270000",
+      "271000",
+      "271100",
+      "271200",
+      "271210",
+      "271300",
+      "271400",
+      "271420",
+      "271430",
+      "271440",
+      "271501",
+      "271510",
+      "271513",
+      "271514",
+      "271515",
+      "271516",
+      "271600",
+      "271699",
+      "271700",
+      "271800",
+      "271900",
+      "279999"
+    ],
+    "52": [
+      "100000",
+      "101000",
+      "101100",
+      "101200",
+      "101300",
+      "101400",
+      "101500",
+      "101600",
+      "101610",
+      "101611",
+      "101700",
+      "101800",
+      "101900",
+      "102000",
+      "102100",
+      "102200",
+      "102300",
+      "102400",
+      "102500",
+      "109999",
+      "140000",
+      "141000",
+      "141100",
+      "141200",
+      "141300",
+      "141400",
+      "149999",
+      "150000",
+      "380000",
+      "381000",
+      "381100",
+      "381200",
+      "381204",
+      "381205",
+      "381206",
+      "381210",
+      "381300",
+      "381400",
+      "381500",
+      "381600",
+      "381713",
+      "381800",
+      "381900",
+      "389999",
+      "390000",
+      "391000",
+      "391200",
+      "391500",
+      "399999"
+    ],
+    "117": [
+      "280000",
+      "281200",
+      "281300",
+      "281400",
+      "289999"
+    ],
+    "75": [
+      "291120"
+    ],
+    "72": [
+      "290000",
+      "291110",
+      "291200",
+      "291300",
+      "299999"
+    ],
+    "82": [
+      "180030"
+    ],
+    "78": [
+      "291100"
+    ],
+    "21": [
+      "350100"
+    ],
+    "110": [
+      "350200",
+      "351000",
+      "351100",
+      "351200",
+      "351500"
+    ],
+    "36": [
+      "181300",
+      "240000",
+      "241000",
+      "241100",
+      "241210",
+      "241211",
+      "241212",
+      "241300",
+      "241400",
+      "241500",
+      "241510",
+      "241511",
+      "241600",
+      "249999",
+      "330000",
+      "331000",
+      "331100",
+      "331400",
+      "339999",
+      "391300",
+      "391310",
+      "391311",
+      "391314"
+    ],
+    "20": [
+      "900001",
+      "900002",
+      "900009",
+      "900010",
+      "901000",
+      "901001",
+      "901002",
+      "901003",
+      "901004",
+      "901005",
+      "901006",
+      "901007",
+      "901008",
+      "901009",
+      "901010",
+      "901011",
+      "901012",
+      "901013",
+      "901014",
+      "901015",
+      "901999",
+      "902000",
+      "902001",
+      "902002",
+      "902003",
+      "902004",
+      "902005",
+      "902999",
+      "908002",
+      "909000",
+      "909001",
+      "909002",
+      "909003",
+      "909004",
+      "909999",
+      "910000",
+      "910001",
+      "910002",
+      "910003",
+      "910004",
+      "910005",
+      "910006",
+      "910007",
+      "910008",
+      "910009",
+      "910999"
+    ],
+    "37": [
+      "181000",
+      "182030"
+    ],
+    "65": [
+      "151510",
+      "151514",
+      "151515",
+      "310000",
+      "310100",
+      "311000",
+      "311100",
+      "311200",
+      "311300",
+      "311400",
+      "311600"
+    ],
+    "111": [
+      "360000",
+      "361000",
+      "361100",
+      "361200",
+      "361300",
+      "361400",
+      "361450",
+      "361510",
+      "361700",
+      "369999"
+    ],
+    "39": [
+      "182012",
+      "182014"
+    ],
+    "13": [
+      "221100"
+    ],
+    "28": [
+      "111210",
+      "111220",
+      "171011",
+      "171030",
+      "171116",
+      "321112",
+      "401006",
+      "401209"
+    ],
+    "23": [
+      "170000",
+      "171020",
+      "179999"
+    ],
+    "29": [
+      "401306"
+    ],
+    "80": [
+      "291400",
+      "331200",
+      "331300",
+      "331400",
+      "339999"
+    ],
+    "40": [
+      "181200",
+      "181600",
+      "181610",
+      "181620",
+      "182010"
+    ],
+    "56": [
+      "201400"
+    ],
+    "14": [
+      "221000"
+    ],
+    "15": [
+      "181800",
+      "181810",
+      "181811",
+      "181812",
+      "181900",
+      "229999"
+    ],
+    "105": [
+      "351400",
+      "359999"
+    ],
+    "113": [
+      "151612",
+      "350000"
+    ],
+    "41": [
+      "370000",
+      "371000",
+      "371010",
+      "371100",
+      "371200",
+      "371300",
+      "379999"
+    ],
+    "38": [
+      "182000",
+      "182011",
+      "182013",
+      "182015",
+      "182020"
+    ],
+    "22": [
+      "321119"
+    ]
+  }
+}
